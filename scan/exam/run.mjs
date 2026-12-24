@@ -56,9 +56,22 @@ function choose(tree, quant) {
     const wanted = [quant, 'Q4_K_M', 'Q4_K_S', 'Q5_K_M', 'Q8_0', 'Q4_0', 'Q6_K', 'Q3_K_M', 'F16'].filter(Boolean);
     for (const name of wanted) {
         const file = list.find(entry => new RegExp(`(^|[-_.])${name}\\.gguf$`, 'i').test(entry.path)) || list.find(entry => new RegExp(name, 'i').test(entry.path));
-        if (file) return { path: file.path, quant: name, sizeGB: file.size / 1e9, picturesGB: extra / 1e9 };
+        if (file) return { path: file.path, quant: name, sizeGB: file.size / 1e9, picturesGB: extra / 1e9, sha: file.lfs?.oid || null, bytes: file.size };
     }
-    return list[0] ? { path: list[0].path, quant: '?', sizeGB: list[0].size / 1e9, picturesGB: extra / 1e9 } : null;
+    return list[0] ? { path: list[0].path, quant: '?', sizeGB: list[0].size / 1e9, picturesGB: extra / 1e9, sha: list[0].lfs?.oid || null, bytes: list[0].size } : null;
+}
+
+/** Straight from Hugging Face into Ollama. Its own download fails with some repositories. */
+async function fetchDirect(repo, file, name) {
+    const digest = `sha256:${file.sha}`;
+    const there = await fetch(`${OLLAMA}/api/blobs/${digest}`, { method: 'HEAD' });
+    if (there.status !== 200) {
+        const source = await fetch(`${SITE}/${repo}/resolve/main/${encodeURIComponent(file.path)}`, { signal: AbortSignal.timeout(40 * 60000) });
+        if (!source.ok) throw new Error(`Hugging Face ${source.status}`);
+        const saved = await fetch(`${OLLAMA}/api/blobs/${digest}`, { method: 'POST', body: source.body, duplex: 'half', headers: { 'Content-Length': String(file.bytes) }, signal: AbortSignal.timeout(40 * 60000) });
+        if (!saved.ok) throw new Error(`Ollama does not take the file: ${(await saved.text()).slice(0, 200)}`);
+    }
+    await ollama('/api/create', { model: name, files: { [file.path]: digest }, stream: false }, 20);
 }
 
 // ===== Part 1: gaps =====
@@ -134,7 +147,8 @@ async function job(model, thinks, task) {
     const sketch = task.sketch ? { name: 'sketch.ino', text: task.sketch, line: 0, tabs: [], libraries: [], problems: [], selection: '', board: 'Arduino Uno' } : null;
     const messages = build({ messages: [{ role: 'user', content: task.ask }], sketch, context: 8192, sees: false }).map(({ role, content }) => ({ role, content }));
     const answer = await ollama('/api/chat', { model, messages, stream: false, keep_alive: '30m', ...(thinks && { think: false }), options: { temperature: 0, seed: 1, num_ctx: 8192, num_predict: task.hard ? 3000 : 1500 } }, 25);
-    const text = answer.message?.content || '', code = result(text, task.sketch);
+    // Only the corrected function is fine too, the extension puts it into the sketch
+    const text = answer.message?.content || '', code = result(text, task.sketch || blocks(task.ask)[0]);
     const run = code ? await simulate(code, task.world) : { built: false, events: [], problem: 'no code in the answer' };
     let right = false;
     try { right = run.built && !run.problem && task.check(run.events, code); } catch { /* wrong */ }
@@ -150,6 +164,7 @@ async function jobs(model, thinks, report, everything) {
             if (late()) break;
             const mark = await job(model, thinks, task).catch(error => ({ name: task.name, hard: Boolean(task.hard), right: false, problem: String(error.message || error).slice(0, 200) }));
             say(`${mark.right ? 'right' : 'wrong'}  ${mark.name}${mark.right ? '' : `: ${mark.problem}`}`);
+            if (/no code/.test(mark.problem)) say(`   it said: ${mark.answer.replace(/\s+/g, ' ').slice(0, 180)} ... ${mark.answer.replace(/\s+/g, ' ').slice(-120)}`);
             answers.push(mark);
         }
         if (!everything && i === 0 && answers.filter(answer => answer.right).length < PASS_ROUND) break;
@@ -166,12 +181,12 @@ export async function exam(model, folder) {
         const file = choose(await files(model.repo), model.quant);
         if (!file) throw new Error('no file that Ollama can use');
         Object.assign(report, file);
-        const id = `hf.co/${model.repo}:${file.path.length <= 80 && /^[\w.-]+$/.test(file.path) ? file.path : file.quant}`;
-        say(`${id}, ${file.sizeGB.toFixed(2)} GB`);
+        const id = 'candidate';
+        say(`${model.repo} ${file.path}, ${file.sizeGB.toFixed(2)} GB`);
         for (let attempt = 1; ; attempt++) {
-            try { await ollama('/api/pull', { model: id, stream: false }, 40); break; } catch (error) {
-                if (attempt >= 3) throw new Error(`download: ${error.message}`);
-                say(`Download again: ${error.message}`);
+            try { await fetchDirect(model.repo, file, id); break; } catch (error) {
+                if (attempt >= 4) throw new Error(`download: ${error.message} ${error.cause?.message || ''}`);
+                say(`Download again: ${error.message} ${error.cause?.message || ''}`);
                 await new Promise(resolve => setTimeout(resolve, 20000));
             }
         }
