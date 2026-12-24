@@ -20,7 +20,11 @@ for (const repo of ['KvcHub/Ki-Complete-1.5B', 'Qwen/Qwen2.5-Coder-0.5B-Instruct
         await direct(again, model, { onProgress() {} });        // both ways have to give the same
         const there = await ollama.models(), one = there.find(entry => entry.id === model.id), two = there.find(entry => entry.id === again);
         let text = '';
-        const chat = await ollama.chat({ model: two, messages: [{ role: 'user', content: 'Say hello.' }], temperature: 0, context: 2048, think: false, onText: words => { text += words; } }).catch(error => ({ error: error.message }));
+        // Some never stop talking
+        const stop = new AbortController();
+        setTimeout(() => stop.abort(), 90000).unref();
+        const chat = await ollama.chat({ model: two, messages: [{ role: 'user', content: 'Say hello.' }], temperature: 0, context: 2048, think: false, signal: stop.signal,
+            onText: words => { text += words; if (text.length > 60) stop.abort(); } }).catch(error => ({ error: text ? '' : error.message }));
         console.log(`ok   ${model.id}\n     ${way}, ${Math.round((Date.now() - started) / 1000)} s, sees pictures ${one?.sees}/${two?.sees} (expected ${model.looks}), suggestions ${one?.suggest}/${two?.suggest}, says: ${chat.error || text.replace(/\s+/g, ' ').slice(0, 80)}`);
         for (const entry of [one, two]) if (entry) await ollama.remove(entry.id);
     } catch (error) { bad++; console.log(`BAD  ${repo}: ${error.message}`); }
