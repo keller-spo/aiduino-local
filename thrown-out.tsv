@@ -1,0 +1,84 @@
+other purpose	Kirtaner/FlashCUA-Apple9-DFlash2-RIL		0	0	0.0	Kirtaner/FlashCUA-Apple9-DFlash2-RIL
+other purpose	milemileman/MileOne-RP-Qwen4-35B-A3B	35	41715	20	0.6	milemileman/MileOne-RP-Qwen4-35B-A3B
+other purpose	Bonenk/hi-wav2vec2-aligner		240	0	1.8	Bonenk/hi-wav2vec2-aligner-GGUF
+other purpose	ZawShiShawn/Gestura-MiniMax-H3-REF2VA-Delta		341	0	3.0	ZawShiShawn/Gestura-MiniMax-H3-REF2VA-Delta
+other purpose	CharlsVtT/charls-whisper-small-f16		41	0	5.1	CharlsVtT/charls-whisper-small-f16
+other purpose	dbrains/Qwen3-TTS-12Hz-1.7B-VoiceDesign-Q4_K_M	1.7	6395	1	7.6	dbrains/Qwen3-TTS-12Hz-1.7B-VoiceDesign-Q4_K_M-GGUF
+other purpose	keisuke-miyako/Qwen3-Embedding-4B-gguf-q4_k_m	4	282	0	10.6	keisuke-miyako/Qwen3-Embedding-4B-gguf-q4_k_m
+other purpose	burrowswang/Qwen3Guard-Gen-4B-Q4_K_M	4	470	0	14.4	burrowswang/Qwen3Guard-Gen-4B-Q4_K_M-GGUF
+other purpose	Naphon/pythia-2.8b-thai-base-v1	2.8	2023	0	18.1	mradermacher/pythia-2.8b-thai-base-v1-GGUF
+other purpose	mradermacher/L3-8x3B-RP-Test	24	1741	1	21.0	mradermacher/L3-8x3B-RP-Test-GGUF
+other purpose	6cf/QwQ-32B-Preview-IdeaWhiz-v1	32	33013	8	23.5	bartowski/QwQ-32B-Preview-IdeaWhiz-v1-GGUF
+other purpose	belisarius/FLUX.1-schnell-pixelwave_flux1Schnell01		3398	1	26.7	belisarius/FLUX.1-schnell-pixelwave_flux1Schnell01-gguf
+size unknown and hardly used	Machr458/openoars-modely		0	0	0.0	Machr458/openoars-modely
+size unknown and hardly used	mpfotcs/law_questions_answers		190	0	2.8	mpfotcs/law_questions_answers
+size unknown and hardly used	realjacobmiller/stagecraft-objection-gate-lora-v1		259	0	5.8	realjacobmiller/stagecraft-objection-gate-lora-v1-gguf
+size unknown and hardly used	casus21/tinyLama-abliterated		994	0	8.6	mradermacher/tinyLama-abliterated-GGUF
+size unknown and hardly used	Elldreth/t5-danbooru-tag-completion		1180	0	12.0	mradermacher/t5-danbooru-tag-completion-GGUF
+size unknown and hardly used	Fizzarolli/AFM-Koto-Q8_0		390	0	16.3	Fizzarolli/AFM-Koto-Q8_0-GGUF
+size unknown and hardly used	RichardErkhov/Adansonia_-_internal_audit_new		1326	0	18.8	RichardErkhov/Adansonia_-_internal_audit_new-gguf
+size unknown and hardly used	RichardErkhov/jeiku_-_instructered4B		935	0	20.7	RichardErkhov/jeiku_-_instructered4B-gguf
+size unknown and hardly used	Mykes/pretrain_qwen_base_epoch_3		317	0	21.8	Mykes/pretrain_qwen_base_epoch_3
+size unknown and hardly used	minchyeom/Aetherium-Q6_K		228	0	23.3	minchyeom/Aetherium-Q6_K-GGUF
+size unknown and hardly used	HappyAIUser/Testmodel1		56	0	25.3	HappyAIUser/Testmodel1-gguf
+size unknown and hardly used	zeref713/tinyllama-gsm8k-2_SECOND_16bit		405	0	28.2	zeref713/tinyllama-gsm8k-2_SECOND_16bit
+too big	ColtColdbain/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO	748.494643824	0	0	0.0	ColtColdbain/DeepSeek-V4.1-Flash-1214-Uncensored-GSQ-RCO-GGUF
+too big	aimlapi/DeepSeek-V4.1-Flash-1214-Uncensored	748.494643824	12180	25	0.3	aimlapi/DeepSeek-V4.1-Flash-1214-Uncensored
+too big	ProprietaryLegal/Volta-Max-uPLIft-FP4-DeepSeek-V4.1-Flash-1017-hot_iq-8xV100-SXM2-PP2xTP4	748.494643824	10493	2	1.4	ProprietaryLegal/Volta-Max-uPLIft-FP4-DeepSeek-V4.1-Flash-1017-hot_iq-8xV100-SXM2-PP2xTP4
+too big	lx12liu/DeepSeek-R1-Rebt	684.489845504	88	0	2.2	lx12liu/DeepSeek-R1-Rebt-GGUF
+too big	petr567/GLM-5.3-Flash-AJ-IQ2-XXS-Strix-Halo-256K	321.32303139	0	1	3.7	petr567/GLM-5.3-Flash-AJ-IQ2-XXS-Strix-Halo-256K
+too big	DevQuasar/deepseek-ai.DeepSeek-V4-Flash-0731	304.180418494	2603	3	4.8	DevQuasar/deepseek-ai.DeepSeek-V4-Flash-0731-GGUF
+too big	Thireus/mtp-Qwen3.5-397B-A17B-THIREUS-IQ4_XS-SPECIAL_SPLIT	397	259	0	7.1	Thireus/mtp-Qwen3.5-397B-A17B-THIREUS-IQ4_XS-SPECIAL_SPLIT
+too big	Thireus/Qwen3.5-397B-A17B-THIREUS-Q6_K_R4-SPECIAL_SPLIT	397	85	0	9.0	Thireus/Qwen3.5-397B-A17B-THIREUS-Q6_K_R4-SPECIAL_SPLIT
+too big	ReadyArt/GLM-4.6-Derestricted	356.785898816	22638	28	12.7	ReadyArt/GLM-4.6-Derestricted-GGUF
+too big	Thireus/Kimi-K2-Instruct-0905-THIREUS-Q4_1-SPECIAL_SPLIT	1026.408232448	169	0	15.3	Thireus/Kimi-K2-Instruct-0905-THIREUS-Q4_1-SPECIAL_SPLIT
+too big	Thireus/Qwen3-Coder-480B-A35B-Instruct-THIREUS-IQ3_XXS_R4-SPECIAL_SPLIT	480	415	0	17.0	Thireus/Qwen3-Coder-480B-A35B-Instruct-THIREUS-IQ3_XXS_R4-SPECIAL_SPLIT
+too big	Qtm77/DeepSeek-R1-Zzx	684.489845504	226	0	20.8	Qtm77/DeepSeek-R1-Zzx
+size unknown	tencent/Hy4.1-flash		10	26	0.0	AngelSlim/Hy4.1-flash-GGUF
+size unknown	gguf-org/trainer		930	3	3.5	gguf-org/trainer
+size unknown	salivosa/moondream2		12216	0	9.0	salivosa/moondream2-gguf
+size unknown	ai21labs/AI21-Jamba-Large-1.7		7866	1	17.5	bartowski/ai21labs_AI21-Jamba-Large-1.7-GGUF
+size unknown	RichardErkhov/RyanYr_-_reflect_llm8B_llm-mstlrg-om2-80k_SFTt2_sPSDP0to20kt2-b0.1_sPSDP40to60kt0-b0.1		3621	0	17.5	RichardErkhov/RyanYr_-_reflect_llm8B_llm-mstlrg-om2-80k_SFTt2_sPSDP0to20kt2-b0.1_sPSDP40to60kt0-b0.1-gguf
+size unknown	mradermacher/ThinkAgain1.5_R0		3365	0	19.8	mradermacher/ThinkAgain1.5_R0-GGUF
+size unknown	RichardErkhov/sajidkhan382067_-_gpt2-stock-finetune		2748	0	21.3	RichardErkhov/sajidkhan382067_-_gpt2-stock-finetune-gguf
+size unknown	RichardErkhov/Hjgugugjhuhjggg_-_mergekit-dare_linear-caalfar		3203	0	22.2	RichardErkhov/Hjgugugjhuhjggg_-_mergekit-dare_linear-caalfar-gguf
+size unknown	calcuis/gguf-node		183427	17	23.8	calcuis/gguf-node
+size unknown	Locutusque/hyperion-medium-preview		6408	0	25.4	mradermacher/hyperion-medium-preview-GGUF
+size unknown	QuantFactory/Rabat-chatbot		3149	2	27.4	QuantFactory/Rabat-chatbot-GGUF
+size unknown	mradermacher/cymist-2-v02-DPO		4212	0	30.4	mradermacher/cymist-2-v02-DPO-GGUF
+size and files do not fit	entity2260/AetherLoop-4B-Think	4	6306	1	0.1	entity2260/AetherLoop-4B-Think-GGUF
+size and files do not fit	nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16	7.6	1692968	290	2.7	unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF
+size and files do not fit	speakleash/Bielik-11B-v3.2-Instruct	11	35706	21	1.5	speakleash/Bielik-11B-v3.2-Instruct-GGUF
+size and files do not fit	K-Ai-Official/Kosei-4-4B	4	8048	1	0.4	mradermacher/Kosei-4-4B-i1-GGUF
+size and files do not fit	omlab/VLX-Seek-1.5-10B	10	20037	4	5.1	Asher-1/VLX-Seek-1.5-10B-GGUF
+size and files do not fit	tencent/Hy4-flash	220.251201958	661745	191	1.3	bartowski/Hy4-flash-GGUF
+size and files do not fit	EryriLabs/EryriLabs-cymraeg-4B	4	17883	0	1.2	mradermacher/EryriLabs-cymraeg-4B-i1-GGUF
+size and files do not fit	Lordnyx/qwen3loop-0.6b-tool-calling-sft-v1	0.6	5509	3	2.9	Lordnyx/qwen3loop-0.6b-tool-calling-sft-v1
+size and files do not fit	openbmb/MiniCPM-V-4.7-1B-DSpark	1	188981	8	2.6	openbmb/MiniCPM-V-4.7-1B-DSpark-gguf
+size and files do not fit	stealth-model/space-bunny-alpha	220.490854016	4948	34	3.0	stealth-model/space-bunny-alpha
+size and files do not fit	vishu01a/shunya-3B-UIUX-master_v1.0	3	599	5	4.4	vishu01a/shunya-3B-UIUX-master_v1.0
+size and files do not fit	WithinUsAI/Qwen3-Desert.Coder.MoE-8X0.6B	4.8	9301	5	7.7	mradermacher/Qwen3-Desert.Coder.MoE-8X0.6B-i1-GGUF
+nothing speaks for it	Cassequel/qwen-uchtdorf-1.5b	1.5	125	0	1.0	Cassequel/qwen-uchtdorf-1.5b-gguf
+nothing speaks for it	albumv/kentin-martisi-1.5b	1.5	99	0	2.3	albumv/kentin-martisi-1.5b-GGUF
+nothing speaks for it	vic9988/aether-custom-3b-v2	3	107	0	4.8	vic9988/aether-custom-3b-v2
+nothing speaks for it	furproxy/9b-123	9	144	0	8.0	furproxy/9b-123-gguf
+nothing speaks for it	famseamus/JefferyQwenstein2.5-7B-Instruct	7	101	0	12.0	famseamus/JefferyQwenstein2.5-7B-Instruct
+nothing speaks for it	SUUUUUMIN/kanana-1.5-2.1b-instruct	2.1	49	0	17.0	SUUUUUMIN/kanana-1.5-2.1b-instruct-gguf
+nothing speaks for it	manifestasi/gemma-3-4b-manifestasi-v3	4	89	0	19.7	manifestasi/gemma-3-4b-manifestasi-v3-gguf
+nothing speaks for it	BeaverAI/Nautilus-70B-v1j	70	54	0	21.6	BeaverAI/Nautilus-70B-v1j-GGUF
+nothing speaks for it	epicgram/llama3-8b-epcode	8	91	0	25.2	epicgram/llama3-8b-epcode-gguf
+nothing speaks for it	RichardErkhov/Weyaxi_-_Einstein-openchat-7B	7	39	0	28.8	RichardErkhov/Weyaxi_-_Einstein-openchat-7B-gguf
+nothing speaks for it	SulthanTriesToCode/Meta-Llama-3-8B	8	68	0	31.1	SulthanTriesToCode/Meta-Llama-3-8B-GGUF
+nothing speaks for it	eriksu/Heiko-7b-instruct-v1.1	7	40	0	33.4	eriksu/Heiko-7b-instruct-v1.1.gguf
+outdated	facebook/xglm-2.9B	2.9	1063	0	57.8	ShayonSarker/xglm-2.9B-GGUF
+outdated	codellama/CodeLlama-7b-hf	7	254163	134	40.0	mradermacher/CodeLlama-7b-hf-i1-GGUF
+outdated	stabilityai/stablecode-completion-alpha-3b-4k	3	8995	0	40.6	mradermacher/stablecode-completion-alpha-3b-4k-i1-GGUF
+outdated	NousResearch/Nous-Hermes-Llama2-13b	13	15253	3	41.2	mradermacher/Nous-Hermes-Llama2-13b-i1-GGUF
+outdated	TheBloke/CodeLlama-34B-Python-fp16	34	90871	38	40.0	TheBloke/CodeLlama-34B-Python-GGUF
+outdated	codellama/CodeLlama-13b-Instruct-hf	13	284326	134	40.0	mradermacher/CodeLlama-13b-Instruct-hf-GGUF
+outdated	codellama/CodeLlama-34b-hf	34	288508	59	40.0	mradermacher/CodeLlama-34b-hf-i1-GGUF
+outdated	totally-not-an-llm/PuddleJumper-13b	13	85083	17	40.0	mradermacher/PuddleJumper-13b-GGUF
+outdated	TFMC/openbuddy-llama2-13b-v11.1-bf16	13	3047	3	40.0	TFMC/openbuddy-llama2-13b-v11.1-bf16-GGUF
+outdated	TheBloke/CodeLlama-7B-Python	7	143041	59	40.0	TheBloke/CodeLlama-7B-Python-GGUF
+outdated	TheBloke/Nous-Puffin-70B	70	37126	10	40.0	TheBloke/Nous-Puffin-70B-GGUF
+outdated	NikolayKozloff/llama-13b-hf-2048-fpf	13	1786	0	40.0	NikolayKozloff/llama-13b-hf-2048-fpf-GGUF
