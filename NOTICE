@@ -1,0 +1,8 @@
+AI.duino Local
+Based on AI.duino, copyright 2025-2026 Monster Maker (Nikolai Radke), Apache License 2.0
+
+Icons in out/features/localAi/page/icons.json: Codicons, copyright Microsoft Corporation,
+Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/)
+
+Claude Code, Arduino IDE, Ollama and the models are not part of this project. The setup
+downloads them from their makers, and their own licences apply.

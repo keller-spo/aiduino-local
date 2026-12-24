@@ -36,7 +36,7 @@ function around(text, room, line = 0) {
 /**
  * @param {Object} options
  * @param {Object[]} options.messages - The chat: {role, content, error}
- * @param {Object|null} options.sketch - {name, text, line, selection, tabs: [{name, text}], board, libraries: [{name, text}]}
+ * @param {Object|null} options.sketch - {name, text, line, selection, tabs: [{name, text}], board, problems: [text], libraries: [{name, text}]}
  * @param {number} options.context - Tokens that fit into the model
  * @returns {Object[]} Messages for the model
  */
@@ -57,6 +57,7 @@ function build({ messages, sketch, context }) {
         };
         if (sketch.board) parts.push(`Board: ${sketch.board}`);
         add(`The sketch ${sketch.name}, cursor in line ${sketch.line + 1}`, sketch.text, space, sketch.line);
+        if (sketch.problems?.length) parts.push(`Certain mistakes with pins that were found in it:\n${sketch.problems.join('\n')}`);
         if (sketch.selection) parts.push(`The user has selected this part:\n\`\`\`cpp\n${around(sketch.selection, 400)}\n\`\`\``);
         for (const tab of sketch.tabs || []) add(`Other tab ${tab.name}`, tab.text, space);
         for (const library of sketch.libraries || []) add(`Functions that exist in ${library.name}`, library.text, Math.min(space, 700));

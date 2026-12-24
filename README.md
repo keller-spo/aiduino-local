@@ -1,43 +1,77 @@
 # AI.duino Local
 
-A fork of [AI.duino](https://github.com/NikolaiRadke/AI.duino) by Monster Maker (Nikolai Radke) for **Arduino IDE 2**. It adds ghost text from a code model on your own computer, safer Claude Code defaults and five themes.
+An AI workspace for **Arduino IDE 2**: a chat with models that run on your own PC, Claude Code next to it, suggestions that survive typos, and a checker for pins. A fork of [AI.duino](https://github.com/NikolaiRadke/AI.duino) by Monster Maker (Nikolai Radke).
 
-## What is different from AI.duino
+Works with Claude Code. Not made by Anthropic or Arduino.
 
-- **Smarter suggestion list.** The list that opens while you type finds names despite typos (`pimM` finds `pinMode`), works without a selected board or with errors in the sketch, and gets a finished line from the local model at the top (★).
-- **Only Arduino code.** The model gets a similar example sketch from the IDE or your libraries with every request. Suggestions with desktop C++ or unknown functions are removed.
-- **Ghost text from a local model.** Grey suggestions while you type, Tab accepts them. Works with Ollama and llama.cpp, needs no API key and sends nothing online. Suggestions appear while typing anywhere, not only after certain keywords.
-- **Knows your libraries.** It reads the headers of the libraries a sketch includes, sends their functions to the model, and removes suggestions that call functions the library does not have.
-- **Fixed inline completion.** The original registers it for `cpp` files, but Arduino IDE calls sketches `ino`. It also always asked Groq, whichever provider was selected.
-- **The official Claude Code panel on the right.** Anthropic's own extension runs in Arduino IDE too. AI.duino Local puts it in the right side bar and opens it at start. The extension is not included, see below.
-- **The look.** On Windows the installer also gives the panels edges and rounded corners, and lets Claude Code use its new design. For this it changes three files in the program folder of Arduino IDE (2.3.11) and keeps a backup. `undo_look.bat` brings them back. After an update of Arduino IDE, run the installer again.
-- **Claude Code sees your sketch.** Every message carries the open file with unsaved changes, the cursor line and the selection. A line in the chat shows what it sees.
-- **Claude Code with limits.** Claude Code can edit files in the sketch folder in agentic mode, and only read in the normal chat. The original starts it with `--dangerously-skip-permissions`; here that is a setting, off by default.
-- **Learning mode** for Claude Code: it explains what it changes and why.
-- **Five themes:** Midnight Peach, Deep Teal, Solder Glow, Violet Signal and Bench Paper (light).
+![Fix this with Local AI](docs/fix-this.png)
 
-Everything else (chat, explain, debug, API providers) works as in the [original README](docs/README-original.md).
+## What it does
+
+**Without AI and without an account**
+
+- **Suggestions that survive typos.** `digtalWr` still finds `digitalWrite`. Works without a selected board and with errors in the sketch.
+- **Pin checker.** Marks pins that are used twice, cannot dim, are needed for Serial, I2C or SPI, or do not exist. Knows Uno, Nano, Mega, Leonardo, Micro, ESP32 and ESP8266. On other boards it only looks for pins that are used twice.
+- **Five themes** and, on Windows, a look with clear panel edges.
+
+**With a model on your PC** (free, private, works offline after the download)
+
+- **It picks models that your PC can run.** The setup reads memory, graphics card and disk, and shows up to three models that fit with room to spare. If nothing fits, it says so.
+- **A real chat window.** As a tab on the right, or in its own window next to the IDE. Answers appear word by word, chats are sorted by sketch.
+- **It sees your sketch:** the open file with unsaved changes, other tabs, the board, the functions of your libraries and what the pin checker found.
+- **Put in sketch** replaces the function you already have instead of pasting a second `loop()`. Code that leaves parts out with "..." is refused, because it would delete yours.
+- **Ghost text** while you type, Tab accepts it. Desktop C++ and invented library functions are removed.
+- **Your own `.gguf` files**, Ollama, LM Studio and llama.cpp.
+
+**With Claude Code** (your own account, from 18 on, paid plan)
+
+- Anthropic's official extension as a tab on the right.
+
+**Fix this.** When a sketch does not compile, one click sends the error and your code to the helper you use.
+
+The other functions of AI.duino (explain, improve, comments, online models) are in the AI.duino menu on the left, see the [original README](docs/README-original.md).
 
 ## Install
 
-Windows: unpack `aiduino-local-install.zip`, close Arduino IDE and double-click `install_windows.bat`.
+### Windows
 
-By hand:
+1. Unpack `aiduino-local-install.zip` ("Extract All").
+2. Double-click `Setup.bat`, pick what you want, click Install.
+
+![Setup](docs/setup.png)
+
+Everything goes into your own user folder, so no administrator rights are needed. The setup can also:
+
+- install Arduino IDE from Arduino if it is missing,
+- get the board files for Uno, Nano and Mega without the USB drivers, which are what asks for an administrator password. Original boards normally work without them, some copies with a CH340 chip need a driver,
+- download Claude Code from Open VSX or copy it from your VS Code,
+- install Ollama and the model you pick.
+
+Downloads are checked: Arduino IDE and Claude Code by their checksum, Ollama by its signature. If a school or company blocks unknown programs, ask the IT team. By hand, only one file is needed, see below.
+
+The look changes three files of Arduino IDE 2.3.11 and keeps a backup. `undo_look.bat` brings them back. After an update of Arduino IDE it is gone until you run the setup again; everything else stays.
+
+### By hand, Linux and macOS
 
 1. Close Arduino IDE. If the original AI.duino is installed, delete its `aiduino*.vsix` first: both use the same commands.
-2. Copy `aiduino-local-3.5.0.vsix` to the `plugins` folder. Create the folder if it is missing.
+2. Copy `aiduino-local-4.0.0.vsix` to the `plugins` folder. Create the folder if it is missing.
    - Windows: `C:\Users\<you>\.arduinoIDE\plugins`
    - Linux and macOS: `~/.arduinoIDE/plugins`
-3. Start Arduino IDE.
+3. Start Arduino IDE and open Local AI on the right to pick a model.
+
+## Use
+
+### Local AI
+
+Click "Local AI" in the status bar. The arrow button at the top right opens the chat in its own window. It is shown by Edge or Chrome without address bar and still runs in Arduino IDE: when the IDE closes, the window says so. Without such a browser it opens as a tab above the sketch.
+
+LM Studio: start its server, and its models show up in the list. For a server on another computer, set `aiduino.localChatUrl`.
 
 ### Ghost text
 
-1. Install [Ollama](https://ollama.com) and run `ollama pull hf.co/KvcHub/Ki-Complete-1.5B:Q4_K_M`
-2. Open a sketch and type. The status bar shows "Ghost text" and the response time. Click it if something is wrong.
+It uses the model that the setup picked for suggestions. Change it in Local AI > Models. The status bar shows the response time, click it if something is wrong. The model must be able to complete code (fill-in-the-middle, Qwen2.5-Coder family), for example `hf.co/KvcHub/Ki-Complete-1.5B:Q4_K_M` for Ollama.
 
 With llama.cpp instead: `llama-server -hf KvcHub/Ki-Complete-1.5B:Q4_K_M --port 8012`
-
-The model must be a fill-in-the-middle model of the Qwen2.5-Coder family. Chat models do not work here.
 
 ### Suggestion list
 
@@ -49,7 +83,7 @@ File > Preferences > Theme, then pick one that starts with "AI.duino".
 
 ### Claude Code
 
-**The official panel.** On Windows, `install_windows.bat` copies the Claude Code extension from your VS Code. By hand: copy the folder `anthropic.claude-code-...` from `.vscode/extensions` to `.arduinoIDE/plugins`. Start Arduino IDE, trust the sketch folder and sign in with your Claude account. Run the installer again after VS Code has updated the extension. Anthropic does not list Arduino IDE as a supported editor.
+**The official panel.** `Setup.bat` installs it. By hand: copy the folder `anthropic.claude-code-...` from `.vscode/extensions` to `.arduinoIDE/plugins`. Start Arduino IDE, trust the sketch folder and sign in with your Claude account. It does not update itself here, run the setup again for a newer version. The extension belongs to Anthropic and is not part of this repository. Anthropic does not list Arduino IDE as a supported editor.
 
 **The AI.duino chat.** Install [Claude Code](https://code.claude.com/docs), log in once in a terminal, then choose Claude Code as the model in the AI.duino panel. In the chat, switch on agentic mode to let it edit the sketch.
 
@@ -59,6 +93,9 @@ Open the command palette (Ctrl+Shift+P), "Preferences: Open Settings (UI)", and 
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
+| `aiduino.pinChecker` | on | Mark mistakes with pins |
+| `aiduino.fixThis` | on | Offer help when a sketch does not compile |
+| `aiduino.localChatUrl` | empty | Another OpenAI-compatible server for the chat |
 | `aiduino.localCompletionEngine` | `auto` | `ollama`, `llamacpp`, or try both |
 | `aiduino.localCompletionUrl` | empty | Server address, if not the default port |
 | `aiduino.localCompletionModel` | Ki Complete 1.5B | Ollama model name |
@@ -80,8 +117,10 @@ node themes/build-themes.js
 npx @vscode/vsce package --allow-missing-repository --no-dependencies
 ```
 
+The setup window is `installer/setup`: `steps.ps1` does the work, `setup.ps1` serves the page to this computer only, and `setup.html` takes its rules and model list from the `.vsix`. To add a model, edit `out/features/localAi/models.json`. To add a board to the pin checker, edit `out/features/pinChecker/boards.js`.
+
 To add a theme, copy a palette in `themes/build-themes.js`. To get update notices from your own releases, add your `repository` to `package.json`.
 
 ## License
 
-Apache License 2.0, like the original. AI.duino is copyright 2025-2026 Monster Maker. Changed files are listed in the git history and in [CHANGELOG.md](CHANGELOG.md).
+Apache License 2.0, like the original. AI.duino is copyright 2025-2026 Monster Maker. Changed files are listed in the git history and in [CHANGELOG.md](CHANGELOG.md). Icons of the chat: [Codicons](https://github.com/microsoft/vscode-codicons) by Microsoft, CC BY 4.0.

@@ -6,12 +6,14 @@
 param(
     [string]$UserFolder = $env:USERPROFILE,
     [string]$LocalData = $env:LOCALAPPDATA,
-    [string]$Source = (Split-Path $PSScriptRoot),
+    [string]$Source = '',
     [string]$IdeFolder = '',
     [switch]$UndoLook,
     [string]$Test = ''      # file with other addresses, for the tests
 )
 $ErrorActionPreference = 'Stop'
+$here = Split-Path -Parent $MyInvocation.MyCommand.Path
+if (-not $Source) { $Source = Split-Path -Parent $here }
 
 # Some schools allow only simple commands. Then the main part is still possible.
 if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') {
@@ -24,7 +26,7 @@ if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') {
     exit 0
 }
 
-. (Join-Path $PSScriptRoot 'steps.ps1')
+. (Join-Path $here 'steps.ps1')
 $places = @{ Source = $Source; UserFolder = $UserFolder; LocalData = $LocalData; IdeFolder = $IdeFolder; Test = $null }
 if ($Test) {
     $places.Test = @{}
@@ -61,7 +63,7 @@ function Get-Page($key) {
             $parts[$entry.Key] = $reader.ReadToEnd(); $reader.Close()
         }
     } finally { $zip.Dispose() }
-    $page = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'setup.html'))
+    $page = [IO.File]::ReadAllText((Join-Path $here 'setup.html'))
     foreach ($name in $parts.Keys) { $page = $page.Replace("{{$name}}", $parts[$name]) }
     return $page
 }
@@ -88,7 +90,7 @@ function Start-Work($choices) {
             if (-not $choices.ide) { $script:IdeFolder = Find-Ide }
             Invoke-Setup $choices
         } catch { $State.error = "$($_.Exception.Message)"; $State.running = $false; $State.finished = $true }
-    }).AddArgument((Join-Path $PSScriptRoot 'steps.ps1')).AddArgument($places).AddArgument($State).AddArgument($choices)
+    }).AddArgument((Join-Path $here 'steps.ps1')).AddArgument($places).AddArgument($State).AddArgument($choices)
     [void]$worker.BeginInvoke()
 }
 
@@ -140,7 +142,7 @@ function Get-Answer($method, $route, $body) {
 
 # One request of the page. Only what the page needs: no other host, no other origin, always with the key.
 function Receive-Request($client) {
-    $client.ReceiveTimeout = 2000; $client.SendTimeout = 5000
+    $client.ReceiveTimeout = 400; $client.SendTimeout = 5000
     $stream = $client.GetStream()
     $bytes = New-Object IO.MemoryStream
     $buffer = New-Object byte[] 8192

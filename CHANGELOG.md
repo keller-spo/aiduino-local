@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.0.0 (AI.duino Local)
+* Added Local AI (features/localAi): a chat for Ollama, LM Studio and llama.cpp as a tab on the right, a tab above the sketch or in its own window. Answers arrive word by word
+* Added a check of the PC that recommends up to three models, installs Ollama and the model, and adds .gguf files
+* Added "Put in sketch", which replaces existing functions (placeCode.js)
+* Added "Fix this" for compile errors (features/fixThis), for Local AI and Claude Code
+* Added the pin checker (features/pinChecker)
+* Added a setup window for Windows (installer/Setup.bat): Arduino IDE, Claude Code, local AI, board files without drivers, no administrator rights. It replaces install_windows.bat
+* Changed the look: Claude Code and Local AI are tabs at the top of the right side
+* Changed: the panel on the right always gets its full width
+* Changed: no warning sign and emoji in the status bar when no online model is set up
+
 ## 3.5.0 (AI.duino Local)
 * Added a look for the window (installer/look): panels with edges, no strip of icons on the right, an X to close Claude Code
 * Added the new design of Claude Code: webview-compat.js calculates colours that Chromium 124 cannot calculate

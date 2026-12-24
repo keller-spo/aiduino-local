@@ -173,9 +173,10 @@ test('the prompt always fits and keeps the place of the cursor', () => {
     const text = Array.from({ length: 4000 }, (_, i) => `  digitalWrite(${i}, HIGH);`).join('\n');
     const messages = Array.from({ length: 41 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `message ${i} `.repeat(60) }));
     for (const context of [4096, 8192, 32768]) {
-        const result = build({ messages, context, sketch: { name: 'a.ino', text, line: 2000, board: 'Uno', tabs: [{ name: 'b.h', text }], libraries: [{ name: 'Servo', text }] } });
+        const result = build({ messages, context, sketch: { name: 'a.ino', text, line: 2000, board: 'Uno', problems: ['Line 3: Pin 7 cannot dim'], tabs: [{ name: 'b.h', text }], libraries: [{ name: 'Servo', text }] } });
         assert.ok(result.reduce((sum, message) => sum + tokens(message.content), 0) <= context - 1000, `${context}`);
         assert.match(result[0].content, /digitalWrite\(2000, HIGH\)/);
+        assert.match(result[0].content, /Line 3: Pin 7 cannot dim/);
         assert.equal(result[1].role, 'user');
         assert.equal(result[result.length - 1].content, messages[40].content);
     }

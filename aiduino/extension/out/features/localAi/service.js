@@ -369,8 +369,11 @@ class LocalAi {
             .map(other => ({ name: path.basename(other.uri.fsPath), text: other.getText() }));
         let libraries = [];
         try { libraries = this.libraries.describe(text, 2000); } catch (error) { console.error('[AI.duino] Reading libraries:', error); }
+        // Small models miss what the pin checker is sure about
+        const problems = vscode.languages.getDiagnostics(document.uri).filter(mark => mark.source === 'Pin checker')
+            .slice(0, 5).map(mark => `Line ${mark.range.start.line + 1}: ${mark.message}`);
         return {
-            name: path.basename(document.uri.fsPath), text, line: selection.active.line, tabs, libraries,
+            name: path.basename(document.uri.fsPath), text, line: selection.active.line, tabs, libraries, problems,
             selection: selection.isEmpty ? '' : document.getText(selection), board: arduinoState.boardName()
         };
     }
