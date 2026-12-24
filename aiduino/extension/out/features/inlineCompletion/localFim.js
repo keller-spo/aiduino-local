@@ -23,11 +23,51 @@ const KNOWN_FIM_MODELS = [/(?:^|[^a-z])fim(?:[^a-z]|$)|fill-?in|(?<!in)complet(?
 const MAX_PREFIX = 6000;    // characters before the cursor
 const MAX_SUFFIX = 1500;    // characters after the cursor
 const MAX_EXTRA = 3000;     // characters from other tabs of the sketch
-const SPECIAL_TOKEN = /<\|[a-z_]+\|>/;
+const SPECIAL_TOKEN = /<\|[a-z_]+\|>|<(?:fim_[a-z]+|file_sep|EOT|PRE|SUF|MID|\/s)>|<｜[^｜\n]{1,30}｜>|\[(?:PREFIX|SUFFIX)\]/;
 const STOP_TOKENS = [
     '<|endoftext|>', '<|fim_pad|>', '<|fim_prefix|>', '<|fim_suffix|>',
     '<|fim_middle|>', '<|file_sep|>', '<|repo_name|>', '<|im_end|>'
 ];
+
+// Families of models want the code before and after the cursor in different ways
+const others = extra => extra.map(file => `// ${file.name}\n${file.text}\n\n`).join('');
+const STYLES = [
+    { name: 'qwen', words: ['<|fim_prefix|>', '<|fim_suffix|>', '<|fim_middle|>'], make: run => buildFimPrompt(run), stop: STOP_TOKENS },
+    { name: 'starcoder', words: ['<fim_prefix>', '<fim_suffix>', '<fim_middle>'], make: ({ prefix, suffix, extra }) => `<fim_prefix>${others(extra)}${prefix}<fim_suffix>${suffix}<fim_middle>`, stop: ['<|endoftext|>', '<file_sep>', '<fim_prefix>', '<fim_pad>'] },
+    { name: 'suffix first', words: ['<fim_prefix>', '<fim_suffix>', '<fim_middle>'], make: ({ prefix, suffix, extra }) => `<fim_suffix>${suffix}<fim_prefix>${others(extra)}${prefix}<fim_middle>`, stop: ['<|endoftext|>', '<file_sep>', '<fim_prefix>', '<fim_pad>'] },
+    { name: 'deepseek', words: ['<｜fim▁begin｜>', '<｜fim▁hole｜>', '<｜fim▁end｜>'], make: ({ prefix, suffix, extra }) => `<｜fim▁begin｜>${others(extra)}${prefix}<｜fim▁hole｜>${suffix}<｜fim▁end｜>`, stop: ['<｜end▁of▁sentence｜>', '<｜fim▁begin｜>'] },
+    { name: 'codellama', words: ['▁<PRE>', '▁<SUF>', '▁<MID>'], make: ({ prefix, suffix, extra }) => ` <PRE> ${others(extra)}${prefix} <SUF>${suffix} <MID>`, stop: ['<EOT>', '</s>'] },
+    { name: 'codestral', words: ['[PREFIX]', '[SUFFIX]'], make: ({ prefix, suffix, extra }) => `[SUFFIX]${suffix}[PREFIX]${others(extra)}${prefix}`, stop: ['</s>', '[PREFIX]', '[SUFFIX]'] }
+];
+/** Name of a model for Ollama: how it wants to be asked. The exam has found that out for the models in the ranking. */
+const styles = new Map();
+const completes = new Set();
+function learnStyles(entries) {
+    for (const [model, name] of entries) {
+        if (!STYLES.some(style => style.name === name)) continue;
+        styles.set(model.toLowerCase(), name);
+        completes.add(model.toLowerCase());
+    }
+}
+/** Has this model completed code in the exam? */
+const canComplete = model => completes.has(model.toLowerCase());
+
+/** The style of a model, read from the special words that it knows */
+async function styleOf({ url, model }) {
+    const key = model.toLowerCase();
+    if (!styles.has(key)) {
+        let name = 'qwen';
+        if (!/qwen/i.test(model)) {
+            try {
+                const { model_info: info = {} } = await requestJson('POST', url, '/api/show', { model, verbose: true }, { timeout: 20000 });
+                const words = new Set(info['tokenizer.ggml.tokens'] || []);
+                name = STYLES.find(style => style.words.every(word => words.has(word)))?.name || name;
+            } catch { /* the most common one */ }
+        }
+        styles.set(key, name);
+    }
+    return STYLES.find(style => style.name === styles.get(key));
+}
 
 let onProcessor = false;
 /** The chat model fills the graphics card: leave it there, and let the small one run on the processor */
@@ -278,13 +318,14 @@ async function complete(server, run) {
 
     if (server.engine === 'ollama') {
         if (paused) return '';
+        const style = await styleOf(server);
         const answer = await requestJson('POST', server.url, '/api/generate', {
             model: server.model,
-            prompt: buildFimPrompt({ fileName, prefix, suffix, extra }),
+            prompt: style.make({ fileName, prefix, suffix, extra }),
             raw: true,          // no chat template around the prompt
             stream: false,
             keep_alive: '10m',  // power.js says every few minutes that it is still needed
-            options: { temperature: 0, num_predict: limit, stop: STOP_TOKENS, ...loadOptions() }
+            options: { temperature: 0, num_predict: limit, stop: style.stop, ...loadOptions() }
         }, { timeout: 60000, onCancel });
         raw = answer.response;
     } else {
@@ -306,6 +347,9 @@ async function complete(server, run) {
 
 module.exports = {
     DEFAULT_MODEL,
+    STYLES,
+    learnStyles,
+    canComplete,
     findServer,
     pause,
     isPaused,

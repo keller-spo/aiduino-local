@@ -47,7 +47,7 @@ function Get-Page($key) {
     $zip = [IO.Compression.ZipFile]::OpenRead($package.FullName)
     $parts = @{ key = $key; nonce = [guid]::NewGuid().ToString('N') }
     try {
-        foreach ($entry in @{ css = 'page/page.css'; icons = 'page/icons.json'; parts = 'page/parts.js'; models = 'models.json'; advisor = 'advisor.js'; smart = 'smart.js'; hub = 'hub.js' }.GetEnumerator()) {
+        foreach ($entry in @{ css = 'page/page.css'; icons = 'page/icons.json'; parts = 'page/parts.js'; models = 'models.json'; advisor = 'advisor.js'; smart = 'smart.js'; hub = 'hub.js'; ranking = 'ranking.js'; built = 'ranking.json' }.GetEnumerator()) {
             $file = $zip.GetEntry("extension/out/features/localAi/$($entry.Value)")
             $reader = New-Object IO.StreamReader $file.Open()
             $parts[$entry.Key] = $reader.ReadToEnd(); $reader.Close()
@@ -122,9 +122,10 @@ function Get-Answer($method, $route, $body) {
         'POST /hub' {
             # The page asks Hugging Face itself. If the browser may not, for example because of a proxy, it is asked here.
             $path = "$(($body | ConvertFrom-Json).path)"
+            if ($path -eq 'ranking') { try { return @{ type = 'application/json; charset=utf-8'; text = Get-WebText $RankingUrl } } catch { return @{ json = @{ error = Friendly $_.Exception } } } }
             if ($path -notmatch '^/api/(models[/?][\w\-./?=&%\[\]+]*|datasets/[\w\-.]+/[\w\-.]+/leaderboard\?base_model=false)$' -or $path.Contains('..')) { return @{ json = @{ error = 'Wrong address' } } }
             try { return @{ type = 'application/json; charset=utf-8'; text = Get-WebText "$HubSite$path" } }
-            catch { return @{ json = @{ error = Friendly $_.Exception } } }
+            catch { return @{ json = @{ error = $(if ($_.Exception.GetBaseException().Message -match '\b40[14]\b') { 'This model does not exist or is not public.' } else { Friendly $_.Exception }) } } }
         }
         'POST /start' {
             $ide = Find-Ide

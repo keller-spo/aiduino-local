@@ -18,6 +18,7 @@ const hardware = require('./hardware');
 const gguf = require('./gguf');
 const ollamaSetup = require('./ollamaSetup');
 const hub = require('./hub');
+const ranking = require('./ranking');
 const { Ollama, findServers, request } = require('./engines');
 const { ChatStore } = require('./chatStore');
 const { build } = require('./prompt');
@@ -32,6 +33,8 @@ const fim = require('../inlineCompletion/localFim');
 
 // Used when Hugging Face cannot be reached
 const CATALOG = require('./models.json').models;
+// The ranking of the last exam. The newest one is on GitHub, see ranking.js
+const BUILT = require('./ranking.json');
 const HUB_TIMEOUT = 15000;          // ms
 const FILTERS = { known: false, pictures: false, uncensored: false };
 const MAX_PICTURES = 3;     // in one question
@@ -59,7 +62,7 @@ function friendly(error) {
 
 /** Public data of Hugging Face, no account */
 async function askHub(url) {
-    if (new URL(url).origin !== hub.SITE) throw new Error('Not Hugging Face');
+    if (url !== ranking.ADDRESS && new URL(url).origin !== hub.SITE) throw new Error('Not Hugging Face');
     const { status, text } = await request(url, { timeout: HUB_TIMEOUT });
     if (status === 404 || status === 401) throw new Error('This model does not exist or is not public.');
     if ([403, 407, 451].includes(status)) throw new Error('This network blocks Hugging Face.');
@@ -83,8 +86,9 @@ const tidy = (model, pc, helper) => {
 
 class LocalAi {
     /** @param {vscode.ExtensionContext} context */
-    constructor(context, { ollama = new Ollama(), getJson = askHub, home = os.homedir() } = {}) {
+    constructor(context, { ollama = new Ollama(), getJson = askHub, home = os.homedir(), built = BUILT } = {}) {
         this.getJson = getJson;
+        this.built = built;
         this.offered = new Map(CATALOG.map(model => [model.id, model]));    // only these can be installed
         this.context = context;
         this.known = new Memory(path.join(context.globalStorageUri.fsPath, 'local-ai.json'), context.globalState);
@@ -100,6 +104,7 @@ class LocalAi {
         this.setup = { hardware: null, picks: [], helper: null, why: null, looking: false, searched: 0, tested: 0, offline: null, job: null, error: null, file: null, note: null };
         this.found = { picks: [], helper: null };       // the same with all details
         fim.useProcessor(this.known.get('localAi.helperOnProcessor', false));
+        fim.learnStyles([...(built?.suggestions || []).map(entry => [ranking.read(entry).id, entry.style]), ...Object.entries(this.known.get('localAi.styles', {}))]);
         this.libraries = new LibraryContext(() => libraryFolders({ configFile: shared.findArduinoCliConfig(), fqbn: arduinoState.fqbn() }));
         const folder = path.join(home, '.arduinoIDE');
         this.power = new Power({ ollama, folder: path.join(folder, 'aiduino-local-ai'), program: ollamaSetup.program, models: () => this.wantedModels(), onChange: () => this.powerChanged() });
@@ -368,10 +373,10 @@ class LocalAi {
         setup.looking = true;
         this.sendState();
         try {
-            const { picks, helper, why, searched, tested } = await hub.recommend(setup.hardware, this.getJson, { ...this.filters(), helper: this.wantedHelper() });
+            const { picks, helper, why, searched, tested, exam, offline = null } = await ranking.recommend(setup.hardware, this.getJson, { ...this.filters(), helper: this.wantedHelper() }, this.built);
             if (mine !== this.asking) return;       // a filter was clicked in the meantime
             this.showPicks(picks, helper);
-            Object.assign(setup, { searched, tested, offline: null, why });
+            Object.assign(setup, { searched: searched || exam?.tested, tested, exam, offline, why });
         } catch (error) {
             if (mine !== this.asking) return;
             setup.offline = hubProblem(error);
@@ -382,6 +387,11 @@ class LocalAi {
 
     offer(models) {
         for (const model of models) this.offered.set(model.id, model);
+        // How a model wants to be asked for suggestions, for the next start too
+        const styles = models.filter(model => model.style).map(model => [model.id, model.style]);
+        if (!styles.length) return;
+        fim.learnStyles(styles);
+        this.known.update('localAi.styles', { ...this.known.get('localAi.styles', {}), ...Object.fromEntries(styles) });
     }
 
     /** Question of the search box. The answer goes only to the page that has asked. */

@@ -96,13 +96,14 @@ label.item:has(input:checked) { border-color: var(--accent); background: color-m
 <script nonce="{{nonce}}">{{advisor}}</script>
 <script nonce="{{nonce}}">{{smart}}</script>
 <script nonce="{{nonce}}">{{hub}}</script>
+<script nonce="{{nonce}}">{{ranking}}</script>
 <script nonce="{{nonce}}">{{parts}}</script>
 <script nonce="{{nonce}}">
-const KEY = '{{key}}', ICONS = {{icons}}, MODELS = {{models}}.models;
+const KEY = '{{key}}', ICONS = {{icons}}, MODELS = {{models}}.models, BUILT = {{built}};
 const $ = id => document.getElementById(id);
 const call = (route, body) => fetch(`${route}?key=${KEY}`, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(answer => answer.json());
 
-const { el, icon, size, role, fitLine, filterRow, searchBox } = makeParts(ICONS);
+const { el, icon, size, role, fitLine, filterRow, origin, searchBox } = makeParts(ICONS);
 const link = (text, url) => el('a', { href: url, target: '_blank', rel: 'noreferrer' }, text);
 const NAME = 'AI.duino Local';
 
@@ -123,7 +124,7 @@ async function getJson(url) {
         } catch (error) { if (error.final) throw error; }
         direct = false;
     }
-    const answer = await call('hub', { path: url.slice(hub.SITE.length) });
+    const answer = await call('hub', { path: url === ranking.ADDRESS ? 'ranking' : url.slice(hub.SITE.length) });
     if (answer.error) throw new Error(answer.error);
     return answer;
 }
@@ -238,10 +239,10 @@ async function findPicks() {
     live = { looking: true };
     redraw();
     try {
-        const found = await hub.recommend(pc, getJson, { ...filters, helper: want.helper ? undefined : false });
+        const found = await ranking.recommend(pc, getJson, { ...filters, helper: want.helper ? undefined : false }, BUILT);
         if (mine !== asking) return;        // a filter was clicked in the meantime
         ({ picks, helper, why } = found);
-        live = { searched: found.searched, tested: found.tested };
+        live = { searched: found.searched, tested: found.tested, exam: found.exam, offline: found.offline };
     } catch (error) {
         if (mine !== asking) return;
         const plain = !filters.pictures && !filters.uncensored;
@@ -295,7 +296,7 @@ function localAi() {
     const nothing = !picks.length, weak = why === 'weak', none = nothing && !weak && why;
     const other = want.model && !picks.some(model => model.id === want.model.id);
     const online = 'For questions and for fixing code, use Claude Code or another online AI. AI.duino Local can connect to several, some of them have free models.';
-    const state = live.looking ? 'Looking on Hugging Face for the best ones for this PC' : live.offline ? `${live.offline} This is the built-in list.` : live.searched ? `The best of ${live.searched} models on Hugging Face${live.tested ? `, compared by the test scores of ${live.tested} models` : ''}` : '';
+    const state = origin(live);
     frame({ title: 'Local AI', under: 'A model that runs on this PC: free, no account, and your code stays here.' },
         el('p.soft', null, `Your PC: ${advisor.describeHardware(pc).join(', ')}`),
         none ? el('div.hint', null, el('p', null, el('b', null, why === 'disk' ? 'There is not enough free space on the disk for a model' : 'This PC is too weak for local AI')),

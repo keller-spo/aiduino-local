@@ -119,6 +119,8 @@
     /** On Radeon cards under Windows, Ollama keeps only one model in memory */
     const canHoldTwo = hardware => !/radeon/i.test(budget(hardware).card?.name || '');
 
+    const helperSpeed = (helper, on, hardware) => on === 'gpu' ? VRAM_SPEED / helper.sizeGB : RAM_SPEED / helper.sizeGB * ((hardware.cores || 4) < 4 ? 0.5 : 1);
+
     /**
      * The same with a small second model that writes the suggestions. Both stay in memory, because
      * loading one of them again and again takes seconds. If the graphics card has no room for the
@@ -128,8 +130,7 @@
     function rateBoth(model, helper, hardware) {
         if (!helper || helper.id === model.id) return rate(model, hardware);
         const room = budget(hardware), helperGB = memoryNeeded(helper);
-        const speed = { gpu: VRAM_SPEED / helper.sizeGB, cpu: RAM_SPEED / helper.sizeGB * ((hardware.cores || 4) < 4 ? 0.5 : 1) };
-        const results = ['gpu', 'cpu'].filter(on => helperGB <= room[on] && speed[on] >= SUGGEST_SPEED)
+        const results = ['gpu', 'cpu'].filter(on => helperGB <= room[on] && helperSpeed(helper, on, hardware) >= SUGGEST_SPEED)
             .map(on => ({ ...rate(model, hardware, { [on]: helperGB, disk: helper.installed ? 0 : helper.sizeGB }), helperOn: on, helperGB }))
             .filter(result => result.level !== 'none');
         // Suggestions have to come at once, so the small one gets its place on the card if the chat does not suffer
@@ -243,5 +244,5 @@
         return parts;
     }
 
-    return { recommend, rate, rateBoth, canHoldTwo, pair, suggestPoints, heavy, explain, waiting, usage, describeHardware, memoryNeeded, budget, canSuggest, readNvidia, rateCard, shortCpu, CONTEXT, HELPER_GB };
+    return { recommend, rate, rateBoth, helperSpeed, canHoldTwo, pair, suggestPoints, heavy, explain, waiting, usage, describeHardware, memoryNeeded, budget, canSuggest, readNvidia, rateCard, shortCpu, CONTEXT, HELPER_GB };
 });

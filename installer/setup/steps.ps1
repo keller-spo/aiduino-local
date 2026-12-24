@@ -16,6 +16,7 @@ $ClaudeInfo = 'https://open-vsx.org/api/Anthropic/claude-code/{0}/latest'
 $ClaudeTested = 'https://open-vsx.org/api/Anthropic/claude-code/{0}/2.1.355'
 $CodeApi = [version]'1.96.0'    # what Arduino IDE offers to extensions
 $HubSite = 'https://huggingface.co'
+$RankingUrl = 'https://raw.githubusercontent.com/keller-spo/aiduino-local/main/ranking.json'
 $OllamaSetup = 'https://ollama.com/download/OllamaSetup.exe'
 $OllamaUrl = 'http://127.0.0.1:11434'
 $Mark = 'AI.duino Local'

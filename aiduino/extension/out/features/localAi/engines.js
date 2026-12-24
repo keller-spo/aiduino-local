@@ -9,6 +9,7 @@
 
 "use strict";
 
+const { canComplete } = require('../inlineCompletion/localFim');
 const fs = require('fs');
 const http = require('http');
 const https = require('https');
@@ -159,7 +160,7 @@ class Ollama {
         const bare = /^\s*\{\{-?\s*\.Prompt\s*-?\}\}\s*$/.test(info.template || '');
         const details = {
             chat: !abilities.includes('embedding') && !bare && !/complet|[-_.:]base\b|[-_.:]fim\b|embed/i.test(model.name),
-            suggest: abilities.includes('insert') || /complet|qwen2\.5-coder|[-_.:]fim\b/i.test(model.name),
+            suggest: abilities.includes('insert') || canComplete(model.name) || /complet|qwen2\.5-coder|[-_.:]fim\b/i.test(model.name),
             thinks: abilities.includes('thinking'),
             sees: abilities.includes('vision')
         };
