@@ -85,6 +85,8 @@ Hugging Face only gets the words of the search, nothing about your PC. Ollama do
 
 ![Two models and pictures](docs/two-models-and-pictures.png)
 
+*Example: the picture and the answer were made for this page.*
+
 **Pictures** are made smaller, lose the place and time that phones write into photos, and stay in a folder of the extension until you delete the chat. Small models read error messages and recognise parts quite well. They are weak at following wires, so check every pin yourself.
 
 **Radeon cards under Windows:** Ollama keeps only one model in memory there, so one model does both jobs.
