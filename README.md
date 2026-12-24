@@ -85,16 +85,16 @@ LM Studio: start its server, and its models show up in the list. For a server on
 
 ![Search](docs/search.png)
 
-**How models are ranked.** By published test scores. Hugging Face collects them, and six tests are used: SWE-bench Verified and SWE-bench Pro (fixing bugs), Terminal-Bench 2.0 and 2.1 (working on its own), GPQA (science questions) and MMLU-Pro (knowledge). Nearly all scores come from the makers themselves and nobody has checked them, so they are never used as they are (`out/features/localAi/smart.js`):
+**How models are ranked.** By an exam with Arduino tasks, not by a list that somebody has picked by hand:
 
-1. All tests are put on one scale. Models that took part in several of them connect the tests, like players who have met in several tournaments.
-2. A model starts at what its size lets expect, and its scores move it from there. Several tests that agree move it far, a single claim less.
-3. Claims of accounts that few people follow count less. Scores from voting over many tries do not count.
-4. A remix without tests of its own stays a little behind the model it was made from. A model without any tests is ranked by size and age, and stays behind comparable ones with tests.
+1. **Scan.** Every `.gguf` model on Hugging Face is looked at. Broken, copied, empty and special ones are left out. Published tests, size, age and the model it was made from give an estimate, and that decides who gets a place in the exam: the best for each size, by known and by unknown makers, with and without filters against certain questions.
+2. **Exam.** Chat models write and repair whole sketches, suggestion models fill gaps in sketches. The code is compiled and run on a simulated Arduino, and only what it does counts. Hard tasks count double.
+3. **Ranking.** The exam decides. If two models are nearly equal, published tests can turn them around. Less than about 8 of 100 points between two models can be luck.
+4. **Your PC.** Setup compares the finished list with your PC: Does the model fit? Is a normal answer there within about 15 seconds? Do your filters allow it? Then the one with the most points wins.
 
-Then the PC decides: slow answers, little memory left and strong compression cost points. Without the filter for known makers, everybody is ranked by the same rules. Tests say something about code and thinking in general, there is none for Arduino.
+The list is [ranking.json](ranking.json), and how all of this works is in [scan](scan/README.md). If the list has nothing for your filters, Hugging Face is searched directly, and published tests decide. Models with files above 12.5 GB were too big for the machines of the exam, they are marked.
 
-Hugging Face only gets the words of the search, nothing about your PC. Ollama downloads the model straight from Hugging Face, no account needed. If Hugging Face is blocked or offline, a short built-in list from Ollama's own library is used.
+Hugging Face only gets the words of the search and the names of the models, nothing about your PC. Ollama downloads the model straight from Hugging Face, no account needed.
 
 ![Two models and pictures](docs/two-models-and-pictures.png)
 
