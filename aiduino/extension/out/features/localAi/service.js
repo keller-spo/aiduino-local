@@ -10,6 +10,8 @@
 "use strict";
 
 const vscode = require('vscode');
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const advisor = require('./advisor');
 const hardware = require('./hardware');
@@ -58,6 +60,7 @@ class LocalAi {
         this.view = 'chat';
         this.setup = { hardware: null, picks: [], all: [], why: null, job: null, error: null, file: null, note: null };
         this.libraries = new LibraryContext(() => libraryFolders({ configFile: shared.findArduinoCliConfig(), fqbn: arduinoState.fqbn() }));
+        this.readHandover(path.join(os.homedir(), '.arduinoIDE', 'aiduino-setup.json')).catch(error => console.error('[AI.duino] Setup note:', error));
         context.subscriptions.push(liveSketch.onChange(() => this.sendSketch()), { dispose: () => this.store.saveNow() });
     }
 
@@ -257,6 +260,18 @@ class LocalAi {
             await this.ollama.download(id, options);
         });
         if (done) await this.useNewModel(id, model.name, { chat: model.chat, suggest: model.suggest && this.quickEnough(model) });
+    }
+
+    /** The setup window leaves a note about the model that it has installed */
+    async readHandover(file) {
+        let note;
+        try {
+            note = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+            fs.unlinkSync(file);
+        } catch { return; }
+        if (typeof note.model !== 'string') return;
+        if (note.chat) await this.selectModel(note.model, 'ollama');
+        if (note.suggest) await this.setSuggestModel(note.model);
     }
 
     quickEnough(model) {

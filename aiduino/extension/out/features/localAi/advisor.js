@@ -18,7 +18,7 @@
     const CONTEXT = 8192;               // tokens the chat uses
     const WORK_GB = 0.3;                // buffers of the program that runs the model
     const KEEP_RAM_GB = 5.5;            // Windows, Arduino IDE, browser
-    const KEEP_VRAM_GB = 1;             // the screen and other windows
+    const KEEP_VRAM_GB = 1.5;            // the screen and other windows
     const KEEP_DISK_GB = 5;
     const OLLAMA_DISK_GB = 4;
     const MIN_VRAM_GB = 1.9;            // smaller cards do not help
@@ -26,6 +26,27 @@
     const VRAM_SPEED = 180;
     const FAST = 20, OKAY = 9, SLOWEST = 4;     // words (tokens) per second
     const SUGGEST_SPEED = 12;           // suggestions must keep up with typing
+
+    const MIN_NVIDIA_DRIVER = { win32: 551.61, linux: 535 };    // what Ollama asks for
+    // Graphics inside the processor share the normal memory and are no help
+    const BUILT_IN = /intel|radeon(\(tm\))? graphics|vega \d+ graphics|radeon \d{3}m\b|microsoft|virtual|remote|parsec|displaylink/i;
+
+    /** Lines of nvidia-smi: "NVIDIA GeForce RTX 3060, 12288, 566.03" */
+    function readNvidia(text, platform) {
+        return text.split('\n').map(line => line.split(',').map(part => part.trim())).filter(parts => parts.length >= 3 && Number(parts[1]) > 0)
+            .map(([name, memory, driver]) => {
+                const old = parseFloat(driver) < (MIN_NVIDIA_DRIVER[platform] || 0);
+                return { name: name.replace(/^NVIDIA\s+/, ''), vramGB: Number(memory) / 1024, usable: !old, ...(old && { note: 'driver' }) };
+            });
+    }
+
+    /** Other cards: Ollama runs on AMD cards of the Radeon RX/Pro kind */
+    function rateCard(card) {
+        const usable = !BUILT_IN.test(card.name) && /radeon (rx|pro|vii)/i.test(card.name) && card.vramGB >= 3.5;
+        return { ...card, name: card.name.replace(/^AMD\s+/, ''), usable };
+    }
+
+    const shortCpu = name => (name || '').replace(/\((R|TM)\)|CPU|Processor|\d+-Core|@.*$|with Radeon.*$/gi, '').replace(/\s+/g, ' ').trim();
 
     /** Memory in GB for the model with its context */
     function memoryNeeded(model, context = CONTEXT) {
@@ -75,6 +96,8 @@
         // Possible, but the PC would have little left for anything else
         if (result.on === 'cpu' && result.needsGB > hardware.ramGB / 2) points -= 50;
         if (model.thinks && result.on === 'cpu') points -= 15;
+        // One model for the chat and for suggestions saves a second download and memory
+        if (canSuggest({ ...model, ...result })) points += 12;
         return points;
     }
 
@@ -125,5 +148,5 @@
         return parts;
     }
 
-    return { recommend, rate, explain, describeHardware, memoryNeeded, budget, canSuggest, CONTEXT };
+    return { recommend, rate, explain, describeHardware, memoryNeeded, budget, canSuggest, readNvidia, rateCard, shortCpu, CONTEXT };
 });

@@ -1,0 +1,236 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const os = require('node:os');
+const http = require('node:http');
+const path = require('node:path');
+const advisor = require('../out/features/localAi/advisor');
+const { models } = require('../out/features/localAi/models.json');
+const { Ollama, OpenAiServer } = require('../out/features/localAi/engines');
+const { ChatStore, titleOf } = require('../out/features/localAi/chatStore');
+const { build, tokens } = require('../out/features/localAi/prompt');
+const { parseRegistry } = require('../out/features/localAi/hardware');
+const { WindowServer } = require('../out/features/localAi/windowServer');
+const { parseErrors, shorten } = require('../out/features/fixThis/parseErrors');
+const gguf = require('../out/features/localAi/gguf');
+const { isFromOllama } = require('../out/features/localAi/ollamaSetup');
+
+const pc = (ramGB, vramGB, more) => ({ ramGB, cores: 6, diskGB: 200, gpus: vramGB ? [{ name: 'Card', vramGB, usable: true }] : [], ...more });
+const best = hardware => advisor.recommend(hardware, models).picks.map(model => model.id);
+
+// ===== What fits =====
+
+test('a weak PC gets the 1.5B model, a very weak one gets an honest no', () => {
+    assert.equal(best(pc(7.8))[0], 'qwen2.5-coder:1.5b');
+    const none = advisor.recommend(pc(3.9), models);
+    assert.deepEqual([none.picks.length, none.why, none.suggestId], [0, 'memory', null]);
+    assert.equal(advisor.recommend(pc(15.8, 0, { diskGB: 6 }), models).why, 'disk');
+});
+
+test('every pick leaves room, on every kind of PC', () => {
+    for (const ram of [4, 6, 8, 12, 16, 24, 32, 64]) for (const vram of [0, 2, 4, 6, 8, 10, 12, 16, 24]) for (const disk of [3, 12, 30, 300]) {
+        const hardware = pc(ram, vram, { diskGB: disk });
+        const { picks } = advisor.recommend(hardware, models);
+        assert.ok(picks.length <= 3);
+        for (const model of picks) {
+            const needs = advisor.memoryNeeded(model);
+            assert.ok(model.on === 'gpu' ? needs <= vram - 1.5 : needs <= ram - 5.5, `${model.id} on ${ram}/${vram}`);
+            assert.ok(model.sizeGB <= disk - 9, `${model.id} on a disk with ${disk}`);
+            assert.ok(model.perSecond >= 4);
+        }
+        if (picks.length) assert.equal(picks.filter(model => model.best).length, 1);
+    }
+});
+
+test('more hardware never gives a weaker best model', () => {
+    const quality = hardware => advisor.recommend(hardware, models).picks[0]?.quality || 0;
+    let last = 0;
+    for (const vram of [4, 6, 8, 12, 16, 24]) { const now = quality(pc(32, vram)); assert.ok(now >= last, `${vram} GB`); last = now; }
+});
+
+test('graphics cards: old drivers and built-in graphics do not count', () => {
+    assert.deepEqual(advisor.readNvidia('NVIDIA GeForce RTX 3060, 12288, 566.03\n', 'win32')[0], { name: 'GeForce RTX 3060', vramGB: 12, usable: true });
+    assert.equal(advisor.readNvidia('NVIDIA GeForce GT 710, 2048, 475.14', 'win32')[0].usable, false);
+    assert.deepEqual(advisor.readNvidia('NVIDIA-SMI has failed because it could not communicate with the driver', 'win32'), []);
+    assert.equal(advisor.rateCard({ name: 'AMD Radeon RX 7800 XT', vramGB: 16 }).usable, true);
+    assert.equal(advisor.rateCard({ name: 'AMD Radeon(TM) Graphics', vramGB: 4 }).usable, false);
+    assert.equal(advisor.rateCard({ name: 'Intel(R) Iris(R) Xe Graphics', vramGB: 8 }).usable, false);
+    const text = 'HKEY_LOCAL_MACHINE\\SYSTEM\\X\\0000\r\n    DriverDesc    REG_SZ    AMD Radeon RX 6600\r\n    HardwareInformation.qwMemorySize    REG_QWORD    0x1ff000000\r\n\r\nHKEY_LOCAL_MACHINE\\SYSTEM\\X\\0001\r\n    DriverDesc    REG_SZ    Other\r\n';
+    assert.deepEqual(parseRegistry(text).map(card => [card.name, Math.round(card.vramGB)]), [['AMD Radeon RX 6600', 8]]);
+});
+
+test('only an installer that Ollama has signed is started', () => {
+    assert.equal(isFromOllama('Valid|CN=Ollama Inc., O=Ollama Inc., C=US'), true);
+    for (const text of ['', 'NotSigned|', 'HashMismatch|CN=Ollama Inc.', 'Valid|CN=Somebody']) assert.equal(isFromOllama(text), false);
+});
+
+// ===== Model files =====
+
+/** Smallest table that a model file can have */
+function writeGguf(file, entries) {
+    const u32 = value => { const b = Buffer.alloc(4); b.writeUInt32LE(value); return b; };
+    const u64 = value => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt(value)); return b; };
+    const text = value => Buffer.concat([u64(Buffer.byteLength(value)), Buffer.from(value)]);
+    const parts = [Buffer.from('GGUF'), u32(3), u64(0), u64(Object.keys(entries).length)];
+    for (const [key, value] of Object.entries(entries)) {
+        parts.push(text(key));
+        if (Array.isArray(value)) parts.push(u32(9), u32(8), u64(value.length), ...value.map(text));
+        else if (typeof value === 'number') parts.push(u32(4), u32(value));
+        else parts.push(u32(8), text(value));
+    }
+    fs.writeFileSync(file, Buffer.concat(parts));
+}
+const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'aiduino-test-'));
+test.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+
+test('reads what a model file can do', async () => {
+    const file = path.join(folder, 'My Model 7B-Q4_K_M.gguf');
+    writeGguf(file, { 'general.architecture': 'qwen2', 'general.name': 'My Model', 'qwen2.block_count': 28, 'qwen2.embedding_length': 3584, 'qwen2.attention.head_count': 28, 'qwen2.attention.head_count_kv': 4,
+        'tokenizer.ggml.tokens': [...Array(70000).keys()].map(i => `word${i}`).concat('<|fim_prefix|>'), 'tokenizer.chat_template': '{{ messages }}' });
+    const info = await gguf.read(file);
+    assert.deepEqual([info.name, info.id, info.quant, info.size, info.chat, info.suggest, info.perToken], ['My Model', 'my-model-7b-q4_k_m', 'Q4_K_M', '7B', true, true, 57]);
+});
+
+test('refuses files that are no model', async () => {
+    const file = path.join(folder, 'bad.gguf');
+    fs.writeFileSync(file, 'hello world');
+    await assert.rejects(gguf.read(file), /not a \.gguf model file/);
+    writeGguf(file, { 'general.architecture': 'clip' });
+    await assert.rejects(gguf.read(file), /looks at pictures/);
+    fs.writeFileSync(file, Buffer.concat([Buffer.from('GGUF'), Buffer.from([3, 0, 0, 0]), Buffer.alloc(8, 255), Buffer.alloc(8, 255)]));
+    await assert.rejects(gguf.read(file));
+    assert.throws(() => gguf.partsOf(path.join(folder, 'big-00001-of-00003.gguf')), /3 parts/);
+});
+
+// ===== Talking to the programs =====
+
+function serve(answer) {
+    return new Promise(resolve => {
+        const server = http.createServer(answer).listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}`, close: () => { server.closeAllConnections(); server.close(); } }));
+    });
+}
+
+test('Ollama: words arrive one by one, also when lines are torn apart', async () => {
+    const server = await serve(async (request, response) => {
+        const text = ['Hel', 'lo ', '✓'].map(content => JSON.stringify({ message: { content } }) + '\n').join('') + JSON.stringify({ done: true, eval_count: 30, eval_duration: 1e9, done_reason: 'length' });
+        for (const byte of Buffer.from(text)) response.write(Buffer.from([byte]));
+        response.end();
+    });
+    const words = [];
+    const result = await new Ollama(server.url).chat({ model: { id: 'x' }, messages: [], onText: word => words.push(word) });
+    server.close();
+    assert.deepEqual(words, ['Hel', 'lo ', '✓']);
+    assert.deepEqual([Math.round(result.perSecond), result.cut], [30, true]);
+});
+
+test('Ollama: errors are passed on, before and during the answer', async () => {
+    let first = true;
+    const server = await serve((request, response) => {
+        if (first) { first = false; response.statusCode = 404; response.end('{"error":"model not found"}'); }
+        else response.end('{"message":{"content":"a"}}\n{"error":"out of memory"}\n');
+    });
+    const ollama = new Ollama(server.url);
+    await assert.rejects(ollama.chat({ model: { id: 'x' }, messages: [], onText() { } }), /model not found/);
+    await assert.rejects(ollama.chat({ model: { id: 'x' }, messages: [], onText() { } }), /out of memory/);
+    server.close();
+});
+
+test('a download that breaks off is no success', async () => {
+    const server = await serve((request, response) => response.end('{"status":"pulling","digest":"a","total":10,"completed":5}\n'));
+    await assert.rejects(new Ollama(server.url).download('x', { onProgress() { } }), /stopped/);
+    server.close();
+});
+
+test('LM Studio: stream with [DONE] and the number of words', async () => {
+    const server = await serve((request, response) => response.end('data: {"choices":[{"delta":{"content":"Hi"}}]}\n\ndata: {"choices":[{"delta":{"content":"!"},"finish_reason":"stop"}]}\n\ndata: {"choices":[],"usage":{"completion_tokens":2}}\n\ndata: [DONE]\n\n'));
+    let text = '';
+    const result = await new OpenAiServer(server.url).chat({ model: { id: 'x' }, messages: [], onText: word => { text += word; } });
+    server.close();
+    assert.equal(text, 'Hi!');
+    assert.equal(result.words, 2);
+});
+
+// ===== Chats and prompt =====
+
+test('chats are saved, grouped by sketch, and survive a broken file', () => {
+    const file = path.join(folder, 'chats.json');
+    const store = new ChatStore(file);
+    const a = store.create({ name: 'one', folder: '/one' }), b = store.create({ name: 'two', folder: '/two' });
+    store.add(a, { role: 'user', content: 'Why does my LED blink so fast when I press the button twice?' });
+    store.add(b, { role: 'user', content: 'x' });
+    store.create({ name: 'empty', folder: '/e' });
+    store.saveNow();
+    const again = new ChatStore(file);
+    assert.deepEqual(again.groups('/one').map(group => [group.sketch, group.current, group.chats.length]), [['one', true, 1], ['two', false, 1]]);
+    assert.equal(again.latest('/two').id, b.id);
+    fs.writeFileSync(file, '{ broken');
+    assert.equal(new ChatStore(file).chats.length, 0);
+    assert.ok(fs.existsSync(`${file}.broken`));
+    assert.ok(titleOf('Why does my LED blink so fast when I press the button twice?').length <= 43);
+});
+
+test('the prompt always fits and keeps the place of the cursor', () => {
+    const text = Array.from({ length: 4000 }, (_, i) => `  digitalWrite(${i}, HIGH);`).join('\n');
+    const messages = Array.from({ length: 41 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `message ${i} `.repeat(60) }));
+    for (const context of [4096, 8192, 32768]) {
+        const result = build({ messages, context, sketch: { name: 'a.ino', text, line: 2000, board: 'Uno', tabs: [{ name: 'b.h', text }], libraries: [{ name: 'Servo', text }] } });
+        assert.ok(result.reduce((sum, message) => sum + tokens(message.content), 0) <= context - 1000, `${context}`);
+        assert.match(result[0].content, /digitalWrite\(2000, HIGH\)/);
+        assert.equal(result[1].role, 'user');
+        assert.equal(result[result.length - 1].content, messages[40].content);
+    }
+});
+
+test('failed answers are not sent to the model', () => {
+    const result = build({ context: 8192, sketch: null, messages: [{ role: 'user', content: 'a' }, { role: 'assistant', content: '', error: 'x' }, { role: 'user', content: 'b' }] });
+    assert.deepEqual(result.slice(1).map(message => message.content), ['a', 'b']);
+});
+
+// ===== Own window =====
+
+test('the window lets nobody else in', async () => {
+    const got = [];
+    const windows = new WindowServer({ html: () => '<p>page</p>', service: { connect: () => ({ dispose() { } }), handle: async message => { got.push(message); } } });
+    await windows.start();
+    const ask = (route, options = {}) => new Promise((resolve, reject) => {
+        const call = http.request(`http://${windows.host}${route}`, { method: options.body ? 'POST' : 'GET', headers: options.headers }, response => { let text = ''; response.on('data', part => { text += part; }); response.on('end', () => resolve({ status: response.statusCode, text, cookie: response.headers['set-cookie']?.[0] })); });
+        call.on('error', reject);
+        call.end(options.body);
+    });
+    assert.equal((await ask('/')).status, 403);
+    const route = new URL(windows.address()).pathname;
+    assert.equal((await ask(route, { headers: { Host: 'evil.com' } })).status, 403);
+    const route2 = new URL(windows.address()).pathname;
+    const { status, cookie } = await ask(route2);
+    assert.equal(status, 302);
+    assert.match(cookie, /HttpOnly; SameSite=Strict/);
+    assert.equal((await ask(route2)).status, 403, 'works only once');
+    const Cookie = cookie.split(';')[0], json = { 'Content-Type': 'application/json' };
+    assert.equal((await ask('/', { headers: { Cookie } })).text, '<p>page</p>');
+    assert.equal((await ask('/', { headers: { Cookie, Host: 'evil.com' } })).status, 403);
+    assert.equal((await ask('/message', { headers: { ...json, Cookie, Origin: 'http://evil.com' }, body: '{}' })).status, 403);
+    assert.equal((await ask('/message', { headers: { ...json, Cookie: 'aiduino=wrong' }, body: '{}' })).status, 403);
+    assert.equal(got.length, 0);
+    assert.equal((await ask('/message', { headers: { ...json, Cookie, Origin: `http://${windows.host}` }, body: '{"type":"stop"}' })).status, 204);
+    assert.deepEqual(got, [{ type: 'stop' }]);
+    windows.dispose();
+});
+
+// ===== Fix this =====
+
+test('reads compiler errors of Windows and Linux', () => {
+    const folderName = 'C:\\Users\\Ada\\Documents\\Arduino\\a b';
+    const output = `${folderName}\\a b.ino: In function 'void loop()':\r\n${folderName}\\a b.ino:11:3: error: 'digitalWrte' was not declared in this scope\r\n   digitalWrte(LED, HIGH);\r\n   ^~~\r\nexit status 1\r\n\r\nCompilation error: 'digitalWrte' was not declared in this scope`;
+    const result = parseErrors(output);
+    assert.equal(result.failed, true);
+    assert.deepEqual(result.errors, [{ file: `${folderName}\\a b.ino`, line: 11, column: 3, message: "'digitalWrte' was not declared in this scope" }]);
+    assert.doesNotMatch(shorten(result.text, folderName), /Ada|exit status|Compilation error/);
+    assert.equal(parseErrors('/x/a.ino:3:10: fatal error: Foo.h: No such file or directory\ncompilation terminated.\nexit status 1').errors[0].message, 'Foo.h: No such file or directory');
+    assert.equal(parseErrors("a.o: In function `main':\nundefined reference to `foo()'\ncollect2: error: ld returned 1 exit status").errors[0].file, null);
+});
+
+test('no error, no help', () => {
+    assert.equal(parseErrors('Sketch uses 924 bytes (2%) of program storage space.').failed, false);
+    assert.equal(parseErrors('/x/a.ino:3:10: warning: unused variable').failed, false);
+    assert.equal(parseErrors('').failed, false);
+});

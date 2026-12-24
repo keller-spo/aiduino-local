@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-{{nonce}}'; script-src 'nonce-{{nonce}}'; connect-src 'self'; img-src data:;">
+<title>AI.duino Local Setup</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23141414'/%3E%3Cpath d='M8 3v6M5.200 6.800 8 9.600l2.800-2.800M4 12.500h8' stroke='%23f6c89f' stroke-width='1.600' fill='none'/%3E%3C/svg%3E">
+<style nonce="{{nonce}}">{{css}}
+:root { color-scheme: dark; }
+body { overflow: auto; font-size: 14px; }
+#page { max-width: 720px; margin: 0 auto; padding: 28px 24px 110px; }
+h1 { font-size: 1.6em; font-weight: 600; margin: 0 0 2px; line-height: 1.3; }
+h2 { font-size: 1.05em; font-weight: 600; margin: 30px 0 10px; }
+p { margin: 0 0 10px; }
+.item { display: flex; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-bottom: 0; }
+.item:first-child { border-radius: 12px 12px 0 0; }
+.item:last-child { border-bottom: 1px solid var(--line); border-radius: 0 0 12px 12px; }
+.item:first-child:last-child { border-radius: 12px; }
+label.item { cursor: pointer; }
+label.item:hover { background: color-mix(in srgb, var(--text) 3%, var(--bg)); }
+.item.fixed { cursor: default; background: none !important; }
+.item input { margin-top: 3px; width: 16px; height: 16px; }
+.item > div { flex: 1; min-width: 0; }
+.item b { font-weight: 500; }
+.item small { display: block; color: var(--soft); font-size: 13px; line-height: 1.5; }
+.item .state { color: var(--soft); font-size: 13px; white-space: nowrap; }
+.item a { color: var(--accent); }
+.item > .mark { width: 16px; height: 16px; margin-top: 3px; flex: none; }
+.mark.done, .state.done { color: var(--good); } .mark.failed { color: var(--bad); }
+.mark.doing { border: 2px solid var(--hover); border-top-color: var(--accent); border-radius: 50%; animation: turn .9s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+.item .bar { margin: 8px 0 4px; }
+.card { cursor: pointer; }
+.card:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--bg)); }
+.card > input { position: absolute; opacity: 0; pointer-events: none; }
+.card:has(input:focus-visible) { outline: 1px solid var(--focus); outline-offset: 2px; }
+.card .top { display: flex; justify-content: space-between; min-height: 21px; }
+.card .top svg { visibility: hidden; color: var(--accent); }
+.card:has(input:checked) .top svg { visibility: visible; }
+.others { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.others .button.on { border-color: var(--accent); }
+footer { position: fixed; inset: auto 0 0 0; background: var(--bg); border-top: 1px solid var(--line); }
+footer > div { max-width: 720px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 12px; }
+footer .button { padding: 8px 22px; font-size: 14px; }
+</style>
+</head>
+<body class="window">
+<div id="page"></div>
+<footer hidden><div><span id="sum" class="soft"></span><span class="space"></span><button id="second" class="button" type="button" hidden></button><button id="main" class="button primary" type="button"></button></div></footer>
+<div id="gone" hidden><div><p><b>The setup was closed</b></p><p>Start Setup.bat again to go on.</p></div></div>
+<script nonce="{{nonce}}">{{advisor}}</script>
+<script nonce="{{nonce}}">
+const KEY = '{{key}}', ICONS = {{icons}}, MODELS = {{models}}.models;
+const $ = id => document.getElementById(id);
+const call = (route, body) => fetch(`${route}?key=${KEY}`, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(answer => answer.json());
+
+/** el('button.primary', {title, onclick}, 'text', child) */
+function el(what, options, ...children) {
+    const [tag, ...classes] = what.split('.');
+    const node = document.createElement(tag);
+    if (classes.length) node.className = classes.join(' ');
+    for (const [name, value] of Object.entries(options || {})) {
+        if (name.startsWith('on')) node.addEventListener(name.slice(2), value);
+        else if (name in node) node[name] = value; else node.setAttribute(name, value);
+    }
+    node.append(...children.flat().filter(child => child !== null && child !== undefined && child !== false && child !== ''));
+    return node;
+}
+function icon(name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS(svg.namespaceURI, 'path');
+    svg.setAttribute('viewBox', '0 0 16 16'); svg.setAttribute('aria-hidden', 'true');
+    path.setAttribute('d', ICONS[name]); svg.append(path);
+    return svg;
+}
+const size = gb => gb >= 0.95 ? `${gb.toFixed(1)} GB` : `${Math.max(1, Math.round(gb * 1000))} MB`;
+const link = (text, url) => el('a', { href: url, target: '_blank', rel: 'noreferrer' }, text);
+
+let facts, pc, picks, why;
+const want = { ide: false, boards: false, claude: false, look: false, model: null, file: null };
+
+function row(name, title, text, state, options = {}) {
+    const box = options.fixed ? el('span.mark.done', null, icon('check')) : el('input', { type: 'checkbox', checked: want[name], disabled: Boolean(options.off), onchange: event => { want[name] = event.target.checked; if (name === 'ide') draw(); else total(); } });
+    return el(options.fixed || options.off ? 'div.item.fixed' : 'label.item', null, box, el('div', null, el('b', null, title), el('small', null, text)), state && el('span.state', null, state));
+}
+
+function draw() {
+    const { ide, claude } = facts;
+    const page = $('page');
+    const hasIde = ide.found || want.ide;
+    const lookFits = (!ide.found && want.ide) || (ide.version === facts.lookVersion && ide.writable);
+    if (!lookFits) want.look = false;
+    page.replaceChildren(
+        el('h1', null, 'Set up AI.duino Local'), el('p.soft', null, 'Everything goes into your own user folder. No administrator rights needed.'),
+        el('h2', null, 'What to install'),
+        el('div', null,
+            ide.found ? row('ide', 'Arduino IDE', 'Already on this PC', ide.version, { fixed: true })
+                : row('ide', `Arduino IDE ${facts.lookVersion}`, ['The official version from Arduino, with their ', link('licence', 'https://github.com/arduino/arduino-ide/blob/main/LICENSE.txt'), '. You need it for everything else.'], '153 MB'),
+            row('addon', 'AI.duino Local', 'Themes, suggestions that survive typos, pin checker and Fix this. Works without AI and without an account.', '', { fixed: true }),
+            row('claude', 'Claude Code', ['The official extension by Anthropic. You sign in with your own account, which needs a paid plan. For people from 18 on.', el('br'), claude.code ? 'Copied from your VS Code.' : 'Downloaded from Open VSX, the public extension store.'], claude.installed ? `${claude.installed} is installed` : claude.code ? '' : 'large download'),
+            row('look', 'VS Code style look', lookFits ? 'Panels with clear edges, and Claude Code and Local AI as tabs on the right. Can be undone with undo_look.bat.'
+                : !hasIde ? 'Needs Arduino IDE.' : !ide.writable ? 'Not possible here: Arduino IDE was installed for all users of this PC. Everything else works.'
+                    : `Made for Arduino IDE ${facts.lookVersion}, you have ${ide.version}. Everything else works.`, '', { off: !lookFits }),
+            facts.boards ? '' : row('boards', 'Uno, Nano and Mega without the driver question', 'Arduino IDE normally asks for an administrator password at the first start, for USB drivers. This gets the board files without them. An original Uno works anyway, some cheap copies (CH340 chip) still need a driver.', 'about 50 MB')),
+        el('h2', null, 'Local AI'),
+        el('p.soft', null, 'A model that runs on this PC: free, no account, and your code stays here.'),
+        el('div.pc', null, advisor.describeHardware(pc).map(part => el('span.chip.small.plain', null, el('span', null, part)))));
+
+    const choose = (model, file) => { want.model = model; want.file = file; draw(); };
+    if (picks.length) {
+        page.append(el('p', { style: 'margin-top:14px' }, picks.length > 1 ? `${picks.length === 2 ? 'Two' : 'Three'} models that run safely here. Pick one or none:` : 'One model runs safely here:'),
+            el('div.cards', { role: 'radiogroup', 'aria-label': 'Model' }, picks.map(model => el(`label.card${model.best && !want.model && !want.file ? '.best' : ''}`, null,
+                el('input', { type: 'radio', name: 'model', checked: want.model?.id === model.id, onclick: () => choose(want.model?.id === model.id ? null : model, null) }),
+                el('span.top', null, el('span.badge', null, model.best ? 'Best for this PC' : ''), icon('check')), el('h3', null, model.name), el('p', null, model.about),
+                el('ul', null, el('li', null, `${size(model.sizeGB)} download`), el('li', null, advisor.explain(model)), el('li', null, model.suggest ? 'Chat and suggestions while you type' : 'Chat'), model.license && el('li', null, model.license))))));
+    } else {
+        page.append(el('p', { style: 'margin-top:14px' }, el('b', null, why === 'disk' ? 'There is not enough free space on the disk for a model.' : 'This PC cannot run local AI safely.')),
+            el('p', null, why === 'disk' ? 'Free some space and start Setup again, or go on without it.' : 'Even the smallest model would leave too little memory for Windows and Arduino IDE, and the PC could freeze. That is okay, everything above works without it.'));
+    }
+    if (want.file) {
+        const { file } = want, result = advisor.rate({ sizeGB: file.sizeGB }, pc);
+        const check = (name, text) => el('label', null, el('input', { type: 'checkbox', checked: file[name], onchange: event => { file[name] = event.target.checked; } }), text);
+        page.append(el('div.card', { style: 'margin-top:10px;cursor:default;border-color:var(--accent)' }, el('h3', null, file.name), el('ul', null, el('li', null, size(file.sizeGB)), el('li', null, advisor.explain(result)),
+            !result.fits && el('li', null, 'You can still add it, but the PC may become slow or freeze.')), el('div.checks', null, check('chat', 'Use for the chat'), check('suggest', 'Use for suggestions while you type'))));
+    }
+    page.append(el('div.others', null,
+        el(`button.button${!want.model && !want.file ? '.on' : ''}`, { type: 'button', onclick: () => choose(null, null) }, 'No local AI for now'),
+        el('button.button', { type: 'button', onclick: pickFile }, icon('folder'), 'My own .gguf file')));
+    if ((want.model || want.file) && !facts.ollama) page.append(el('p.soft', { style: 'margin-top:12px' }, 'Ollama, the free program that runs the model, is installed along with it. It needs about 4 GB.'));
+    page.append(el('p.soft', { style: 'margin-top:12px' }, 'You can add or change models later in Arduino IDE: Local AI, Models.'));
+    total();
+}
+
+async function pickFile() {
+    const file = await call('pick', {});
+    if (file.none) return;
+    if (file.error) { alertLine(file.error); return; }
+    const completes = /complet|fim|autocomplete/i.test(file.name);
+    want.model = null;
+    want.file = { ...file, chat: !completes, suggest: completes };
+    draw();
+}
+
+function alertLine(text) {
+    $('sum').textContent = text;
+    $('sum').style.color = 'var(--bad)';
+}
+
+function total() {
+    const footer = document.querySelector('footer');
+    footer.hidden = false;
+    const sum = (want.ide ? 0.153 : 0) + (want.boards ? 0.05 : 0) + (want.model ? want.model.sizeGB : 0) + ((want.model || want.file) && !facts.ollama ? 1.2 : 0);
+    $('sum').style.color = '';
+    $('sum').textContent = sum ? `About ${size(sum)} to download${want.claude && !facts.claude.code ? ', plus Claude Code' : ''}` : want.claude && !facts.claude.code ? 'Only Claude Code to download' : 'Nothing to download';
+    const main = $('main');
+    main.textContent = 'Install';
+    main.onclick = install;
+    $('second').hidden = true;
+}
+
+async function install() {
+    if (!facts.ide.found && !want.ide) { alertLine('Tick Arduino IDE first. Without it there is nothing to add this to.'); return; }
+    const { model, file } = want;
+    const answer = await call('install', {
+        ide: want.ide, boards: want.boards, claude: want.claude, look: want.look,
+        model: model && { id: model.id, name: model.name, chat: true, suggest: advisor.canSuggest(model) },
+        file: file && { path: file.path, chat: file.chat, suggest: file.suggest }
+    });
+    if (answer.open) { alertLine('Arduino IDE is open. Save your sketch and close it, then click Install again.'); return; }
+    scrollTo(0, 0);
+    $('second').hidden = true;
+    $('main').textContent = 'Stop';
+    $('main').className = 'button';
+    $('main').onclick = () => { $('main').textContent = 'Stopping'; call('stop', {}); };
+    $('sum').textContent = 'You can go on working while this runs.';
+    follow();
+}
+
+let speed = {};
+function progress(step) {
+    const part = step.total > 1e6 ? `: ${size(step.done / 1e9)} of ${size(step.total / 1e9)}` : '';
+    if (speed.text !== step.id + step.text) speed = { text: step.id + step.text, time: Date.now(), done: step.done };
+    const rate = (step.done - speed.done) / Math.max(1, Date.now() - speed.time);
+    const left = step.total > 1e6 && rate > 0 && Date.now() - speed.time > 4000 ? (step.total - step.done) / rate / 60000 : null;
+    const bar = el(`div.bar${step.total > 0 ? '' : '.open'}`, { role: 'progressbar', 'aria-label': step.name }, el('i'));
+    if (step.total > 0) bar.firstChild.style.width = `${Math.min(100, step.done / step.total * 100)}%`;
+    return [el('small', null, step.text + part + (left === null ? '' : left < 1 ? ', less than a minute left' : `, about ${Math.round(left)} min left`)), bar];
+}
+
+async function follow() {
+    const state = await call('state');
+    const marks = { waiting: '', doing: '', done: 'check', failed: 'warning', skipped: 'close' };
+    const failed = state.steps.filter(step => step.status === 'failed').length, noIde = state.steps.some(step => step.id === 'ide' && step.status === 'failed'), stopped = state.steps.some(step => step.status === 'skipped');
+    $('page').replaceChildren(
+        el('h1', null, !state.finished ? 'Installing' : noIde ? 'Arduino IDE is still missing' : failed || state.error ? 'Almost everything worked' : stopped ? 'Stopped' : 'All done'),
+        el('p.soft', null, !state.finished ? 'This window shows what happens right now.' : noIde ? 'Install it from arduino.cc or start Setup again. The rest is ready for it.' : failed || state.error ? 'What worked can be used now. Start Setup again for the rest.' : stopped ? 'What was finished can be used. Setup goes on from there next time.' : 'Open Arduino IDE. Claude Code and Local AI are on the right.'),
+        el('div', { style: 'margin-top:18px', 'aria-live': 'polite' }, state.steps.map(step => el('div.item.fixed', null, el(`span.mark.${step.status}`, null, marks[step.status] && icon(marks[step.status])),
+            el('div', null, el('b', null, step.name), step.status === 'doing' ? progress(step) : el('small', null, step.text || (step.status === 'waiting' ? 'Waiting' : '')))))),
+        state.error && el('div.problem', { style: 'margin-top:14px' }, icon('warning'), el('div', null, state.error)));
+    if (!state.finished) { setTimeout(() => follow().catch(lost), 400); return; }
+    $('sum').textContent = '';
+    $('main').className = 'button primary';
+    $('main').textContent = noIde ? 'Close' : 'Open Arduino IDE';
+    if (noIde) $('main').onclick = async () => { await call('close', {}); window.close(); };
+    else $('main').onclick = async () => { await call('start', {}); window.close(); $('gone').hidden = false; $('gone').querySelector('p').textContent = 'Arduino IDE is starting'; $('gone').querySelectorAll('p')[1].textContent = 'You can close this window.'; };
+    if (failed || stopped) {
+        $('second').hidden = false;
+        $('second').textContent = 'Back';
+        $('second').onclick = begin;
+    }
+}
+
+const lost = error => { console.error(error); $('gone').hidden = false; };
+
+async function begin() {
+    $('page').replaceChildren(el('h1', null, 'Set up AI.duino Local'), el('p.soft', null, 'Looking at this PC'));
+    facts = await call('facts');
+    const raw = facts.hardware;
+    const nvidia = advisor.readNvidia(raw.nvidia || '', 'win32');
+    pc = { ramGB: raw.ramGB, cores: raw.cores, cpu: advisor.shortCpu(raw.cpu), gpus: nvidia.length ? nvidia : [].concat(raw.cards || []).map(advisor.rateCard), unified: false, diskGB: raw.diskGB, ollama: facts.ollama };
+    ({ picks, why } = advisor.recommend(pc, MODELS));
+    Object.assign(want, { ide: !facts.ide.found, claude: Boolean(facts.claude.code && !facts.claude.installed), look: true, boards: !facts.boards && !facts.admin, model: null, file: null });
+    $('main').className = 'button primary';
+    draw();
+}
+begin().catch(lost);
+// Tells the setup that the window is still open
+setInterval(() => call('state').catch(lost), 15000);
+</script>
+</body>
+</html>

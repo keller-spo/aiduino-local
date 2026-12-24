@@ -1,0 +1,525 @@
+# AI.duino Local - What the setup does. Apache License 2.0
+# Written for Windows PowerShell 5.1, which every Windows 10 and 11 has.
+# Nothing here needs administrator rights: everything goes into the folders of the user.
+
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+
+$IdeVersion = '2.3.11'          # the version that the look fits to
+$IdeFiles = @{
+    exe = @{ Url = "https://github.com/arduino/arduino-ide/releases/download/$IdeVersion/arduino-ide_${IdeVersion}_Windows_64bit.exe"; Sha256 = '7a7f471522a1a278553bd5d233f0d7155c2ac5b3aa8f88dee2b4acb9a9bb56f0' }
+    zip = @{ Url = "https://github.com/arduino/arduino-ide/releases/download/$IdeVersion/arduino-ide_${IdeVersion}_Windows_64bit.zip"; Sha256 = 'c52f6bb6ae8ca511875d28b76d552c835a2f8c4dc0ef823614e0a107021a0544' }
+}
+$ClaudeInfo = 'https://open-vsx.org/api/Anthropic/claude-code/{0}/latest'
+$ClaudeTested = 'https://open-vsx.org/api/Anthropic/claude-code/{0}/2.1.355'
+$CodeApi = [version]'1.96.0'    # what Arduino IDE offers to extensions
+$OllamaSetup = 'https://ollama.com/download/OllamaSetup.exe'
+$OllamaUrl = 'http://127.0.0.1:11434'
+$Mark = 'AI.duino Local'
+
+function Join-All { [IO.Path]::Combine([string[]]$args) }
+
+function Set-Places([hashtable]$given) {
+    $script:Source = $given.Source
+    $script:UserFolder = $given.UserFolder
+    $script:LocalData = $given.LocalData
+    $script:IdeFolder = $given.IdeFolder
+    $script:Settings = Join-All $UserFolder '.arduinoIDE'
+    $script:Plugins = Join-All $Settings 'plugins'
+    if ($given.Test) { foreach ($name in $given.Test.Keys) { Set-Variable -Scope Script -Name $name -Value $given.Test[$name] } }
+}
+
+# ----- Looking around -----
+
+function Find-Ide {
+    $places = @($IdeFolder, (Join-All $LocalData 'Programs' 'Arduino IDE'), (Join-All "$env:ProgramFiles" 'Arduino IDE'))
+    foreach ($key in 'HKCU:', 'HKLM:') {
+        Get-ItemProperty "$key\Software\Microsoft\Windows\CurrentVersion\Uninstall\*" -ErrorAction SilentlyContinue |
+            Where-Object { $_.PSObject.Properties['DisplayName'] -and $_.DisplayName -like 'Arduino IDE*' -and $_.PSObject.Properties['InstallLocation'] } |
+            ForEach-Object { $places += $_.InstallLocation }
+    }
+    foreach ($place in $places) {
+        if ($place -and (Test-Path -LiteralPath (Join-All $place 'resources' 'app' 'package.json'))) { return $place }
+    }
+}
+
+function Test-Writable($folder) {
+    $file = Join-All $folder "aiduino-$([guid]::NewGuid().ToString('N')).tmp"
+    try { [IO.File]::WriteAllText($file, ''); [IO.File]::Delete($file); return $true } catch { return $false }
+}
+
+function Find-Package { Get-ChildItem -LiteralPath $Source -Filter 'aiduino-local-*.vsix' | Sort-Object LastWriteTime | Select-Object -Last 1 }
+
+function Find-ClaudeInCode {
+    $folder = Join-All $UserFolder '.vscode' 'extensions'
+    if (-not (Test-Path -LiteralPath $folder)) { return }
+    # The highest version that is complete
+    Get-ChildItem -LiteralPath $folder -Directory -Filter 'anthropic.claude-code-*' |
+        Where-Object { $_.Name -match '^anthropic\.claude-code-(\d+\.\d+\.\d+)' -and (Test-Path -LiteralPath (Join-All $_.FullName 'package.json')) } |
+        Sort-Object { [version]([regex]::Match($_.Name, '\d+\.\d+\.\d+').Value) } | Select-Object -Last 1
+}
+
+function Get-ClaudeVersion($folder) {
+    $file = Join-All $folder 'package.json'
+    if (Test-Path -LiteralPath $file) { ([IO.File]::ReadAllText($file) | ConvertFrom-Json).version }
+}
+
+function Find-Ollama {
+    foreach ($place in (Join-All $LocalData 'Programs' 'Ollama' 'ollama app.exe'), (Join-All "$env:ProgramFiles" 'Ollama' 'ollama app.exe')) {
+        if (Test-Path -LiteralPath $place) { return $place }
+    }
+}
+
+function Get-OllamaVersion {
+    try {
+        $request = [Net.HttpWebRequest]::Create("$OllamaUrl/api/version")
+        $request.Proxy = $null; $request.Timeout = 1500
+        $response = $request.GetResponse()
+        try { return ((New-Object IO.StreamReader $response.GetResponseStream()).ReadToEnd() | ConvertFrom-Json).version } finally { $response.Close() }
+    } catch { }
+}
+
+# Raw facts. advisor.js, the file that Arduino IDE uses too, decides what fits.
+function Get-Hardware {
+    if ($script:TestHardware) { return $TestHardware }
+    $facts = @{ ramGB = 0; cores = 2; cpu = ''; nvidia = ''; cards = @(); diskGB = $null }
+    try { $facts.ramGB = (Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB } catch { }
+    try {
+        $cpu = @(Get-CimInstance Win32_Processor)[0]
+        $facts.cpu = "$($cpu.Name)"; $facts.cores = [int]$cpu.NumberOfCores
+    } catch { }
+    try { $facts.nvidia = (& nvidia-smi '--query-gpu=name,memory.total,driver_version' '--format=csv,noheader,nounits' 2>$null) -join "`n" } catch { }
+    if (-not $facts.nvidia) {
+        try {
+            $class = 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0*'
+            $facts.cards = @(Get-ItemProperty $class -ErrorAction SilentlyContinue | Where-Object { $_.PSObject.Properties['HardwareInformation.qwMemorySize'] -and $_.PSObject.Properties['DriverDesc'] } |
+                ForEach-Object { @{ name = "$($_.DriverDesc)"; vramGB = $_.'HardwareInformation.qwMemorySize' / 1GB } })
+        } catch { }
+    }
+    try {
+        $models = if ($env:OLLAMA_MODELS) { $env:OLLAMA_MODELS } else { $UserFolder }
+        $facts.diskGB = (New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($models))).AvailableFreeSpace / 1e9
+    } catch { }
+    return $facts
+}
+
+function Get-Facts {
+    $ide = Find-Ide
+    $version = if ($ide) { ([IO.File]::ReadAllText((Join-All $ide 'resources' 'app' 'package.json')) | ConvertFrom-Json).version }
+    $code = Find-ClaudeInCode
+    $groups = try { (& whoami /groups 2>$null) -join "`n" } catch { '' }
+    @{
+        package = (Find-Package).BaseName
+        ide = @{ found = [bool]$ide; folder = "$ide"; version = "$version"; writable = [bool]($ide -and (Test-Writable (Join-All $ide 'resources' 'app'))) }
+        claude = @{ installed = "$(Get-ClaudeVersion (Join-All $Plugins 'anthropic.claude-code'))"; code = "$(if ($code) { [regex]::Match($code.Name, '\d+\.\d+\.\d+').Value })" }
+        ollama = [bool]((Find-Ollama) -or (Get-OllamaVersion))
+        boards = Test-Path -LiteralPath (Join-All $LocalData 'Arduino15' 'packages' 'arduino' 'hardware' 'avr')
+        # The group is listed even when its rights are not in use at the moment
+        admin = $groups -match 'S-1-5-32-544'
+        lookVersion = $IdeVersion
+        hardware = Get-Hardware
+    }
+}
+
+# ----- Tools -----
+
+function Assert-Going { if ($State.stop) { throw 'Stopped.' } }
+
+function Say($text, $done = 0, $total = 0) {
+    $step = $State.steps[$State.current]
+    $step.text = $text; $step.done = $done; $step.total = $total
+}
+
+function Open-Web($url) {
+    $request = [Net.HttpWebRequest]::Create($url)
+    $request.UserAgent = 'AI.duino-Local-Setup'
+    if (([uri]$url).IsLoopback) { $request.Proxy = $null }
+    elseif ($request.Proxy) { $request.Proxy.Credentials = [Net.CredentialCache]::DefaultNetworkCredentials }    # networks of schools
+    return $request
+}
+
+function Get-WebText($url) {
+    $response = (Open-Web $url).GetResponse()
+    try { return (New-Object IO.StreamReader $response.GetResponseStream()).ReadToEnd() } finally { $response.Close() }
+}
+
+function Copy-WithProgress($from, $to, $total, $text, $before = 0) {
+    $buffer = New-Object byte[] 1048576
+    $done = 0; $shown = [DateTime]::MinValue
+    while (($count = $from.Read($buffer, 0, $buffer.Length)) -gt 0) {
+        Assert-Going
+        $to.Write($buffer, 0, $count); $done += $count
+        if (([DateTime]::UtcNow - $shown).TotalMilliseconds -gt 200) { $shown = [DateTime]::UtcNow; Say $text ($before + $done) $total }
+    }
+    return $done
+}
+
+function Save-Web($url, $file, $text, $sha256) {
+    $response = (Open-Web $url).GetResponse()
+    try {
+        $target = [IO.File]::Create($file)
+        try { $done = Copy-WithProgress $response.GetResponseStream() $target $response.ContentLength $text } finally { $target.Close() }
+        if ($response.ContentLength -gt 0 -and $done -ne $response.ContentLength) { throw 'The download stopped too early. Try again.' }
+    } finally { $response.Close() }
+    if ($sha256) {
+        Say 'Checking the download'
+        if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $sha256.Trim()) { throw 'The downloaded file is not the right one, so it was not used. Try again on another network.' }
+    }
+}
+
+function New-TempFolder {
+    $folder = Join-All ([IO.Path]::GetTempPath()) "aiduino-$([guid]::NewGuid().ToString('N').Substring(0, 8))"
+    [void][IO.Directory]::CreateDirectory($folder)
+    return $folder
+}
+
+function Remove-Folder($folder) { if ($folder -and [IO.Directory]::Exists($folder)) { [IO.Directory]::Delete($folder, $true) } }
+
+# Unpack a zip, or only one folder of it. Names that would leave the target are refused.
+function Expand-Zip($file, $target, $folder, $text) {
+    $zip = [IO.Compression.ZipFile]::OpenRead($file)
+    try {
+        $root = [IO.Path]::GetFullPath($target).TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
+        $entries = @($zip.Entries | Where-Object { $_.FullName.StartsWith($folder) })
+        $count = 0; $made = New-Object 'Collections.Generic.HashSet[string]'
+        foreach ($entry in $entries) {
+            if ($count++ % 25 -eq 0) { Assert-Going; Say $text $count $entries.Count }
+            $name = $entry.FullName.Substring($folder.Length)
+            if (-not $name) { continue }
+            $path = [IO.Path]::GetFullPath([IO.Path]::Combine($root, $name))
+            if (-not $path.StartsWith($root)) { throw 'The downloaded file is broken.' }
+            if ($name -match '[\\/]$') { [void][IO.Directory]::CreateDirectory($path); continue }
+            $parent = [IO.Path]::GetDirectoryName($path)
+            if ($made.Add($parent)) { [void][IO.Directory]::CreateDirectory($parent) }
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $path, $true)
+        }
+    } finally { $zip.Dispose() }
+}
+
+# Turn an error into a sentence that helps
+function Friendly($problem) {
+    $web = $problem
+    while ($web -and -not ($web -is [Net.WebException])) { $web = $web.InnerException }
+    $base = $problem.GetBaseException()
+    if (($web -and -not $web.Response) -or $base -is [Net.Sockets.SocketException]) { return 'No connection. Check the internet. Some school networks block downloads like this one.' }
+    if ($web) { return "The download is not available right now ($([int]$web.Response.StatusCode)). Try again later." }
+    if ($base -is [UnauthorizedAccessException]) { return 'This folder cannot be changed on this PC.' }
+    $message = $base.Message
+    if ($message -match 'no such host|dial tcp|lookup .* on ') { return 'Ollama has no connection to its model library. Some school networks block it.' }
+    if ($message -match 'not enough space|disk is full|No space left' -or $base.HResult -in -2147024784, -2147024857) { return 'The disk is full.' }
+    if ($message -match 'group policy|blocked by|virus' -or $base.NativeErrorCode -in 1260, 225) { return 'This PC does not allow this program. Ask your IT team.' }
+    return $message
+}
+
+# ----- Steps. Each returns the text that is shown when it is done. -----
+
+function Install-Ide {
+    $temp = New-TempFolder
+    try {
+        $exe = Join-All $temp 'arduino-ide.exe'
+        Save-Web $IdeFiles.exe.Url $exe 'Downloading from Arduino' $IdeFiles.exe.Sha256
+        Say "Go through Arduino's own installer. Pick `"Only for me`"."
+        $started = $false
+        try {
+            $process = Start-Process -FilePath $exe -PassThru
+            $started = $true
+            while (-not $process.HasExited) { Assert-Going; Start-Sleep -Milliseconds 400 }
+        } catch { if ($started) { throw } }
+        $folder = Find-Ide
+        if ($folder) { $script:IdeFolder = $folder; return "Arduino IDE $IdeVersion" }
+        if ($started) { throw 'The installer of Arduino was closed before it was done.' }
+
+        # The installer may not start here, unpacking may still be allowed
+        $zip = Join-All $temp 'arduino-ide.zip'
+        Save-Web $IdeFiles.zip.Url $zip 'Downloading the version without installer' $IdeFiles.zip.Sha256
+        $new = Join-All $temp 'ide'
+        Expand-Zip $zip $new '' 'Unpacking'
+        $program = Get-ChildItem -LiteralPath $new -Recurse -Filter 'Arduino IDE.exe' | Select-Object -First 1
+        if (-not $program) { throw 'The downloaded file is broken.' }
+        $target = Join-All $LocalData 'Programs' 'Arduino IDE'
+        [void][IO.Directory]::CreateDirectory((Split-Path $target))
+        Copy-Item -LiteralPath $program.DirectoryName -Destination $target -Recurse -Force
+        $script:IdeFolder = $target
+        try {
+            $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-All ([Environment]::GetFolderPath('Programs')) 'Arduino IDE.lnk'))
+            $link.TargetPath = Join-All $target 'Arduino IDE.exe'; $link.Save()
+        } catch { }
+        return "Arduino IDE $IdeVersion, without its installer"
+    } finally { Remove-Folder $temp }
+}
+
+function Install-Addon {
+    $package = Find-Package
+    if (-not $package) { throw 'aiduino-local-*.vsix is missing. Unpack the whole zip first, then start Setup again.' }
+    $old = Join-All $Settings 'old-aiduino'
+    New-Item -ItemType Directory -Force -Path $Plugins, $old | Out-Null
+    foreach ($folder in (Join-All $Settings 'extensions'), $Plugins) {
+        if (Test-Path -LiteralPath $folder) { Get-ChildItem -LiteralPath $folder -Filter 'aiduino*.vsix' | Move-Item -Destination $old -Force }
+    }
+    # Unpacked copies that Arduino IDE made itself
+    $deployed = Join-All $Settings 'deployedPlugins'
+    if (Test-Path -LiteralPath $deployed) { Get-ChildItem -LiteralPath $deployed -Directory -Filter 'aiduino*' | Remove-Item -Recurse -Force }
+    Copy-Item -LiteralPath $package.FullName -Destination $Plugins
+    return $package.BaseName -replace '^aiduino-local-', 'Version '
+}
+
+function Install-Boards {
+    $tool = Join-All $IdeFolder 'resources' 'app' 'lib' 'backend' 'resources' $(if ($script:BoardTool) { $BoardTool } else { 'arduino-cli.exe' })
+    $config = Join-All $Settings 'arduino-cli.yaml'
+    $options = if (Test-Path -LiteralPath $config) { @('--config-file', $config) } else { @() }
+    foreach ($command in @('core', 'update-index'), @('core', 'install', 'arduino:avr', '--skip-post-install')) {
+        Say $(if ($command[1] -eq 'install') { 'Installing the files for Uno, Nano and Mega' } else { 'Asking Arduino for the list of boards' })
+        $before = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+        $output = & $tool @command @options 2>&1 | Out-String
+        $ErrorActionPreference = $before
+        if ($LASTEXITCODE) { throw ($output.Trim() -split "`n")[-1] }
+        Assert-Going
+    }
+    return 'Uno, Nano and Mega are ready, no driver question'
+}
+
+function Install-Claude {
+    $target = Join-All $Plugins 'anthropic.claude-code'
+    $new = "$target.new"
+    Remove-Folder $new
+    [void][IO.Directory]::CreateDirectory($Plugins)
+    $own = Find-ClaudeInCode
+    $temp = $null
+    try {
+        if ($own) {
+            Say 'Copying it from your VS Code, about 350 MB'
+            Copy-Item -LiteralPath $own.FullName -Destination $new -Recurse
+        } else {
+            Say 'Looking for the current version'
+            $platform = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') { 'win32-arm64' } else { 'win32-x64' }
+            $info = Get-WebText ($ClaudeInfo -f $platform) | ConvertFrom-Json
+            # A newer version may ask for more than Arduino IDE has
+            $needs = [regex]::Match("$($info.engines.vscode)", '\d+\.\d+\.\d+').Value
+            if ($needs -and [version]$needs -gt $CodeApi) { $info = Get-WebText ($ClaudeTested -f $platform) | ConvertFrom-Json }
+            $hash = [regex]::Match((Get-WebText $info.files.sha256), '[0-9a-fA-F]{64}').Value
+            if (-not $hash) { throw 'The download page of Claude Code did not answer as expected. Try again later.' }
+            $temp = New-TempFolder
+            $file = Join-All $temp 'claude.vsix'
+            Save-Web $info.files.download $file 'Downloading Claude Code' $hash
+            Expand-Zip $file $new 'extension/' 'Unpacking Claude Code'
+        }
+        $version = Get-ClaudeVersion $new
+        if (-not $version) { throw 'The copy of Claude Code is not complete. Try again.' }
+        Remove-Folder $target
+        [IO.Directory]::Move($new, $target)
+        return "Version $version. Sign in with your own account in the tab on the right."
+    } finally { Remove-Folder $new; Remove-Folder $temp }
+}
+
+function Start-Ollama {
+    for ($i = 0; $i -lt 60; $i++) {
+        Assert-Going
+        if (Get-OllamaVersion) { return $true }
+        if ($i -eq 0) { $program = Find-Ollama; if (-not $program) { return $false }; Start-Process -FilePath $program -WindowStyle Hidden }
+        Start-Sleep -Milliseconds 700
+    }
+    return $false
+}
+
+function Install-Ollama {
+    if (Start-Ollama) { return }
+    if (Find-Ollama) { throw 'Ollama is installed but does not start. Restart the PC, then start Setup again.' }
+    $temp = New-TempFolder
+    try {
+        $file = Join-All $temp 'OllamaSetup.exe'
+        Save-Web $OllamaSetup $file 'Downloading Ollama, the program that runs the model'
+        Say 'Checking the download'
+        $signature = Get-AuthenticodeSignature -LiteralPath $file
+        if ($signature.Status -ne 'Valid' -or "$($signature.SignerCertificate.Subject)" -notmatch '\bOllama\b') { throw 'The downloaded file is not signed by Ollama, so it was not started. Get it from ollama.com yourself.' }
+        Say 'Installing Ollama'
+        try { $process = Start-Process -FilePath $file -ArgumentList '/SILENT', '/NORESTART', '/SUPPRESSMSGBOXES' -PassThru } catch { throw 'This PC does not allow the Ollama installer to start.' }
+        while (-not $process.HasExited) { Assert-Going; Start-Sleep -Milliseconds 400 }
+    } finally { Remove-Folder $temp }
+    Say 'Starting Ollama'
+    if (-not (Start-Ollama)) { throw 'Ollama does not answer. Restart the PC, then start Setup again.' }
+}
+
+# Send JSON to Ollama and read the lines of the answer
+function Send-Ollama($route, $body, [scriptblock]$onLine) {
+    $request = [Net.HttpWebRequest]::Create("$OllamaUrl$route")
+    $request.Proxy = $null; $request.Method = 'POST'; $request.ContentType = 'application/json'
+    $request.Timeout = 60000; $request.ReadWriteTimeout = 600000
+    $bytes = [Text.Encoding]::UTF8.GetBytes(($body | ConvertTo-Json -Compress -Depth 5))
+    $stream = $request.GetRequestStream(); $stream.Write($bytes, 0, $bytes.Length); $stream.Close()
+    try { $response = $request.GetResponse() } catch {
+        $web = $_.Exception
+        while ($web -and -not ($web -is [Net.WebException])) { $web = $web.InnerException }
+        if (-not $web -or -not $web.Response) { throw }
+        $answer = (New-Object IO.StreamReader $web.Response.GetResponseStream()).ReadToEnd()
+        throw "$(try { ($answer | ConvertFrom-Json).error } catch { $answer })"
+    }
+    try {
+        $reader = New-Object IO.StreamReader $response.GetResponseStream()
+        $last = ''
+        while ($null -ne ($line = $reader.ReadLine())) {
+            if ($State.stop) { $request.Abort(); throw 'Stopped.' }
+            if (-not $line) { continue }
+            $part = $line | ConvertFrom-Json
+            if ($part.PSObject.Properties['error']) { throw $part.error }
+            $last = $part.status
+            if ($onLine) { & $onLine $part }
+        }
+        if ($last -ne 'success') { throw 'It stopped before it was done. Try again, it goes on where it stopped.' }
+    } finally { $response.Close() }
+}
+
+function Install-Model($model) {
+    Install-Ollama
+    $layers = @{}
+    Send-Ollama '/api/pull' @{ model = $model.id; stream = $true } {
+        param($part)
+        if ($part.PSObject.Properties['total'] -and $part.digest) {
+            $layers[$part.digest] = @($(if ($part.PSObject.Properties['completed']) { $part.completed } else { 0 }), $part.total)
+            $done = 0; $total = 0
+            foreach ($layer in $layers.Values) { $done += $layer[0]; $total += $layer[1] }
+            Say 'Downloading the model' $done $total
+        } elseif ($part.status -match 'verif|writing') { Say 'Checking the download' }
+    }
+    Save-Handover $model.id $model.chat $model.suggest
+    return "$($model.name) is ready"
+}
+
+# A .gguf file of the user: Ollama gets a copy
+function Install-ModelFile($file) {
+    Install-Ollama
+    $path = $file.path; $size = (Get-Item -LiteralPath $path).Length
+    Say 'Reading the file' 0 $size
+    $sha = [Security.Cryptography.SHA256]::Create()
+    $reading = [IO.File]::OpenRead($path)
+    try {
+        $hashing = New-Object Security.Cryptography.CryptoStream ([IO.Stream]::Null), $sha, ([Security.Cryptography.CryptoStreamMode]::Write)
+        [void](Copy-WithProgress $reading $hashing ($size * 2) 'Reading the file')
+        $hashing.FlushFinalBlock()
+    } finally { $reading.Close() }
+    $digest = 'sha256:' + (-join ($sha.Hash | ForEach-Object { $_.ToString('x2') }))
+
+    $there = $false
+    $request = [Net.HttpWebRequest]::Create("$OllamaUrl/api/blobs/$digest"); $request.Proxy = $null; $request.Method = 'HEAD'
+    try { $request.GetResponse().Close(); $there = $true } catch { }
+    if (-not $there) {
+        $request = [Net.HttpWebRequest]::Create("$OllamaUrl/api/blobs/$digest")
+        $request.Proxy = $null; $request.Method = 'POST'; $request.ContentType = 'application/octet-stream'
+        $request.ContentLength = $size; $request.AllowWriteStreamBuffering = $false
+        $request.Timeout = 600000; $request.ReadWriteTimeout = 600000
+        $reading = [IO.File]::OpenRead($path)
+        try {
+            $stream = $request.GetRequestStream()
+            [void](Copy-WithProgress $reading $stream ($size * 2) 'Copying it to Ollama' $size)
+            $stream.Close()
+            $request.GetResponse().Close()
+        } finally { $reading.Close() }
+    }
+    Say 'Finishing'
+    $id = [IO.Path]::GetFileNameWithoutExtension($path).ToLowerInvariant() -replace '[^a-z0-9._-]+', '-' -replace '^[^a-z0-9]+|[^a-z0-9]+$', ''
+    if (-not $id) { $id = 'my-model' }
+    if ($id.Length -gt 60) { $id = $id.Substring(0, 60) }
+    Send-Ollama '/api/create' @{ model = $id; files = @{ ([IO.Path]::GetFileName($path)) = $digest }; stream = $true } $null
+    Save-Handover "${id}:latest" $file.chat $file.suggest
+    return "$([IO.Path]::GetFileName($path)) is ready"
+}
+
+# Arduino IDE reads this when it starts
+function Save-Handover($id, $chat, $suggest) {
+    [void][IO.Directory]::CreateDirectory($Settings)
+    [IO.File]::WriteAllText((Join-All $Settings 'aiduino-setup.json'), (@{ model = $id; chat = [bool]$chat; suggest = [bool]$suggest } | ConvertTo-Json -Compress))
+}
+
+# ----- The look: three small changes in the program folder of Arduino IDE, each with a backup -----
+
+function Get-LookChanges {
+    $app = Join-All $IdeFolder 'resources' 'app'
+    $compat = [IO.File]::ReadAllText((Join-All $Source 'look' 'webview-compat.js')) | ConvertTo-Json -Compress
+    @(
+        # The style sheet with the edges of the panels
+        @{ File = Join-All $app 'lib' 'frontend' 'index.html'; Edits = @(
+            , @('<title>Arduino IDE</title>', "<title>Arduino IDE</title><!-- $Mark -->`n  <link rel=`"stylesheet`" href=`"./aiduino-look.css`">")) }
+        # Colours that this version of the browser engine cannot calculate by itself
+        @{ File = Join-All $app 'lib' 'webview' 'pre' 'main.js'; Edits = @(
+            @('!function(){"use strict";const e=()=>document.getElementById("active-frame")', "/* $Mark */window.AIDUINO_COMPAT=$compat;!function(){`"use strict`";const e=()=>document.getElementById(`"active-frame`")"),
+            @('globalThis.acquireTheiaApi = acquireVsCodeApi;\n', 'globalThis.acquireTheiaApi = acquireVsCodeApi;\n${window.AIDUINO_COMPAT||""}\n')) }
+        # A function of the browser engine that is finished but switched off
+        @{ File = Join-All $app 'arduino-ide-electron-main.js'; Edits = @(
+            , @("require('./lib/backend/electron-main');", "// $Mark`nrequire('electron').app.commandLine.appendSwitch('enable-blink-features', 'CSSSteppedValueFunctions');`nrequire('./lib/backend/electron-main');")) }
+    )
+}
+
+# The text as Arduino delivered it: from the backup if the file is already changed
+function Get-Original($file) {
+    $text = [IO.File]::ReadAllText($file)
+    if ($text.Contains($Mark)) { return [IO.File]::ReadAllText("$file.original") }
+    return $text
+}
+
+function Install-Look {
+    $results = @()
+    foreach ($change in Get-LookChanges) {
+        if (-not (Test-Path -LiteralPath $change.File)) { throw 'It does not fit this version of Arduino IDE. Everything else works without it.' }
+        $original = Get-Original $change.File
+        $text = $original
+        foreach ($edit in $change.Edits) {
+            # Exactly once, otherwise this is another version of Arduino IDE
+            if (($text.Length - $text.Replace($edit[0], '').Length) -ne $edit[0].Length) { throw 'It does not fit this version of Arduino IDE. Everything else works without it.' }
+            $text = $text.Replace($edit[0], $edit[1])
+        }
+        $results += @{ File = $change.File; Original = $original; Text = $text }
+    }
+    foreach ($result in $results) {
+        [IO.File]::WriteAllText("$($result.File).original", $result.Original)
+        [IO.File]::WriteAllText($result.File, $result.Text)
+    }
+    Copy-Item -LiteralPath (Join-All $Source 'look' 'aiduino-look.css') -Destination (Join-All $IdeFolder 'resources' 'app' 'lib' 'frontend') -Force
+    return 'undo_look.bat brings the old one back'
+}
+
+function Remove-Look {
+    foreach ($change in Get-LookChanges) {
+        $backup = "$($change.File).original"
+        if (-not (Test-Path -LiteralPath $backup)) { continue }
+        # After an update of Arduino IDE the file is new, then the backup is outdated
+        if ([IO.File]::ReadAllText($change.File).Contains($Mark)) { Copy-Item -LiteralPath $backup -Destination $change.File -Force }
+        Remove-Item -LiteralPath $backup
+    }
+    $css = Join-All $IdeFolder 'resources' 'app' 'lib' 'frontend' 'aiduino-look.css'
+    if (Test-Path -LiteralPath $css) { Remove-Item -LiteralPath $css }
+}
+
+# ----- All together -----
+
+function Invoke-Setup($choices) {
+    $plan = @()
+    if ($choices.ide) { $plan += , @('ide', 'Arduino IDE', { Install-Ide }) }
+    $plan += , @('addon', 'AI.duino Local', { Install-Addon })
+    if ($choices.boards) { $plan += , @('boards', 'Board files', { Install-Boards }) }
+    if ($choices.look) { $plan += , @('look', 'VS Code style look', { Install-Look }) }
+    if ($choices.claude) { $plan += , @('claude', 'Claude Code', { Install-Claude }) }
+    if ($choices.model) { $plan += , @('model', "Local AI: $($choices.model.name)", { Install-Model $choices.model }) }
+    if ($choices.file) { $plan += , @('model', "Local AI: $([IO.Path]::GetFileName($choices.file.path))", { Install-ModelFile $choices.file }) }
+    foreach ($entry in $plan) { [void]$State.steps.Add([hashtable]::Synchronized(@{ id = $entry[0]; name = $entry[1]; status = 'waiting'; text = ''; done = 0; total = 0 })) }
+    $State.running = $true
+    $missing = $false
+    for ($i = 0; $i -lt $plan.Count; $i++) {
+        $State.current = $i
+        $step = $State.steps[$i]
+        if ($State.stop) { $step.status = 'skipped'; $step.text = 'Stopped'; continue }
+        # These two change the program folder, which is not there if step one failed
+        if ($missing -and $step.id -in 'boards', 'look') { $step.status = 'skipped'; $step.text = 'Needs Arduino IDE'; continue }
+        $step.status = 'doing'
+        try {
+            $text = & $plan[$i][2]
+            $step.text = "$(@($text)[-1])"; $step.status = 'done'
+        } catch {
+            $step.text = Friendly $_.Exception
+            $step.status = if ($State.stop) { 'skipped' } else { 'failed' }
+            if ($step.id -eq 'ide') { $missing = $true }
+        }
+    }
+    $State.running = $false
+    $State.finished = $true
+}
