@@ -1,33 +1,5 @@
 [
  {
-  "repo": "projectj/Instinct-Python-Coder-Gemma4-12B-Qwen3.8-27B",
-  "quant": "Q4_K_M",
-  "file": {
-   "path": "Instinct-Python-Coder-Gemma4-12B-Qwen3.8-27B-Q4_K_M.gguf",
-   "bytes": 7381366624,
-   "sha": "51669e988e51fb54fd2cb586ff0a214d98c80b6305b32a4f34e972573891d5ea",
-   "picturesGB": 0
-  },
-  "parts": [
-   "jobs"
-  ],
-  "class": 8.5,
-  "id": "projectj/Instinct-Python-Coder-Gemma4-12B-Qwen3.8-27B",
-  "name": "Instinct-Python-Coder-Gemma4-12B-Qwen3.8-27B",
-  "level": 0.12,
-  "how": "made from",
-  "parent": "google/gemma-4-12b-it",
-  "billions": 12,
-  "active": 1,
-  "likes": 18,
-  "downloads": 8318,
-  "why": "chat, file up to 8.5 GB",
-  "guess": {
-   "card": 12,
-   "processor": 74
-  }
- },
- {
   "repo": "yunmoq/CausalLM-14B-GGUF",
   "quant": "Q4_0",
   "file": {
@@ -53,63 +25,6 @@
   "guess": {
    "card": 14,
    "processor": 82
-  }
- },
- {
-  "repo": "unsloth/DeepSeek-R1-Distill-Qwen-14B-GGUF",
-  "quant": "Q4_K_M",
-  "file": {
-   "path": "DeepSeek-R1-Distill-Qwen-14B-Q4_K_M.gguf",
-   "bytes": 8988109984,
-   "sha": "67a7933cf2ad596a393c8e13b30bc4da2d50b283e250b78554aed18817eca31c",
-   "picturesGB": 0
-  },
-  "parts": [
-   "jobs"
-  ],
-  "class": 10,
-  "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
-  "name": "DeepSeek-R1-Distill-Qwen-14B",
-  "level": -0.46,
-  "how": "estimated",
-  "parent": "",
-  "billions": 14,
-  "active": 1,
-  "likes": 1224,
-  "downloads": 11505933,
-  "known": 1,
-  "why": "chat, file up to 10 GB",
-  "guess": {
-   "card": 15,
-   "processor": 90
-  }
- },
- {
-  "repo": "mradermacher/turkish-llm-14b-instruct-GGUF",
-  "quant": "Q4_K_M",
-  "file": {
-   "path": "turkish-llm-14b-instruct.Q4_K_M.gguf",
-   "bytes": 8988111584,
-   "sha": "a60e13f515b79242d7bb45dc6c89a0ae8aeab6607ff5802cd4be7fb3b5e01cd9",
-   "picturesGB": 0
-  },
-  "parts": [
-   "jobs"
-  ],
-  "class": 10,
-  "id": "ogulcanaydogan/Turkish-LLM-14B-Instruct",
-  "name": "Turkish-LLM-14B-Instruct",
-  "level": -0.28,
-  "how": "estimated",
-  "parent": "",
-  "billions": 14,
-  "active": 1,
-  "likes": 2,
-  "downloads": 28095,
-  "why": "chat, file up to 10 GB",
-  "guess": {
-   "card": 15,
-   "processor": 90
   }
  },
  {
@@ -166,35 +81,6 @@
   "guess": {
    "card": 6,
    "processor": 34
-  }
- },
- {
-  "repo": "tenet-lab/Tenet-Qwen3.6-16B-A3B-Compact-Terse-Unslop-v4-GGUF",
-  "quant": "Q4_K_M",
-  "file": {
-   "path": "Tenet-Qwen3.6-16B-A3B-Compact-Terse-Unslop-v4-Q4_K_M.gguf",
-   "bytes": 10459449248,
-   "sha": "962d3bf6c3db81dfbec4a8f306ce92c37e707e3d044c108cbe7bb1901f734621",
-   "picturesGB": 0.899283328
-  },
-  "parts": [
-   "jobs"
-  ],
-  "class": 12.5,
-  "id": "tenet-lab/Tenet-Qwen3.6-16B-A3B-Compact-Terse-Unslop-v4",
-  "name": "Tenet-Qwen3.6-16B-A3B-Compact-Terse-Unslop-v4",
-  "level": -0.16,
-  "how": "estimated",
-  "parent": "",
-  "billions": 16,
-  "active": 0.244,
-  "likes": 1,
-  "downloads": 7711,
-  "looks": 1,
-  "why": "chat, file up to 12.5 GB",
-  "guess": {
-   "card": 4,
-   "processor": 25
   }
  }
 ]

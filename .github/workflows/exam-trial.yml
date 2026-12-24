@@ -57,7 +57,7 @@ jobs:
           path: results
 
   scan:
-    if: (inputs.list || 'trial') == 'trial'
+    if: inputs.list == 'trial'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:

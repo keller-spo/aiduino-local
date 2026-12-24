@@ -17,6 +17,8 @@ OOMPolicy=continue
 OOMScoreAdjust=900
 END
 sudo fallocate -l 10G /swap-exam && sudo chmod 600 /swap-exam && sudo mkswap /swap-exam >/dev/null && sudo swapon /swap-exam || echo 'No room for more swap'
+# Write downloads to the disk at once, or gigabytes of them wait in the memory
+sudo sysctl -q vm.dirty_bytes=268435456 vm.dirty_background_bytes=67108864 || true
 sudo systemctl daemon-reload && sudo systemctl restart ollama || true
 free -m; df -h / | tail -1
 for i in $(seq 30); do curl -fs http://127.0.0.1:11434/api/version && exit 0; [ "$i" = 8 ] && (OLLAMA_MAX_LOADED_MODELS=1 nohup ollama serve >/tmp/ollama.log 2>&1 &); sleep 2; done
