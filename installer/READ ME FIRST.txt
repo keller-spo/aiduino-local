@@ -1,15 +1,15 @@
-AI.duino Local 4.1.1
+AI.duino Local 4.2.0
 
 1. Unpack the whole zip first (right click, "Extract All").
 2. Close Arduino IDE.
 3. Double-click Setup.bat. If Windows warns about an unknown file, click "More info", then "Run anyway".
-4. Pick what you want and click Install.
+4. Go through the steps with Next.
 
 You need no administrator rights. If your school or company blocks Setup.bat, ask the IT team.
 
-Without Setup: copy aiduino-local-4.1.1.vsix into the folder .arduinoIDE\plugins in your user folder
-(create "plugins" if it is missing) and start Arduino IDE.
+To remove it, run Setup.bat again and pick "Remove AI.duino Local".
 
-undo_look.bat gives Arduino IDE its own look back.
+Without Setup: copy aiduino-local-4.2.0.vsix into the folder .arduinoIDE\plugins in your user folder
+(create "plugins" if it is missing) and start Arduino IDE.
 
 Works with Claude Code. Not made by Anthropic or Arduino.

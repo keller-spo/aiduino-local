@@ -12,23 +12,26 @@ Works with Claude Code. Not made by Anthropic or Arduino.
 
 - **Suggestions that survive typos.** `digtalWr` still finds `digitalWrite`. Works without a selected board and with errors in the sketch.
 - **Pin checker.** Marks pins that are used twice, cannot dim, are needed for Serial, I2C or SPI, or do not exist. Knows Uno, Nano, Mega, Leonardo, Micro, ESP32 and ESP8266. On other boards it only looks for pins that are used twice.
-- **Five themes** and, on Windows, a look with clear panel edges.
+- **Two looks for the window**, Arduino Style and VS Code Style, switched in File > Appearance. This menu is unfinished: many more styles are planned. Five colour themes are included.
 
 **With a model on your PC** (free, private, works offline after the download)
 
-- **It finds the smartest model for your PC.** It reads memory, graphics card and disk, asks the public search of Hugging Face, and recommends up to three models that fit with room to spare. Green means it fits easily and is fast, orange means it fits with less room or slower answers, red means it is very tight. If nothing fits, it says so.
+- **It finds the smartest model for your PC.** It reads memory, graphics card and disk, and recommends up to three models: the smartest one, the smartest one by a known maker, and one that answers quicker. Each shows how long you will wait for an answer. Models that need more than about 15 seconds are not recommended.
+- **It starts and ends with Arduino IDE.** Close the IDE and the memory is free again. You can also stop it while the IDE stays open, for a game for example: File > AI.duino Local, or the power button in the Local AI tab. If you do not want it to start by itself, or not at all, untick it in the same menu.
 - **Two models at once.** A big one for the chat and a small one (about 1 GB) that writes the suggestions while you type. Both count in the memory check, so they stay loaded together. On a small PC one model does both.
+- **For PCs without a good graphics card** it offers only the suggestions while you type, and for questions an online AI. If the PC is too weak for that too, it says so.
 - **Pictures.** Paste a screenshot, or add a photo of your wiring. Works with models that can see pictures; if yours cannot, it offers one that can.
-- **Search every `.gguf` model on Hugging Face**, by name or link, with the same colours. Three filters count for the recommendations too: *Show known makers only*, *Can see pictures*, *Show uncensored versions*.
+- **Three filters:** *Known makers only*, *Can see pictures*, *Uncensored only*. Behind "Choose another model" you can search every `.gguf` model on Hugging Face by name or link, or pick a file of your own.
 - **A real chat window.** As a tab on the right, or in its own window next to the IDE. Answers appear word by word, chats are sorted by sketch.
 - **It sees your sketch:** the open file with unsaved changes, other tabs, the board, the functions of your libraries and what the pin checker found.
 - **Put in sketch** replaces the function you already have instead of pasting a second `loop()`. Code that leaves parts out with "..." is refused, because it would delete yours.
 - **Ghost text** while you type, Tab accepts it. Desktop C++ and invented library functions are removed.
-- **Your own `.gguf` files**, Ollama, LM Studio and llama.cpp.
+- **Ollama, LM Studio and llama.cpp.**
 
-**With Claude Code** (your own account, from 18 on, paid plan)
+**With Claude Code** (your own account)
 
 - Anthropic's official extension as a tab on the right.
+- **Students, please note:** Anthropic allows accounts only from 18 on, and Claude Code needs a paid plan. Local AI and everything else here needs no account.
 
 **Fix this.** When a sketch does not compile, one click sends the error and your code to the helper you use.
 
@@ -39,7 +42,7 @@ The other functions of AI.duino (explain, improve, comments, online models) are 
 ### Windows
 
 1. Unpack `aiduino-local-install.zip` ("Extract All").
-2. Double-click `Setup.bat`, pick what you want, click Install.
+2. Double-click `Setup.bat` and go through the steps with Next.
 
 ![Setup](docs/setup.png)
 
@@ -52,21 +55,31 @@ Everything goes into your own user folder, so no administrator rights are needed
 
 Downloads are checked: Arduino IDE and Claude Code by their checksum, Ollama by its signature. If a school or company blocks unknown programs, ask the IT team. By hand, only one file is needed, see below.
 
-The look changes three files of Arduino IDE 2.3.11 and keeps a backup. `undo_look.bat` brings them back. After an update of Arduino IDE it is gone until you run the setup again; everything else stays.
+The look and the new entries in the File menu change three files of Arduino IDE 2.3.11 and keep a backup. After an update of Arduino IDE they are gone until you run the setup again; everything else stays.
 
-### By hand, Linux and macOS
+**Remove it:** run `Setup.bat` again and pick "Remove AI.duino Local". Arduino IDE gets its original files back, and your sketches are not touched. Ollama and its models stay, you can remove them in the Windows settings.
+
+### By hand, and Linux
 
 1. Close Arduino IDE. If the original AI.duino is installed, delete its `aiduino*.vsix` first: both use the same commands.
-2. Copy `aiduino-local-4.1.1.vsix` to the `plugins` folder. Create the folder if it is missing.
+2. Copy `aiduino-local-4.2.0.vsix` to the `plugins` folder. Create the folder if it is missing.
    - Windows: `C:\Users\<you>\.arduinoIDE\plugins`
-   - Linux and macOS: `~/.arduinoIDE/plugins`
+   - Linux: `~/.arduinoIDE/plugins`
 3. Start Arduino IDE and open Local AI on the right to pick a model.
+
+The setup window, the looks and the entries in the File menu are only for Windows so far. Linux comes next. Mac is not planned.
+
+### Graphics cards
+
+Nvidia cards work, and Radeon and Intel Arc cards should. Ollama supports many Radeon cards directly and others, Intel included, through Vulkan. So far nobody has tested this project on a real Radeon or Arc card. If you have one, please open an issue and tell how it went.
 
 ## Use
 
 ### Local AI
 
-Click "Local AI" in the status bar. The arrow button at the top right opens the chat in its own window. It is shown by Edge or Chrome without address bar and still runs in Arduino IDE: when the IDE closes, the window says so. Without such a browser it opens as a tab above the sketch.
+![File menu](docs/file-menu.png)
+
+Click "Local AI" in the status bar, or File > AI.duino Local. The arrow button at the top right opens the chat in its own window. It is shown by Edge or Chrome without address bar and still runs in Arduino IDE: when the IDE closes, the window says so. Without such a browser it opens as a tab above the sketch.
 
 LM Studio: start its server, and its models show up in the list. For a server on another computer, set `aiduino.localChatUrl`.
 
@@ -93,9 +106,9 @@ Hugging Face only gets the words of the search, nothing about your PC. Ollama do
 
 ### Ghost text
 
-It uses the model that the setup picked for suggestions. Change it in Local AI > Models. The status bar shows the response time, click it if something is wrong. The model must be able to complete code (fill-in-the-middle, Qwen2.5-Coder family), for example `hf.co/KvcHub/Ki-Complete-1.5B:Q4_K_M` for Ollama.
+It uses the model that the setup picked for suggestions. Change it in Local AI > Models. The status bar shows the response time, click it if something is wrong. The model must be able to complete code (fill-in-the-middle, Qwen2.5-Coder family). Most chat models cannot.
 
-With llama.cpp instead: `llama-server -hf KvcHub/Ki-Complete-1.5B:Q4_K_M --port 8012`
+With llama.cpp instead: `llama-server -hf <maker>/<model>:Q4_K_M --port 8012`
 
 ### Suggestion list
 
@@ -103,7 +116,7 @@ Choose "Turn on" when the IDE asks, or tick File > Preferences > Editor Quick Su
 
 ### Theme
 
-File > Preferences > Theme, then pick one that starts with "AI.duino".
+The style of the window: File > Appearance. The colours: File > Preferences > Theme, then pick one that starts with "AI.duino".
 
 ### Claude Code
 
@@ -119,10 +132,12 @@ Open the command palette (Ctrl+Shift+P), "Preferences: Open Settings (UI)", and 
 | --- | --- | --- |
 | `aiduino.pinChecker` | on | Mark mistakes with pins |
 | `aiduino.fixThis` | on | Offer help when a sketch does not compile |
+| `aiduino.localAiEnabled` | on | Use Local AI at all |
+| `aiduino.localAiStartWithIde` | on | Start Local AI together with Arduino IDE |
 | `aiduino.localChatUrl` | empty | Another OpenAI-compatible server for the chat |
 | `aiduino.localCompletionEngine` | `auto` | `ollama`, `llamacpp`, or try both |
 | `aiduino.localCompletionUrl` | empty | Server address, if not the default port |
-| `aiduino.localCompletionModel` | Ki Complete 1.5B | Ollama model name |
+| `aiduino.localCompletionModel` | empty | Ollama model for the suggestions. Empty: the one from Local AI > Models |
 | `aiduino.localCompletionMaxLines` | 8 | Longest suggestion |
 | `aiduino.smartSuggest` | on | Typo correction and ★ line in the suggestion list |
 | `aiduino.localCompletionArduinoOnly` | on | Example sketches for the model, no desktop C++ |

@@ -1,5 +1,20 @@
 # Changelog
 
+## 4.2.0 (AI.duino Local)
+* Changed the setup window: white, step by step with Back and Next, three models to pick from, the search is behind "Choose another model"
+* Added the time you wait for an answer to every model. More than about 15 seconds is never recommended
+* Added start and stop for Local AI: it starts and ends with Arduino IDE and frees the memory (localAi/power.js, localAi/guard.js)
+* Added File > AI.duino Local: start, stop, start together with Arduino IDE, use it at all, choose a model
+* Added File > Appearance: Arduino Style and VS Code Style. Unfinished, more styles are planned
+* Added "No thanks" for people who do not want local AI, and a hint to an online AI for PCs that are too weak
+* Added "Remove AI.duino Local" to the setup. It replaces undo_look.bat
+* Changed the filter for uncensored models: it now shows only those
+* Changed: models that are a bit too big for the graphics card may use some normal memory if they stay fast enough
+* Changed: Intel Arc cards count as graphics cards
+* Changed: no model gets a head start in the recommendations any more
+* Fixed: choices were lost when Arduino IDE was closed within a minute
+* Removed the installer for macOS
+
 ## 4.1.1 (AI.duino Local)
 * Fixed: some models from Hugging Face could not be downloaded ("no Location header in response"), among them the ones of Qwen. If Ollama cannot do it, the file is fetched directly and checked
 
