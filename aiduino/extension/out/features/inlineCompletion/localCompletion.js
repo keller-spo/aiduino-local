@@ -12,6 +12,8 @@
 const vscode = require('vscode');
 const path = require('path');
 const fim = require('./localFim');
+const shared = require('../../shared');
+const { LibraryContext, libraryFolders } = require('./libraryContext');
 
 const RETRY_MS = 15000;     // after a failed search, look for the server again
 const SKETCH_FILE = /\.(ino|cpp|c|h|hpp)$/i;
@@ -23,6 +25,10 @@ class LocalCompletion {
         this.failedAt = 0;
         this.searching = null;
         this.last = null;   // {uri, prefix, suffix, text}
+        this.libraries = new LibraryContext(() => libraryFolders({
+            configFile: shared.findArduinoCliConfig(),
+            fqbn: shared.detectArduinoBoard()
+        }));
         this.status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 99);
         this.status.command = 'aiduino.localCompletionStatus';
     }
@@ -33,7 +39,8 @@ class LocalCompletion {
             engine: config.get('localCompletionEngine', 'auto'),
             url: (config.get('localCompletionUrl', '') || '').trim(),
             model: (config.get('localCompletionModel', fim.DEFAULT_MODEL) || '').trim(),
-            maxLines: config.get('localCompletionMaxLines', 8)
+            maxLines: config.get('localCompletionMaxLines', 8),
+            useLibraries: config.get('localCompletionUseLibraries', true)
         };
     }
 
@@ -89,6 +96,25 @@ class LocalCompletion {
             .map(other => ({ name: path.basename(other.uri.fsPath), text: other.getText() }));
     }
 
+    /** Reading headers is a bonus: a problem there must not stop the suggestions */
+    describeLibraries(source) {
+        try {
+            return this.libraries.describe(source);
+        } catch (error) {
+            console.error('[AI.duino] Reading libraries:', error);
+            return [];
+        }
+    }
+
+    checkSuggestion(source, line, text) {
+        try {
+            return this.libraries.check(source, line, text);
+        } catch (error) {
+            console.error('[AI.duino] Checking suggestion:', error);
+            return { text, blocked: null };
+        }
+    }
+
     /** The rest of the last suggestion, if the user is typing exactly what it says */
     continueLast(uri, prefix, suffix) {
         const last = this.last;
@@ -119,18 +145,32 @@ class LocalCompletion {
 
         const started = Date.now();
         const subscriptions = [];
+        const { maxLines, useLibraries } = this.config();
+        const source = document.getText();
+        const known = useLibraries ? this.describeLibraries(source) : [];
         try {
-            const text = await fim.complete(server, {
+            let text = await fim.complete(server, {
                 fileName: path.basename(document.uri.fsPath),
                 prefix,
                 suffix,
                 extra: this.otherTabs(document),
-                maxLines: this.config().maxLines,
+                libraries: known,
+                maxLines,
                 onCancel: abort => subscriptions.push(token.onCancellationRequested(abort))
             });
             if (token.isCancellationRequested) return null;
             const time = Date.now() - started;
-            this.show(`$(sparkle) Ghost text ${time} ms`, `${server.model}\n${server.url}${text ? '' : '\nNo suggestion here'}`);
+            let blocked = null;
+            if (text && useLibraries) {
+                const line = prefix.slice(prefix.lastIndexOf('\n') + 1);
+                ({ text, blocked } = this.checkSuggestion(source, line, text));
+            }
+            this.show(`$(sparkle) Ghost text ${time} ms`, [
+                server.model,
+                server.url,
+                known.length ? `Libraries read: ${known.map(file => file.name).join(', ')}` : 'No library headers read',
+                blocked ? `Removed: ${blocked} does not exist` : text ? '' : 'No suggestion here'
+            ].filter(Boolean).join('\n'));
             if (!text) return null;
             this.last = { uri, prefix, suffix, text };
             return text;

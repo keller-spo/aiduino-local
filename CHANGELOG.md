@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.0 (AI.duino Local)
+* Added library reading (libraryContext.js): the local model gets the functions of the included libraries, also for the selected board
+* Added a check that removes suggestions with functions or headers that do not exist
+
 ## 3.0.0 (AI.duino Local)
 First version of the fork, based on AI.duino 2.9.0.
 * Added ghost text from local fill-in-the-middle models through Ollama or llama.cpp (localFim.js, localCompletion.js)

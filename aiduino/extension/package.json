@@ -2,7 +2,7 @@
   "name": "aiduino-local",
   "displayName": "AI.duino Local",
   "description": "Fork of AI.duino for Arduino IDE 2: ghost text from a local model, Claude Code chat with safer defaults, and extra themes.",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "license": "Apache-2.0",
   "publisher": "aiduino-local",
   "icon": "icons/aiduino.png",
@@ -480,6 +480,11 @@
           "type": "boolean",
           "default": false,
           "description": "Let Claude Code run any command without asking (--dangerously-skip-permissions). Off: it can only edit files in the sketch folder, and only in agentic mode"
+        },
+        "aiduino.localCompletionUseLibraries": {
+          "type": "boolean",
+          "default": true,
+          "description": "Read the headers of the included libraries: the model gets their functions, and suggestions that call functions which do not exist are removed"
         }
       }
     },

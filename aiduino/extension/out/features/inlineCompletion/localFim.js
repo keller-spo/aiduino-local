@@ -245,12 +245,13 @@ function cleanCompletion(raw, { prefix, suffix, maxLines = 8 }) {
 /**
  * Ask the local model
  * @param {Object} server - Result of findServer
- * @param {Object} run - {fileName, prefix, suffix, extra, maxLines, maxTokens, onCancel}
+ * @param {Object} run - {fileName, prefix, suffix, libraries, extra, maxLines, maxTokens, onCancel}
  * @returns {Promise<string>} Cleaned text, empty string for no suggestion
  */
 async function complete(server, run) {
     const { fileName, prefix, suffix, maxTokens = 96, onCancel } = run;
-    const extra = limitExtra(run.extra);
+    // Libraries first: they rarely change, so the server can reuse its work on them
+    const extra = [...(run.libraries || []), ...limitExtra(run.extra)];
     const limit = wantsBlock(prefix, suffix) ? maxTokens : Math.min(maxTokens, 48);
     let raw;
 
@@ -261,7 +262,7 @@ async function complete(server, run) {
             raw: true,          // no chat template around the prompt
             stream: false,
             keep_alive: '30m',  // loading the model takes seconds, so keep it
-            options: { temperature: 0, num_predict: limit, num_ctx: 4096, stop: STOP_TOKENS }
+            options: { temperature: 0, num_predict: limit, num_ctx: 6144, stop: STOP_TOKENS }
         }, { timeout: 60000, onCancel });
         raw = answer.response;
     } else {

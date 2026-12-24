@@ -5,6 +5,7 @@ A fork of [AI.duino](https://github.com/NikolaiRadke/AI.duino) by Monster Maker 
 ## What is different from AI.duino
 
 - **Ghost text from a local model.** Grey suggestions while you type, Tab accepts them. Works with Ollama and llama.cpp, needs no API key and sends nothing online. Suggestions appear while typing anywhere, not only after certain keywords.
+- **Knows your libraries.** It reads the headers of the libraries a sketch includes, sends their functions to the model, and removes suggestions that call functions the library does not have.
 - **Fixed inline completion.** The original registers it for `cpp` files, but Arduino IDE calls sketches `ino`. It also always asked Groq, whichever provider was selected.
 - **Claude Code with limits.** Claude Code can edit files in the sketch folder in agentic mode, and nothing in the normal chat. The original starts it with `--dangerously-skip-permissions`; here that is a setting, off by default.
 - **Learning mode** for Claude Code: it explains what it changes and why.
@@ -15,7 +16,7 @@ Everything else (chat, explain, debug, API providers) works as in the [original 
 ## Install
 
 1. Close Arduino IDE. If the original AI.duino is installed, delete its `aiduino*.vsix` first: both use the same commands.
-2. Copy `aiduino-local-3.0.0.vsix` to the `plugins` folder. Create the folder if it is missing.
+2. Copy `aiduino-local-3.1.0.vsix` to the `plugins` folder. Create the folder if it is missing.
    - Windows: `C:\Users\<you>\.arduinoIDE\plugins`
    - Linux and macOS: `~/.arduinoIDE/plugins`
 3. Start Arduino IDE.
@@ -47,6 +48,7 @@ Open the command palette (Ctrl+Shift+P), "Preferences: Open Settings (UI)", and 
 | `aiduino.localCompletionUrl` | empty | Server address, if not the default port |
 | `aiduino.localCompletionModel` | Ki Complete 1.5B | Ollama model name |
 | `aiduino.localCompletionMaxLines` | 8 | Longest suggestion |
+| `aiduino.localCompletionUseLibraries` | on | Read the included libraries and remove invented functions |
 | `aiduino.inlineCompletionDelay` | 200 | Typing break in ms before asking the model |
 | `aiduino.claudeCodeLearningMode` | off | Claude Code explains its changes |
 | `aiduino.claudeCodeFullAccess` | off | Claude Code may run any command without asking |
