@@ -419,5 +419,5 @@
         return { models: part.sort((a, b) => place(a) - place(b)).map(model => prove(model, know, now)), more: list.length > from + count, total: list.length, hidden };
     }
 
-    return { recommend, search, learn, brains, read, readFiles, pickFile, quality, sizeFromName, repoFrom, SITE };
+    return { recommend, search, learn, brains, sizeOf, strength, bare, read, readFiles, pickFile, quality, sizeFromName, repoFrom, SITE };
 });

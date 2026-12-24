@@ -68,11 +68,12 @@
     /**
      * @param {Object} answers - {id of the test: list from Hugging Face}
      * @param {Function} sizeOf - (modelId, parameters or null) => size in billions or null
+     * @param {Object[]} all - Tests to use, see TESTS
      * @returns {Object|null} See the functions below, null if there is too little to go by
      */
-    function learn(answers, sizeOf) {
+    function learn(answers, sizeOf, all = TESTS) {
         const models = new Map(), tests = [];
-        for (const test of TESTS) {
+        for (const test of all) {
             const list = Array.isArray(answers[test.id]) ? answers[test.id] : [];
             const own = new Map();
             for (const entry of list) {
