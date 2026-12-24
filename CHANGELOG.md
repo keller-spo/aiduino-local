@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.0.0 (AI.duino Local)
+First version of the fork, based on AI.duino 2.9.0.
+* Added ghost text from local fill-in-the-middle models through Ollama or llama.cpp (localFim.js, localCompletion.js)
+* Added five themes (themes/)
+* Added learning mode for Claude Code
+* Changed Claude Code: runs with limited permissions unless aiduino.claudeCodeFullAccess is on; the prompt goes via stdin
+* Changed the update check: looks only at the repository in package.json
+* Fixed inline completion never starting in Arduino IDE (sketches have the language "ino")
+* Fixed inline completion always using Groq
+* Fixed the delay: it now waits for a typing break instead of dropping requests
+
 ## 2.9.0
 Maintenance release for long-term operation: almost everything that used to need a new release can now be fixed by a provider config update.
 * Added provider "Antigravity CLI (≥ v2.9.0)", Google's successor of Gemini CLI, with Google account or Gemini API key login (AI.duino asks before switching Antigravity to the API key)

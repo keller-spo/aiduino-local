@@ -9,17 +9,20 @@ const vscode = require('vscode');
 const { shouldTriggerCompletion, extractContext } = require('./triggerDetector');
 const { getCachedCompletion, cacheCompletion } = require('./completionCache');
 const { buildCompletionPrompt } = require('./completionPrompts');
+const { LocalCompletion } = require('./localCompletion');
+
+// Value of aiduino.inlineCompletionProvider for a code model on this computer
+const LOCAL_PROVIDER = 'local';
 
 /**
  * Inline Completion Provider for Arduino code
- * Uses Groq API for fast completions
+ * Uses a local code model, or the selected provider with chat prompts
  */
 class ArduinoCompletionProvider {
     constructor(context) {
         this.context = context;
         this.isEnabled = false;
-        this.lastCompletionTime = 0;
-        this.minDelayMs = context.settings?.get('inlineCompletionDelay') ?? 500;
+        this.local = new LocalCompletion();
         this.disposables = [];
     }
 
@@ -28,23 +31,29 @@ class ArduinoCompletionProvider {
      */
     async initialize() {
         const config = vscode.workspace.getConfiguration('aiduino');
-        this.isEnabled = config.get('inlineCompletionEnabled', false);
+        this.isEnabled = config.get('inlineCompletionEnabled', true);
         const provider = vscode.languages.registerInlineCompletionItemProvider(
-            [
-                { language: 'cpp', pattern: '**/*.ino' },
-                { language: 'cpp', pattern: '**/*.cpp' },
-                { language: 'c', pattern: '**/*.c' },
-                { language: 'cpp', pattern: '**/*.h' }
-            ],
+            // By file name: Arduino IDE calls all of these files 'ino', VS Code calls them 'cpp' or 'c'
+            [{ scheme: 'file', pattern: '**/*.{ino,cpp,c,h,hpp}' }],
             this
         );
 
-        this.disposables.push(provider);
-    
+        this.disposables.push(provider, this.local);
+        this.disposables.push(vscode.commands.registerCommand(
+            'aiduino.localCompletionStatus', () => this.local.showStatus()));
+        this.updateLocal();
+
         // Listen for config changes
         const configWatcher = vscode.workspace.onDidChangeConfiguration(e => {
             if (e.affectsConfiguration('aiduino.inlineCompletionEnabled')) {
                 this.updateConfiguration();
+            }
+            if (e.affectsConfiguration('aiduino.inlineCompletionEnabled')
+                || e.affectsConfiguration('aiduino.inlineCompletionProvider')
+                || e.affectsConfiguration('aiduino.localCompletionEngine')
+                || e.affectsConfiguration('aiduino.localCompletionUrl')
+                || e.affectsConfiguration('aiduino.localCompletionModel')) {
+                this.updateLocal();
             }
         });
 
@@ -52,11 +61,41 @@ class ArduinoCompletionProvider {
     }
 
     /**
+     * Is the local model selected?
+     */
+    usesLocal() {
+        return vscode.workspace.getConfiguration('aiduino')
+            .get('inlineCompletionProvider', LOCAL_PROVIDER) === LOCAL_PROVIDER;
+    }
+
+    /**
+     * Look for the local server again, or hide its status
+     */
+    updateLocal() {
+        this.local.reset();
+        if (this.isEnabled && this.usesLocal()) {
+            this.local.getServer(true);
+        } else {
+            this.local.hide();
+        }
+    }
+
+    /**
+     * Wait for a break in typing. Every key stroke cancels the token of the previous request.
+     * @returns {Promise<boolean>} false if cancelled
+     */
+    async pause(token) {
+        const delay = this.context.settings?.get('inlineCompletionDelay') ?? 200;
+        await new Promise(resolve => setTimeout(resolve, delay));
+        return !token.isCancellationRequested;
+    }
+
+    /**
      * Update configuration when settings change
      */
     updateConfiguration() {
         const config = vscode.workspace.getConfiguration('aiduino');
-        const newEnabled = config.get('inlineCompletionEnabled', false);
+        const newEnabled = config.get('inlineCompletionEnabled', true);
 
         if (newEnabled !== this.isEnabled) {
             this.isEnabled = newEnabled;
@@ -81,10 +120,9 @@ class ArduinoCompletionProvider {
             return [];
         }
 
-        // Check rate limiting
-        const now = Date.now();
-        if (now - this.lastCompletionTime < this.minDelayMs) {
-            return [];
+        if (this.usesLocal()) {
+            const text = await this.local.provide(document, position, token, () => this.pause(token));
+            return text ? [new vscode.InlineCompletionItem(text, new vscode.Range(position, position))] : [];
         }
 
         // Check if completion should be triggered
@@ -99,9 +137,11 @@ class ArduinoCompletionProvider {
             return [new vscode.InlineCompletionItem(cachedCompletion)];
         }
 
-        // Get completion from Groq
+        // Get completion from the selected provider
         try {
-            this.lastCompletionTime = now;
+            if (!await this.pause(token)) {
+                return [];
+            }
             const completion = await this.fetchCompletion(document, position, triggerResult);
 
             if (completion && !token.isCancellationRequested) {
@@ -126,7 +166,7 @@ class ArduinoCompletionProvider {
      * Fetch completion from API using currently selected model
      */
     async fetchCompletion(document, position, triggerResult) {
-        const { apiClient, minimalModelManager, settings } = this.context;
+        const { apiClient, settings } = this.context;
 
         // Build prompt with context
         const contextData = extractContext(document, position, triggerResult, this.context);
@@ -134,10 +174,8 @@ class ArduinoCompletionProvider {
 
         // Get inline completion provider from settings
         const config = vscode.workspace.getConfiguration('aiduino');
-        const inlineProvider = config.get('inlineCompletionProvider', 'groq');
-    
-        const provider = minimalModelManager.providers[inlineProvider];
-        
+        const inlineProvider = config.get('inlineCompletionProvider', LOCAL_PROVIDER);
+
         // Don't count inline completions for support hints
         // Use codeTemperature for inline completion
         const contextWithFlag = { 
@@ -155,7 +193,7 @@ class ArduinoCompletionProvider {
         };
 
         // Make API call with user's selected model
-        const response = await apiClient.callAPI('groq', prompt, contextWithFlag);
+        const response = await apiClient.callAPI(inlineProvider, prompt, contextWithFlag);
 
         // Extract and clean the completion
         return this.cleanCompletion(response, contextData);

@@ -198,7 +198,7 @@ function formatQuestionPreview(question, timestamp) {
 function getInlineCompletionStatus(context) {
     const { currentModel, minimalModelManager } = context;
     const config = vscode.workspace.getConfiguration('aiduino');
-    const enabled = config.get('inlineCompletionEnabled', false);
+    const enabled = config.get('inlineCompletionEnabled', true);
     
     const providerInfo = minimalModelManager.getProviderInfo(currentModel);
     

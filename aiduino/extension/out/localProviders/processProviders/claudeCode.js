@@ -4,37 +4,43 @@
  */
 
 const { executeProcessProvider } = require('./processProvider');
-const cliSupport = require('./cliSupport');
+const vscode = require('vscode');
+
+const LEARNING_RULES = [
+    'The user is learning Arduino programming. Teach while you help:',
+    '- Say in one or two sentences what you change and why, in plain words.',
+    '- Name the Arduino concept behind it (for example pull-up, debouncing, millis() instead of delay()).',
+    '- Keep changes small, so they can be followed.',
+    '- End with one short question or experiment the user can try on the board.'
+].join('\n');
 
 /**
- * Build command arguments with session support
- * @param {string} prompt - User prompt
+ * Build command arguments. The prompt goes via stdin: as an argument, line breaks and
+ * quotes get lost on Windows when Claude Code was installed with npm (claude.cmd).
+ *
+ * Permissions: AI.duino used --dangerously-skip-permissions for everything, which lets
+ * Claude Code run any command without asking. By default this fork allows only what a
+ * sketch needs: file edits in the sketch folder in agentic mode, no edits in the chat.
+ * AI.duino compiles the sketch itself, so Claude Code needs no shell for that.
  * @param {string|null} sessionId - Session ID for persistent conversations
- * @param {boolean} agenticMode - If true, don't use --print (allow file editing)
- * @param {string|null} modelId - Selected model ID (e.g. 'claude-sonnet-4-5')
+ * @param {boolean} agenticMode - If true, allow file editing
+ * @param {string|null} modelId - Selected model ID
+ * @param {boolean} fullAccess - Setting aiduino.claudeCodeFullAccess
  * @returns {Array<string>} Command arguments
  */
-function buildArgs(prompt, sessionId = null, agenticMode = false, modelId = null) {
-    const args = [
-        '--dangerously-skip-permissions', 
-        '--output-format', 'json'
-    ];
-    
-    // Only use --print in non-agentic mode (Claude Code won't edit files with --print)
-    if (!agenticMode) {
-        args.unshift('--print');
+function buildArgs(sessionId = null, agenticMode = false, modelId = null, fullAccess = false) {
+    const args = ['--print', '--output-format', 'json'];
+    if (fullAccess) {
+        args.push('--dangerously-skip-permissions');
+    } else if (agenticMode) {
+        args.push('--permission-mode', 'acceptEdits');
     }
-    
-    // Add model selection if specified
     if (modelId && modelId !== 'default') {
         args.push('--model', modelId);
     }
-    
     if (sessionId) {
         args.push('--resume', sessionId);
     }
-    
-    args.push(prompt);
     return args;
 }
 
@@ -77,20 +83,20 @@ function extractResponse(stdout) {
  */
 async function executeCommand(toolPath, prompt, context, sessionId = null, workspacePath = null, agenticMode = false, modelId = null, run = {}) {
     const { t } = context;
-    const cli = run.provider?.cli;
-    const args = cliSupport.buildArgs(cli, { prompt, sessionId, agenticMode, modelId })
-        || buildArgs(prompt, sessionId, agenticMode, modelId);
-    
+    const config = vscode.workspace.getConfiguration('aiduino');
+    const args = buildArgs(sessionId, agenticMode, modelId, config.get('claudeCodeFullAccess', false));
+    const input = config.get('claudeCodeLearningMode', false) ? `${LEARNING_RULES}\n\n${prompt}` : prompt;
+
     // Pass workspacePath as cwd so Claude Code can access sketch files
-    const options = workspacePath ? { cwd: workspacePath } : {};
-    const input = cliSupport.stdinInput(cli, prompt, null);
-    if (input !== null) options.input = input;
+    const options = { input };
+    if (workspacePath) options.cwd = workspacePath;
     if (run.env) options.env = run.env;
     
     return executeProcessProvider(toolPath, args, 'Claude Code', t, 300000, options);
 }
 
 module.exports = {
+    buildArgs,
     executeCommand,
     extractResponse
 };

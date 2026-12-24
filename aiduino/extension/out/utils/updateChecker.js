@@ -9,7 +9,12 @@
 const vscode = require('vscode');
 const https = require('https');
 
+// "owner/repo" from package.json, so a fork checks its own releases and is never replaced by the original
+const REPOSITORY = (require('../../package.json').repository?.url || '')
+    .match(/github\.com\/([\w.-]+\/[\w.-]+?)(?:\.git)?$/)?.[1] || null;
+
 async function checkExtensionUpdate(currentVersion, t, globalContext) {
+    if (!REPOSITORY) return;
     const latestVersion = await fetchLatestVersion();
 
     if (!latestVersion || !isNewerVersion(latestVersion, currentVersion)) return;
@@ -27,7 +32,7 @@ async function checkExtensionUpdate(currentVersion, t, globalContext) {
     );
 
     if (choice === t('extensionUpdate.download')) {
-        vscode.env.openExternal(vscode.Uri.parse('https://github.com/NikolaiRadke/AI.duino/releases/latest'));
+        vscode.env.openExternal(vscode.Uri.parse(`https://github.com/${REPOSITORY}/releases/latest`));
     } else if (choice === t('support.noThanks')) {
         await vscode.workspace.getConfiguration('aiduino').update('_skipUpdateVersion', latestVersion, vscode.ConfigurationTarget.Global);
     }
@@ -37,7 +42,7 @@ function fetchLatestVersion() {
     return new Promise((resolve) => {
         const options = {
             hostname: 'api.github.com',
-            path: '/repos/NikolaiRadke/AI.duino/releases/latest',
+            path: `/repos/${REPOSITORY}/releases/latest`,
             headers: {
                 'User-Agent': 'AI.duino-Extension',
                 'Accept': 'application/vnd.github+json'

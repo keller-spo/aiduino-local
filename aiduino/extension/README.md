@@ -1,99 +1,67 @@
-![AI.duino](http://www.nikolairadke.de/aiduino/aiduino_back_2.png)
-# 🤖 AI.duino — AI Assistant for Arduino & Embedded Development
+# AI.duino Local
 
-AI.duino brings powerful AI assistance directly into your IDE — no browser switching, no copy-pasting. Works in both **Arduino IDE 2.x** and **VS Code** (including PlatformIO).
+A fork of [AI.duino](https://github.com/NikolaiRadke/AI.duino) by Monster Maker (Nikolai Radke) for **Arduino IDE 2**. It adds ghost text from a code model on your own computer, safer Claude Code defaults and five themes.
 
----
+## What is different from AI.duino
 
-## Supported AI Providers
+- **Ghost text from a local model.** Grey suggestions while you type, Tab accepts them. Works with Ollama and llama.cpp, needs no API key and sends nothing online. Suggestions appear while typing anywhere, not only after certain keywords.
+- **Fixed inline completion.** The original registers it for `cpp` files, but Arduino IDE calls sketches `ino`. It also always asked Groq, whichever provider was selected.
+- **Claude Code with limits.** Claude Code can edit files in the sketch folder in agentic mode, and nothing in the normal chat. The original starts it with `--dangerously-skip-permissions`; here that is a setting, off by default.
+- **Learning mode** for Claude Code: it explains what it changes and why.
+- **Five themes:** Midnight Peach, Deep Teal, Solder Glow, Violet Signal and Bench Paper (light).
 
-### Cloud Providers
-**Claude, ChatGPT, Gemini, Mistral, Perplexity, Cohere, Groq**
+Everything else (chat, explain, debug, API providers) works as in the [original README](https://github.com/NikolaiRadke/AI.duino#readme).
 
-### Aggregators
-**OpenRouter, Hugging Face**
+## Install
 
-### Local Providers (no API key required)
-**Ollama, LM Studio**
+1. Close Arduino IDE. If the original AI.duino is installed, delete its `aiduino*.vsix` first: both use the same commands.
+2. Copy `aiduino-local-3.0.0.vsix` to the `plugins` folder. Create the folder if it is missing.
+   - Windows: `C:\Users\<you>\.arduinoIDE\plugins`
+   - Linux and macOS: `~/.arduinoIDE/plugins`
+3. Start Arduino IDE.
 
-### Agentic Providers (require separate installation)
-**Claude Code, Codex CLI, Mistral Vibe, OpenCode, Antigravity CLI, Gemini CLI (API key only), Groq Code, Ollama Agentic**
+### Ghost text
 
-> Groq is not Grok — AI.duino is Elon-free! 🤙
+1. Install [Ollama](https://ollama.com) and run `ollama pull hf.co/KvcHub/Ki-Complete-1.5B:Q4_K_M`
+2. Open a sketch and type. The status bar shows "Ghost text" and the response time. Click it if something is wrong.
 
----
+With llama.cpp instead: `llama-server -hf KvcHub/Ki-Complete-1.5B:Q4_K_M --port 8012`
 
-## Features
+The model must be a fill-in-the-middle model of the Qwen2.5-Coder family. Chat models do not work here.
 
-### ⚡ Code Optimization
-Improves your code automatically. Converts blocking code to non-blocking variants, replaces `delay()` with `millis()`-based implementations, and more.
+### Theme
 
-### 🔍 Code Explanation
-Explains complex commands, hardware registers, and library functions in plain language — perfect for beginners and experts alike.
+File > Preferences > Theme, then pick one that starts with "AI.duino".
 
-### 📝 Automatic Documentation
-Adds meaningful comments to your existing code with a single click.
+### Claude Code
 
-### 🔧 Error Analysis
-Paste a compiler error and get a clear explanation plus a concrete fix. Works with Arduino IDE and VS Code diagnostics.
+Install [Claude Code](https://code.claude.com/docs), log in once in a terminal, then choose Claude Code as the model in the AI.duino panel. In the chat, switch on agentic mode to let it edit the sketch.
 
-### ❓ Ask AI
-Ask anything — with or without selected code. Follow-up questions keep the context alive.
+## Settings
 
-### 🐛 Debug Help
-- Serial Monitor output analysis
-- Hardware diagnostics for common wiring problems
-- Timing analysis (blocking vs. non-blocking)
+Open the command palette (Ctrl+Shift+P), "Preferences: Open Settings (UI)", and search for `aiduino`.
 
-### 💬 AI Chat
-Multiple persistent chat sessions, just like in your browser — but right inside the IDE. Attach files, reference your sketch, and continue where you left off.
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `aiduino.localCompletionEngine` | `auto` | `ollama`, `llamacpp`, or try both |
+| `aiduino.localCompletionUrl` | empty | Server address, if not the default port |
+| `aiduino.localCompletionModel` | Ki Complete 1.5B | Ollama model name |
+| `aiduino.localCompletionMaxLines` | 8 | Longest suggestion |
+| `aiduino.inlineCompletionDelay` | 200 | Typing break in ms before asking the model |
+| `aiduino.claudeCodeLearningMode` | off | Claude Code explains its changes |
+| `aiduino.claudeCodeFullAccess` | off | Claude Code may run any command without asking |
 
-### 🤖 Custom Agents
-Define your own AI workflows: error checking after compile, code review, documentation generation — with access to build output, sketch files, and external resources.
+## Development
 
-### 🚀 Agentic Coding
-The AI reads, modifies, and writes your project files directly — no copy-pasting required. It can even compile and fix errors autonomously in a loop.
+```
+cd aiduino/extension
+node --test test/*.test.js
+node themes/build-themes.js
+npx @vscode/vsce package --allow-missing-repository --no-dependencies
+```
 
-> **Version 2.8.0 is the last feature release.** AI.duino keeps getting provider and model updates. New agentic features — sketch projects, serial output for the agent, debugging with ArduDebug — go to [Agentuino](https://github.com/NikolaiRadke/Agentuino).
-
-### 📊 Offline Code Analysis
-Get structural information about your current file without any API call.
-
-### ✨ Inline Completion
-AI-powered code suggestions as you type (optional, configurable).
-
----
-
-## Getting Started
-
-1. Install AI.duino
-2. Click the AI.duino icon in the Activity Bar
-3. Select an AI provider and enter your API key
-4. Open a source file and start coding with AI
-
-No additional dependencies required for cloud and local HTTP providers.
-
----
-
-## Supported Languages
-
-AI.duino automatically uses your IDE language. Supported:
-`bg, bs, cs, da, de, el, en, es, et, fi, fr, hr, hu, is, it, ja, ko, lt, lv, mk, mt, nl, no, pl, pt, ro, sk, sl, sq, sr, sv, tr, uk, zh`
-
-You can add custom languages by placing a `xx.json` file in the `locales/` folder.
-
----
-
-## Links
-
-- [GitHub Repository](https://github.com/NikolaiRadke/AI.duino)
-- [Wiki & Documentation](https://github.com/NikolaiRadke/AI.duino/wiki)
-- [Report Issues](https://github.com/NikolaiRadke/AI.duino/issues)
-- [News & Changelog](https://github.com/NikolaiRadke/AI.duino/blob/main/NEWS.md)
-- [Support AI.duino on Ko-Fi ☕](https://ko-fi.com/nikolairadke)
-
----
+To add a theme, copy a palette in `themes/build-themes.js`. To get update notices from your own releases, add your `repository` to `package.json`.
 
 ## License
 
-Apache License 2.0 — © Monster Maker
+Apache License 2.0, like the original. AI.duino is copyright 2025-2026 Monster Maker. Changed files are listed in the git history and in CHANGELOG.md.

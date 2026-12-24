@@ -1,20 +1,11 @@
 {
-  "name": "aiduino",
-  "displayName": "AI.duino",
-  "description": "AI-powered assistance for Arduino for API-, local- and process providers.",
-  "version": "2.9.0",
+  "name": "aiduino-local",
+  "displayName": "AI.duino Local",
+  "description": "Fork of AI.duino for Arduino IDE 2: ghost text from a local model, Claude Code chat with safer defaults, and extra themes.",
+  "version": "3.0.0",
   "license": "Apache-2.0",
-  "publisher": "NikolaiRadke",
+  "publisher": "aiduino-local",
   "icon": "icons/aiduino.png",
-  "repository": {
-      "type": "git",
-      "url": "https://github.com/NikolaiRadke/AI.duino"
-  },
-  "homepage": "https://github.com/NikolaiRadke/AI.duino",
-  "license": "Apache-2.0",
-  "bugs": {
-      "url": "https://github.com/NikolaiRadke/AI.duino/issues"
-  },
   "engines": {
     "vscode": "^1.60.0"
   },
@@ -24,26 +15,26 @@
     "Education"
   ],
   "keywords": [
-      "arduino",
-      "arduinoIDE",
-      "ai",
-      "claude",
-      "chatgpt",
-      "gemini",
-      "mistral",
-      "perplexity",
-      "groq",
-      "cohere",
-      "debug",
-      "error",
-      "help",
-      "assistant",     
-      "ollama",      
-      "embedded",       
-      "platformio",    
-      "iot",         
-      "microcontroller", 
-      "local llm"     
+    "arduino",
+    "arduinoIDE",
+    "ai",
+    "claude",
+    "chatgpt",
+    "gemini",
+    "mistral",
+    "perplexity",
+    "groq",
+    "cohere",
+    "debug",
+    "error",
+    "help",
+    "assistant",
+    "ollama",
+    "embedded",
+    "platformio",
+    "iot",
+    "microcontroller",
+    "local llm"
   ],
   "activationEvents": [
     "onStartupFinished"
@@ -134,7 +125,7 @@
         "category": "AI.duino",
         "icon": "$(bug)"
       },
-      {       
+      {
         "command": "aiduino.runCustomAgent",
         "title": "Run Custom Agent",
         "category": "AI.duino",
@@ -191,6 +182,10 @@
         "title": "Help",
         "category": "AI.duino",
         "icon": "$(question)"
+      },
+      {
+        "command": "aiduino.localCompletionStatus",
+        "title": "AI.duino: Check local ghost text model"
       }
     ],
     "keybindings": [
@@ -213,7 +208,7 @@
         "when": "editorTextFocus"
       },
       {
-        "command": "aiduino.openChatPanel", 
+        "command": "aiduino.openChatPanel",
         "key": "ctrl+shift+d",
         "mac": "cmd+shift+d",
         "when": "editorTextFocus"
@@ -271,7 +266,10 @@
         "aiduino.cardStyle": {
           "type": "string",
           "default": "arduino-green",
-          "enum": ["arduino-green", "white-border"],
+          "enum": [
+            "arduino-green",
+            "white-border"
+          ],
           "enumDescriptions": [
             "Arduino green background with white text",
             "White background with green border (better readability)"
@@ -295,9 +293,9 @@
         },
         "aiduino.costWarningThreshold": {
           "type": "number",
-          "default": 0.10,
+          "default": 0.1,
           "minimum": 0.01,
-          "maximum": 10.0,
+          "maximum": 10,
           "description": "Cost threshold in USD for showing warning"
         },
         "aiduino.maxTokensPerRequest": {
@@ -370,13 +368,13 @@
         },
         "aiduino.inlineCompletionEnabled": {
           "type": "boolean",
-          "default": false,
-          "description": "Enable inline code completion"
+          "default": true,
+          "description": "Show ghost text while typing (Tab accepts it)"
         },
         "aiduino.inlineCompletionProvider": {
           "type": "string",
-          "default": "groq",
-          "description": "Provider for inline completion"
+          "default": "local",
+          "description": "Provider for ghost text: 'local' for a code model on this computer, or the ID of any AI.duino provider"
         },
         "aiduino.apiTimeout": {
           "type": "number",
@@ -408,10 +406,10 @@
         },
         "aiduino.inlineCompletionDelay": {
           "type": "number",
-          "default": 500,
-          "minimum": 100,
+          "default": 200,
+          "minimum": 50,
           "maximum": 2000,
-          "description": "Delay between inline completions in milliseconds"
+          "description": "Typing break in milliseconds before a suggestion is requested"
         },
         "aiduino.inlineCompletionContextLines": {
           "type": "number",
@@ -440,20 +438,85 @@
           "minimum": 1,
           "maximum": 10,
           "description": "Maximum lines for simple completions"
+        },
+        "aiduino.localCompletionEngine": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "ollama",
+            "llamacpp"
+          ],
+          "enumDescriptions": [
+            "Ollama on port 11434, then llama.cpp on port 8012",
+            "Ollama",
+            "llama.cpp server (llama-server)"
+          ],
+          "description": "Program that runs the local model for ghost text"
+        },
+        "aiduino.localCompletionUrl": {
+          "type": "string",
+          "default": "",
+          "description": "Address of the local server. Empty: the default port of the engine"
+        },
+        "aiduino.localCompletionModel": {
+          "type": "string",
+          "default": "hf.co/KvcHub/Ki-Complete-1.5B:Q4_K_M",
+          "description": "Ollama model for ghost text. It must be a fill-in-the-middle model of the Qwen2.5-Coder family"
+        },
+        "aiduino.localCompletionMaxLines": {
+          "type": "number",
+          "default": 8,
+          "minimum": 1,
+          "maximum": 30,
+          "description": "Maximum lines of a local suggestion"
+        },
+        "aiduino.claudeCodeLearningMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Claude Code explains what it changes and why, for learning"
+        },
+        "aiduino.claudeCodeFullAccess": {
+          "type": "boolean",
+          "default": false,
+          "description": "Let Claude Code run any command without asking (--dangerously-skip-permissions). Off: it can only edit files in the sketch folder, and only in agentic mode"
         }
-      } 
-    }   
+      }
+    },
+    "themes": [
+      {
+        "id": "aiduino-midnight-peach",
+        "label": "AI.duino Midnight Peach",
+        "uiTheme": "vs-dark",
+        "path": "./themes/midnight-peach-color-theme.json"
+      },
+      {
+        "id": "aiduino-arduino-deep-teal",
+        "label": "AI.duino Deep Teal",
+        "uiTheme": "vs-dark",
+        "path": "./themes/arduino-deep-teal-color-theme.json"
+      },
+      {
+        "id": "aiduino-solder-glow",
+        "label": "AI.duino Solder Glow",
+        "uiTheme": "vs-dark",
+        "path": "./themes/solder-glow-color-theme.json"
+      },
+      {
+        "id": "aiduino-violet-signal",
+        "label": "AI.duino Violet Signal",
+        "uiTheme": "vs-dark",
+        "path": "./themes/violet-signal-color-theme.json"
+      },
+      {
+        "id": "aiduino-bench-paper",
+        "label": "AI.duino Bench Paper",
+        "uiTheme": "vs",
+        "path": "./themes/bench-paper-color-theme.json"
+      }
+    ]
   },
   "author": {
     "name": "Monster Maker"
-  },
-  "license": "Apache-2.0",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/NikolaiRadke/AI.duino"
-  },
-  "bugs": {
-    "url": "https://github.com/NikolaiRadke/AI.duino/issues"
-  },
-  "homepage": "https://github.com/NikolaiRadke/AI.duino#readme"
+  }
 }

@@ -27,7 +27,7 @@ class SettingsManager {
             debounceConfigChange: 300,              // ms
             debounceSaveOperation: 500,             // ms
             debounceErrorClear: 5000,               // ms
-            inlineCompletionDelay: 500,             // ms (Rate limiting)
+            inlineCompletionDelay: 200,             // ms (typing break)
             
             // ===== UI PREFERENCES =====
             language: 'auto',
@@ -39,7 +39,9 @@ class SettingsManager {
             costWarningThreshold: 0.10,             // Threshold in USD for cost warning
 
             // ===== INLINE COMPLETION =====
-            inlineCompletionDelay: 500,             // Rate limiting delay (ms)
+            inlineCompletionEnabled: true,
+            inlineCompletionProvider: 'local',      // Code model on this computer
+            inlineCompletionDelay: 200,             // Typing break before a request (ms)
             inlineCompletionContextLines: 10,       // Lines before cursor for context
             inlineCompletionMinCommentLength: 4,    // Min comment length to trigger
             inlineCompletionMaxLinesComment: 15,    // Max lines for comment-to-code
@@ -80,6 +82,7 @@ class SettingsManager {
             'codeTemperature',
             'customInstructionsEnabled',
             'inlineCompletionEnabled',
+            'inlineCompletionProvider',
             'maxCustomAgents',
             'projectNotesEnabled',
             'showCostWarning',

@@ -2,3 +2,5 @@
 .vscode/**
 .git/**
 .gitignore
+test/**
+themes/build-themes.js

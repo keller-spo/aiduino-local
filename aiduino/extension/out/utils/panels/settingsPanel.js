@@ -44,7 +44,7 @@ function showSettings(context, openCategory = null) {
         
                     // Warn about costs when changing provider with inline completion enabled
                     if (message.key === 'inlineCompletionProvider') {
-                        const isEnabled = config.get('inlineCompletionEnabled', false);
+                        const isEnabled = config.get('inlineCompletionEnabled', true);
     
                         if (isEnabled) {
                             const { minimalModelManager } = context;
@@ -63,7 +63,7 @@ function showSettings(context, openCategory = null) {
                 
                                     if (choice !== t('buttons.yes')) {
                                         // User cancelled - reset dropdown to current value
-                                        const currentProvider = config.get('inlineCompletionProvider', 'groq');
+                                        const currentProvider = config.get('inlineCompletionProvider', 'local');
                                         panel.webview.postMessage({
                                             command: 'settingReset',
                                             key: message.key,
@@ -627,10 +627,10 @@ function generateSettingsForCategory(category, categoryData, t, context) {
         
         // Special handling for provider dropdown
         if (setting.type === 'dropdown' && setting.providers) {
-            const currentProvider = categoryData['inlineCompletionProvider'] || 'groq';
+            const currentProvider = categoryData['inlineCompletionProvider'] || 'local';
             const { minimalModelManager } = context;
             
-            let options = '';
+            let options = `<option value="local" ${currentProvider === 'local' ? 'selected' : ''}>💻 Local code model (Ollama / llama.cpp)</option>`;
             Object.keys(minimalModelManager.providers).forEach(modelId => {
                 const provider = minimalModelManager.providers[modelId];
                 const selected = modelId === currentProvider ? 'selected' : '';
