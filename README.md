@@ -16,7 +16,8 @@ Works with Claude Code. Not made by Anthropic or Arduino.
 
 **With a model on your PC** (free, private, works offline after the download)
 
-- **It picks models that your PC can run.** The setup reads memory, graphics card and disk, and shows up to three models that fit with room to spare. Green means it fits easily and is fast, orange means it fits with less room or slower answers, red means it is very tight. If nothing fits, it says so.
+- **It finds the best model for your PC.** It reads memory, graphics card and disk, asks the public search of Hugging Face, and recommends up to three models that fit with room to spare. Green means it fits easily and is fast, orange means it fits with less room or slower answers, red means it is very tight. If nothing fits, it says so.
+- **Search every `.gguf` model on Hugging Face**, by name or link, with the same colours. Uncensored versions are hidden until you ask for them.
 - **A real chat window.** As a tab on the right, or in its own window next to the IDE. Answers appear word by word, chats are sorted by sketch.
 - **It sees your sketch:** the open file with unsaved changes, other tabs, the board, the functions of your libraries and what the pin checker found.
 - **Put in sketch** replaces the function you already have instead of pasting a second `loop()`. Code that leaves parts out with "..." is refused, because it would delete yours.
@@ -66,6 +67,10 @@ The look changes three files of Arduino IDE 2.3.11 and keeps a backup. `undo_loo
 Click "Local AI" in the status bar. The arrow button at the top right opens the chat in its own window. It is shown by Edge or Chrome without address bar and still runs in Arduino IDE: when the IDE closes, the window says so. Without such a browser it opens as a tab above the sketch.
 
 LM Studio: start its server, and its models show up in the list. For a server on another computer, set `aiduino.localChatUrl`.
+
+![Search](docs/search.png)
+
+**How models are ranked.** Size counts most, then: made for code, new, used by many, and whether it comes from a known maker and a known packer. Download counts alone are not enough, because many of the most downloaded files are remixes that nobody has checked. The rules are in `out/features/localAi/hub.js`. Hugging Face only gets the words of the search, nothing about your PC. Ollama downloads the model straight from Hugging Face, no account needed. If Hugging Face is blocked or offline, a short built-in list from Ollama's own library is used.
 
 ### Ghost text
 
@@ -117,7 +122,7 @@ node themes/build-themes.js
 npx @vscode/vsce package --allow-missing-repository --no-dependencies
 ```
 
-The setup window is `installer/setup`: `steps.ps1` does the work, `setup.ps1` serves the page to this computer only, and `setup.html` takes its rules and model list from the `.vsix`. To add a model, edit `out/features/localAi/models.json`. To add a board to the pin checker, edit `out/features/pinChecker/boards.js`.
+The setup window is `installer/setup`: `steps.ps1` does the work, `setup.ps1` serves the page to this computer only, and `setup.html` takes its rules and model list from the `.vsix`. To add a maker that should count as known, edit `MAKERS` in `out/features/localAi/hub.js`. The built-in list for PCs without a connection is `out/features/localAi/models.json`. To add a board to the pin checker, edit `out/features/pinChecker/boards.js`.
 
 To add a theme, copy a palette in `themes/build-themes.js`. To get update notices from your own releases, add your `repository` to `package.json`.
 

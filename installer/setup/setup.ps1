@@ -57,7 +57,7 @@ function Get-Page($key) {
     $zip = [IO.Compression.ZipFile]::OpenRead($package.FullName)
     $parts = @{ key = $key; nonce = [guid]::NewGuid().ToString('N') }
     try {
-        foreach ($entry in @{ css = 'page/page.css'; icons = 'page/icons.json'; models = 'models.json'; advisor = 'advisor.js' }.GetEnumerator()) {
+        foreach ($entry in @{ css = 'page/page.css'; icons = 'page/icons.json'; parts = 'page/parts.js'; models = 'models.json'; advisor = 'advisor.js'; hub = 'hub.js' }.GetEnumerator()) {
             $file = $zip.GetEntry("extension/out/features/localAi/$($entry.Value)")
             $reader = New-Object IO.StreamReader $file.Open()
             $parts[$entry.Key] = $reader.ReadToEnd(); $reader.Close()
@@ -129,6 +129,13 @@ function Get-Answer($method, $route, $body) {
             try { $picked = Read-ModelFile $(if ($places.Test) { $places.Test.ModelFile } else { Select-ModelFile }) } catch { $picked = @{ error = "$($_.Exception.Message)" } }
             return @{ json = $picked }
         }
+        'POST /hub' {
+            # The page asks Hugging Face itself. If the browser may not, for example because of a proxy, it is asked here.
+            $path = "$(($body | ConvertFrom-Json).path)"
+            if ($path -notmatch '^/api/models[/?][\w\-./?=&%\[\]+]*$' -or $path.Contains('..')) { return @{ json = @{ error = 'Wrong address' } } }
+            try { return @{ type = 'application/json; charset=utf-8'; text = Get-WebText "$HubSite$path" } }
+            catch { return @{ json = @{ error = Friendly $_.Exception } } }
+        }
         'POST /start' {
             $ide = Find-Ide
             if ($ide) { Start-Process -FilePath (Join-Path $ide 'Arduino IDE.exe') }
@@ -176,7 +183,7 @@ function Receive-Request($client) {
         if (-not $answer) { $status = '404 Not Found'; $answer = @{ type = 'text/plain'; text = '' } }
     }
     $type = if ($answer.type) { $answer.type } else { 'application/json; charset=utf-8' }
-    $content = [Text.Encoding]::UTF8.GetBytes($(if ($answer.ContainsKey('json')) { $answer.json | ConvertTo-Json -Compress -Depth 6 } else { $answer.text }))
+    $content = [Text.Encoding]::UTF8.GetBytes([string]$(if ($answer.ContainsKey('json')) { $answer.json | ConvertTo-Json -Compress -Depth 6 } else { $answer.text }))
     $lines = "HTTP/1.1 $status", "Content-Type: $type", "Content-Length: $($content.Length)", 'Cache-Control: no-store', 'Referrer-Policy: no-referrer', 'X-Frame-Options: DENY', 'Connection: close', '', ''
     $start = [Text.Encoding]::ASCII.GetBytes($lines -join "`r`n")
     $stream.Write($start, 0, $start.Length); $stream.Write($content, 0, $content.Length); $stream.Flush()

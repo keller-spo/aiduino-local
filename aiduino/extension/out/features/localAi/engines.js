@@ -84,6 +84,14 @@ class Speed {
     }
 }
 
+/** "hf.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF:qwen2.5-coder-7b-instruct-q4_k_m.gguf" is "Qwen2.5-Coder-7B-Instruct Q4_K_M" */
+function shortName(name) {
+    const hub = name.match(/^(?:hf\.co|huggingface\.co)\/[^/]+\/([^:]+):(.+)$/);
+    if (!hub) return name.replace(/:latest$/, '');
+    const quant = hub[2].match(/(?:^|[-_.])(I?Q\d\w*|BF16|F16|F32)(?:\.gguf)?$/i)?.[1].toUpperCase() || hub[2];
+    return `${hub[1].replace(/[-_.]?gguf$/i, '')}${quant === 'LATEST' ? '' : ` ${quant}`}`;
+}
+
 class Ollama {
     constructor(url = OLLAMA_URL) {
         this.url = url.replace(/\/+$/, '');
@@ -121,7 +129,7 @@ class Ollama {
         return Promise.all(list.map(async model => ({
             id: model.name,
             engine: 'ollama',
-            name: model.name.replace(/^hf\.co\/[^/]+\//, '').replace(/:latest$/, ''),
+            name: shortName(model.name),
             sizeGB: model.size / 1e9,
             size: model.details?.parameter_size || '',
             quant: model.details?.quantization_level || '',
@@ -294,4 +302,4 @@ async function findServers(extraUrl = '') {
     return found.filter(entry => entry?.models.length);
 }
 
-module.exports = { Ollama, OpenAiServer, findServers, request, EngineError, OLLAMA_URL };
+module.exports = { shortName, Ollama, OpenAiServer, findServers, request, EngineError, OLLAMA_URL };

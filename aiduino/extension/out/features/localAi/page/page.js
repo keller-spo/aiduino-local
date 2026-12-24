@@ -52,6 +52,7 @@
             case 'job': if (state) { state.setup.job = message.job; drawJob(); } break;
             case 'toast': toast(message.text, message.bad); break;
             case 'focus': $('input').focus(); break;
+            case 'found': waitingFor.get(message.ask)?.(message); waitingFor.delete(message.ask); break;
             case 'theme': {
                 const root = document.documentElement.style;
                 for (const name in message.variables) if (name.startsWith('--vscode-')) root.setProperty(name, message.variables[name]);
@@ -63,31 +64,7 @@
 
     // ===== SMALL HELPERS =====
 
-    /** el('button.primary', {title, onclick}, 'text', child) */
-    function el(what, options, ...children) {
-        const [tag, ...classes] = what.split('.');
-        const node = document.createElement(tag || 'div');
-        if (classes.length) node.className = classes.join(' ');
-        for (const [name, value] of Object.entries(options || {})) {
-            if (name.startsWith('on')) node.addEventListener(name.slice(2), value);
-            else if (name in node && name !== 'list') node[name] = value;
-            else node.setAttribute(name, value);
-        }
-        node.append(...children.flat().filter(child => child !== null && child !== undefined && child !== false && child !== ''));
-        return node;
-    }
-
-    function icon(name) {
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('viewBox', '0 0 16 16');
-        svg.setAttribute('aria-hidden', 'true');
-        const path = document.createElementNS(svg.namespaceURI, 'path');
-        path.setAttribute('d', ICONS[name]);
-        svg.append(path);
-        return svg;
-    }
-
-    const size = gb => gb >= 0.95 ? `${gb.toFixed(1)} GB` : `${Math.max(1, Math.round(gb * 1000))} MB`;
+    const { el, icon, size, fitLine, legend, searchBox } = makeParts(ICONS);
 
     function toast(text, bad) {
         const box = $('toast');
@@ -334,6 +311,21 @@
 
     // ===== SETUP =====
 
+    let search = null, asks = 0;
+    const waitingFor = new Map();
+    const webLink = (text, url) => el('a', { href: '#', title: url, onclick: event => { event.preventDefault(); send({ type: 'openLink', url }); } }, text);
+
+    /** The search keeps its results while the rest of the page is drawn again */
+    function searchPart() {
+        search ??= searchBox({
+            link: webLink,
+            action: model => installButton(model),
+            ask: question => new Promise(resolve => { const ask = ++asks; waitingFor.set(ask, resolve); send({ type: 'searchModels', ask, ...question }); })
+        });
+        search.refresh();
+        return search.node;
+    }
+
     function drawJob() {
         const place = $('job'), { job } = state.setup;
         if (!place) return;
@@ -348,17 +340,6 @@
         place.replaceChildren(el('div.job', null, el('b', null, job.title), bar,
             el('div.row', null, el('span', null, [job.text + (known && job.total > 1e6 ? ` ${size(job.done / 1e9)} of ${size(job.total / 1e9)}` : ''), left].filter(Boolean).join(', ')), el('span.space'),
                 el('button.button', { type: 'button', onclick: () => send({ type: 'stopJob' }) }, 'Stop'))));
-    }
-
-    /** Coloured dot, words and a bar for the memory */
-    function fitLine(level, text, use) {
-        const bar = use && el('i');
-        if (bar) bar.style.width = `${Math.round(use.share * 100)}%`;
-        return el(`span.fit.${level}`, null, el('span', null, text), bar && el('span.meter', { 'aria-hidden': 'true' }, bar), use && el('small', null, use.text));
-    }
-
-    function legend() {
-        return el('div.legend', null, fitLine('green', 'Fits easily and is fast'), fitLine('orange', 'Fits, less room or slower'), fitLine('red', 'Very tight, not recommended'));
     }
 
     const installed = id => state.models.find(model => model.id === id);
@@ -384,10 +365,12 @@
         box.append(el('div', { id: 'job' }));
 
         if (setup.picks.length) {
-            box.append(el('h2', null, setup.picks.length > 1 ? `${setup.picks.length === 2 ? 'Two' : 'Three'} models that run safely here` : 'This model runs safely here'));
-            box.append(el('div.cards', null, setup.picks.map(model => el(`div.card${model.best ? '.best' : ''}`, null,
-                model.best && el('span.badge', null, 'Best for this PC'), el('h3', null, model.name), el('p', null, model.about),
-                el('ul', null, el('li', null, `${size(model.sizeGB)} download`), el('li', null, model.suggest ? 'Chat and suggestions while you type' : 'Chat'), model.license && el('li', null, model.license)),
+            box.append(el('h2', null, setup.picks.length > 1 ? `${setup.picks.length === 2 ? 'Two' : 'Three'} models that run safely here` : 'This model runs safely here'),
+                el('p.soft', { 'aria-live': 'polite' }, setup.looking ? 'Looking on Hugging Face for the best ones for this PC' : setup.offline ? `${setup.offline} This is the built-in list.`
+                    : setup.searched ? `The best of ${setup.searched} popular models on Hugging Face, checked just now.` : ''));
+            box.append(el(`div.cards${setup.looking ? '.waits' : ''}`, null, setup.picks.map(model => el(`div.card${model.best ? '.best' : ''}`, null,
+                model.best && el('span.badge', null, 'Best for this PC'), el('h3', null, model.url ? webLink(model.name, model.url) : model.name), el('p', null, model.about),
+                el('ul', null, el('li', null, [`${size(model.sizeGB)} download`, model.quant].filter(Boolean).join(', ')), el('li', null, model.suggest ? 'Chat and suggestions while you type' : 'Chat'), model.license && el('li', null, model.license)),
                 fitLine(model.level, model.text, model.usage), installButton(model, model.best)))), legend());
             if (engine === 'missing') box.append(el('p.soft', { style: 'margin-top:10px' }, state.windows
                 ? 'Ollama, the free program that runs the models, is installed along with it. It needs about 4 GB and no administrator rights.'
@@ -399,11 +382,7 @@
                     : 'Even the smallest model would leave too little memory for Windows and Arduino IDE, and the PC could freeze.'),
                 el('p', null, 'That is okay. The smart suggestion list, the pin checker, the themes and Claude Code work without it.'));
         }
-        const others = setup.all.filter(model => !setup.picks.some(pick => pick.id === model.id));
-        box.append(el('details', { id: 'others', open: Boolean($('others')?.open), style: 'margin-top:14px' }, el('summary', null, 'All models on the list'),
-            el('table', null, el('tbody', null, others.map(model => el('tr', null,
-                el('td', null, model.name, el('small', null, `${size(model.sizeGB)} download`), fitLine(model.level, model.text)),
-                el('td', null, model.level !== 'none' || installed(model.id) ? installButton(model) : '')))))));
+        box.append(searchPart());
 
         box.append(el('h2', null, 'Your own model'));
         if (setup.file) {
@@ -434,8 +413,10 @@
         const elsewhere = [...new Set(state.models.filter(model => model.engine !== 'ollama').map(model => model.server))];
         box.append(el('p.soft', { style: 'margin-top:22px' }, elsewhere.length ? `${elsewhere.join(' and ')} is running too. Its models are in the list at the top.`
             : 'You use LM Studio? Start its server, and its models show up in the list at the top.'));
+        const typing = document.activeElement;
         $('setup').replaceChildren(box);
         $('setup').scrollTop = scroll;
+        if (search.node.contains(typing)) typing.focus();
         drawJob();
     }
 

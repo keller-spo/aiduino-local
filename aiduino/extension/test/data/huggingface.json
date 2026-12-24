@@ -1,0 +1,872 @@
+{
+"note": "Real answers of https://huggingface.co/api/models on 2026-12-24, shortened. The tags are cut down to the original model; where the short answer had none, the maker was added by hand.",
+"models": [
+{
+"id": "unsloth/Qwen4-35B-A3B-GGUF",
+"likes": 4744,
+"downloads": 43338531,
+"createdAt": "2026-12-03T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:Qwen/Qwen4-35B-A3B-GGUF",
+"base_model:quantized:Qwen/Qwen4-35B-A3B-GGUF"
+]
+},
+{
+"id": "unsloth/Qwen3.8-27B-GGUF",
+"likes": 6246,
+"downloads": 8371822,
+"createdAt": "2026-08-13T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:Qwen/Qwen3.8-27B-GGUF",
+"base_model:quantized:Qwen/Qwen3.8-27B-GGUF"
+]
+},
+{
+"id": "unsloth/gemma-4-26B-A4B-it-GGUF",
+"likes": 1435,
+"downloads": 4833552,
+"createdAt": "2026-04-01T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:google/gemma-4-26B-A4B-it-GGUF",
+"base_model:quantized:google/gemma-4-26B-A4B-it-GGUF"
+]
+},
+{
+"id": "unsloth/Qwen3.5-9B-GGUF",
+"likes": 1237,
+"downloads": 4225382,
+"createdAt": "2026-02-28T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:Qwen/Qwen3.5-9B-GGUF",
+"base_model:quantized:Qwen/Qwen3.5-9B-GGUF"
+]
+},
+{
+"id": "unsloth/Qwen3.6-35B-A3B-GGUF",
+"likes": 1886,
+"downloads": 2253750,
+"createdAt": "2026-04-16T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:Qwen/Qwen3.6-35B-A3B-GGUF",
+"base_model:quantized:Qwen/Qwen3.6-35B-A3B-GGUF"
+]
+},
+{
+"id": "unsloth/gemma-4-12b-it-GGUF",
+"likes": 1017,
+"downloads": 2415172,
+"createdAt": "2026-05-29T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:google/gemma-4-12b-it-GGUF",
+"base_model:quantized:google/gemma-4-12b-it-GGUF"
+]
+},
+{
+"id": "unsloth/Qwen3.5-4B-GGUF",
+"likes": 682,
+"downloads": 2383615,
+"createdAt": "2026-03-02T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:Qwen/Qwen3.5-4B-GGUF",
+"base_model:quantized:Qwen/Qwen3.5-4B-GGUF"
+]
+},
+{
+"id": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+"likes": 240,
+"downloads": 2273605,
+"createdAt": "2025-08-06T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:Qwen/Qwen3-4B-Instruct-2507-GGUF",
+"base_model:quantized:Qwen/Qwen3-4B-Instruct-2507-GGUF"
+]
+},
+{
+"id": "unsloth/gemma-4-E2B-it-GGUF",
+"likes": 389,
+"downloads": 1391810,
+"createdAt": "2026-04-01T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:google/gemma-4-E2B-it-GGUF",
+"base_model:quantized:google/gemma-4-E2B-it-GGUF"
+]
+},
+{
+"id": "unsloth/Qwen3.5-2B-GGUF",
+"likes": 209,
+"downloads": 1307005,
+"createdAt": "2026-02-28T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:Qwen/Qwen3.5-2B-GGUF",
+"base_model:quantized:Qwen/Qwen3.5-2B-GGUF"
+]
+},
+{
+"id": "unsloth/gemma-4-E4B-it-GGUF",
+"likes": 736,
+"downloads": 1211053,
+"createdAt": "2026-04-01T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:google/gemma-4-E4B-it-GGUF",
+"base_model:quantized:google/gemma-4-E4B-it-GGUF"
+]
+},
+{
+"id": "unsloth/gemma-4-31B-it-GGUF",
+"likes": 716,
+"downloads": 1075583,
+"createdAt": "2026-04-01T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:google/gemma-4-31B-it-GGUF",
+"base_model:quantized:google/gemma-4-31B-it-GGUF"
+]
+},
+{
+"id": "unsloth/Qwen3.5-0.8B-GGUF",
+"likes": 270,
+"downloads": 976411,
+"createdAt": "2026-03-01T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:Qwen/Qwen3.5-0.8B-GGUF",
+"base_model:quantized:Qwen/Qwen3.5-0.8B-GGUF"
+]
+},
+{
+"id": "unsloth/LFM2.5-24B-A2B-GGUF",
+"likes": 135,
+"downloads": 902090,
+"createdAt": "2026-10-13T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:LiquidAI/LFM2.5-24B-A2B-GGUF",
+"base_model:quantized:LiquidAI/LFM2.5-24B-A2B-GGUF"
+]
+},
+{
+"id": "unsloth/Qwen3-1.7B-GGUF",
+"likes": 91,
+"downloads": 784999,
+"createdAt": "2025-04-28T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:Qwen/Qwen3-1.7B-GGUF",
+"base_model:quantized:Qwen/Qwen3-1.7B-GGUF"
+]
+},
+{
+"id": "unsloth/gpt-oss-20b-GGUF",
+"likes": 957,
+"downloads": 584324,
+"createdAt": "2025-08-05T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:openai/gpt-oss-20b-GGUF",
+"base_model:quantized:openai/gpt-oss-20b-GGUF"
+]
+},
+{
+"id": "unsloth/Qwen3-0.6B-GGUF",
+"likes": 154,
+"downloads": 456257,
+"createdAt": "2025-04-28T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:Qwen/Qwen3-0.6B-GGUF",
+"base_model:quantized:Qwen/Qwen3-0.6B-GGUF"
+]
+},
+{
+"id": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+"likes": 1238,
+"downloads": 1486212,
+"createdAt": "2025-07-31T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:Qwen/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+"base_model:quantized:Qwen/Qwen3-Coder-30B-A3B-Instruct-GGUF"
+]
+},
+{
+"id": "unsloth/Qwen-Image-2.1-GGUF",
+"likes": 502,
+"downloads": 1541593,
+"createdAt": "2026-09-21T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-to-image",
+"tags": [
+"gguf",
+"conversational",
+"base_model:Qwen/Qwen-Image-2.1-GGUF",
+"base_model:quantized:Qwen/Qwen-Image-2.1-GGUF"
+]
+},
+{
+"id": "unsloth/FLUX.2-klein-4B-GGUF",
+"likes": 256,
+"downloads": 605271,
+"createdAt": "2026-01-15T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-to-image",
+"tags": [
+"gguf",
+"conversational",
+"base_model:black-forest-labs/FLUX.2-klein-4B-GGUF",
+"base_model:quantized:black-forest-labs/FLUX.2-klein-4B-GGUF"
+]
+},
+{
+"id": "unsloth/medgemma-2-E4B-it-GGUF",
+"likes": 55,
+"downloads": 488491,
+"createdAt": "2026-12-02T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:google/medgemma-2-E4B-it-GGUF",
+"base_model:quantized:google/medgemma-2-E4B-it-GGUF"
+]
+},
+{
+"id": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF",
+"likes": 269,
+"downloads": 712101,
+"createdAt": "2026-10-23T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF",
+"base_model:quantized:nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF"
+]
+},
+{
+"id": "ornith-ai/Ornith-1.5-9B-GGUF",
+"likes": 3511,
+"downloads": 5818874,
+"createdAt": "2026-08-19T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational"
+]
+},
+{
+"id": "ornith-ai/Ornith-1.5-35B-A3B-GGUF",
+"likes": 2164,
+"downloads": 4582148,
+"createdAt": "2026-08-18T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational"
+]
+},
+{
+"id": "bartowski/Qwen4-35B-A3B-GGUF",
+"likes": 94,
+"downloads": 904699,
+"createdAt": "2026-12-04T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:Qwen/Qwen4-35B-A3B-GGUF",
+"base_model:quantized:Qwen/Qwen4-35B-A3B-GGUF"
+]
+},
+{
+"id": "bartowski/LiquidAI_LFM2.5-1.2B-Instruct-GGUF",
+"likes": 6,
+"downloads": 801124,
+"createdAt": "2026-01-06T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:LiquidAI/LiquidAI_LFM2.5-1.2B-Instruct-GGUF",
+"base_model:quantized:LiquidAI/LiquidAI_LFM2.5-1.2B-Instruct-GGUF"
+]
+},
+{
+"id": "bartowski/Kwaipilot_KAT-Coder-V2.5-Dev-GGUF",
+"likes": 150,
+"downloads": 50913,
+"createdAt": "2026-07-23T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:Kwaipilot/Kwaipilot_KAT-Coder-V2.5-Dev-GGUF",
+"base_model:quantized:Kwaipilot/Kwaipilot_KAT-Coder-V2.5-Dev-GGUF"
+]
+},
+{
+"id": "bartowski/Qwen2.5-Coder-7B-Instruct-GGUF",
+"likes": 82,
+"downloads": 132072,
+"createdAt": "2024-09-17T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+"base_model:quantized:Qwen/Qwen2.5-Coder-7B-Instruct-GGUF"
+]
+},
+{
+"id": "bartowski/Qwen2.5-Coder-7B-Instruct-abliterated-GGUF",
+"likes": 152,
+"downloads": 101716,
+"createdAt": "2024-11-13T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:huihui-ai/Qwen2.5-Coder-7B-Instruct-abliterated-GGUF",
+"base_model:quantized:huihui-ai/Qwen2.5-Coder-7B-Instruct-abliterated-GGUF"
+]
+},
+{
+"id": "bartowski/huihui-ai_Qwen3-Coder-Next-abliterated-GGUF",
+"likes": 57,
+"downloads": 167354,
+"createdAt": "2026-02-09T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:huihui-ai/huihui-ai_Qwen3-Coder-Next-abliterated-GGUF",
+"base_model:quantized:huihui-ai/huihui-ai_Qwen3-Coder-Next-abliterated-GGUF"
+]
+},
+{
+"id": "ggml-org/gpt-oss-20b-GGUF",
+"likes": 221,
+"downloads": 804259,
+"createdAt": "2025-08-02T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:openai/gpt-oss-20b-GGUF",
+"base_model:quantized:openai/gpt-oss-20b-GGUF"
+]
+},
+{
+"id": "Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF",
+"likes": 41,
+"downloads": 71153,
+"createdAt": "2024-11-09T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational"
+]
+},
+{
+"id": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF",
+"likes": 205,
+"downloads": 224828,
+"createdAt": "2024-09-18T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational"
+]
+},
+{
+"id": "Qwen/Qwen2.5-Coder-3B-Instruct-GGUF",
+"likes": 207,
+"downloads": 139559,
+"createdAt": "2024-11-09T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational"
+]
+},
+{
+"id": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+"likes": 720,
+"downloads": 587514,
+"createdAt": "2024-09-18T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational"
+]
+},
+{
+"id": "Qwen/Qwen2.5-Coder-14B-Instruct-GGUF",
+"likes": 293,
+"downloads": 167657,
+"createdAt": "2024-11-09T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational"
+]
+},
+{
+"id": "Qwen/Qwen3-8B-GGUF",
+"likes": 451,
+"downloads": 1228420,
+"createdAt": "2025-05-03T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational"
+]
+},
+{
+"id": "Qwen/Qwen3-4B-GGUF",
+"likes": 255,
+"downloads": 1536059,
+"createdAt": "2025-05-05T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational"
+]
+},
+{
+"id": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+"likes": 241,
+"downloads": 1429950,
+"createdAt": "2024-09-17T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational"
+]
+},
+{
+"id": "DavidAU/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP-GGUF",
+"likes": 3881,
+"downloads": 3192007,
+"createdAt": "2026-09-01T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational"
+]
+},
+{
+"id": "DavidAU/Qwen3.5-9B-The-Defiant-Fable-Uncensored-Heretic-NEO-IMATRIX-MAX-MTP-GGUF",
+"likes": 100,
+"downloads": 1978221,
+"createdAt": "2026-07-19T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational"
+]
+},
+{
+"id": "peculiar-ragdoll/Tiel-Coder-35B-A3B-GGUF-MTP",
+"likes": 362,
+"downloads": 2407672,
+"createdAt": "2026-08-24T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:ornith-ai/Tiel-Coder-35B-A3B-GGUF-MTP",
+"base_model:quantized:ornith-ai/Tiel-Coder-35B-A3B-GGUF-MTP"
+]
+},
+{
+"id": "turintech/Qwen3.5-9B-Artemis-GGUF",
+"likes": 20,
+"downloads": 1892800,
+"createdAt": "2026-10-15T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:Qwen/Qwen3.5-9B-Artemis-GGUF",
+"base_model:quantized:Qwen/Qwen3.5-9B-Artemis-GGUF"
+]
+},
+{
+"id": "turintech/Nemotron-3.5-Bolt-E4B-Artemis-GGUF",
+"likes": 20,
+"downloads": 4920419,
+"createdAt": "2026-10-28T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:nvidia/Nemotron-3.5-Bolt-E4B-Artemis-GGUF",
+"base_model:quantized:nvidia/Nemotron-3.5-Bolt-E4B-Artemis-GGUF"
+]
+},
+{
+"id": "mradermacher/Qwen3.5-9B-Kimi-k3-Distilled-GGUF",
+"likes": 30,
+"downloads": 1804462,
+"createdAt": "2026-09-16T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:khazarai/Qwen3.5-9B-Kimi-k3-Distilled-GGUF",
+"base_model:quantized:khazarai/Qwen3.5-9B-Kimi-k3-Distilled-GGUF"
+]
+},
+{
+"id": "0bserverx/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF",
+"likes": 1070,
+"downloads": 5933175,
+"createdAt": "2026-08-14T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:Qwen/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF",
+"base_model:quantized:Qwen/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF"
+]
+},
+{
+"id": "HauhauCS/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive",
+"likes": 200,
+"downloads": 1058374,
+"createdAt": "2026-03-04T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:Qwen/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive",
+"base_model:quantized:Qwen/Qwen3.5-9B-Uncensored-HauhauCS-Aggressive"
+]
+},
+{
+"id": "mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF",
+"likes": 12,
+"downloads": 731296,
+"createdAt": "2026-03-10T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational",
+"base_model:huihui-ai/Huihui-Qwen3.5-9B-abliterated-GGUF",
+"base_model:quantized:huihui-ai/Huihui-Qwen3.5-9B-abliterated-GGUF"
+]
+},
+{
+"id": "empero-ai/Qwen3.8-4B-Distill-GGUF",
+"likes": 223,
+"downloads": 899902,
+"createdAt": "2026-08-15T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational"
+]
+},
+{
+"id": "empero-ai/Qwen3.8-9B-Distill-GGUF",
+"likes": 375,
+"downloads": 753840,
+"createdAt": "2026-08-15T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational"
+]
+},
+{
+"id": "ccore/Qwen3.5-4B-3D-Coder",
+"likes": 1071,
+"downloads": 613685,
+"createdAt": "2026-10-25T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational"
+]
+},
+{
+"id": "openbmb/MiniCPM5-2B-GGUF",
+"likes": 401,
+"downloads": 712627,
+"createdAt": "2026-09-05T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational"
+]
+},
+{
+"id": "Shockem/Qwen3.8-27b-Terse-Coder-GGUF",
+"likes": 2,
+"downloads": 251686,
+"createdAt": "2026-09-19T00:00:00.000Z",
+"gated": false,
+"pipeline_tag": "text-generation",
+"tags": [
+"gguf",
+"conversational"
+]
+}
+],
+"tree": [
+{
+"type": "file",
+"path": "Qwen3.5-4B-BF16.gguf",
+"size": 8424393632
+},
+{
+"type": "file",
+"path": "Qwen3.5-4B-IQ4_XS.gguf",
+"size": 2477053088
+},
+{
+"type": "file",
+"path": "Qwen3.5-4B-Q3_K_M.gguf",
+"size": 2293388448
+},
+{
+"type": "file",
+"path": "Qwen3.5-4B-Q4_0.gguf",
+"size": 2583221408
+},
+{
+"type": "file",
+"path": "Qwen3.5-4B-Q4_K_M.gguf",
+"size": 2740937888
+},
+{
+"type": "file",
+"path": "Qwen3.5-4B-Q4_K_S.gguf",
+"size": 2590430368
+},
+{
+"type": "file",
+"path": "Qwen3.5-4B-Q5_K_M.gguf",
+"size": 3143656608
+},
+{
+"type": "file",
+"path": "Qwen3.5-4B-Q6_K.gguf",
+"size": 3525956768
+},
+{
+"type": "file",
+"path": "Qwen3.5-4B-Q8_0.gguf",
+"size": 4482403488
+},
+{
+"type": "file",
+"path": "Qwen3.5-4B-UD-IQ2_M.gguf",
+"size": 1759997088
+},
+{
+"type": "file",
+"path": "Qwen3.5-4B-UD-Q4_K_XL.gguf",
+"size": 2912109728
+},
+{
+"type": "file",
+"path": "README.md",
+"size": 78906
+},
+{
+"type": "file",
+"path": "imatrix_unsloth.gguf_file",
+"size": 3626496
+},
+{
+"type": "file",
+"path": "mmproj-BF16.gguf",
+"size": 675569344
+},
+{
+"type": "file",
+"path": "mmproj-F16.gguf",
+"size": 672423616
+},
+{
+"type": "file",
+"path": "mmproj-F32.gguf",
+"size": 1334075072
+}
+],
+"treeInParts": [
+{
+"type": "file",
+"path": "LICENSE",
+"size": 11343
+},
+{
+"type": "file",
+"path": "qwen2.5-coder-7b-instruct-fp16-00001-of-00004.gguf",
+"size": 3951521376
+},
+{
+"type": "file",
+"path": "qwen2.5-coder-7b-instruct-fp16.gguf",
+"size": 15237853184
+},
+{
+"type": "file",
+"path": "qwen2.5-coder-7b-instruct-q2_k.gguf",
+"size": 3015940032
+},
+{
+"type": "file",
+"path": "qwen2.5-coder-7b-instruct-q3_k_m.gguf",
+"size": 3808391104
+},
+{
+"type": "file",
+"path": "qwen2.5-coder-7b-instruct-q4_0-00001-of-00002.gguf",
+"size": 3983228352
+},
+{
+"type": "file",
+"path": "qwen2.5-coder-7b-instruct-q4_0.gguf",
+"size": 4431390720
+},
+{
+"type": "file",
+"path": "qwen2.5-coder-7b-instruct-q4_k_m-00001-of-00002.gguf",
+"size": 3993201376
+},
+{
+"type": "file",
+"path": "qwen2.5-coder-7b-instruct-q4_k_m-00002-of-00002.gguf",
+"size": 689872288
+},
+{
+"type": "file",
+"path": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+"size": 4683073536
+},
+{
+"type": "file",
+"path": "qwen2.5-coder-7b-instruct-q5_k_m-00001-of-00002.gguf",
+"size": 3989841792
+},
+{
+"type": "file",
+"path": "qwen2.5-coder-7b-instruct-q5_k_m.gguf",
+"size": 5444831232
+},
+{
+"type": "file",
+"path": "qwen2.5-coder-7b-instruct-q6_k.gguf",
+"size": 6254198784
+},
+{
+"type": "file",
+"path": "qwen2.5-coder-7b-instruct-q8_0-00001-of-00003.gguf",
+"size": 3980069280
+},
+{
+"type": "file",
+"path": "qwen2.5-coder-7b-instruct-q8_0.gguf",
+"size": 8098525184
+}
+]
+}

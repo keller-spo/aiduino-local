@@ -2,7 +2,8 @@
 
 ## 4.0.0 (AI.duino Local)
 * Added Local AI (features/localAi): a chat for Ollama, LM Studio and llama.cpp as a tab on the right, a tab above the sketch or in its own window. Answers arrive word by word
-* Added a check of the PC that recommends up to three models, installs Ollama and the model, and adds .gguf files
+* Added a check of the PC that recommends up to three models from Hugging Face (hub.js), installs Ollama and the model, and adds .gguf files
+* Added a search over all .gguf models on Hugging Face
 * Added colours for how well a model fits: green fits easily and is fast, orange fits, red is very tight and never recommended
 * Added "Put in sketch", which replaces existing functions (placeCode.js)
 * Added "Fix this" for compile errors (features/fixThis), for Local AI and Claude Code

@@ -24,7 +24,7 @@ const read = name => fs.readFileSync(path.join(PAGE, name), 'utf8');
 /** @param {'view'|'tab'|'window'} kind */
 function html(kind) {
     const parts = {
-        nonce: crypto.randomBytes(16).toString('hex'), kind, css: read('page.css'), js: read('page.js'), icons: read('icons.json'),
+        nonce: crypto.randomBytes(16).toString('hex'), kind, css: read('page.css'), js: read('page.js'), parts: read('parts.js'), icons: read('icons.json'),
         connect: kind === 'window' ? "'self'" : "'none'"
     };
     // A function as replacement, because "$&" in the code must stay as it is

@@ -15,6 +15,7 @@ $IdeFiles = @{
 $ClaudeInfo = 'https://open-vsx.org/api/Anthropic/claude-code/{0}/latest'
 $ClaudeTested = 'https://open-vsx.org/api/Anthropic/claude-code/{0}/2.1.355'
 $CodeApi = [version]'1.96.0'    # what Arduino IDE offers to extensions
+$HubSite = 'https://huggingface.co'
 $OllamaSetup = 'https://ollama.com/download/OllamaSetup.exe'
 $OllamaUrl = 'http://127.0.0.1:11434'
 $Mark = 'AI.duino Local'
@@ -204,10 +205,13 @@ function Friendly($problem) {
     while ($web -and -not ($web -is [Net.WebException])) { $web = $web.InnerException }
     $base = $problem.GetBaseException()
     if (($web -and -not $web.Response) -or $base -is [Net.Sockets.SocketException]) { return 'No connection. Check the internet. Some school networks block downloads like this one.' }
+    if ($web -and [int]$web.Response.StatusCode -in 403, 407, 451) { return 'This network blocks the download.' }
     if ($web) { return "The download is not available right now ($([int]$web.Response.StatusCode)). Try again later." }
     if ($base -is [UnauthorizedAccessException]) { return 'This folder cannot be changed on this PC.' }
     $message = $base.Message
-    if ($message -match 'no such host|dial tcp|lookup .* on ') { return 'Ollama has no connection to its model library. Some school networks block it.' }
+    if ($message -match 'no such host|dial tcp|lookup .* on ') { return 'Ollama has no connection for the download. Some school networks block Hugging Face and Ollama.' }
+    if ($message -match 'sharded|split gguf') { return 'Ollama cannot use this model, because its file comes in several parts. Pick another one.' }
+    if ($message -match 'unauthorized|gated|\b40[13]\b') { return 'This model needs an account at Hugging Face. Pick another one.' }
     if ($message -match 'not enough space|disk is full|No space left' -or $base.HResult -in -2147024784, -2147024857) { return 'The disk is full.' }
     if ($message -match 'group policy|blocked by|virus' -or $base.NativeErrorCode -in 1260, 225) { return 'This PC does not allow this program. Ask your IT team.' }
     return $message

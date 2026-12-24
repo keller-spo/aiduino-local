@@ -17,7 +17,8 @@ const advisor = require('./advisor');
 const hardware = require('./hardware');
 const gguf = require('./gguf');
 const ollamaSetup = require('./ollamaSetup');
-const { Ollama, findServers } = require('./engines');
+const hub = require('./hub');
+const { Ollama, findServers, request } = require('./engines');
 const { ChatStore } = require('./chatStore');
 const { build } = require('./prompt');
 const { place } = require('./placeCode');
@@ -26,7 +27,10 @@ const arduinoState = require('../../utils/arduinoState');
 const shared = require('../../shared');
 const { LibraryContext, libraryFolders } = require('../inlineCompletion/libraryContext');
 
+// Used when Hugging Face cannot be reached
 const CATALOG = require('./models.json').models;
+const HUB_TIMEOUT = 15000;          // ms
+const HUB_FRESH = 60 * 60 * 1000;   // ask again after an hour
 const SKETCH_FILE = /\.(ino|cpp|c|h|hpp)$/i;
 const CHUNK_MS = 40;        // collect words for this long before the page is updated
 const SETTINGS = { temperature: 0.3, context: 8192, think: false, sketch: true };
@@ -36,7 +40,10 @@ const LIMITS = { temperature: [0, 1.5], context: [2048, 65536] };
 function friendly(error) {
     const text = String(error?.message || error);
     if (/ECONNREFUSED|ECONNRESET|socket hang up/i.test(text)) return 'The program that runs the model stopped. Start Ollama (or LM Studio) and try again.';
-    if (/no such host|dial tcp|ENOTFOUND|EAI_AGAIN|getaddrinfo/i.test(text)) return 'No connection to ollama.com. Check the internet. Some school networks block downloads like this one.';
+    if (/no such host|dial tcp|ENOTFOUND|EAI_AGAIN|getaddrinfo/i.test(text)) return 'No connection for the download. Check the internet. Some school networks block Hugging Face and Ollama.';
+    if (/sharded|split gguf/i.test(text)) return 'Ollama cannot use this model, because its file comes in several parts. Pick another one.';
+    if (/unauthorized|\b401\b|\b403\b|gated/i.test(text)) return 'This model needs an account at Hugging Face. Pick another one.';
+    if (/unknown model architecture|unsupported model/i.test(text)) return 'This model is too new for your Ollama. Update Ollama or pick another model.';
     if (/more system memory|out of memory|insufficient memory|cudaMalloc|unable to allocate/i.test(text)) return 'There is not enough free memory for this model right now. Close some programs or pick a smaller model.';
     if (/ENOSPC|no space left/i.test(text)) return 'The disk is full.';
     if (/not found/i.test(text) && /model/i.test(text)) return 'This model is not installed any more. Pick another one at the top.';
@@ -45,9 +52,35 @@ function friendly(error) {
     return text;
 }
 
+/** Public data of Hugging Face, no account */
+async function askHub(url) {
+    if (new URL(url).origin !== hub.SITE) throw new Error('Not Hugging Face');
+    const { status, text } = await request(url, { timeout: HUB_TIMEOUT });
+    if (status === 404 || status === 401) throw new Error('This model does not exist or is not public.');
+    if ([403, 407, 451].includes(status)) throw new Error('This network blocks Hugging Face.');
+    if (status === 429) throw new Error('Hugging Face got too many questions from this network. Try again in a few minutes.');
+    if (status >= 400) throw new Error(`Hugging Face does not answer right now (${status}).`);
+    return JSON.parse(text);
+}
+
+const NO_HUB = 'No connection to Hugging Face. Check the internet. Some school networks block it.';
+const hubProblem = error => /ENOTFOUND|EAI_AGAIN|ECONN|timeout|socket|certificate|getaddrinfo|JSON/i.test(String(error?.message || error)) ? NO_HUB : String(error.message || error);
+
+/** What the page gets to know about a model */
+const tidy = (model, pc) => {
+    const result = model.level ? model : advisor.rate(model, pc);
+    return {
+        id: model.id, name: model.name, about: model.about, sizeGB: model.sizeGB, license: model.license || '', quant: model.quant || '', url: model.url || '',
+        mainstream: model.mainstream !== false, uncensored: Boolean(model.uncensored), chat: model.chat, suggest: Boolean(model.suggest), best: Boolean(model.best),
+        fits: result.fits, level: result.level, text: advisor.explain(result), usage: advisor.usage(result)
+    };
+};
+
 class LocalAi {
     /** @param {vscode.ExtensionContext} context */
-    constructor(context, { ollama = new Ollama() } = {}) {
+    constructor(context, { ollama = new Ollama(), getJson = askHub } = {}) {
+        this.getJson = getJson;
+        this.offered = new Map(CATALOG.map(model => [model.id, model]));    // only these can be installed
         this.context = context;
         this.ollama = ollama;
         this.clients = new Set();
@@ -58,7 +91,7 @@ class LocalAi {
         this.chat = null;
         this.running = null;            // {chat, message, stop}
         this.view = 'chat';
-        this.setup = { hardware: null, picks: [], all: [], why: null, job: null, error: null, file: null, note: null };
+        this.setup = { hardware: null, picks: [], why: null, looking: false, searched: 0, offline: null, job: null, error: null, file: null, note: null };
         this.libraries = new LibraryContext(() => libraryFolders({ configFile: shared.findArduinoCliConfig(), fqbn: arduinoState.fqbn() }));
         this.readHandover(path.join(os.homedir(), '.arduinoIDE', 'aiduino-setup.json')).catch(error => console.error('[AI.duino] Setup note:', error));
         context.subscriptions.push(liveSketch.onChange(() => this.sendSketch()), { dispose: () => this.store.saveNow() });
@@ -169,8 +202,8 @@ class LocalAi {
         const { hardware: pc } = this.setup;
         for (const model of this.models) {
             if (!model.sizeGB) continue;
-            const known = CATALOG.find(entry => entry.id === model.id);
-            const result = advisor.rate({ ...known, sizeGB: model.sizeGB, installed: true }, pc);
+            const known = this.offered.get(model.id);
+            const result = advisor.rate({ perToken: known?.perToken, active: known?.active, sizeGB: model.sizeGB, installed: true }, pc);
             model.fit = { fits: result.fits, level: result.level, text: advisor.explain(result) };
         }
     }
@@ -180,16 +213,11 @@ class LocalAi {
     async checkPc() {
         const pc = await hardware.detect();
         pc.ollama = this.engine === 'running' || this.engine === 'installed';
-        const { picks, why, suggestId } = advisor.recommend(pc, CATALOG);
-        const tidy = model => {
-            const result = advisor.rate(model, pc);
-            return {
-                id: model.id, name: model.name, about: model.about, sizeGB: model.sizeGB, license: model.license || '',
-                chat: model.chat, suggest: model.suggest, best: Boolean(model.best), fits: result.fits, level: result.level, text: advisor.explain(result), usage: advisor.usage(result)
-            };
-        };
+        const { picks, why } = advisor.recommend(pc, CATALOG);
         Object.assign(this.setup, {
-            hardware: pc, parts: advisor.describeHardware(pc), picks: picks.map(tidy), all: CATALOG.map(tidy), why, suggestId,
+            hardware: pc, parts: advisor.describeHardware(pc), why,
+            // Until Hugging Face has answered, and if it does not
+            ...(!this.setup.searched && { picks: picks.map(model => tidy(model, pc)) }),
             oldDriver: pc.gpus.some(gpu => gpu.note === 'driver')
         });
         this.rateModels();
@@ -202,6 +230,43 @@ class LocalAi {
         this.sendState();
         await this.refresh();
         await this.checkPc();
+        await this.findPicks();
+    }
+
+    /** The best models of Hugging Face for this PC */
+    async findPicks() {
+        const { setup } = this;
+        if (setup.looking || Date.now() - (this.searchedAt || 0) < HUB_FRESH) return;
+        setup.looking = true;
+        this.sendState();
+        try {
+            const { picks, searched } = await hub.recommend(setup.hardware, this.getJson);
+            this.offer(picks);
+            this.searchedAt = Date.now();
+            Object.assign(setup, { picks: picks.map(model => tidy(model, setup.hardware)), searched, offline: null, why: picks.length ? null : setup.why || 'memory' });
+        } catch (error) {
+            setup.offline = hubProblem(error);
+        }
+        setup.looking = false;
+        this.sendState();
+    }
+
+    offer(models) {
+        for (const model of models) this.offered.set(model.id, model);
+    }
+
+    /** Question of the search box. The answer goes only to the page that has asked. */
+    async searchModels({ ask, text, known, uncensored, from }, client) {
+        const answer = { type: 'found', ask };
+        try {
+            if (!this.setup.hardware) await this.checkPc();
+            const found = await hub.search(String(text || '').slice(0, 200), this.setup.hardware, this.getJson, { known: Boolean(known), uncensored: Boolean(uncensored), from: Number(from) || 0 });
+            this.offer(found.models);
+            Object.assign(answer, { models: found.models.map(model => tidy(model, this.setup.hardware)), more: found.more });
+        } catch (error) {
+            answer.error = hubProblem(error);
+        }
+        client.post(answer);
     }
 
     /** One thing at a time, with progress and a way to stop it */
@@ -252,7 +317,7 @@ class LocalAi {
     }
 
     async install(id) {
-        const model = CATALOG.find(entry => entry.id === id);
+        const model = this.offered.get(id);
         if (!model) return;
         const done = await this.job(`Installing ${model.name}`, async options => {
             await this.ensureOllama(options);
@@ -543,6 +608,7 @@ class LocalAi {
             case 'startOllama':
                 await this.job('Starting Ollama', options => this.ensureOllama(options));
                 break;
+            case 'searchModels': await this.searchModels(message, client); break;
             case 'stopJob': this.stopJob?.(); break;
             case 'pickFile': await this.pickFile(); break;
             case 'dropFile': this.fileInfo = this.setup.file = null; this.sendState(); break;
