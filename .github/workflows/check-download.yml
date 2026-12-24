@@ -16,5 +16,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: curl -fsSL https://ollama.com/install.sh | sh; sleep 3; ollama --version
+      - run: bash scan/exam/ollama.sh; ollama --version
       - run: node scan/exam/check-download.mjs
