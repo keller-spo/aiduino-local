@@ -319,6 +319,11 @@ export function choose(groups, count) {
 // Biggest file in GB for a PC with so much memory. The rest is for the context, the screen and Arduino IDE.
 export const CLASSES = { 1: 0.65, 2: 1.45, 3: 2.35, 4: 3.15, 6: 5.05, 8: 6.95, 10: 8.8, 12: 10.4 };
 const FILL_CLASSES = { 1: 0.7, 2: 1.45, 3: 2.5 };
+// Autofill models are small and take minutes only, so many more of them can take the exam. That is
+// how one without likes and with a name that gives nothing away gets its chance.
+const TICKETS = 0.5;
+const ticket = group => [...`${group.id} ${Math.floor(NOW / 6.048e8)}`].reduce((sum, letter) => (sum * 33 + letter.charCodeAt(0)) % 1000003, 7);
+const FILL_PLACES = { 1: 2.4, 2: 5, 3: 2 };
 const classOf = (sizeGB, classes) => Number(Object.keys(classes).map(Number).sort((a, b) => a - b).find(gb => sizeGB <= classes[gb]) || 0);
 /** About four bits, that is where a model keeps nearly all it knows and is small. Others only if there is nothing else. */
 const EXAM_FILES = ['Q4_K_M', 'Q4_K_S', 'Q5_K_M', 'Q5_K_S', 'IQ4_XS', 'Q4_0', 'Q6_K', 'Q8_0'];
@@ -326,7 +331,7 @@ export const examFile = group => EXAM_FILES.map(quant => group.files?.find(file 
 const sizeAtQ4 = group => (group.files ? examFile(group)?.sizeGB ?? Infinity : group.billions * 0.61);
 
 /** Takes from the lists by turns, but not too much from one maker or one parent */
-function fair(lists, limits) {
+function fair(lists, limits, { perMaker = 3, perParent = 6 } = {}) {
     const chosen = [], makers = new Map(), parents = new Map(), seen = new Set();
     // The same model in another wrapping: "-MTP", "-qat-q4_0-unquantized"
     const plain = group => hub.bare(group.name.replace(/[-_.](mtp|dspark|qat|q\d_\w+|unquantized|awq|gptq|fp8|bf16|128k|flute|pure|localai|ax\d+|llama\.cpp|preview)(?=[-_.]|$)/gi, ''));
@@ -336,7 +341,7 @@ function fair(lists, limits) {
         for (const strict of [true, false]) for (const group of list) {
             if (!left) break;
             const maker = key(group.maker);
-            if (chosen.includes(group) || seen.has(plain(group)) || (strict && (count(makers, maker) >= 3 || (group.parent && count(parents, group.parent) >= 6)))) continue;
+            if (chosen.includes(group) || seen.has(plain(group)) || (strict && (count(makers, maker) >= perMaker || (group.parent && count(parents, group.parent) >= perParent)))) continue;
             chosen.push(group); seen.add(plain(group)); left--;
             makers.set(maker, count(makers, maker) + 1); parents.set(group.parent, count(parents, group.parent) + 1);
         }
@@ -368,9 +373,14 @@ export function plan(groups, places, { withFiles = false } = {}) {
     const fillers = all.filter(group => group.fills);
     for (const gb of Object.keys(FILL_CLASSES).map(Number)) {
         const here = fillers.filter(group => classOf(sizeAtQ4(group), FILL_CLASSES) === gb).sort((a, b) => worth(b) - worth(a));
+        const count = Math.round(places * FILL_PLACES[gb]);
         const lists = [here.filter(group => group.fills > 1 && !group.uncensored), here.filter(group => group.fills === 1 && !group.uncensored), here.filter(group => group.uncensored)];
-        const chosen = fair([...lists, here], [0.45, 0.45, 0.1].map(share => Math.round(places * share)).concat(Infinity)).slice(0, places);
+        // Nearly all of them were made from the same few models, so the parent does not matter here
+        const chosen = fair([...lists, here], [0.45, 0.47, 0.08].map(share => Math.round(count * share)).concat(Infinity), { perMaker: 5, perParent: Infinity }).slice(0, count);
         for (const group of chosen) result.push({ group, class: gb, part: 'gaps', quant: examFile(group)?.quant || 'Q4_K_M' });
+        // Tickets for models whose name and page say nothing at all: every week others get the chance
+        const silent = all.filter(group => !group.fills && !group.known && !group.entry && !group.special && !group.other && !group.uncensored && group.months < 18 && group.likes < 3 && classOf(sizeAtQ4(group), FILL_CLASSES) === gb);
+        for (const group of silent.sort((a, b) => ticket(a) - ticket(b)).slice(0, Math.round(places * TICKETS))) result.push({ group, class: gb, part: 'gaps', quant: examFile(group)?.quant || 'Q4_K_M' });
     }
     return result;
 }

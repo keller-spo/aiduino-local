@@ -12,7 +12,7 @@ import { spawnSync, execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 // About so many minutes for one model on a machine without a graphics card
-const MINUTES = { jobs: { 1: 4, 2: 6, 3: 8, 4: 10, 6: 13, 8: 18, 10: 25, 12: 27 }, hard: { 1: 4, 2: 7, 3: 9, 4: 12, 6: 15, 8: 22, 10: 32, 12: 34 }, again: { 1: 3, 2: 5, 3: 7, 4: 9, 6: 12, 8: 17, 10: 24, 12: 26 }, gaps: { 1: 6, 2: 7, 3: 10 } };
+const MINUTES = { jobs: { 1: 4, 2: 6, 3: 8, 4: 10, 6: 13, 8: 18, 10: 25, 12: 27 }, hard: { 1: 4, 2: 7, 3: 9, 4: 12, 6: 15, 8: 22, 10: 32, 12: 34 }, again: { 1: 3, 2: 5, 3: 7, 4: 9, 6: 12, 8: 17, 10: 24, 12: 26 }, gaps: { 1: 3, 2: 4, 3: 7 } };
 export const minutes = model => model.parts.reduce((sum, part) => sum + (MINUTES[part]?.[model.class] || 15), 0);
 
 /** The longest ones first, always to the machine that has the least to do */

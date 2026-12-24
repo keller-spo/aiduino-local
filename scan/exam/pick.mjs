@@ -5,14 +5,14 @@
  *
  *   node scan/exam/pick.mjs folder-with-results plan2.json
  *
- * Chat: the best ten of every size get the hard jobs. Suggestions: the best eight of every size are
+ * Chat: the best ten of every size get the hard jobs. Suggestions: the best ten of every size are
  * tried with less compression too, to see whether the bigger file is worth its memory.
  */
 
 import fs from 'node:fs';
 import { read } from './collect.mjs';
 
-const BEST = 10, BEST_FILL = 8;
+const BEST = 10, BEST_FILL = 10;
 
 export function pick(reports) {
     const next = [], uncensored = 2;
