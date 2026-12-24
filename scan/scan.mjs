@@ -6,7 +6,7 @@
  * Runs once a week on GitHub (.github/workflows/scan.yml), so that no PC has to do it. Only
  * public data, no account needed. A free token in HF_TOKEN doubles the speed.
  *
- *   node scan/scan.mjs [--out folder] [--site address] [--originals 1500] [--files 600]
+ *   node scan/scan.mjs [--out folder] [--site address] [--originals 1500] [--files 600] [--plan 50]
  *
  * 1. all models with .gguf files, 1000 in each answer: name, downloads, likes, age, what it was made from
  * 2. the scores of public tests
@@ -17,7 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { gather, addTested, isTested, rank, choose, withoutSize, report } from './rank.mjs';
+import { gather, addTested, isTested, rank, choose, plan, examFile, withoutSize, report } from './rank.mjs';
 import { memoryFromHeader } from './header.mjs';
 import { TESTS } from './tests.mjs';
 
@@ -91,6 +91,7 @@ const NOISE = /^(gguf|region:|endpoints_compatible|transformers|text-generation-
 function keep(entry) {
     return {
         id: entry.id, downloads: entry.downloads || 0, all: entry.downloadsAllTime || 0, likes: entry.likes || 0, createdAt: entry.createdAt, changed: entry.lastModified,
+        says: (entry.tags || []).filter(tag => /^(dataset|arxiv|doi):/.test(tag)).length, ...(entry.safetensors?.total > 5e7 && { counted: entry.safetensors.total / 1e9 }),
         pipeline_tag: entry.pipeline_tag, ...(entry.gated && { gated: true }), tags: (entry.tags || []).filter(tag => !NOISE.test(tag)).slice(0, 40),
         ...(entry.baseModels?.models?.length && { base: { relation: entry.baseModels.relation, ids: entry.baseModels.models.map(model => model.id).slice(0, 6) } })
     };
@@ -135,7 +136,7 @@ say(`${groups.size} different models`);
 say(`${addTested(groups, scores)} more tested ones to learn from`);
 
 const page = async (group, more = []) => {
-    const query = ['downloadsAllTime', 'likes', 'createdAt', 'pipeline_tag', 'tags', 'baseModels', 'gated', ...more].map(field => `expand[]=${field}`).join('&');
+    const query = ['downloadsAllTime', 'likes', 'createdAt', 'pipeline_tag', 'tags', 'baseModels', 'gated', 'safetensors', ...more].map(field => `expand[]=${field}`).join('&');
     const answer = await json(`${SITE}/api/models/${group.id}?${query}`);
     group.page = keep(answer);
     return answer;
@@ -144,22 +145,39 @@ const wasTested = isTested(scores);
 await each([...groups.values()].filter(wasTested), group => page(group), 'Pages of tested models');
 await each(withoutSize(groups, 300), async group => {
     const answer = await json(`${SITE}/api/models/${group.packs[0].id}?expand[]=gguf`);
-    if (answer.gguf?.total > 5e7) group.billions = group.atWork = answer.gguf.total / 1e9;
+    if (answer.gguf?.total > 5e7) group.measured = answer.gguf.total / 1e9;
 }, 'Missing sizes');
 rank(groups, scores);
 
 // The page of the original says more than the packed versions: its likes, and what it really was made from
 await each(choose(groups, ORIGINALS).filter(group => !group.page), group => page(group), 'Originals');
-const learned = rank(groups, scores);
+let learned = rank(groups, scores);
 
-const leaders = choose(groups, FILES);
-await each(leaders, async group => {
+const takeFiles = async group => {
     // Known packers first, then the one that most people use
     for (const pack of group.packs.slice(0, 3)) {
         const tree = await json(`${SITE}/api/models/${pack.id}/tree/main`).catch(() => null);
         if (tree && group.takeFiles(pack, tree)) break;
     }
-}, 'Files');
+};
+
+// Who takes the exam? Looked at twice as many as there are places, because some have the wrong files.
+const PLACES = Number(option('plan', 0));
+if (PLACES) {
+    const candidates = share => [...new Set(plan(groups, Math.ceil(PLACES * share)).map(entry => entry.group))];
+    await each(candidates(1.7).filter(group => !group.page), group => page(group), 'Pages for the exam');
+    learned = rank(groups, scores);
+    await each(candidates(1.4), takeFiles, 'Files for the exam');
+    const list = plan(groups, PLACES, { withFiles: true }).map(({ group, class: gb, part, quant }) => ({
+        repo: group.repo, quant, file: examFile(group).parts[0], parts: [part], class: gb, id: group.id, name: group.name, level: Number(group.level.toFixed(2)), how: group.how, parent: group.parent, billions: Number(group.billions.toFixed(2)),
+        likes: group.likes + (group.page?.likes || 0), downloads: group.all, ...(group.known && { known: 1 }), ...(group.uncensored && { uncensored: 1 }), ...(group.looks && { looks: 1 }), why: `${part} ${gb} GB`
+    }));
+    save('plan.json', JSON.stringify(list, null, 1));
+    say(`${list.length} models for the exam: ${[...new Set(list.map(entry => entry.why))].map(why => `${why} ${list.filter(entry => entry.why === why).length}`).join(', ')}`);
+}
+
+const leaders = choose(groups, FILES);
+await each(leaders.filter(group => !group.files), takeFiles, 'Files');
 await each(leaders.filter(group => group.files?.length), async group => {
     const file = group.files.find(entry => entry.quant === 'Q4_K_M') || group.files[0];
     const answer = await ask(`${SITE}/${group.repo}/resolve/main/${encodeURIComponent(file.path)}`, { headers: { Range: 'bytes=0-262143' } });

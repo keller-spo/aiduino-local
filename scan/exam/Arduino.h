@@ -115,8 +115,8 @@ namespace sim {
             if (us % 1000 == 0) look();
         }
     }
-    inline void log(const char *kind, long a, long b) { printf("%lu %s %ld %ld\n", now(), kind, a, b); if (++events > 4000) end(); }
-    inline void write(const std::string &s) { for (char c : s) { if (c == '\r') continue; if (c == '\n') { printf("%lu S %s\n", now(), line.c_str()); line.clear(); if (++events > 4000) end(); } else line += c; } }
+    inline void log(const char *kind, long a, long b) { printf("%lu %s %ld %ld\n", now(), kind, a, b); if (++events > 60000) end(); }
+    inline void write(const std::string &s) { for (char c : s) { if (c == '\r') continue; if (c == '\n') { printf("%lu S %s\n", now(), line.c_str()); line.clear(); if (++events > 60000) end(); } else line += c; } }
 }
 inline unsigned long millis() { sim::pass(2); return sim::now(); }
 inline unsigned long micros() { sim::pass(2); return (unsigned long)sim::us; }

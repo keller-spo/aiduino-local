@@ -3,7 +3,8 @@
   "repo": "unsloth/gemma-4-E4B-it-GGUF",
   "quant": "Q4_K_M",
   "parts": [
-   "jobs"
+   "jobs",
+   "hard"
   ],
   "why": "good so far",
   "everything": true
@@ -12,7 +13,8 @@
   "repo": "unsloth/Qwen3.5-4B-GGUF",
   "quant": "Q4_K_M",
   "parts": [
-   "jobs"
+   "jobs",
+   "hard"
   ],
   "why": "look at the answers",
   "everything": true
@@ -21,7 +23,8 @@
   "repo": "Qwen/Qwen2.5-Coder-3B-Instruct-GGUF",
   "quant": "Q4_K_M",
   "parts": [
-   "jobs"
+   "jobs",
+   "hard"
   ],
   "why": "look at the answers",
   "everything": true
@@ -30,7 +33,8 @@
   "repo": "prithivMLmods/OxCoder-9B-GGUF",
   "quant": "Q4_K_M",
   "parts": [
-   "jobs"
+   "jobs",
+   "hard"
   ],
   "why": "look at the answers",
   "everything": true
@@ -39,7 +43,8 @@
   "repo": "mradermacher/arduino-maker-qwen3-4b-GGUF",
   "quant": "Q4_K_M",
   "parts": [
-   "jobs"
+   "jobs",
+   "hard"
   ],
   "why": "look at the answers",
   "everything": true

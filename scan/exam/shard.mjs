@@ -1,0 +1,42 @@
+/*
+ * AI.duino Local - One machine examines its share of the models
+ *
+ * Licensed under the Apache License, Version 2.0
+ *
+ *   node scan/exam/shard.mjs plan.json 3 100 results      machine 3 of 100
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync, execSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+// About so many minutes for one model on a machine without a graphics card
+const MINUTES = { jobs: { 1: 4, 2: 6, 3: 8, 4: 10, 6: 13, 8: 18, 10: 25, 12: 27 }, hard: { 1: 4, 2: 7, 3: 9, 4: 12, 6: 15, 8: 22, 10: 32, 12: 34 }, again: { 1: 3, 2: 5, 3: 7, 4: 9, 6: 12, 8: 17, 10: 24, 12: 26 }, gaps: { 1: 6, 2: 7, 3: 10 } };
+export const minutes = model => model.parts.reduce((sum, part) => sum + (MINUTES[part]?.[model.class] || 15), 0);
+
+/** The longest ones first, always to the machine that has the least to do */
+export function deal(plan, count) {
+    const shares = Array.from({ length: count }, () => ({ time: 0, models: [] }));
+    for (const model of [...plan].sort((a, b) => minutes(b) - minutes(a))) {
+        const share = shares.reduce((least, one) => one.time < least.time ? one : least);
+        share.models.push(model);
+        share.time += minutes(model) + 1;
+    }
+    return shares;
+}
+
+if (process.argv[1]?.endsWith('shard.mjs')) {
+    const [file, number, count, out] = process.argv.slice(2);
+    const { models, time } = deal(JSON.parse(fs.readFileSync(file, 'utf8')), Number(count))[Number(number)];
+    const started = Date.now(), run = path.join(path.dirname(fileURLToPath(import.meta.url)), 'run.mjs');
+    console.log(`${models.length} models, about ${time} minutes`);
+    fs.mkdirSync(out, { recursive: true });
+    for (const model of models) {
+        if (Date.now() - started > 300 * 60000) { console.log(`No time left for ${model.repo}`); continue; }
+        console.log(`\n===== ${model.repo} ${model.quant} ${model.why}`);
+        const alive = await fetch('http://127.0.0.1:11434/api/version', { signal: AbortSignal.timeout(10000) }).then(answer => answer.ok, () => false);
+        if (!alive) try { execSync('sudo systemctl restart ollama; sleep 6', { stdio: 'inherit' }); } catch { /* the model says that it was not possible */ }
+        spawnSync(process.execPath, [run, JSON.stringify(model), out], { stdio: 'inherit', env: { ...process.env, EXAM_MINUTES: String(Math.min(60, minutes(model) * 2 + 4)) }, timeout: (minutes(model) * 2 + 40) * 60000 });
+    }
+}

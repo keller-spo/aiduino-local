@@ -23,7 +23,8 @@ export const JOBS = [
   wrong: 'int last=HIGH;bool on=false;void setup(){pinMode(3,INPUT_PULLUP);pinMode(12,OUTPUT);}void loop(){int r=digitalRead(3);if(r!=last&&r==LOW){on=!on;digitalWrite(12,on);}last=r;}' },
 { name: 'fix what does not compile', world: { ms: 3300, analog: 'return ms < 1500 ? 200 : 700;' },
   ask: 'This sketch does not compile. Fix it, and change nothing else.\n```cpp\nconst int SENSOR = A0;\nconst int LAMP = 9\nint limit = 500;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinmode(LAMP, OUTPUT);\n}\n\nvoid loop() {\n  int value = analogRead(SENSOR);\n  Serial.printn(value);\n  if (value > limit) {\n    digitalWrite(LAMP, HIGH);\n  else {\n    digitalWrite(LAMP, LOW);\n  }\n  delay(500);\n}\n```',
-  check: events => { const list = lines(events); return list.length >= 6 && list[0] === '200' && list[list.length - 1] === '700' && !state(events, 9, 1000) && state(events, 9, 3000); },
+  // "printn" can be print or println
+  check: events => { const text = lines(events).join(''); return text.length >= 18 && text.startsWith('200200') && text.endsWith('700700') && !state(events, 9, 1000) && state(events, 9, 3000); },
   mine: 'const int SENSOR=A0;const int LAMP=9;int limit=500;void setup(){Serial.begin(9600);pinMode(LAMP,OUTPUT);}void loop(){int v=analogRead(SENSOR);Serial.println(v);if(v>limit){digitalWrite(LAMP,HIGH);}else{digitalWrite(LAMP,LOW);}delay(500);}',
   wrong: 'void setup(){Serial.begin(9600);}void loop(){Serial.println(200);delay(500);}' },
 { name: 'find the = mistake', world: { ms: 4000, analog: 'return ms < 1000 ? 100 : ms < 2500 ? 650 : 100;' },

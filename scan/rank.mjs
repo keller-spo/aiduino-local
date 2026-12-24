@@ -31,17 +31,29 @@ const KINDS = {
 };
 const NAMES = Object.keys(KINDS);
 
+// Made for one special thing. They cannot talk about a sketch, however good they are.
+const SPECIAL = /ocr|encoder|function-?gemma|classif|translat|rerank|embed|whisper|transcri|\btts\b|\basr\b|guard|draft|router|reward|verifier|\bprm\b|decision|\bsvg\b|speculat|for-testing|tiny-random|text-?(2|to)-?(sql|image|speech)|nl2|sentiment|summari|humaniz|\bstsb?\b|\bclip\b|diffusion|-mt\d|music|caption|-gui-|\btipo\b|genom|protein/i;
+const SPECIAL_TAGS = /^(music|music-generation|audio|biology|chemistry|genomics|protein|dna|translation|ocr|medical|image-captioning|text-to-(image|speech|video|audio|music)|image-generation|diffusion|embeddings?|reranker|robotics)$/i;
+// Can fill a gap in the middle of the code: made for that, or made from a model that was
+const FILLS = /\bfim\b|fill-?in|(?<!in)complet(e|ion)|auto-?comp|copilot|next-?edit|tab-?(model|complet)|ghost-?text/i;
+const FILL_FAMILY = /starcoder|stable-?code|codegemma|deepseek-coder|code-?llama|granite.*code|qwen-?2\.5-coder|codeqwen|mellum|refact\b|replit|codestral|seed-coder|\bzeta\b/i;
+const NO_FILL = /ocr|embed|rerank|whisper|\btts\b|\basr\b|guard|draft|router|verifier|\bvl\b|vision|for-testing/i;
+
 const key = id => String(id || '').toLowerCase();
 const tidy = id => key(id).replace(/[-_](bf16|fp16|hf)$/, '');
 const log = value => Math.log10(Math.max(0, value) + 1);
 
 const makeGroup = (id, entry, more = entry) => ({
     id, name: entry.name, maker: entry.maker, billions: entry.billions || more.billions, atWork: entry.atWork || more.atWork, from: entry.from, packs: [], created: Infinity,
-    downloads: 0, all: 0, likes: 0, looks: false, code: false, suggest: false, uncensored: false, other: false, gated: false, tags: new Set(),
+    downloads: 0, all: 0, likes: 0, says: 0, looks: false, code: false, suggest: false, uncensored: false, other: false, gated: false, tags: new Set(),
     takeFiles(pack, tree) {
         const files = hub.readFiles(tree);
         if (!files.length) return false;
         Object.assign(this, { repo: pack.id, files, looks: files.some(file => file.looks) });
+        // Does the size fit the files? A name can be wrong, and some repositories only hold a small helper of a huge model.
+        const file = files.find(entry => entry.quant === 'Q4_K_M') || files[0];
+        const bits = this.billions ? (file.sizeGB - (file.picturesGB || 0)) * 8 / this.billions : 0;
+        this.wrongSize = bits > 0 && (bits < 0.8 || bits > 36 || (file.quant === 'Q4_K_M' && (bits < 3 || bits > 9)));
         return true;
     }
 });
@@ -49,11 +61,12 @@ const makeGroup = (id, entry, more = entry) => ({
 /** Tested models without a .gguf file cannot be used, but there is something to learn from them */
 export function addTested(groups, scores) {
     const added = [];
-    for (const { modelId } of Object.values(scores).flat()) {
+    for (const { modelId, num_parameters } of Object.values(scores).flat()) {
         const name = tidy(modelId);
+        if (modelId && num_parameters > 5e7 && groups.has(name)) groups.get(name).counted = num_parameters / 1e9;
         if (!modelId || groups.has(name)) continue;
         const entry = hub.read({ id: modelId, tags: [] });
-        groups.set(name, Object.assign(makeGroup(modelId, entry), { created: null, other: entry.other }));
+        groups.set(name, Object.assign(makeGroup(modelId, entry), { created: null, other: entry.other, ...(num_parameters > 5e7 && { counted: num_parameters / 1e9 }) }));
         added.push(name);
     }
     return added.length;
@@ -90,6 +103,7 @@ export function gather(models) {
         group.created = Math.min(group.created, first.created || Infinity);
         for (const count of ['downloads', 'likes']) group[count] += model[count];
         group.all += model.all;
+        group.says = Math.max(group.says, model.says || 0);
         for (const flag of ['looks', 'code', 'suggest', 'uncensored']) group[flag] ||= first[flag] || last[flag];
         group.other ||= first.other && last.other;
         group.billions ||= first.billions;
@@ -155,15 +169,27 @@ export function rank(groups, scores) {
     const names = new Map();
     for (const [id, entry] of tested) if (entry.scores.length) names.set(hub.bare(id.split('/')[1] || ''), id);
     for (const [id, group] of groups) if (known(group) && !names.has(hub.bare(group.name))) names.set(hub.bare(group.name), id);
-    const parentInName = group => {
-        const parts = group.name.split(/[-_]/);
+    // What a model weighs, from the best source: its name, the counted numbers, the files
+    for (const group of groups.values()) {
+        if (hub.sizeFromName(group.name).billions) continue;
+        const counted = group.page?.counted || group.counted;
+        if (counted) Object.assign(group, { billions: counted, atWork: counted });
+        else if (group.measured && !group.billions) Object.assign(group, { billions: group.measured, atWork: group.measured, unsure: true });
+    }
+    const sizeOf = id => groups.get(id)?.billions || hub.sizeFromName(id.split('/').pop()).billions || tested.get(id)?.size && 2 ** tested.get(id).size || null;
+    /** "unsloth/Qwen3.5-9B" is Qwen/Qwen3.5-9B */
+    const real = id => PACKERS.has(id.split('/')[0]) || !(groups.has(id) || tested.has(id)) ? names.get(hub.bare(id.split('/')[1] || '')) || id : id;
+    // A 4B model called "DeepSeek-V4-Pro-Qwen3.5-4B" was made from Qwen3.5-4B. DeepSeek was only its teacher.
+    const alike = (own, id) => { const size = sizeOf(id); return !own || !size || (size / own < 1.55 && own / size < 1.55); };
+    const partsOf = group => {
+        const parts = group.name.split(/[-_]/), found = [];
         for (let length = parts.length - 1; length > 0; length--) {
             for (let from = 0; from + length <= parts.length; from++) {
                 const part = hub.bare(parts.slice(from, from + length).join('-'));
-                if (part.length >= 7 && /\d/.test(part) && names.has(part) && names.get(part) !== tidy(group.id)) return names.get(part);
+                if (part.length >= 7 && /\d/.test(part) && names.has(part) && names.get(part) !== tidy(group.id)) found.push(names.get(part));
             }
         }
-        return '';
+        return found;
     };
 
     for (const group of groups.values()) {
@@ -176,21 +202,28 @@ export function rank(groups, scores) {
         group.people = log(group.likes + (page?.likes || 0));
         group.used = log(group.all + (page?.all || 0));
         const relation = page?.base?.relation;
-        const parent = page?.base && relation !== 'quantized' ? page.base.ids[0] : group.from;
-        group.parent = parent && tidy(parent) !== tidy(group.id) ? tidy(parent) : '';
-        const given = group.parent && (groups.get(group.parent) || tested.get(group.parent));
+        const own = hub.sizeFromName(group.name).billions || (group.unsure ? null : group.billions);
+        const given = [...(page?.base && relation !== 'quantized' ? page.base.ids : []), group.from].filter(Boolean).map(id => real(tidy(id))).filter(id => id !== tidy(group.id));
         // Known makers name their own models, a similar name there is no remix
-        if (!given && !group.known) group.parent = parentInName(group) || group.parent;
-        if (!group.billions && group.parent) {
-            const size = groups.get(group.parent) || hub.sizeFromName(group.parent.split('/').pop());
-            Object.assign(group, { billions: size.billions, atWork: size.atWork });
+        const wanted = [...given, ...(group.known && !given.length ? [] : partsOf(group))];
+        group.parent = wanted.find(id => alike(own, id) && (groups.has(id) || tested.has(id))) || wanted.find(id => alike(own, id)) || '';
+        group.teacher = group.parent ? '' : wanted[0] || '';
+        if (group.parent && (!group.billions || group.unsure)) {
+            const from = groups.get(group.parent), size = from?.billions ? from : hub.sizeFromName(group.parent.split('/').pop());
+            if (size.billions) Object.assign(group, { billions: size.billions, atWork: size.atWork, unsure: Boolean(size.unsure) });
         }
         group.size = group.billions ? Math.log2(Math.max(0.1, hub.strength(group))) : null;
-        const own = group.name, before = group.parent.split('/').pop();
+        const before = group.parent.split('/').pop();
         // "DeepSeek" in the name of a child of DeepSeek says nothing new
-        group.kinds = Object.fromEntries(NAMES.map(name => [name, KINDS[name].test(name === 'code' || name === 'taught' ? own : text) && !(before && KINDS[name].test(before)) ? 1 : 0]));
+        group.kinds = Object.fromEntries(NAMES.map(name => [name, KINDS[name].test(name === 'code' || name === 'taught' ? group.name : text) && !(before && KINDS[name].test(before)) ? 1 : 0]));
         if (relation === 'merge') group.kinds.merge = 1;
-        group.uncensored ||= KINDS.uncensored.test(`${own} ${group.parent}`);
+        group.uncensored ||= KINDS.uncensored.test(`${group.name} ${group.parent}`);
+        // "gemma-4-12B" is not finished for chatting if there is a "gemma-4-12B-it"
+        group.raw = /[-_.]base\b/i.test(group.name) || ['-it', '-instruct', '-chat', '-instruct-2507'].some(end => groups.has(`${tidy(group.id)}${end}`));
+        group.special = !tested.get(tidy(group.id))?.scores.length && (SPECIAL.test(group.name) || [...group.tags].some(tag => SPECIAL_TAGS.test(tag)));
+        const about = `${group.name} ${[...group.tags].filter(tag => !/^(license|region):/.test(tag)).join(' ')}`, line = `${group.parent} ${groups.get(group.parent)?.parent || ''}`;
+        group.fills = NO_FILL.test(group.name) ? 0 : FILLS.test(group.name) ? 3 : FILLS.test(about) ? 2 : FILL_FAMILY.test(`${group.name} ${line}`) ? 1 : 0;
+        group.suggest ||= group.fills > 0;
         const entry = tested.get(tidy(group.id));
         group.entry = entry?.scores.length ? entry : null;
         group.level = null;
@@ -255,7 +288,8 @@ export function rank(groups, scores) {
  */
 export function outReason(group) {
     if (!group.packs.length) return 'not public';
-    if (group.other) return 'other purpose';
+    if (group.other || group.special) return 'other purpose';
+    if (group.wrongSize) return 'size and files do not fit';
     if (group.billions > BIGGEST) return 'too big';
     if (!group.billions) return group.likes >= 3 || group.all >= 2000 ? 'size unknown' : 'size unknown and hardly used';
     if (group.months >= 40) return 'outdated';
@@ -278,6 +312,67 @@ export function choose(groups, count) {
         for (const queue of queues) if (queue[place] && chosen.size < count) chosen.add(queue[place]);
     }
     return [...chosen].sort((a, b) => b.sure - a.sure);
+}
+
+// ===== Who takes the exam =====
+
+// Biggest file in GB for a PC with so much memory. The rest is for the context, the screen and Arduino IDE.
+export const CLASSES = { 1: 0.65, 2: 1.45, 3: 2.35, 4: 3.15, 6: 5.05, 8: 6.95, 10: 8.8, 12: 10.4 };
+const FILL_CLASSES = { 1: 0.7, 2: 1.45, 3: 2.5 };
+const classOf = (sizeGB, classes) => Number(Object.keys(classes).map(Number).sort((a, b) => a - b).find(gb => sizeGB <= classes[gb]) || 0);
+/** About four bits, that is where a model keeps nearly all it knows and is small. Others only if there is nothing else. */
+const EXAM_FILES = ['Q4_K_M', 'Q4_K_S', 'Q5_K_M', 'Q5_K_S', 'IQ4_XS', 'Q4_0', 'Q6_K', 'Q8_0'];
+export const examFile = group => EXAM_FILES.map(quant => group.files?.find(file => file.quant === quant && file.parts?.[0]?.sha)).find(Boolean);
+const sizeAtQ4 = group => (group.files ? examFile(group)?.sizeGB ?? Infinity : group.billions * 0.61);
+
+/** Takes from the lists by turns, but not too much from one maker or one parent */
+function fair(lists, limits) {
+    const chosen = [], makers = new Map(), parents = new Map(), seen = new Set();
+    // The same model in another wrapping: "-MTP", "-qat-q4_0-unquantized"
+    const plain = group => hub.bare(group.name.replace(/[-_.](mtp|dspark|qat|q\d_\w+|unquantized|awq|gptq|fp8|bf16|128k|flute|pure|localai|ax\d+|llama\.cpp|preview)(?=[-_.]|$)/gi, ''));
+    const count = (map, name) => map.get(name) || 0;
+    for (const [i, list] of lists.entries()) {
+        let left = limits[i];
+        for (const strict of [true, false]) for (const group of list) {
+            if (!left) break;
+            const maker = key(group.maker);
+            if (chosen.includes(group) || seen.has(plain(group)) || (strict && (count(makers, maker) >= 3 || (group.parent && count(parents, group.parent) >= 6)))) continue;
+            chosen.push(group); seen.add(plain(group)); left--;
+            makers.set(maker, count(makers, maker) + 1); parents.set(group.parent, count(parents, group.parent) + 1);
+        }
+    }
+    return chosen;
+}
+
+/**
+ * The candidates for the exam: so many for every size of memory. Half of the places belong to
+ * makers that nobody knows, and a part of those to models that nobody has liked yet.
+ */
+export function plan(groups, places, { withFiles = false } = {}) {
+    const result = [], all = [...groups.values()].filter(group => group.packs.length && !group.gated && group.billions && !group.wrongSize && group.months < 40 && (!withFiles || group.files?.length));
+    const promise = group => group.level + 0.12 * group.people + 0.07 * group.used + 0.1 * group.kinds.code + 0.05 * Math.min(4, group.says);
+    const chat = all.filter(group => fine(group) && !group.special && !group.raw);
+    for (const gb of Object.keys(CLASSES).map(Number)) {
+        const here = chat.filter(group => classOf(sizeAtQ4(group), CLASSES) === gb).sort((a, b) => promise(b) - promise(a));
+        const count = gb >= 12 ? Math.ceil(places / 2) : places, part = share => Math.round(count * share);
+        const known = here.filter(group => (group.known || group.entry) && !group.uncensored).sort((a, b) => b.sure - a.sure);
+        const strangers = here.filter(group => !group.known && !group.entry && !group.uncensored);
+        const lists = [known, strangers.filter(group => group.people >= 0.5), strangers.filter(group => group.people < 0.5), here.filter(group => group.uncensored)];
+        // The last list fills the places that the others left free
+        const chosen = fair([...lists, here], [part(0.36), part(0.24), part(0.22), part(0.18), Infinity]).slice(0, count);
+        for (const group of chosen) result.push({ group, class: gb, part: 'jobs', quant: examFile(group)?.quant || 'Q4_K_M' });
+    }
+    // Suggestions while you type. Models that are not finished for chatting ("base") are welcome here.
+    const month = group => Math.max(0, 1 - group.months / 24);
+    const worth = group => group.fills + 0.35 * group.people + 0.15 * group.used + 0.5 * month(group) + 0.1 * Math.min(4, group.says) + (group.known ? 0.4 : 0);
+    const fillers = all.filter(group => group.fills);
+    for (const gb of Object.keys(FILL_CLASSES).map(Number)) {
+        const here = fillers.filter(group => classOf(sizeAtQ4(group), FILL_CLASSES) === gb).sort((a, b) => worth(b) - worth(a));
+        const lists = [here.filter(group => group.fills > 1 && !group.uncensored), here.filter(group => group.fills === 1 && !group.uncensored), here.filter(group => group.uncensored)];
+        const chosen = fair([...lists, here], [0.45, 0.45, 0.1].map(share => Math.round(places * share)).concat(Infinity)).slice(0, places);
+        for (const group of chosen) result.push({ group, class: gb, part: 'gaps', quant: examFile(group)?.quant || 'Q4_K_M' });
+    }
+    return result;
 }
 
 const round = (value, digits = 2) => Number(value.toFixed(digits));

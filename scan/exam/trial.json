@@ -108,7 +108,8 @@
   "quant": "Q4_K_M",
   "parts": [
    "gaps",
-   "jobs"
+   "jobs",
+   "hard"
   ],
   "why": "unknown"
  },
@@ -117,7 +118,8 @@
   "quant": "Q4_K_M",
   "parts": [
    "gaps",
-   "jobs"
+   "jobs",
+   "hard"
   ],
   "why": "known good, does both",
   "everything": true
@@ -127,7 +129,8 @@
   "quant": "Q4_K_M",
   "parts": [
    "gaps",
-   "jobs"
+   "jobs",
+   "hard"
   ],
   "why": "known good, does both",
   "everything": true
@@ -136,7 +139,8 @@
   "repo": "unsloth/Qwen3.5-0.8B-GGUF",
   "quant": "Q8_0",
   "parts": [
-   "jobs"
+   "jobs",
+   "hard"
   ],
   "why": "known weak"
  },
@@ -144,7 +148,8 @@
   "repo": "openbmb/MiniCPM5-2B-GGUF",
   "quant": "Q4_K_M",
   "parts": [
-   "jobs"
+   "jobs",
+   "hard"
   ],
   "why": "small chat model"
  },
@@ -152,7 +157,8 @@
   "repo": "unsloth/Qwen3.5-4B-GGUF",
   "quant": "Q4_K_M",
   "parts": [
-   "jobs"
+   "jobs",
+   "hard"
   ],
   "why": "known good, first choice for 8 GB cards",
   "everything": true
@@ -161,7 +167,8 @@
   "repo": "mradermacher/arduino-maker-qwen3-4b-GGUF",
   "quant": "Q4_K_M",
   "parts": [
-   "jobs"
+   "jobs",
+   "hard"
   ],
   "why": "unknown, no likes"
  },
@@ -169,7 +176,8 @@
   "repo": "unsloth/gemma-4-E4B-it-GGUF",
   "quant": "Q4_K_M",
   "parts": [
-   "jobs"
+   "jobs",
+   "hard"
   ],
   "why": "known good"
  },
@@ -177,7 +185,8 @@
   "repo": "unsloth/Qwen3.5-9B-GGUF",
   "quant": "Q4_K_M",
   "parts": [
-   "jobs"
+   "jobs",
+   "hard"
   ],
   "why": "known good",
   "everything": true
@@ -186,7 +195,8 @@
   "repo": "prithivMLmods/OxCoder-9B-GGUF",
   "quant": "Q4_K_M",
   "parts": [
-   "jobs"
+   "jobs",
+   "hard"
   ],
   "why": "made from Qwen3.5-9B: does it beat it?",
   "everything": true
@@ -195,7 +205,8 @@
   "repo": "ornith-ai/Ornith-1.5-9B-GGUF",
   "quant": "Q4_K_M",
   "parts": [
-   "jobs"
+   "jobs",
+   "hard"
   ],
   "why": "best public scores at this size",
   "everything": true

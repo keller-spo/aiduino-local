@@ -67,12 +67,12 @@ async function fetchDirect(repo, file, name) {
     const digest = `sha256:${file.sha}`;
     const there = await fetch(`${OLLAMA}/api/blobs/${digest}`, { method: 'HEAD' });
     if (there.status !== 200) {
-        const source = await fetch(`${SITE}/${repo}/resolve/main/${encodeURIComponent(file.path)}`, { signal: AbortSignal.timeout(40 * 60000) });
+        const source = await fetch(`${SITE}/${repo}/resolve/main/${file.path.split('/').map(encodeURIComponent).join('/')}`, { signal: AbortSignal.timeout(40 * 60000) });
         if (!source.ok) throw new Error(`Hugging Face ${source.status}`);
         const saved = await fetch(`${OLLAMA}/api/blobs/${digest}`, { method: 'POST', body: source.body, duplex: 'half', headers: { 'Content-Length': String(file.bytes) }, signal: AbortSignal.timeout(40 * 60000) });
         if (!saved.ok) throw new Error(`Ollama does not take the file: ${(await saved.text()).slice(0, 200)}`);
     }
-    await ollama('/api/create', { model: name, files: { [file.path]: digest }, stream: false }, 20);
+    await ollama('/api/create', { model: name, files: { [file.path.split('/').pop()]: digest }, stream: false }, 20);
 }
 
 // ===== Part 1: gaps =====
@@ -98,7 +98,7 @@ async function fill(model, style, question) {
     return { raw: answer.response, text: fim.cleanCompletion(answer.response, { prefix, suffix, maxLines: 8 }), tokens: answer.eval_count || 0, ms: Math.round((answer.total_duration - (answer.load_duration || 0)) / 1e6), perSecond: answer.eval_count / answer.eval_duration * 1e9 };
 }
 
-async function gaps(model, words, report) {
+async function gaps(model, words, report, everything) {
     const styles = STYLES.filter(style => style.words.every(word => words.has(word)));
     if (!styles.length) { report.gaps = { can: false }; say('Cannot fill gaps, the words for it are missing'); return; }
     const easy = questions(), hard = questions(HARD_SKETCHES).map(question => ({ ...question, hard: true })), all = [...easy, ...hard], originals = new Map();
@@ -116,7 +116,12 @@ async function gaps(model, words, report) {
         style = styles[marks.indexOf(Math.max(...marks))];
     }
     const answers = [];
-    for (const question of all) { if (late()) break; answers.push(await mark(style, question)); }
+    // Some of every sketch first. Who gets hardly any of them right can stop there.
+    const first = easy.filter((_, i) => i % 4 === 1), order = [...first, ...easy.filter(question => !first.includes(question)), ...hard];
+    for (const [i, question] of order.entries()) {
+        if (late() || (!everything && i === first.length && answers.filter(answer => answer.right).length < 3)) break;
+        answers.push(await mark(style, question));
+    }
     const middle = list => [...list].sort((a, b) => a - b)[list.length >> 1] || 0;
     report.gaps = { can: true, style: style.name, words: style.words, asked: answers.filter(answer => !answer.hard).length, right: answers.filter(answer => !answer.hard && answer.right).length, hardAsked: answers.filter(answer => answer.hard).length, hardRight: answers.filter(answer => answer.hard && answer.right).length, builds: answers.filter(answer => answer.right || answer.problem === 'does something else').length,
         ms: middle(answers.map(answer => answer.ms)), perSecond: middle(answers.map(answer => answer.perSecond).filter(Number.isFinite)), answers };
@@ -144,21 +149,23 @@ export function result(text, sketch) {
     return code === sketch ? null : code;
 }
 
-async function job(model, thinks, task) {
+async function job(model, thinks, task, again = false) {
     const sketch = task.sketch ? { name: 'sketch.ino', text: task.sketch, line: 0, tabs: [], libraries: [], problems: [], selection: '', board: 'Arduino Uno' } : null;
     const messages = build({ messages: [{ role: 'user', content: task.ask }], sketch, context: 8192, sees: false }).map(({ role, content }) => ({ role, content }));
-    const answer = await ollama('/api/chat', { model, messages, stream: false, keep_alive: '30m', ...(thinks && { think: false }), options: { temperature: 0, seed: 1, num_ctx: 8192, num_predict: task.hard ? 3000 : 1500 } }, 25);
+    const answer = await ollama('/api/chat', { model, messages, stream: false, keep_alive: '30m', ...(thinks && { think: false }), options: { temperature: again ? 0.2 : 0, seed: again ? 2 : 1, num_ctx: 8192, num_predict: task.hard ? 3000 : 1500 } }, 25);
     // Only the corrected function is fine too, the extension puts it into the sketch
     const text = answer.message?.content || '', code = result(text, task.sketch || blocks(task.ask)[0]);
     const run = code ? await simulate(code, task.world) : { built: false, events: [], problem: 'no code in the answer' };
     let right = false;
     try { right = run.built && !run.problem && task.check(run.events, code); } catch { /* wrong */ }
-    return { name: task.name, hard: Boolean(task.hard), right: Boolean(right), problem: right ? '' : run.problem || 'does something else', seconds: Math.round((answer.total_duration || 0) / 1e9), tokens: answer.eval_count || 0,
+    return { name: task.name, hard: Boolean(task.hard), ...(again && { again }), right: Boolean(right), problem: right ? '' : run.problem || 'does something else', seconds: Math.round((answer.total_duration || 0) / 1e9), tokens: answer.eval_count || 0,
         perSecond: answer.eval_count / answer.eval_duration * 1e9, answer: text.slice(0, 6000) };
 }
 
-async function jobs(model, thinks, report, everything) {
-    const rounds = [JOBS.slice(0, 4), JOBS.slice(4), HARD];
+async function jobs(model, thinks, report, everything, parts) {
+    const rounds = [...(parts.includes('jobs') ? [JOBS.slice(0, 4), JOBS.slice(4)] : []), ...(parts.includes('hard') || everything ? [HARD] : []),
+        // The same model can be lucky once. The best ones do the jobs a second time.
+        ...(parts.includes('again') ? [JOBS.map(task => ({ task, again: true }))] : [])];
     const answers = [], count = test => answers.filter(test).length;
     // After every answer, so that nothing is lost if the machine stops
     const tally = () => {
@@ -167,15 +174,16 @@ async function jobs(model, thinks, report, everything) {
         report.save?.();
     };
     for (const [i, round] of rounds.entries()) {
-        for (const task of round) {
+        for (const entry of round) {
             if (late()) break;
-            const mark = await job(model, thinks, task).catch(error => ({ name: task.name, hard: Boolean(task.hard), right: false, problem: String(error.message || error).slice(0, 200) }));
+            const { task, again } = entry.task ? entry : { task: entry };
+            const mark = await job(model, thinks, task, again).catch(error => ({ name: task.name, hard: Boolean(task.hard), right: false, problem: String(error.message || error).slice(0, 200) }));
             say(`${mark.right ? 'right' : 'wrong'}  ${mark.name}${mark.right ? '' : `: ${mark.problem}`}`);
             if (/no code/.test(mark.problem)) say(`   it said: ${mark.answer.replace(/\s+/g, ' ').slice(0, 180)} ... ${mark.answer.replace(/\s+/g, ' ').slice(-120)}`);
             answers.push(mark);
             tally();
         }
-        if (!everything && i === 0 && answers.filter(answer => answer.right).length < PASS_ROUND) break;
+        if (!everything && !parts.includes('hard') && i === 0 && answers.filter(answer => answer.right).length < PASS_ROUND) break;
     }
     tally();
 }
@@ -187,14 +195,17 @@ export async function exam(model, folder) {
     Object.defineProperty(report, 'save', { enumerable: false, value: () => {
         report.minutes = Math.round((Date.now() - started) / 6000) / 10;
         fs.mkdirSync(folder, { recursive: true });
-        fs.writeFileSync(path.join(folder, `${model.repo.replace(/[^\w.-]+/g, '_')}-${report.quant || 'none'}.json`), JSON.stringify(report, null, 1));
+        fs.writeFileSync(path.join(folder, `${model.repo.replace(/[^\w.-]+/g, '_')}-${report.quant || 'none'}-${model.parts.join('+')}.json`), JSON.stringify(report, null, 1));
     } });
     try {
-        const file = choose(await files(model.repo), model.quant);
+        const known = model.file && { path: model.file.path, quant: model.quant, sizeGB: model.file.bytes / 1e9, picturesGB: 0, sha: model.file.sha, bytes: model.file.bytes };
+        const file = known || choose(await files(model.repo), model.quant);
         if (!file) throw new Error('no file that Ollama can use');
+        if (model.only && file.quant !== model.quant) throw new Error(`no ${model.quant} file`);
         Object.assign(report, file);
         const id = 'candidate';
         say(`${model.repo} ${file.path}, ${file.sizeGB.toFixed(2)} GB`);
+        await fetch(`${OLLAMA}/api/delete`, { method: 'DELETE', body: JSON.stringify({ model: id }) }).catch(() => {});       // the one before, the disk is small
         for (let attempt = 1; ; attempt++) {
             try { await fetchDirect(model.repo, file, id); break; } catch (error) {
                 if (attempt >= 4) throw new Error(`download: ${error.message} ${error.cause?.message || ''}`);
@@ -209,8 +220,8 @@ export async function exam(model, folder) {
             chats: !/^\s*\{\{-?\s*\.Prompt\s*-?\}\}\s*$/.test(facts.template || '') });
         const words = new Set(info['tokenizer.ggml.tokens'] || []);
         await ollama('/api/generate', { model: id, prompt: '', keep_alive: '30m' });      // does it load?
-        if (model.parts.includes('gaps')) await gaps(id, words, report);
-        if (model.parts.includes('jobs')) await jobs(id, report.thinks, report, model.everything);
+        if (model.parts.includes('gaps')) await gaps(id, words, report, model.everything);
+        if (model.parts.includes('jobs') || model.parts.includes('hard')) await jobs(id, report.thinks, report, model.everything, model.parts);
         const loaded = (await ollama('/api/ps')).models?.[0];
         if (loaded) report.memoryGB = loaded.size / 1e9;
     } catch (error) {
