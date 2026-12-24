@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.5.0 (AI.duino Local)
+* Added a look for the window (installer/look): panels with edges, no strip of icons on the right, an X to close Claude Code
+* Added the new design of Claude Code: webview-compat.js calculates colours that Chromium 124 cannot calculate
+* Added undo_look.bat
+
 ## 3.4.0 (AI.duino Local)
 * Added a place in the right side bar for the official Claude Code extension
 * Added a Windows installer that also copies the Claude Code extension from VS Code

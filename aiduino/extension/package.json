@@ -2,7 +2,7 @@
   "name": "aiduino-local",
   "displayName": "AI.duino Local",
   "description": "Fork of AI.duino for Arduino IDE 2: ghost text from a local model, Claude Code chat with safer defaults, and extra themes.",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "license": "Apache-2.0",
   "publisher": "aiduino-local",
   "icon": "icons/aiduino.png",

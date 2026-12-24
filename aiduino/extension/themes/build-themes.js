@@ -18,7 +18,7 @@ const path = require('path');
 const PALETTES = [
     {
         id: 'midnight-peach', label: 'AI.duino Midnight Peach', type: 'dark',
-        bg: '#141414', frame: '#0c0c0c', raised: '#262525', line: '#262525', fg: '#cecbcc', dim: '#8a8889', gutter: '#515050',
+        bg: '#141414', frame: '#0c0c0c', raised: '#262525', line: '#2f2e2e', fg: '#cecbcc', dim: '#8a8889', gutter: '#515050',
         comment: '#6b6a6a', keyword: '#a29fa0', type_: '#f6c89f', fn: '#f6c89f', num: '#f6c89f',
         string: '#8efbe5', ident: '#ffffff', accent: '#f6c89f', onAccent: '#101010',
         error: '#ec8683', warning: '#f6b963', ok: '#8efbe5'
@@ -92,7 +92,7 @@ function colors(p) {
         'tab.unfocusedActiveBorder': clear, 'tab.unfocusedActiveForeground': p.ident, 'tab.unfocusedInactiveForeground': p.dim,
         'tab.inactiveBackground': p.frame, 'tab.inactiveForeground': p.dim, 'tab.border': p.frame, 'tab.hoverBackground': p.raised,
         'panel.background': p.bg, 'panel.border': p.line, 'panelTitle.activeForeground': p.fg,
-        'panelTitle.activeBorder': p.accent, 'panelTitle.inactiveForeground': p.dim,
+        'panelTitle.activeBorder': clear, 'panelTitle.inactiveForeground': p.dim,
         'statusBar.background': p.frame, 'statusBar.foreground': p.fg, 'statusBar.border': p.frame,
         'statusBar.noFolderBackground': p.frame, 'statusBar.debuggingBackground': p.raised, 'statusBar.debuggingForeground': p.fg,
         'statusBar.offlineBackground': p.frame, 'statusBar.offlineForeground': p.fg,

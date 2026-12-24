@@ -38,6 +38,10 @@ async function register(context) {
     if (claude.inspect('preferredLocation')?.globalValue === undefined) {
         await claude.update('preferredLocation', 'sidebar', vscode.ConfigurationTarget.Global);
     }
+    // The design that VS Code has. Claude Code itself goes back to the older one if the IDE cannot show it.
+    if (claude.inspect('newLook')?.globalValue === undefined) {
+        await claude.update('newLook', true, vscode.ConfigurationTarget.Global);
+    }
 
     if (!vscode.workspace.getConfiguration('aiduino').get('openClaudeCodeOnStart', true)) return;
     // The IDE arranges its side bars while it starts and closes what was opened before that

@@ -86,7 +86,7 @@
     "panel.background": "#191827",
     "panel.border": "#322f4b",
     "panelTitle.activeForeground": "#dcd9ee",
-    "panelTitle.activeBorder": "#b18cff",
+    "panelTitle.activeBorder": "#19182700",
     "panelTitle.inactiveForeground": "#9691b5",
     "statusBar.background": "#100f1a",
     "statusBar.foreground": "#dcd9ee",

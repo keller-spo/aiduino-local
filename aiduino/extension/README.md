@@ -10,6 +10,7 @@ A fork of [AI.duino](https://github.com/NikolaiRadke/AI.duino) by Monster Maker 
 - **Knows your libraries.** It reads the headers of the libraries a sketch includes, sends their functions to the model, and removes suggestions that call functions the library does not have.
 - **Fixed inline completion.** The original registers it for `cpp` files, but Arduino IDE calls sketches `ino`. It also always asked Groq, whichever provider was selected.
 - **The official Claude Code panel on the right.** Anthropic's own extension runs in Arduino IDE too. AI.duino Local puts it in the right side bar and opens it at start. The extension is not included, see below.
+- **The look.** On Windows the installer also gives the panels edges and rounded corners, and lets Claude Code use its new design. For this it changes three files in the program folder of Arduino IDE (2.3.11) and keeps a backup. `undo_look.bat` brings them back. After an update of Arduino IDE, run the installer again.
 - **Claude Code sees your sketch.** Every message carries the open file with unsaved changes, the cursor line and the selection. A line in the chat shows what it sees.
 - **Claude Code with limits.** Claude Code can edit files in the sketch folder in agentic mode, and only read in the normal chat. The original starts it with `--dangerously-skip-permissions`; here that is a setting, off by default.
 - **Learning mode** for Claude Code: it explains what it changes and why.
@@ -24,7 +25,7 @@ Windows: unpack `aiduino-local-install.zip`, close Arduino IDE and double-click 
 By hand:
 
 1. Close Arduino IDE. If the original AI.duino is installed, delete its `aiduino*.vsix` first: both use the same commands.
-2. Copy `aiduino-local-3.4.0.vsix` to the `plugins` folder. Create the folder if it is missing.
+2. Copy `aiduino-local-3.5.0.vsix` to the `plugins` folder. Create the folder if it is missing.
    - Windows: `C:\Users\<you>\.arduinoIDE\plugins`
    - Linux and macOS: `~/.arduinoIDE/plugins`
 3. Start Arduino IDE.

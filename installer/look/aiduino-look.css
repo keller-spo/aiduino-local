@@ -1,0 +1,100 @@
+/*
+ * AI.duino Local - Panels with edges for Arduino IDE (Apache License 2.0)
+ * Added by the installer. The colours come from the theme that is selected.
+ */
+:root {
+    --aiduino-gap: 5px;
+    --aiduino-radius: 8px;
+    --aiduino-frame: var(--theia-editorGroupHeader-tabsBackground);
+    --aiduino-line: var(--theia-editorWidget-border, var(--theia-widget-border, #80808040));
+}
+
+/* Space around and between the panels */
+#theia-app-shell { background: var(--aiduino-frame); }
+#theia-left-right-split-panel { padding: 0 var(--aiduino-gap) 2px; background: var(--aiduino-frame); }
+#theia-bottom-split-panel { padding-left: var(--aiduino-gap); }
+#theia-right-content-panel { padding-left: var(--aiduino-gap); background: var(--aiduino-frame); }
+
+/* The panels: side bar, sketch, Claude Code */
+#theia-left-content-panel,
+#theia-main-content-panel,
+#theia-right-content-panel > .p-BoxPanel {
+    border: 1px solid var(--aiduino-line) !important;
+    border-radius: var(--aiduino-radius);
+    overflow: hidden !important;
+}
+#theia-left-content-panel > .p-Panel { border: none !important; }
+#theia-left-content-panel > .p-BoxPanel { border-left: 1px solid var(--aiduino-line) !important; }
+#theia-left-content-panel.theia-mod-collapsed > .p-BoxPanel { border: none !important; }
+#theia-right-side-panel, #theia-right-content-panel .theia-sidepanel-toolbar { border: none !important; }
+
+/* Output and serial monitor: the edge is drawn a little lower to leave the space above it */
+#theia-bottom-content-panel {
+    padding: calc(var(--aiduino-gap) + 1px) 1px 1px;
+    border: none !important;
+    background: var(--aiduino-frame) !important;
+}
+#theia-bottom-content-panel::after {
+    content: '';
+    position: absolute;
+    inset: var(--aiduino-gap) 0 0;
+    border: 1px solid var(--aiduino-line);
+    border-radius: var(--aiduino-radius);
+    pointer-events: none;
+    z-index: 5;
+}
+
+/* No strip of icons on the right, so that Claude Code has the whole width */
+#theia-right-content-panel > .theia-app-sidebar-container {
+    min-width: 0 !important;
+    max-width: 0 !important;
+    overflow: visible !important;
+    contain: none !important;
+    z-index: 3;
+}
+#theia-right-content-panel > .theia-app-sidebar-container * { overflow: visible !important; contain: none !important; }
+#theia-right-content-panel .theia-TabBar-hidden-content,
+#theia-right-content-panel .theia-sidebar-menu { display: none !important; }
+/* The icon of the strip closes the open panel. It becomes the X in the corner. */
+#theia-right-content-panel .theia-app-right .p-TabBar-tab {
+    position: absolute !important;
+    top: 5px;
+    right: calc(var(--theia-private-sidebar-tab-width) + 10px);
+    width: 22px !important;
+    height: 22px !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 4px;
+    background: none !important;
+    box-shadow: none !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+#theia-right-content-panel .theia-app-right .p-TabBar-tab:hover { background: var(--theia-toolbar-hoverBackground) !important; }
+#theia-right-content-panel .theia-app-right .p-TabBar-tab > * { display: none !important; }
+#theia-right-content-panel .theia-app-right .p-TabBar-tab::before {
+    content: '\ea76';
+    font: normal 16px/1 codicon;
+    color: var(--theia-icon-foreground);
+    position: static !important;
+    border: none !important;
+}
+#theia-right-content-panel .theia-app-right .p-TabBar-tab::after { content: none !important; }
+#theia-right-content-panel.theia-mod-collapsed .p-TabBar-tab { display: none; }
+#theia-right-content-panel.theia-mod-collapsed { padding: 0; min-width: 1px !important; max-width: 1px !important; }
+#theia-right-content-panel.theia-mod-collapsed > .p-BoxPanel { border: none !important; min-width: 0 !important; max-width: 0 !important; }
+#theia-right-content-panel:not(.theia-mod-collapsed) #theia-right-side-panel { min-width: clamp(300px, 21vw, 410px); }
+
+/* Its title like the title of a tab */
+#theia-right-content-panel .theia-sidepanel-title {
+    text-transform: none;
+    font-size: 13px;
+    color: var(--theia-tab-activeForeground);
+    margin-left: 14px;
+}
+#theia-right-content-panel .theia-sidepanel-toolbar { padding-right: 32px; }
+#theia-right-content-panel .p-TabBar-toolbar .item:has(> #__more__) { display: none; }
