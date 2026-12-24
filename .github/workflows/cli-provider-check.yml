@@ -1,13 +1,11 @@
 # Installs every CLI provider and checks the options AI.duino passes (cli.args in
 # providerConfigs.js and the built-in defaults of the agent modules) against the
 # real CLIs. The CLIs change without AI.duino changing anything, so this runs
-# weekly before the scheduled task "AI.duino Provider-Config Wochencheck", which
+# weekly in the original project (not in this one, start it by hand), before the task "AI.duino Provider-Config Wochencheck", which
 # reads the result, and on config PRs so changed CLI options are verified.
 name: CLI provider check
 
 on:
-  schedule:
-    - cron: '47 3 * * 1'   # Mondays 03:47 UTC, before the scheduled task in winter and summer time
   workflow_dispatch:
   push:
     branches: [main]

@@ -17,8 +17,8 @@ const smart = require('../aiduino/extension/out/features/localAi/smart.js');
 
 const NOW = Date.now(), MONTH = 2.63e9;
 const PACKERS = new Set(['unsloth', 'bartowski', 'ggml-org', 'lmstudio-community', 'mradermacher']);
-const BIGGEST = 80;         // billions, more fits on no normal PC
-const BANDS = [0.7, 1.3, 2.2, 3.3, 4.8, 7.5, 9.9, 13, 17, 25, 33, 45, BIGGEST];
+const BIGGEST = 250;        // billions, about 130 GB. For everything from old laptops to workstations
+const BANDS = [0.4, 0.7, 1.3, 2.2, 3.3, 4.8, 7.5, 9.9, 13, 17, 25, 33, 45, 80, 130, BIGGEST];
 
 // How a model was made. The names of stronger models in a name mean that it has learned from their answers.
 const KINDS = {
@@ -247,7 +247,24 @@ export function rank(groups, scores) {
     return { know, tries, rules: { first: first?.weights, child: child?.weights }, counts: { first: firstRows.length, child: childRows.length } };
 }
 
-const fine = group => group.level !== null && group.level !== undefined && !group.other && !group.gated && group.packs.length && group.billions <= BIGGEST && group.months < 40;
+/**
+ * The quick filter. Only what is certainly no use goes: wrong type, too big, not public. And what
+ * has nothing at all that speaks for it: unknown maker, unknown origin, nothing said about it,
+ * hardly used, nobody likes it, and old enough that somebody could have found it.
+ * @returns {string} reason, empty if the model stays
+ */
+export function outReason(group) {
+    if (!group.packs.length) return 'not public';
+    if (group.other) return 'other purpose';
+    if (group.billions > BIGGEST) return 'too big';
+    if (!group.billions) return group.likes >= 3 || group.all >= 2000 ? 'size unknown' : 'size unknown and hardly used';
+    if (group.months >= 40) return 'outdated';
+    const says = [...group.tags].filter(tag => !/^(license:|base_model:|llama-cpp|llama\.cpp|unsloth|trl|sft|lora|safetensors|pytorch|text-generation|qwen|llama|gemma|mistral|phi)/i.test(tag)).length;
+    if (!group.known && !group.entry && !group.parent && says < 2 && group.likes + (group.page?.likes || 0) === 0 && group.all < 150 && group.months > 1) return 'nothing speaks for it';
+    return '';
+}
+
+const fine = group => !outReason(group) && group.level !== null && group.level !== undefined && !group.other && !group.gated && group.packs.length && group.billions <= BIGGEST && group.months < 40;
 const band = group => BANDS.findIndex(limit => hub.strength(group) <= limit);
 const LISTS = { all: () => true, known: group => group.known && !group.uncensored, uncensored: group => group.uncensored, pictures: group => group.looks, code: group => group.kinds?.code || group.code, suggest: group => group.suggest };
 
@@ -292,8 +309,13 @@ export function report(groups, leaders, learned, { scanned, date }) {
         if (!part.length) return;
         lines.push('', `### Up to ${limit}B`, '', '| Level | Model | Maker | Why | Likes |', '| --- | --- | --- | --- | --- |', ...part.map(group => `| ${group.sure.toFixed(2)} | ${group.name}${group.uncensored ? ' (uncensored)' : ''} | ${group.maker}${group.known ? '' : ' ?'} | ${group.proof.replace(/\|/g, '/')} | ${group.likes + (group.page?.likes || 0)} |`));
     });
+    const reasons = {};
+    for (const group of all) { const reason = outReason(group) || 'stays'; (reasons[reason] ||= []).push(group); }
+    const sample = list => { const step = Math.max(1, Math.floor(list.length / 12)); return list.filter((_, i) => i % step === 0).slice(0, 12); };
+    lines.push('', '## Quick filter', '', '| What | Models | Examples |', '| --- | --- | --- |', ...Object.entries(reasons).sort((a, b) => b[1].length - a[1].length).map(([reason, list]) => `| ${reason} | ${list.length} | ${sample(list).slice(0, 4).map(group => group.id).join(', ')} |`));
+    const thrown = Object.entries(reasons).filter(([reason]) => reason !== 'stays').flatMap(([reason, list]) => sample(list).map(group => [reason, group.id, group.billions || '', group.all, group.likes, group.months.toFixed(1), group.packs[0]?.id || ''].join('\t'))).join('\n');
     const table = [['level', 'sure', 'how', 'size', 'id', 'parent', 'kinds', 'known', 'uncensored', 'looks', 'suggest', 'months', 'likes', 'downloadsAll', 'repo', 'perToken', 'proof', 'discussions', 'titles'].join('\t'),
         ...leaders.map(group => [group.level.toFixed(2), group.sure.toFixed(2), group.how, group.billions, group.id, group.parent, NAMES.filter(name => group.kinds[name]).join('+'), group.known ? 1 : 0, group.uncensored ? 1 : 0, group.looks ? 1 : 0, group.suggest ? 1 : 0,
             group.months.toFixed(1), group.likes + (group.page?.likes || 0), group.all + (group.page?.all || 0), group.repo || '', group.perToken || '', group.proof, group.talk?.count ?? '', (group.talk?.titles || []).join(' / ').replace(/\s+/g, ' ').slice(0, 400)].join('\t'))].join('\n');
-    return { list: { version: 1, date, scanned, tested: learned.know.count, models }, text: lines.join('\n') + '\n', table };
+    return { list: { version: 1, date, scanned, tested: learned.know.count, models }, text: lines.join('\n') + '\n', table, thrown };
 }

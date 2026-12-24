@@ -1,0 +1,89 @@
+name: Exam (trial)
+
+# The models of scan/exam/trial.json take the exam, and the scan runs with a part of the models
+on:
+  workflow_dispatch:
+  push:
+    branches: [trial]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: exam-trial
+  cancel-in-progress: true
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      models: ${{ steps.read.outputs.models }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        run: echo "models=$(node -e 'console.log(JSON.stringify(require("./scan/exam/trial.json").map(model => JSON.stringify(model))))')" >> "$GITHUB_OUTPUT"
+
+  exam:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJson(needs.list.outputs.models) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          for i in $(seq 30); do curl -fs http://127.0.0.1:11434/api/version && break; [ $i = 5 ] && (nohup ollama serve >/tmp/ollama.log 2>&1 &); sleep 2; done
+      - name: Exam
+        env:
+          MODEL: ${{ matrix.model }}
+        run: node scan/exam/run.mjs "$MODEL" results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ strategy.job-index }}
+          path: results
+
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scan/scan.mjs --sample 9000 --originals 300 --files 150 --out scan-result
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scan
+          path: scan-result
+
+  save:
+    needs: [exam, scan]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: all
+      - name: Put everything together
+        run: |
+          mkdir -p out
+          node scan/exam/collect.mjs all out | tee -a "$GITHUB_STEP_SUMMARY" || true
+          [ -d all/scan ] && mkdir -p out/scan && cp all/scan/* out/scan/ && cat out/scan/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Save the result
+        run: |
+          cd out
+          git init -q -b trial-result
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Trial of $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" trial-result

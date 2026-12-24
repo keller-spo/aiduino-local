@@ -96,19 +96,20 @@ function keep(entry) {
     };
 }
 
-async function everything() {
-    const query = new URLSearchParams({ filter: 'gguf', sort: 'createdAt', direction: '-1', limit: '1000' });
+const SAMPLE = Number(option('sample', 0));      // for a trial: only about so many models
+
+async function everything(sort = 'createdAt', most = Infinity, models = new Map()) {
+    const query = new URLSearchParams({ filter: 'gguf', sort, direction: '-1', limit: '1000' });
     for (const field of FIELDS) query.append('expand[]', field);
     let url = `${SITE}/api/models?${query}`, pages = 0;
-    const models = new Map();
-    while (url) {
+    while (url && pages * 1000 < most) {
         const answer = await ask(url);
         for (const entry of await answer.json()) if (entry?.id) models.set(entry.id, keep(entry));
         url = answer.headers.get('link')?.match(/<([^>]+)>;\s*rel="next"/)?.[1] || null;
         if (++pages % 20 === 0) say(`All models: ${models.size}`);
     }
     say(`All models: ${models.size} in ${pages} answers`);
-    return [...models.values()];
+    return models;
 }
 
 // ===== All together =====
@@ -117,7 +118,9 @@ const save = (name, data) => fs.writeFileSync(path.join(OUT, name), data);
 fs.mkdirSync(OUT, { recursive: true });
 const started = Date.now();
 
-const models = await everything();
+let found;
+if (SAMPLE) { found = new Map(); for (const sort of ['downloads', 'createdAt', 'lastModified']) await everything(sort, SAMPLE / 3, found); } else found = await everything();
+const models = [...found.values()];
 save('all.ndjson.gz', zlib.gzipSync(models.map(model => JSON.stringify(model)).join('\n'), { level: 9 }));
 
 const scores = {};
@@ -167,8 +170,9 @@ await each(leaders.slice(0, Math.round(FILES / 2)), async group => {
     group.talk = { count, titles: discussions.filter(entry => !entry.isPullRequest).map(entry => entry.title).slice(0, 15) };
 }, 'Discussions');
 
-const { list, text, table } = report(groups, leaders, learned, { scanned: models.length, date: new Date().toISOString().slice(0, 10) });
+const { list, text, table, thrown } = report(groups, leaders, learned, { scanned: models.length, date: new Date().toISOString().slice(0, 10) });
 save('models.json', JSON.stringify(list));
 save('report.md', text);
 save('review.tsv', table);
+save('thrown-out.tsv', thrown);
 say(`Done in ${Math.round((Date.now() - started) / 60000)} min: ${list.models.length} models in models.json`);
