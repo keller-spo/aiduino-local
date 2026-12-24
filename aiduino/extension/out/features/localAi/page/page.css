@@ -178,6 +178,9 @@ body.window #popout, #toggle-side, #new-small { display: none; }
 }
 @media (max-width: 460px) { #model-info { display: none; } }
 
+#power.on { color: var(--good); }
+#power:disabled { opacity: .5; cursor: default; }
+
 /* Does it fit? */
 .fit { display: block; font-size: 12px; line-height: 1.5; }
 .fit > span:first-child { display: flex; align-items: center; gap: 7px; font-weight: 500; }

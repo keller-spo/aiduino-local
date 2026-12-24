@@ -8,7 +8,6 @@ param(
     [string]$LocalData = $env:LOCALAPPDATA,
     [string]$Source = '',
     [string]$IdeFolder = '',
-    [switch]$UndoLook,
     [string]$Test = ''      # file with other addresses, for the tests
 )
 $ErrorActionPreference = 'Stop'
@@ -36,16 +35,6 @@ if ($Test) {
     }
 }
 Set-Places $places
-
-if ($UndoLook) {
-    if (Get-Process -Name 'Arduino IDE' -ErrorAction SilentlyContinue) { Write-Host ' Arduino IDE is open. Close it, then run this again.'; exit 1 }
-    $found = Find-Ide
-    if (-not $found) { Write-Host ' Arduino IDE was not found.'; exit 1 }
-    $script:IdeFolder = $found
-    Remove-Look
-    Write-Host ' Arduino IDE has its own look again.'
-    exit 0
-}
 
 $package = Find-Package
 if (-not $package) {
@@ -195,7 +184,7 @@ Write-Host ''
 Write-Host ' The setup is open in its own window. Leave this one open until you are done.'
 if ($places.Test) { Write-Host "URL $url" } else {
     $edge = @("${env:ProgramFiles(x86)}", "$env:ProgramFiles", "$env:LOCALAPPDATA") | Where-Object { $_ } | ForEach-Object { "$_\Microsoft\Edge\Application\msedge.exe", "$_\Google\Chrome\Application\chrome.exe" } | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-    if ($edge) { Start-Process -FilePath $edge -ArgumentList "--app=$url", '--window-size=780,860', '--no-first-run' } else { Start-Process $url }
+    if ($edge) { Start-Process -FilePath $edge -ArgumentList "--app=$url", '--window-size=760,760', '--no-first-run' } else { Start-Process $url }
 }
 
 $done = $false

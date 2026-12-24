@@ -111,8 +111,10 @@ function Get-Facts {
     $version = if ($ide) { ([IO.File]::ReadAllText((Join-All $ide 'resources' 'app' 'package.json')) | ConvertFrom-Json).version }
     $code = Find-ClaudeInCode
     $groups = try { (& whoami /groups 2>$null) -join "`n" } catch { '' }
+    $installed = Get-ChildItem -LiteralPath $Plugins -Filter 'aiduino-local-*.vsix' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
     @{
         package = (Find-Package).BaseName
+        installed = "$(if ($installed) { $installed.BaseName -replace '^aiduino-local-', '' })"
         ide = @{ found = [bool]$ide; folder = "$ide"; version = "$version"; writable = [bool]($ide -and (Test-Writable (Join-All $ide 'resources' 'app'))) }
         claude = @{ installed = "$(Get-ClaudeVersion (Join-All $Plugins 'anthropic.claude-code'))"; code = "$(if ($code) { [regex]::Match($code.Name, '\d+\.\d+\.\d+').Value })" }
         ollama = [bool]((Find-Ollama) -or (Get-OllamaVersion))
@@ -281,7 +283,7 @@ function Install-Boards {
         if ($LASTEXITCODE) { throw ($output.Trim() -split "`n")[-1] }
         Assert-Going
     }
-    return 'Uno, Nano and Mega are ready, no driver question'
+    return 'Uno, Nano and Mega are ready'
 }
 
 function Install-Claude {
@@ -327,6 +329,15 @@ function Start-Ollama {
     return $false
 }
 
+# Ollama wants to start with Windows. If this setup has installed it, it only runs with Arduino IDE instead.
+# An Ollama that was here before is left alone.
+function Limit-Ollama {
+    if (-not $script:OwnOllama) { return }
+    $link = Join-All "$env:APPDATA" 'Microsoft' 'Windows' 'Start Menu' 'Programs' 'Startup' 'Ollama.lnk'
+    if ($env:APPDATA -and (Test-Path -LiteralPath $link)) { Remove-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue }
+    Get-Process -Name 'ollama app', 'ollama', 'llama-server' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+}
+
 function Install-Ollama {
     if (Start-Ollama) { return }
     if (Find-Ollama) { throw 'Ollama is installed but does not start. Restart the PC, then start Setup again.' }
@@ -341,6 +352,7 @@ function Install-Ollama {
         try { $process = Start-Process -FilePath $file -ArgumentList '/SILENT', '/NORESTART', '/SUPPRESSMSGBOXES' -PassThru } catch { throw 'This PC does not allow the Ollama installer to start.' }
         while (-not $process.HasExited) { Assert-Going; Start-Sleep -Milliseconds 400 }
     } finally { Remove-Folder $temp }
+    $script:OwnOllama = $true
     Say 'Starting Ollama'
     if (-not (Start-Ollama)) { throw 'Ollama does not answer. Restart the PC, then start Setup again.' }
 }
@@ -501,15 +513,15 @@ function Save-Handover([hashtable]$values) {
     [IO.File]::WriteAllText((Join-All $Settings 'aiduino-setup.json'), ($script:Handover | ConvertTo-Json -Compress))
 }
 
-# ----- The look: three small changes in the program folder of Arduino IDE, each with a backup -----
+# ----- The File menu and the look: three small changes in the program folder of Arduino IDE, each with a backup -----
 
-function Get-LookChanges {
+function Get-LookChanges($style = 'vscode') {
     $app = Join-All $IdeFolder 'resources' 'app'
     $compat = [IO.File]::ReadAllText((Join-All $Source 'look' 'webview-compat.js')) | ConvertTo-Json -Compress
     @(
         # The style sheet with the edges of the panels
         @{ File = Join-All $app 'lib' 'frontend' 'index.html'; Edits = @(
-            , @('<title>Arduino IDE</title>', "<title>Arduino IDE</title><!-- $Mark -->`n  <link rel=`"stylesheet`" href=`"./aiduino-look.css`">")) }
+            , @('<title>Arduino IDE</title>', "<title>Arduino IDE</title><!-- $Mark -->`n  <link rel=`"stylesheet`" href=`"./aiduino-look.css`" id=`"aiduino-look`"><script src=`"./aiduino-menu.js`" data-look=`"$style`" data-setup=`"$([DateTime]::UtcNow.Ticks)`"></script>")) }
         # Colours that this version of the browser engine cannot calculate by itself
         @{ File = Join-All $app 'lib' 'webview' 'pre' 'main.js'; Edits = @(
             @('!function(){"use strict";const e=()=>document.getElementById("active-frame")', "/* $Mark */window.AIDUINO_COMPAT=$compat;!function(){`"use strict`";const e=()=>document.getElementById(`"active-frame`")"),
@@ -527,9 +539,10 @@ function Get-Original($file) {
     return $text
 }
 
-function Install-Look {
+# Both styles are installed. File > Appearance switches between them, $style is the first one.
+function Install-Look($style) {
     $results = @()
-    foreach ($change in Get-LookChanges) {
+    foreach ($change in Get-LookChanges $style) {
         if (-not (Test-Path -LiteralPath $change.File)) { throw 'It does not fit this version of Arduino IDE. Everything else works without it.' }
         $original = Get-Original $change.File
         $text = $original
@@ -544,8 +557,8 @@ function Install-Look {
         [IO.File]::WriteAllText("$($result.File).original", $result.Original)
         [IO.File]::WriteAllText($result.File, $result.Text)
     }
-    Copy-Item -LiteralPath (Join-All $Source 'look' 'aiduino-look.css') -Destination (Join-All $IdeFolder 'resources' 'app' 'lib' 'frontend') -Force
-    return 'undo_look.bat brings the old one back'
+    foreach ($name in 'aiduino-look.css', 'aiduino-menu.js') { Copy-Item -LiteralPath (Join-All $Source 'look' $name) -Destination (Join-All $IdeFolder 'resources' 'app' 'lib' 'frontend') -Force }
+    return "$(if ($style -eq 'vscode') { 'VS Code style' } else { 'Arduino style' }). Change it in the File menu: Appearance."
 }
 
 function Remove-Look {
@@ -556,19 +569,47 @@ function Remove-Look {
         if ([IO.File]::ReadAllText($change.File).Contains($Mark)) { Copy-Item -LiteralPath $backup -Destination $change.File -Force }
         Remove-Item -LiteralPath $backup
     }
-    $css = Join-All $IdeFolder 'resources' 'app' 'lib' 'frontend' 'aiduino-look.css'
-    if (Test-Path -LiteralPath $css) { Remove-Item -LiteralPath $css }
+    foreach ($name in 'aiduino-look.css', 'aiduino-menu.js') {
+        $file = Join-All $IdeFolder 'resources' 'app' 'lib' 'frontend' $name
+        if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file }
+    }
+}
+
+# ----- Taking it away again. Sketches, Arduino IDE, Ollama and its models stay. -----
+
+function Remove-Addon {
+    foreach ($folder in (Join-All $Settings 'extensions'), $Plugins) {
+        if (Test-Path -LiteralPath $folder) { Get-ChildItem -LiteralPath $folder -Filter 'aiduino*.vsix' | Remove-Item -Force }
+    }
+    foreach ($entry in (Join-All $Settings 'deployedPlugins'), $Settings) {
+        if (Test-Path -LiteralPath $entry) { Get-ChildItem -LiteralPath $entry -Directory -Filter 'aiduino-local*' | Remove-Item -Recurse -Force }
+    }
+    return 'Removed'
+}
+
+function Remove-Claude {
+    Remove-Folder (Join-All $Plugins 'anthropic.claude-code')
+    $deployed = Join-All $Settings 'deployedPlugins'
+    if (Test-Path -LiteralPath $deployed) { Get-ChildItem -LiteralPath $deployed -Directory -Filter 'anthropic.claude-code*' | Remove-Item -Recurse -Force }
+    return 'Removed from Arduino IDE'
 }
 
 # ----- All together -----
 
 function Invoke-Setup($choices) {
     $script:Handover = @{}
+    $script:OwnOllama = $false
     $plan = @()
+    if ($choices.remove) {
+        $plan += , @('look', 'The look and the File menu', { if ($IdeFolder) { Remove-Look }; 'Arduino IDE is as before' })
+        if ($choices.claude) { $plan += , @('claude', 'Claude Code', { Remove-Claude }) }
+        $plan += , @('addon', 'AI.duino Local', { Remove-Addon })
+        $choices = @{}
+    }
     if ($choices.ide) { $plan += , @('ide', 'Arduino IDE', { Install-Ide }) }
-    $plan += , @('addon', 'AI.duino Local', { Install-Addon })
+    if ($choices.Count -or $choices -isnot [hashtable]) { $plan += , @('addon', 'AI.duino Local', { $text = Install-Addon; Save-Handover @{ enabled = [bool]$choices.useLocal; start = [bool]$choices.start }; $text }) }
     if ($choices.boards) { $plan += , @('boards', 'Board files', { Install-Boards }) }
-    if ($choices.look) { $plan += , @('look', 'VS Code style look', { Install-Look }) }
+    if ($choices.look) { $plan += , @('look', 'Look and File menu', { Install-Look $choices.look }) }
     if ($choices.claude) { $plan += , @('claude', 'Claude Code', { Install-Claude }) }
     if ($choices.model) { $plan += , @('model', "Local AI: $($choices.model.name)", { Install-Model $choices.model }) }
     if ($choices.helper) { $plan += , @('helper', "Suggestions while you type: $($choices.helper.name)", { Install-Helper $choices.helper }) }
@@ -592,6 +633,7 @@ function Invoke-Setup($choices) {
             if ($step.id -eq 'ide') { $missing = $true }
         }
     }
+    Limit-Ollama
     $State.running = $false
     $State.finished = $true
 }

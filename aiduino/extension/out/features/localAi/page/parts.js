@@ -55,7 +55,7 @@ function makeParts(ICONS) {
 
     /** Why this one is among the three */
     const ROLES = { smartest: 'Smartest for this PC', known: 'Smartest by a known maker', quick: 'Quicker answers', other: 'Also good here' };
-    const role = model => ROLES[model.role] || (model.best ? 'Best for this PC' : '');
+    const role = model => model.role === 'known' && model.uncensored ? 'From a well-known model' : ROLES[model.role] || (model.best ? 'Best for this PC' : '');
 
     /** The small second model for suggestions. on: ticked, both: there is room for two */
     function helperRow({ helper, on, change, installed, single, only }) {

@@ -76,7 +76,7 @@ const tidy = (model, pc, helper) => {
     const result = advisor.rateBoth(model, helper, pc);
     return {
         id: model.id, name: model.name, about: model.about, proof: model.proof || '', sizeGB: model.sizeGB, license: model.license || '', quant: model.quant || '', url: model.url || '',
-        mainstream: model.mainstream !== false, uncensored: Boolean(model.uncensored), chat: model.chat, looks: Boolean(model.looks), suggest: Boolean(model.suggest), best: Boolean(model.best),
+        mainstream: model.mainstream !== false, uncensored: Boolean(model.uncensored), chat: model.chat, looks: Boolean(model.looks), suggest: Boolean(model.suggest), best: Boolean(model.best), role: model.role || '',
         fits: result.fits, level: result.level, text: advisor.explain(result), usage: advisor.usage(result)
     };
 };
@@ -368,10 +368,10 @@ class LocalAi {
         setup.looking = true;
         this.sendState();
         try {
-            const { picks, helper, searched, tested } = await hub.recommend(setup.hardware, this.getJson, { ...this.filters(), helper: this.wantedHelper() });
+            const { picks, helper, why, searched, tested } = await hub.recommend(setup.hardware, this.getJson, { ...this.filters(), helper: this.wantedHelper() });
             if (mine !== this.asking) return;       // a filter was clicked in the meantime
             this.showPicks(picks, helper);
-            Object.assign(setup, { searched, tested, offline: null });
+            Object.assign(setup, { searched, tested, offline: null, why });
         } catch (error) {
             if (mine !== this.asking) return;
             setup.offline = hubProblem(error);

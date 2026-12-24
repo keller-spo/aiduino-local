@@ -284,7 +284,13 @@
         const model = current();
         $('model-name').textContent = model ? model.name : state.engine === 'unknown' ? 'Looking for models' : 'No model';
         $('dot').className = model?.loaded ? 'on' : '';
-        $('model-info').textContent = !model ? '' : model.loaded ? `Loaded, ${size(model.loaded.sizeGB)} on the ${model.loaded.on}` : model.sizeGB ? `${size(model.sizeGB)}, loads with the first question` : model.server;
+        const { power } = state, own = model?.engine === 'ollama', memory = state.models.reduce((sum, one) => sum + (one.loaded?.sizeGB || 0), 0);
+        $('power').hidden = !own;
+        $('power').disabled = power === 'starting' || power === 'stopping';
+        $('power').classList.toggle('on', power === 'on' || power === 'starting');
+        $('power').title = power === 'on' ? `Stop the local AI${memory ? ` and free ${size(memory)} of memory` : ''}. Arduino IDE stays open.` : 'Start the local AI';
+        $('power').setAttribute('aria-label', power === 'on' ? 'Stop the local AI' : 'Start the local AI');
+        $('model-info').textContent = !model ? '' : own && power === 'starting' ? 'Starting' : own && power === 'stopping' ? 'Stopping' : own && power === 'off' ? 'Off, the memory is free. A question starts it.' : model.loaded ? `Loaded, ${size(model.loaded.sizeGB)} on the ${model.loaded.on}` : model.sizeGB ? `${size(model.sizeGB)}, loads with the first question` : model.server;
         $('picker').title = $('model-info').textContent;
     }
 
@@ -333,7 +339,7 @@
 
     // ===== SETUP =====
 
-    let search = null, asks = 0;
+    let search = null, asks = 0, more = false;
     const waitingFor = new Map();
     const webLink = (text, url) => el('a', { href: '#', title: url, onclick: event => { event.preventDefault(); send({ type: 'openLink', url }); } }, text);
 
@@ -395,6 +401,7 @@
         box.append(el('div', { id: 'job' }));
 
         box.append(filterRow(state.filters, filter));
+        if (state.warning) box.append(el('div.problem', { style: 'margin-top:14px' }, icon('warning'), el('div', null, state.warning)));
         if (setup.picks.length) {
             box.append(el('h2', null, setup.picks.length > 1 ? `${setup.picks.length === 2 ? 'Two' : 'Three'} models that run safely here` : 'This model runs safely here'),
                 el('p.soft', { 'aria-live': 'polite' }, setup.looking ? 'Looking on Hugging Face for the best ones for this PC' : setup.offline ? `${setup.offline} This is the built-in list.`
@@ -411,6 +418,11 @@
             if (engine === 'missing') box.append(el('p.soft', { style: 'margin-top:10px' }, state.windows
                 ? 'Ollama, the free program that runs the models, is installed along with it. It needs about 4 GB and no administrator rights.'
                 : 'You also need Ollama, the free program that runs the models. Its download page opens when you click Install.'));
+        } else if (setup.why === 'weak') {
+            box.append(el('h2', null, 'Good enough for suggestions while you type, too weak for a good chat'),
+                el('p', null, 'For questions and for fixing code, use Claude Code or another online AI.'),
+                setup.helper && !state.models.some(model => model.id === state.suggestModel) ? el('div.card.beside', null, el('div', null, el('b', null, setup.helper.name), el('small', null, `Writes the suggestions while you type. ${size(setup.helper.sizeGB)} download.`)),
+                    el('button.button.primary', { type: 'button', onclick: () => setup.job ? toast('One at a time. Wait until the first one is done.') : send({ type: 'installHelper' }) }, icon('download'), 'Install')) : '');
         } else if (!setup.why) {
             box.append(el('p', null, setup.looking ? 'Looking on Hugging Face' : 'No model with these filters fits this PC. Untick one of them.'));
         } else {
@@ -420,7 +432,7 @@
                     : 'Even the smallest model would leave too little memory for Windows and Arduino IDE, and the PC could freeze.'),
                 el('p', null, 'That is okay. The smart suggestion list, the pin checker, the themes and Claude Code work without it.'));
         }
-        box.append(searchPart());
+        box.append(more ? searchPart() : el('p', { style: 'margin-top:14px' }, el('button.link', { type: 'button', onclick: () => { more = true; drawSetup(); $('search').querySelector('input').focus(); } }, 'Choose another model')));
 
         box.append(el('h2', null, 'Your own model'));
         if (setup.file) {
@@ -450,11 +462,13 @@
         }
         const elsewhere = [...new Set(state.models.filter(model => model.engine !== 'ollama').map(model => model.server))];
         box.append(el('p.soft', { style: 'margin-top:22px' }, elsewhere.length ? `${elsewhere.join(' and ')} is running too. Its models are in the list at the top.`
-            : 'You use LM Studio? Start its server, and its models show up in the list at the top.'));
+            : 'You use LM Studio? Start its server, and its models show up in the list at the top.'),
+            el('h2', null, 'No thanks?'), el('p.soft', null, 'Then this tab goes away and nothing is started on this PC. Claude Code, the smart suggestion list, the pin checker and the themes work without it. You can bring it back in the File menu: AI.duino Local.'),
+            el('button.button', { type: 'button', onclick: () => send({ type: 'noThanks' }) }, 'Do not use local AI'));
         const typing = document.activeElement;
         $('setup').replaceChildren(box);
         $('setup').scrollTop = scroll;
-        if (search.node.contains(typing)) typing.focus();
+        if (search?.node.contains(typing)) typing.focus();
         drawJob();
     }
 
@@ -570,6 +584,7 @@
     $('picker').addEventListener('click', () => show('menu'));
     $('open-settings').addEventListener('click', () => show('settings'));
     $('popout').addEventListener('click', () => send({ type: 'openWindow' }));
+    $('power').addEventListener('click', () => send({ type: 'power', on: state.power !== 'on' }));
     document.addEventListener('mousedown', event => { if (open && !event.target.closest('.popup, #picker, #open-settings')) close(); });
     document.addEventListener('keydown', event => { if (event.key === 'Escape') { close(); document.body.classList.remove('side-open'); } });
     for (const svg of document.querySelectorAll('svg[data-icon]')) svg.replaceWith(icon(svg.dataset.icon));
