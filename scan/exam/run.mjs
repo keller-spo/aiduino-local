@@ -159,7 +159,13 @@ async function job(model, thinks, task) {
 
 async function jobs(model, thinks, report, everything) {
     const rounds = [JOBS.slice(0, 4), JOBS.slice(4), HARD];
-    const answers = [];
+    const answers = [], count = test => answers.filter(test).length;
+    // After every answer, so that nothing is lost if the machine stops
+    const tally = () => {
+        const speeds = answers.map(answer => answer.perSecond).filter(Number.isFinite).sort((a, b) => a - b);
+        report.jobs = { asked: count(answer => !answer.hard), right: count(answer => !answer.hard && answer.right), hardAsked: count(answer => answer.hard), hardRight: count(answer => answer.hard && answer.right), perSecond: speeds[speeds.length >> 1] || 0, answers };
+        report.save?.();
+    };
     for (const [i, round] of rounds.entries()) {
         for (const task of round) {
             if (late()) break;
@@ -167,17 +173,22 @@ async function jobs(model, thinks, report, everything) {
             say(`${mark.right ? 'right' : 'wrong'}  ${mark.name}${mark.right ? '' : `: ${mark.problem}`}`);
             if (/no code/.test(mark.problem)) say(`   it said: ${mark.answer.replace(/\s+/g, ' ').slice(0, 180)} ... ${mark.answer.replace(/\s+/g, ' ').slice(-120)}`);
             answers.push(mark);
+            tally();
         }
         if (!everything && i === 0 && answers.filter(answer => answer.right).length < PASS_ROUND) break;
     }
-    const count = test => answers.filter(test).length, speeds = answers.map(answer => answer.perSecond).filter(Number.isFinite).sort((a, b) => a - b);
-    report.jobs = { asked: count(answer => !answer.hard), right: count(answer => !answer.hard && answer.right), hardAsked: count(answer => answer.hard), hardRight: count(answer => answer.hard && answer.right), perSecond: speeds[speeds.length >> 1] || 0, answers };
+    tally();
 }
 
 // ===== All =====
 
 export async function exam(model, folder) {
     const report = { ...model, date: new Date().toISOString().slice(0, 10) };
+    Object.defineProperty(report, 'save', { enumerable: false, value: () => {
+        report.minutes = Math.round((Date.now() - started) / 6000) / 10;
+        fs.mkdirSync(folder, { recursive: true });
+        fs.writeFileSync(path.join(folder, `${model.repo.replace(/[^\w.-]+/g, '_')}-${report.quant || 'none'}.json`), JSON.stringify(report, null, 1));
+    } });
     try {
         const file = choose(await files(model.repo), model.quant);
         if (!file) throw new Error('no file that Ollama can use');
@@ -206,9 +217,7 @@ export async function exam(model, folder) {
         report.error = String(error.message || error).slice(0, 300);
         say(`Not possible: ${report.error}`);
     }
-    report.minutes = Math.round((Date.now() - started) / 6000) / 10;
-    fs.mkdirSync(folder, { recursive: true });
-    fs.writeFileSync(path.join(folder, `${model.repo.replace(/[^\w.-]+/g, '_')}-${report.quant || 'none'}.json`), JSON.stringify(report, null, 1));
+    report.save();
     return report;
 }
 

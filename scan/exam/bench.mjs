@@ -17,11 +17,22 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const run = (file, args, options) => new Promise(resolve => execFile(file, args, { maxBuffer: 8e6, ...options }, (error, stdout, stderr) => resolve({ error, stdout: String(stdout), stderr: String(stderr) })));
 
+const LIBRARIES = {
+    'Wire.h': 'struct SimWire { void begin(int = 0) {} void beginTransmission(int) {} int endTransmission(bool = true) { return 0; } int requestFrom(int, int) { return 0; } int available() { return 0; } int read() { return -1; } size_t write(int) { return 1; } void setClock(long) {} }; inline SimWire Wire;',
+    'SPI.h': 'struct SimSPI { void begin() {} void end() {} int transfer(int) { return 0; } }; inline SimSPI SPI;',
+    'EEPROM.h': 'struct SimEEPROM { uint8_t cell[1024]; SimEEPROM() { memset(cell, 255, sizeof cell); } uint8_t read(int i) { return cell[i & 1023]; } void write(int i, uint8_t v) { cell[i & 1023] = v; } void update(int i, uint8_t v) { write(i, v); } int length() { return 1024; } template <class T> T &get(int i, T &t) { memcpy(&t, cell + i, sizeof t); return t; } template <class T> const T &put(int i, const T &t) { memcpy(cell + i, &t, sizeof t); return t; } }; inline SimEEPROM EEPROM;',
+    'Servo.h': 'struct Servo { int pin = -1, angle = 0; int attach(int p, int = 544, int = 2400) { pin = p; return 1; } void detach() { pin = -1; } void write(int a) { angle = a; } void writeMicroseconds(int) {} int read() { return angle; } bool attached() { return pin >= 0; } };',
+    'SoftwareSerial.h': 'struct SoftwareSerial : SimSerial { SoftwareSerial(int, int) {} int available() { return 0; } };',
+    'avr/pgmspace.h': '', 'avr/io.h': '', 'avr/interrupt.h': '', 'util/delay.h': '', 'util/atomic.h': ''
+};
+
 let ready = null;
 /** The header is built once, that saves most of the time */
 async function prepare() {
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-'));
     fs.copyFileSync(path.join(HERE, 'Arduino.h'), path.join(folder, 'Arduino.h'));
+    // Libraries that come with Arduino IDE. No job needs them, but a sketch may ask for them.
+    for (const [name, code] of Object.entries(LIBRARIES)) { fs.mkdirSync(path.dirname(path.join(folder, name)), { recursive: true }); fs.writeFileSync(path.join(folder, name), `#pragma once\n#include "Arduino.h"\n${code}\n`); }
     await run('g++', ['-std=gnu++17', '-fpermissive', '-w', '-x', 'c++-header', path.join(folder, 'Arduino.h'), '-o', path.join(folder, 'Arduino.h.gch')]);
     return folder;
 }
@@ -54,7 +65,7 @@ export async function simulate(source, world) {
 int simDigital(int pin, unsigned long ms) { ${world.digital || 'return 1;'} }
 int simAnalog(int pin, unsigned long ms) { ${world.analog || 'return 0;'} }
 const char *simSerial(unsigned long ms) { static std::string t; t.clear(); ${serial} return t.c_str(); }
-int main() { sim::until = ${world.ms}000ULL; setup(); for (;;) { loop(); sim::pass(1000); } }`;
+int main() { sim::until = ${world.ms}000ULL; setup(); for (;;) { loop(); if (serialEvent && Serial.available() > 0) serialEvent(); sim::pass(1000); } }`;
     try {
         let built;
         for (const extra of [prototypes(source), '']) {

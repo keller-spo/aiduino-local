@@ -7,8 +7,11 @@ on:
       list:
         description: Which models
         type: choice
-        options: [trial, trial-suggestions]
+        options: [trial, trial-suggestions, look]
         default: trial
+      minutes:
+        description: Most minutes for one model
+        default: '75'
   push:
     branches: [trial]
 
@@ -47,8 +50,10 @@ jobs:
       - name: Exam
         env:
           MODEL: ${{ matrix.model }}
+          EXAM_MINUTES: ${{ inputs.minutes || '75' }}
         run: node scan/exam/run.mjs "$MODEL" results
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: result-${{ strategy.job-index }}
           path: results
