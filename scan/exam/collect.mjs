@@ -57,6 +57,12 @@ export function waiting(report) {
  * around, at most by four points. A model without public tests loses nothing.
  */
 export function order(list, part) {
+    const values = worth(list, part);
+    return [...list].sort((a, b) => values.get(b) - values.get(a) || fullSize(a) - fullSize(b));
+}
+
+/** Points of the exam, moved a little by public tests */
+function worth(list, part) {
     const own = new Map(list.map(entry => [entry, points[part](entry)]));
     const value = entry => {
         if (entry.public === undefined || entry.public === null) return own.get(entry);
@@ -64,8 +70,7 @@ export function order(list, part) {
         const usual = near.reduce((sum, one) => sum + one, 0) / near.length;
         return own.get(entry) + 4 * Math.tanh((entry.public - usual) / 0.5);
     };
-    const values = new Map(list.map(entry => [entry, value(entry)]));
-    return [...list].sort((a, b) => values.get(b) - values.get(a) || fullSize(a) - fullSize(b));
+    return new Map(list.map(entry => [entry, value(entry)]));
 }
 
 /** Of two models of the same size: how often did the estimate before the exam pick the better one? */
@@ -113,14 +118,18 @@ export function report(reports) {
 
 /** What Setup and the extension need to find the best model for a PC. Best first, chat and suggestions separately. */
 export function ranking(reports) {
-    const entries = part => order(reports.filter(entry => points[part](entry) !== null && !entry.error), part).map(entry => {
+    const entries = part => {
+        const list = reports.filter(entry => points[part](entry) !== null && !entry.error), values = worth(list, part);
+        return order(list, part).map(entry => row(entry, part, values.get(entry)));
+    };
+    const row = (entry, part, value) => {
         const { words } = waiting(entry);
         return {
             repo: entry.repo, name: entry.name, original: entry.id, quant: entry.quant, file: { path: entry.path, bytes: entry.bytes, sha: entry.sha }, sizeGB: Number((entry.sizeGB || 0).toFixed(3)), ...(entry.picturesGB && { picturesGB: Number(entry.picturesGB.toFixed(3)) }),
-            points: points[part](entry), ...(part === 'chat' && { answer: words, hard: entry.jobs.hardAsked ? entry.jobs.hardRight : undefined }), ...(part === 'fill' && { style: entry.gaps.style }),
+            points: points[part](entry), value: Number(value.toFixed(1)), ...(part === 'chat' && { answer: words, hard: entry.jobs.hardAsked ? entry.jobs.hardRight : undefined }), ...(part === 'fill' && { style: entry.gaps.style }),
             active: entry.active, perToken: entry.perToken, public: entry.public, billions: entry.billions, arch: entry.arch, known: entry.known, uncensored: entry.uncensored, looks: entry.looks || (entry.picturesGB ? 1 : undefined), thinks: entry.thinks || undefined, likes: entry.likes, parent: entry.parent || undefined
         };
-    });
+    };
     return { version: 1, date: new Date().toISOString().slice(0, 10), limit: LIMIT, chat: entries('chat'), suggestions: entries('fill') };
 }
 

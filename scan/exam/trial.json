@@ -1,214 +1,200 @@
 [
  {
-  "repo": "KvcHub/Ki-Complete-1.5B",
+  "repo": "projectj/Instinct-Python-Coder-Gemma4-12B-Qwen3.8-27B",
   "quant": "Q4_K_M",
+  "file": {
+   "path": "Instinct-Python-Coder-Gemma4-12B-Qwen3.8-27B-Q4_K_M.gguf",
+   "bytes": 7381366624,
+   "sha": "51669e988e51fb54fd2cb586ff0a214d98c80b6305b32a4f34e972573891d5ea",
+   "picturesGB": 0
+  },
   "parts": [
-   "gaps"
+   "jobs"
   ],
-  "why": "known good, hardly known"
+  "class": 8.5,
+  "id": "projectj/Instinct-Python-Coder-Gemma4-12B-Qwen3.8-27B",
+  "name": "Instinct-Python-Coder-Gemma4-12B-Qwen3.8-27B",
+  "level": 0.12,
+  "how": "made from",
+  "parent": "google/gemma-4-12b-it",
+  "billions": 12,
+  "active": 1,
+  "likes": 18,
+  "downloads": 8318,
+  "why": "chat, file up to 8.5 GB",
+  "guess": {
+   "card": 12,
+   "processor": 74
+  }
  },
  {
-  "repo": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF",
+  "repo": "yunmoq/CausalLM-14B-GGUF",
+  "quant": "Q4_0",
+  "file": {
+   "path": "causallm_14b.Q4_0.gguf",
+   "bytes": 8176548512,
+   "sha": "2aa3371df982403cc3942ae2a0c3917985a45c1731998dcbe1061e5456e4bcb5",
+   "picturesGB": 0
+  },
+  "parts": [
+   "jobs"
+  ],
+  "class": 8.5,
+  "id": "yunmoq/CausalLM-14B",
+  "name": "CausalLM-14B",
+  "level": -0.19,
+  "how": "estimated",
+  "parent": "causallm/14b",
+  "billions": 14,
+  "active": 1,
+  "likes": 0,
+  "downloads": 794,
+  "why": "chat, file up to 8.5 GB",
+  "guess": {
+   "card": 14,
+   "processor": 82
+  }
+ },
+ {
+  "repo": "unsloth/DeepSeek-R1-Distill-Qwen-14B-GGUF",
   "quant": "Q4_K_M",
+  "file": {
+   "path": "DeepSeek-R1-Distill-Qwen-14B-Q4_K_M.gguf",
+   "bytes": 8988109984,
+   "sha": "67a7933cf2ad596a393c8e13b30bc4da2d50b283e250b78554aed18817eca31c",
+   "picturesGB": 0
+  },
   "parts": [
-   "gaps"
+   "jobs"
   ],
-  "why": "known good, the usual choice"
+  "class": 10,
+  "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+  "name": "DeepSeek-R1-Distill-Qwen-14B",
+  "level": -0.46,
+  "how": "estimated",
+  "parent": "",
+  "billions": 14,
+  "active": 1,
+  "likes": 1224,
+  "downloads": 11505933,
+  "known": 1,
+  "why": "chat, file up to 10 GB",
+  "guess": {
+   "card": 15,
+   "processor": 90
+  }
  },
  {
-  "repo": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF",
-  "quant": "Q8_0",
-  "parts": [
-   "gaps"
-  ],
-  "why": "the same with little compression"
- },
- {
-  "repo": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF",
-  "quant": "Q2_K",
-  "parts": [
-   "gaps"
-  ],
-  "why": "the same with too much compression"
- },
- {
-  "repo": "Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF",
-  "quant": "Q8_0",
-  "parts": [
-   "gaps"
-  ],
-  "why": "tiny, for weak PCs"
- },
- {
-  "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+  "repo": "mradermacher/turkish-llm-14b-instruct-GGUF",
   "quant": "Q4_K_M",
+  "file": {
+   "path": "turkish-llm-14b-instruct.Q4_K_M.gguf",
+   "bytes": 8988111584,
+   "sha": "a60e13f515b79242d7bb45dc6c89a0ae8aeab6607ff5802cd4be7fb3b5e01cd9",
+   "picturesGB": 0
+  },
   "parts": [
-   "gaps"
+   "jobs"
   ],
-  "why": "known bad: not made for code"
+  "class": 10,
+  "id": "ogulcanaydogan/Turkish-LLM-14B-Instruct",
+  "name": "Turkish-LLM-14B-Instruct",
+  "level": -0.28,
+  "how": "estimated",
+  "parent": "",
+  "billions": 14,
+  "active": 1,
+  "likes": 2,
+  "downloads": 28095,
+  "why": "chat, file up to 10 GB",
+  "guess": {
+   "card": 15,
+   "processor": 90
+  }
  },
  {
-  "repo": "OpenInline/Qwen2.5-Coder-1.5B-Go-FIM-GGUF",
+  "repo": "freesilicon/PocketCoder-17B-A3B",
+  "quant": "IQ4_XS",
+  "file": {
+   "path": "PocketCoder-17B-A3B-IQ4_XS.gguf",
+   "bytes": 9399187392,
+   "sha": "5fe97deccd46b492f16883a51cdf1e66a32317f000d91ed63dde712a8e28086c",
+   "picturesGB": 0
+  },
+  "parts": [
+   "jobs"
+  ],
+  "class": 10,
+  "id": "freesilicon/PocketCoder-17B-A3B",
+  "name": "PocketCoder-17B-A3B",
+  "level": -0.2,
+  "how": "estimated",
+  "parent": "",
+  "billions": 17,
+  "active": 0.229,
+  "likes": 0,
+  "downloads": 1388,
+  "why": "chat, file up to 10 GB",
+  "guess": {
+   "card": 4,
+   "processor": 22
+  }
+ },
+ {
+  "repo": "mradermacher/gemma-4-19B-A4B-it-The-DECKARD-Thinking-i1-GGUF",
   "quant": "Q4_K_M",
+  "file": {
+   "path": "gemma-4-19B-A4B-it-The-DECKARD-Thinking.i1-Q4_K_M.gguf",
+   "bytes": 12291399616,
+   "sha": "794e7e4633fb3b92be697ca7fa2f4750d1dfd1f8f758659e5a2cd86ffcbe76f6",
+   "picturesGB": 0
+  },
   "parts": [
-   "gaps"
+   "jobs"
   ],
-  "why": "made for another language"
+  "class": 12.5,
+  "id": "mradermacher/gemma-4-19B-A4B-it-The-DECKARD-Thinking-i1",
+  "name": "gemma-4-19B-A4B-it-The-DECKARD-Thinking",
+  "level": -0.25,
+  "how": "estimated",
+  "parent": "",
+  "billions": 19,
+  "active": 0.274,
+  "likes": 3,
+  "downloads": 22681,
+  "why": "chat, file up to 12.5 GB",
+  "guess": {
+   "card": 6,
+   "processor": 34
+  }
  },
  {
-  "repo": "mradermacher/Wisp-2.1-1.5B-Pro-GGUF",
+  "repo": "tenet-lab/Tenet-Qwen3.6-16B-A3B-Compact-Terse-Unslop-v4-GGUF",
   "quant": "Q4_K_M",
+  "file": {
+   "path": "Tenet-Qwen3.6-16B-A3B-Compact-Terse-Unslop-v4-Q4_K_M.gguf",
+   "bytes": 10459449248,
+   "sha": "962d3bf6c3db81dfbec4a8f306ce92c37e707e3d044c108cbe7bb1901f734621",
+   "picturesGB": 0.899283328
+  },
   "parts": [
-   "gaps"
+   "jobs"
   ],
-  "why": "unknown"
- },
- {
-  "repo": "mradermacher/Wisp-2-0.8B-GGUF",
-  "quant": "Q4_K_M",
-  "parts": [
-   "gaps"
-  ],
-  "why": "unknown"
- },
- {
-  "repo": "mradermacher/codemind-1.5b-fp32-GGUF",
-  "quant": "Q4_K_M",
-  "parts": [
-   "gaps"
-  ],
-  "why": "unknown"
- },
- {
-  "repo": "mradermacher/cellsense-fim-1.5b-GGUF",
-  "quant": "Q4_K_M",
-  "parts": [
-   "gaps"
-  ],
-  "why": "unknown"
- },
- {
-  "repo": "mradermacher/Klyra-350M-Copilot-GGUF",
-  "quant": "Q4_K_M",
-  "parts": [
-   "gaps"
-  ],
-  "why": "unknown"
- },
- {
-  "repo": "minsore/quill-1-preview",
-  "quant": "Q4_K_M",
-  "parts": [
-   "gaps"
-  ],
-  "why": "unknown"
- },
- {
-  "repo": "mradermacher/hence-mini-4b-GGUF",
-  "quant": "Q4_K_M",
-  "parts": [
-   "gaps",
-   "jobs",
-   "hard"
-  ],
-  "why": "unknown"
- },
- {
-  "repo": "Qwen/Qwen2.5-Coder-3B-Instruct-GGUF",
-  "quant": "Q4_K_M",
-  "parts": [
-   "gaps",
-   "jobs",
-   "hard"
-  ],
-  "why": "known good, does both",
-  "everything": true
- },
- {
-  "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
-  "quant": "Q4_K_M",
-  "parts": [
-   "gaps",
-   "jobs",
-   "hard"
-  ],
-  "why": "known good, does both",
-  "everything": true
- },
- {
-  "repo": "unsloth/Qwen3.5-0.8B-GGUF",
-  "quant": "Q8_0",
-  "parts": [
-   "jobs",
-   "hard"
-  ],
-  "why": "known weak"
- },
- {
-  "repo": "openbmb/MiniCPM5-2B-GGUF",
-  "quant": "Q4_K_M",
-  "parts": [
-   "jobs",
-   "hard"
-  ],
-  "why": "small chat model"
- },
- {
-  "repo": "unsloth/Qwen3.5-4B-GGUF",
-  "quant": "Q4_K_M",
-  "parts": [
-   "jobs",
-   "hard"
-  ],
-  "why": "known good, first choice for 8 GB cards",
-  "everything": true
- },
- {
-  "repo": "mradermacher/arduino-maker-qwen3-4b-GGUF",
-  "quant": "Q4_K_M",
-  "parts": [
-   "jobs",
-   "hard"
-  ],
-  "why": "unknown, no likes"
- },
- {
-  "repo": "unsloth/gemma-4-E4B-it-GGUF",
-  "quant": "Q4_K_M",
-  "parts": [
-   "jobs",
-   "hard"
-  ],
-  "why": "known good"
- },
- {
-  "repo": "unsloth/Qwen3.5-9B-GGUF",
-  "quant": "Q4_K_M",
-  "parts": [
-   "jobs",
-   "hard"
-  ],
-  "why": "known good",
-  "everything": true
- },
- {
-  "repo": "prithivMLmods/OxCoder-9B-GGUF",
-  "quant": "Q4_K_M",
-  "parts": [
-   "jobs",
-   "hard"
-  ],
-  "why": "made from Qwen3.5-9B: does it beat it?",
-  "everything": true
- },
- {
-  "repo": "ornith-ai/Ornith-1.5-9B-GGUF",
-  "quant": "Q4_K_M",
-  "parts": [
-   "jobs",
-   "hard"
-  ],
-  "why": "best public scores at this size",
-  "everything": true
+  "class": 12.5,
+  "id": "tenet-lab/Tenet-Qwen3.6-16B-A3B-Compact-Terse-Unslop-v4",
+  "name": "Tenet-Qwen3.6-16B-A3B-Compact-Terse-Unslop-v4",
+  "level": -0.16,
+  "how": "estimated",
+  "parent": "",
+  "billions": 16,
+  "active": 0.244,
+  "likes": 1,
+  "downloads": 7711,
+  "looks": 1,
+  "why": "chat, file up to 12.5 GB",
+  "guess": {
+   "card": 4,
+   "processor": 25
+  }
  }
 ]
