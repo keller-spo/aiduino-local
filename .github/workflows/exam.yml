@@ -14,6 +14,11 @@ on:
       sample:
         description: Only so many models (0 = all)
         default: '0'
+      list:
+        description: Look at all models again, or take the list of the last scan
+        type: choice
+        options: [scan, saved]
+        default: scan
 
 permissions:
   contents: write
@@ -32,7 +37,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scan/scan.mjs --sample ${{ inputs.sample }} --originals 900 --files 400 --plan ${{ inputs.places }} --out scan-result
+      - if: inputs.list != 'saved'
+        run: node scan/scan.mjs --sample ${{ inputs.sample }} --originals 900 --files 400 --plan ${{ inputs.places }} --out scan-result
+      - if: inputs.list == 'saved'
+        run: git clone -q --depth 1 -b exam-list "https://github.com/${{ github.repository }}.git" scan-result && rm -rf scan-result/.git
       - id: shares
         run: echo "shares=$(node -e 'console.log(JSON.stringify([...Array(Math.min(${{ inputs.machines }}, require("./scan-result/plan.json").length)).keys()]))')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
@@ -41,6 +49,7 @@ jobs:
           name: scan
           path: scan-result
       - name: Save the list
+        if: inputs.list != 'saved'
         run: |
           mkdir list && cp scan-result/*.json scan-result/*.md scan-result/*.tsv scan-result/all.ndjson.gz list/ && cd list
           git init -q -b exam-list
@@ -68,12 +77,18 @@ jobs:
           path: scan-result
       - name: Ollama
         run: bash scan/exam/ollama.sh
-      - run: node scan/exam/shard.mjs scan-result/plan.json ${{ matrix.share }} ${{ strategy.job-total }} results
+      - run: node scan/exam/shard.mjs scan-result/plan.json ${{ matrix.share }} ${{ strategy.job-total }} small small
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: first-${{ matrix.share }}
-          path: results
+          name: first-${{ matrix.share }}-small
+          path: small
+      - run: node scan/exam/shard.mjs scan-result/plan.json ${{ matrix.share }} ${{ strategy.job-total }} big big
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: first-${{ matrix.share }}-big
+          path: big
 
   pick:
     needs: [scan, first]
@@ -92,9 +107,13 @@ jobs:
         with:
           pattern: first-*
           path: all
+      - uses: actions/download-artifact@v4
+        with:
+          name: scan
+          path: scan-result
       - id: pick
         run: |
-          node scan/exam/pick.mjs all plan2.json
+          node scan/exam/pick.mjs all plan2.json scan-result/plan.json
           echo "shares=$(node -e 'console.log(JSON.stringify([...Array(Math.min(60, require("./plan2.json").length)).keys()]))')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
@@ -122,12 +141,18 @@ jobs:
           name: plan2
       - name: Ollama
         run: bash scan/exam/ollama.sh
-      - run: node scan/exam/shard.mjs plan2.json ${{ matrix.share }} ${{ strategy.job-total }} results
+      - run: node scan/exam/shard.mjs plan2.json ${{ matrix.share }} ${{ strategy.job-total }} small small
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: second-${{ matrix.share }}
-          path: results
+          name: second-${{ matrix.share }}-small
+          path: small
+      - run: node scan/exam/shard.mjs plan2.json ${{ matrix.share }} ${{ strategy.job-total }} big big
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: second-${{ matrix.share }}-big
+          path: big
 
   save:
     needs: [scan, first, second]

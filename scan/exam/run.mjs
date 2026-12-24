@@ -9,6 +9,7 @@
  * really get, and also whether the model runs at all. The marks are given by running the code.
  */
 
+import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -34,11 +35,31 @@ const started = Date.now();
 const late = () => Date.now() - started > LIMIT;
 const say = text => console.log(`${((Date.now() - started) / 1000).toFixed(0).padStart(5)} s  ${text}`);
 
-async function ollama(route, body, minutes = 10) {
-    const answer = await fetch(`${OLLAMA}${route}`, { method: body ? 'POST' : 'GET', ...(body && { body: JSON.stringify(body) }), signal: AbortSignal.timeout(minutes * 60000) });
-    const data = await answer.json().catch(() => ({}));
-    if (!answer.ok) throw new Error(data.error || `Ollama ${answer.status}`);
-    return data;
+/** Not with fetch: that gives up after five minutes without an answer, and big models need longer on these machines */
+function ollama(route, body, minutes = 10) {
+    return new Promise((resolve, reject) => {
+        const data = body && JSON.stringify(body);
+        const call = http.request(`${OLLAMA}${route}`, { method: data ? 'POST' : 'GET', headers: data ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data) } : {} }, answer => {
+            const parts = [];
+            answer.on('data', part => parts.push(part)).on('error', fail).on('end', () => {
+                clearTimeout(clock);
+                let result = {};
+                try { result = JSON.parse(Buffer.concat(parts).toString('utf8')); } catch { /* no text */ }
+                if (answer.statusCode >= 400) reject(new Error(result.error || `Ollama ${answer.statusCode}`)); else resolve(result);
+            });
+        });
+        const fail = error => { clearTimeout(clock); reject(error); };
+        const clock = setTimeout(() => call.destroy(new Error(`no answer in ${minutes} minutes`)), minutes * 60000);
+        call.on('error', fail);
+        call.end(data);
+    });
+}
+
+/** Takes the model before out of the memory and off the disk. Both are small on these machines. */
+async function clear(id) {
+    await ollama('/api/generate', { model: id, keep_alive: 0 }, 1).catch(() => {});
+    for (let i = 0; i < 30 && (await ollama('/api/ps').catch(() => ({}))).models?.length; i++) await new Promise(resolve => setTimeout(resolve, 1000));
+    await fetch(`${OLLAMA}/api/delete`, { method: 'DELETE', body: JSON.stringify({ model: id }) }).catch(() => {});
 }
 
 // ===== Getting the model =====
@@ -206,7 +227,7 @@ export async function exam(model, folder) {
         Object.assign(report, file);
         const id = 'candidate';
         say(`${model.repo} ${file.path}, ${file.sizeGB.toFixed(2)} GB`);
-        await fetch(`${OLLAMA}/api/delete`, { method: 'DELETE', body: JSON.stringify({ model: id }) }).catch(() => {});       // the one before, the disk is small
+        await clear(id);
         for (let attempt = 1; ; attempt++) {
             try { await fetchDirect(model.repo, file, id); break; } catch (error) {
                 if (attempt >= 4) throw new Error(`download: ${error.message} ${error.cause?.message || ''}`);
@@ -222,7 +243,9 @@ export async function exam(model, folder) {
         const memory = memoryFromInfo(info);
         if (memory.perToken > 0) report.perToken = memory.perToken;
         const words = new Set(info['tokenizer.ggml.tokens'] || []);
-        await ollama('/api/generate', { model: id, prompt: '', keep_alive: '30m' });      // does it load?
+        // Does it load? With the same size of memory as the questions, or it would be loaded twice.
+        await ollama('/api/generate', { model: id, prompt: '', keep_alive: '30m', options: { num_ctx: model.parts.includes('gaps') ? 4096 : 8192 } }, 15);
+        say('Loaded');
         if (model.parts.includes('gaps')) await gaps(id, words, report, model.everything);
         if (model.parts.includes('jobs') || model.parts.includes('hard')) await jobs(id, report.thinks, report, model.everything, model.parts);
         const loaded = (await ollama('/api/ps')).models?.[0];

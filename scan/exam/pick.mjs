@@ -3,13 +3,14 @@
  *
  * Licensed under the Apache License, Version 2.0
  *
- *   node scan/exam/pick.mjs folder-with-results plan2.json
+ *   node scan/exam/pick.mjs folder-with-results plan2.json plan.json
  *
  * 1. The best chat models of every size get the hard jobs, and do the others a second time, because
  *    one good result can be luck.
  * 2. Is a bigger model with more compression smarter than a smaller one with less? The very best ones
  *    of every size take the exam with other compressions too. All of them compete in the same list.
  * 3. The best suggestion models try it with less compression.
+ * 4. Who is missing, because a machine stopped or the download did not work, gets another chance.
  */
 
 import fs from 'node:fs';
@@ -56,7 +57,13 @@ export function pick(reports) {
 }
 
 if (process.argv[1]?.endsWith('pick.mjs')) {
-    const next = pick(read(process.argv[2]));
+    const reports = read(process.argv[2]), next = pick(reports);
+    if (process.argv[4]) {
+        const key = one => `${one.repo} ${one.quant}`, there = new Map(reports.map(report => [key(report), report]));
+        const lost = JSON.parse(fs.readFileSync(process.argv[4], 'utf8')).filter(model => { const report = there.get(key(model)); return !report || report.error && /download|fetch|timeout|terminated|socket/i.test(report.error); });
+        for (const model of lost) next.push({ ...model, parts: model.parts.includes('gaps') ? ['gaps'] : ['jobs', 'hard'] });
+        console.log(`${lost.length} are missing and get another chance`);
+    }
     fs.writeFileSync(process.argv[3], JSON.stringify(next, null, 1));
     console.log(`${next.length} in the second round: ${next.filter(one => one.parts.includes('again')).length} chat models, ${next.filter(one => one.parts.includes('jobs')).length} times another compression, ${next.filter(one => one.parts.includes('gaps')).length} suggestion models`);
 }
