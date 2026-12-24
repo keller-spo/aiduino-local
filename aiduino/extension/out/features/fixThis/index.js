@@ -51,11 +51,23 @@ function read(output) {
     offer(result, first);
 }
 
-async function offer(result, first) {
-    const helper = localAi.inUse() === 'claude' && officialClaude.isInstalled() ? 'Claude Code' : 'Local AI';
-    const place = !first.file ? 'this error' : result.errors.length > 1 ? `${result.errors.length} errors, the first one in line ${first.line}` : `the error in line ${first.line}`;
-    const choice = await vscode.window.showInformationMessage(`${helper} can help with ${place}.`, 'Fix this');
-    if (choice === 'Fix this') await fix();
+const CLAUDE = 'Claude Code', LOCAL = 'Local AI';
+
+/** The one whose tab is open. If that is not clear, the user is asked. */
+async function helpers() {
+    if (localAi.isOpen() || !officialClaude.isInstalled()) return [LOCAL];
+    return await localAi.isReady() ? [CLAUDE, LOCAL] : [CLAUDE];
+}
+
+async function offer({ errors }, first) {
+    const names = await helpers();
+    const place = !first.file ? 'this error' : errors.length > 1 ? `${errors.length} errors, the first one in line ${first.line}` : `the error in line ${first.line}`;
+    if (names.length === 1) {
+        if (await vscode.window.showInformationMessage(`${names[0]} can help with ${place}.`, 'Fix this')) await fixWith(names[0]);
+        return;
+    }
+    const choice = await vscode.window.showInformationMessage(`Who should fix ${place}?`, ...names);
+    if (choice) await fixWith(choice);
 }
 
 async function fix() {
@@ -63,12 +75,18 @@ async function fix() {
         vscode.window.showInformationMessage('There is no error right now. Press Verify first.');
         return;
     }
+    const names = await helpers();
+    const name = names.length === 1 ? names[0] : await vscode.window.showInformationMessage('Who should fix it?', ...names);
+    if (name) await fixWith(name);
+}
+
+async function fixWith(name) {
+    if (!last) return;      // compiled again in the meantime
     const { first } = last;
     const editor = vscode.window.activeTextEditor || vscode.window.visibleTextEditors.find(entry => entry.document.uri.scheme === 'file');
     const folder = editor ? path.dirname(editor.document.uri.fsPath) : '';
     const errors = shorten(last.text, folder);
-    const claude = officialClaude.isInstalled();
-    if (localAi.inUse() === 'claude' && claude) {
+    if (name === CLAUDE) {
         // Claude Code reads the files, so what is typed must be in them
         await Promise.all(vscode.workspace.textDocuments.filter(document => document.isDirty && document.uri.scheme === 'file' && path.dirname(document.uri.fsPath) === folder).map(document => document.save()));
         const file = first.file ? path.basename(first.file) : 'the sketch';

@@ -37,6 +37,8 @@
         new MutationObserver(() => { clearTimeout(theme.timer); theme.timer = setTimeout(theme, 200); })
             .observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
         theme();
+        // Arduino IDE also calls a tab visible that is closed or behind another one
+        new IntersectionObserver(entries => send({ type: 'shown', value: entries[entries.length - 1].isIntersecting })).observe(document.body);
         send({ type: 'ready' });
     }
 

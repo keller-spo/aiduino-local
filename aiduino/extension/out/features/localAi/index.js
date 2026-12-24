@@ -16,8 +16,8 @@ const { WindowServer } = require('./windowServer');
 const VIEW = 'aiduino.localAiView';
 const PAGE = path.join(__dirname, 'page');
 
-let service = null, view = null, panel = null, windows = null;
-let lastUsed = 'claude';
+let service = null, panel = null, windows = null;
+const shown = new Set();    // pages that can be seen now
 
 const read = name => fs.readFileSync(path.join(PAGE, name), 'utf8');
 
@@ -36,20 +36,17 @@ function attach(webview, kind) {
     const client = { kind, post: message => webview.postMessage(message) };
     const connection = service.connect(client);
     const listener = webview.onDidReceiveMessage(message => {
+        if (message?.type === 'shown') { shown[message.value ? 'add' : 'delete'](client); return; }
         service.handle(message, client).catch(error => console.error('[AI.duino] Local AI:', error));
     });
     webview.html = html(kind);
-    return () => { connection.dispose(); listener.dispose(); };
+    return () => { shown.delete(client); connection.dispose(); listener.dispose(); };
 }
 
 const provider = {
-    resolveWebviewView(created) {
-        view = created;
-        const release = attach(created.webview, 'view');
-        created.onDidDispose(() => { release(); view = null; });
-        const seen = () => { if (created.visible) lastUsed = 'local'; };
-        created.onDidChangeVisibility(seen);
-        seen();
+    resolveWebviewView(view) {
+        const release = attach(view.webview, 'view');
+        view.onDidDispose(release);
     }
 };
 
@@ -62,25 +59,22 @@ function openTab() {
 
 async function openWindow() {
     if (!await windows.show().catch(() => false)) openTab();
-    lastUsed = 'local';
 }
 
-const focus = () => vscode.commands.executeCommand(`${VIEW}.focus`);
+const openSide = () => vscode.commands.executeCommand(`${VIEW}.focus`);
 
-async function openSide() {
-    lastUsed = 'local';
-    await focus();
-}
+/** Is the chat open somewhere? */
+const isOpen = () => shown.size > 0 || windows.open.size > 0;
 
-/** Which tab does the user work with? For "Fix this". */
-function inUse() {
-    if (view?.visible || panel?.visible || windows?.open.size) return 'local';
-    return lastUsed;
+/** Is there a model to chat with? */
+async function isReady() {
+    if (!service.models.length) await service.refresh();
+    return service.models.some(model => model.chat);
 }
 
 /** Ask from outside of the page. Shows the chat if nothing shows it. */
 async function ask(text, options) {
-    if (!view?.visible && !panel?.visible && !windows.open.size) await openSide();
+    if (!isOpen()) await openSide();
     await service.ask(text, options);
 }
 
@@ -102,7 +96,6 @@ function register(context) {
         vscode.commands.registerCommand('aiduino.localAi.setup', async () => { await openSide(); await service.openSetup(); }),
         vscode.commands.registerCommand('aiduino.localAi.newChat', async () => { await openSide(); service.newChat(); })
     );
-    return { ask, inUse, service };
 }
 
-module.exports = { register, ask, inUse, openSide, html };
+module.exports = { register, ask, isOpen, isReady, html };
