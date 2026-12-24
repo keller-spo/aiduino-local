@@ -2,7 +2,7 @@
   "name": "aiduino-local",
   "displayName": "AI.duino Local",
   "description": "Fork of AI.duino for Arduino IDE 2: ghost text from a local model, Claude Code chat with safer defaults, and extra themes.",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "license": "Apache-2.0",
   "publisher": "aiduino-local",
   "icon": "icons/aiduino.png",
@@ -485,6 +485,16 @@
           "type": "boolean",
           "default": true,
           "description": "Read the headers of the included libraries: the model gets their functions, and suggestions that call functions which do not exist are removed"
+        },
+        "aiduino.smartSuggest": {
+          "type": "boolean",
+          "default": true,
+          "description": "Improve the suggestion list: find names despite typos, work without a selected board, and add a line from the local model (★)"
+        },
+        "aiduino.localCompletionArduinoOnly": {
+          "type": "boolean",
+          "default": true,
+          "description": "Keep the local model on Arduino code: give it a similar example sketch, and remove suggestions with desktop C++ or functions that are unknown in the sketch"
         }
       }
     },

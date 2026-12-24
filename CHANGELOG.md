@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.2.0 (AI.duino Local)
+* Added a smarter suggestion list (features/smartSuggest): typo correction, names without a selected board, and a line from the local model
+* Added example sketches from the IDE and the libraries as context for the local model (arduinoOnly.js)
+* Added a filter for desktop C++ and unknown functions
+* Added a question to turn on Editor Quick Suggestions, which are off in a new Arduino IDE
+* Added libraries and cores in the hardware folder of the sketchbook
+
 ## 3.1.0 (AI.duino Local)
 * Added library reading (libraryContext.js): the local model gets the functions of the included libraries, also for the selected board
 * Added a check that removes suggestions with functions or headers that do not exist

@@ -262,7 +262,7 @@ async function complete(server, run) {
             raw: true,          // no chat template around the prompt
             stream: false,
             keep_alive: '30m',  // loading the model takes seconds, so keep it
-            options: { temperature: 0, num_predict: limit, num_ctx: 6144, stop: STOP_TOKENS }
+            options: { temperature: 0, num_predict: limit, num_ctx: 8192, stop: STOP_TOKENS }
         }, { timeout: 60000, onCancel });
         raw = answer.response;
     } else {

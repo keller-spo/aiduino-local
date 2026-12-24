@@ -59,6 +59,7 @@ function libraryFolders({ home = os.homedir(), platform = process.platform, conf
     } catch { /* defaults */ }
 
     const folders = [path.join(user, 'libraries')];
+    const boards = [];
     const list = folder => {
         try {
             return fs.readdirSync(folder, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name);
@@ -74,13 +75,64 @@ function libraryFolders({ home = os.homedir(), platform = process.platform, conf
         const hardware = path.join(packages, name, 'hardware');
         for (const arch of list(hardware)) {
             if (wantedArch && arch !== wantedArch) continue;
-            for (const version of list(path.join(hardware, arch))) {
-                folders.push(path.join(hardware, arch, version, 'libraries'));
-            }
+            for (const version of list(path.join(hardware, arch))) boards.push(path.join(hardware, arch, version));
         }
     }
+    // Board packages installed by hand
+    for (const name of list(path.join(user, 'hardware'))) {
+        if (wantedPackage && name !== wantedPackage) continue;
+        for (const arch of list(path.join(user, 'hardware', name))) {
+            if (!wantedArch || arch === wantedArch) boards.push(path.join(user, 'hardware', name, arch));
+        }
+    }
+    folders.push(...boards.map(board => path.join(board, 'libraries')));
     folders.push(path.join(data, 'libraries'));
     return folders.filter(folder => fs.existsSync(folder));
+}
+
+/**
+ * Header files of the board core. Without a selected board only if there is no choice.
+ * @param {Object} options - As for libraryFolders
+ * @returns {string[]} Files
+ */
+function coreHeaders(options) {
+    const cores = libraryFolders(options)
+        .filter(folder => /[\\/]hardware[\\/]/.test(folder))
+        .map(folder => path.join(path.dirname(folder), 'cores'))
+        .filter(folder => fs.existsSync(folder));
+    if (cores.length !== 1) return [];
+    return fs.readdirSync(cores[0]).flatMap(core => {
+        const folder = path.join(cores[0], core);
+        try {
+            return fs.readdirSync(folder).filter(file => HEADER.test(file)).map(file => path.join(folder, file));
+        } catch {
+            return [];
+        }
+    });
+}
+
+/** Functions outside of classes */
+function freeFunctions(text) {
+    const outside = [];
+    const flat = text.replace(/extern\s*""\s*\{/g, ' ');
+    for (let i = 0, from = 0; i <= flat.length; i++) {
+        if (i === flat.length || flat[i] === '{') {
+            outside.push(flat.slice(from, i));
+            const end = i === flat.length ? -1 : closing(flat, i);
+            if (end < 0) break;
+            i = end;
+            from = end + 1;
+        }
+    }
+    const result = [];
+    for (const statement of outside.join(';').split(/[;}]/)) {
+        const code = statement.replace(/\s+/g, ' ').trim();
+        const found = code.match(/^((?:[\w:<>]+[ *&]+)+)(\w+) ?\(/);
+        if (!found || /\b(typedef|return|using|operator|class|struct|else|new)\b/.test(found[1])) continue;
+        if (NOT_A_NAME.has(found[2]) || found[2].startsWith('_') || found[2] === found[2].toUpperCase()) continue;
+        result.push({ name: found[2], text: declaration(code.replace(/^extern /, '')) });
+    }
+    return result;
 }
 
 /** Remove comments and preprocessor lines, keep strings harmless */
@@ -155,12 +207,13 @@ function statements(body, access) {
 /**
  * Read the classes, functions and constants of a header
  * @param {string} source - Text of the header
- * @returns {Object} {classes, instances, constants, includes}
+ * @returns {Object} {classes, functions, instances, constants, includes}
  */
 function parseHeader(source) {
     const includes = [...source.matchAll(/^[ \t]*#[ \t]*include[ \t]*[<"]([^>"\n]+)[>"]/gm)].map(match => match[1]);
     const constants = [...source.matchAll(/^[ \t]*#[ \t]*define[ \t]+([A-Z][A-Z0-9_]{2,})[ \t]+\(?-?(?:0x[\da-f]+|\d+)\)?[ \t]*(?:\/[/*].*)?\r?$/gim)]
         .map(match => match[1]).filter(name => name === name.toUpperCase());
+    const macros = [...source.matchAll(/^[ \t]*#[ \t]*define[ \t]+(\w+)\(/gm)].map(match => match[1]);
     const text = stripCode(source);
     const classes = [];
     const pattern = /(template\s*<[^;{}]*>\s*)?\b(class|struct)\s+((?:[A-Z_][A-Z0-9_]*\s+)?)(\w+)\s*(?:final\s*)?(?::([^;{}]*))?\{/g;
@@ -176,7 +229,7 @@ function parseHeader(source) {
             .map(base => base.replace(/\b(public|private|protected|virtual)\b/g, '').trim()).filter(Boolean);
         const parts = statements(text.slice(start + 1, end), match[2] === 'struct' ? 'public' : 'private');
         // open: may have more functions than seen here, so nothing is blocked
-        const entry = { name, bases, methods: [], members: new Set(), open: !parts || Boolean(match[1]) };
+        const entry = { name, bases, methods: [], fields: [], members: new Set(), open: !parts || Boolean(match[1]) };
 
         for (const part of parts || []) {
             const code = part.text.replace(/\s+/g, ' ').trim();
@@ -198,6 +251,11 @@ function parseHeader(source) {
             } else {
                 // Variables can be callable too
                 for (const word of code.match(/\w+/g) || []) entry.members.add(word);
+                if (/^(?:friend|typedef|enum|class|struct|template)\b/.test(code)) continue;
+                const [first, ...others] = code.replace(/=[^,]*|\[[^\]]*\]|<[^<>]*>/g, '').split(',');
+                for (const field of [first.match(/[\w>] ?[ *&]+(\w+) *$/)?.[1], ...others.map(other => other.match(/\w+/)?.[0])]) {
+                    if (field && !field.startsWith('_')) entry.fields.push(field);
+                }
             }
         }
         classes.push(entry);
@@ -205,7 +263,7 @@ function parseHeader(source) {
 
     const instances = {};
     for (const match of text.matchAll(/\bextern\s+(\w+)\s+(\w+)\s*;/g)) instances[match[2]] = match[1];
-    return { classes, instances, constants, includes };
+    return { classes, instances, constants, includes, macros, functions: freeFunctions(text) };
 }
 
 class LibraryContext {
@@ -272,7 +330,7 @@ class LibraryContext {
         const key = included.join('|');
         if (this.last?.key === key) return this.last.api;
 
-        const api = { headers: [], classes: new Map(), instances: {} };
+        const api = { headers: [], classes: new Map(), instances: {}, functions: new Set() };
         const seen = new Set();
         const add = (file, depth, unsure) => {
             if (seen.has(file) || seen.size >= MAX_FILES) return;
@@ -290,11 +348,14 @@ class LibraryContext {
                 }
             }
             Object.assign(api.instances, parsed.instances);
+            for (const entry of parsed.functions) api.functions.add(entry.name);
+            for (const name of parsed.macros) api.functions.add(name);
             if (depth === 0) {
                 api.headers.push({
                     name: path.basename(file),
                     classes: parsed.classes.map(entry => entry.name),
-                    constants: parsed.constants
+                    constants: parsed.constants,
+                    functions: parsed.functions
                 });
             }
             if (depth >= MAX_DEPTH) return;
@@ -466,4 +527,4 @@ class LibraryContext {
     }
 }
 
-module.exports = { LibraryContext, libraryFolders, parseHeader };
+module.exports = { LibraryContext, libraryFolders, coreHeaders, parseHeader, stripCode };

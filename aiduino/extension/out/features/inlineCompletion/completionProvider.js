@@ -10,6 +10,7 @@ const { shouldTriggerCompletion, extractContext } = require('./triggerDetector')
 const { getCachedCompletion, cacheCompletion } = require('./completionCache');
 const { buildCompletionPrompt } = require('./completionPrompts');
 const { LocalCompletion } = require('./localCompletion');
+const { SmartSuggest, offerQuickSuggestions } = require('../smartSuggest/suggestProvider');
 
 // Value of aiduino.inlineCompletionProvider for a code model on this computer
 const LOCAL_PROVIDER = 'local';
@@ -23,6 +24,7 @@ class ArduinoCompletionProvider {
         this.context = context;
         this.isEnabled = false;
         this.local = new LocalCompletion();
+        this.suggest = new SmartSuggest(this.local);
         this.disposables = [];
     }
 
@@ -38,7 +40,9 @@ class ArduinoCompletionProvider {
             this
         );
 
-        this.disposables.push(provider, this.local);
+        this.suggest.register();
+        this.disposables.push(provider, this.suggest, this.local);
+        if (this.suggest.isEnabled()) offerQuickSuggestions(this.context.globalContext?.globalState);
         this.disposables.push(vscode.commands.registerCommand(
             'aiduino.localCompletionStatus', () => this.local.showStatus()));
         this.updateLocal();
@@ -121,6 +125,10 @@ class ArduinoCompletionProvider {
         }
 
         if (this.usesLocal()) {
+            // The list is open: it shows the line of the model itself, so do not ask twice
+            if (context?.selectedCompletionInfo && this.suggest.isEnabled()) {
+                return [];
+            }
             const text = await this.local.provide(document, position, token, () => this.pause(token));
             return text ? [new vscode.InlineCompletionItem(text, new vscode.Range(position, position))] : [];
         }

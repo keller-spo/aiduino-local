@@ -4,6 +4,8 @@ A fork of [AI.duino](https://github.com/NikolaiRadke/AI.duino) by Monster Maker 
 
 ## What is different from AI.duino
 
+- **Smarter suggestion list.** The list that opens while you type finds names despite typos (`pimM` finds `pinMode`), works without a selected board or with errors in the sketch, and gets a finished line from the local model at the top (★).
+- **Only Arduino code.** The model gets a similar example sketch from the IDE or your libraries with every request. Suggestions with desktop C++ or unknown functions are removed.
 - **Ghost text from a local model.** Grey suggestions while you type, Tab accepts them. Works with Ollama and llama.cpp, needs no API key and sends nothing online. Suggestions appear while typing anywhere, not only after certain keywords.
 - **Knows your libraries.** It reads the headers of the libraries a sketch includes, sends their functions to the model, and removes suggestions that call functions the library does not have.
 - **Fixed inline completion.** The original registers it for `cpp` files, but Arduino IDE calls sketches `ino`. It also always asked Groq, whichever provider was selected.
@@ -16,7 +18,7 @@ Everything else (chat, explain, debug, API providers) works as in the [original 
 ## Install
 
 1. Close Arduino IDE. If the original AI.duino is installed, delete its `aiduino*.vsix` first: both use the same commands.
-2. Copy `aiduino-local-3.1.0.vsix` to the `plugins` folder. Create the folder if it is missing.
+2. Copy `aiduino-local-3.2.0.vsix` to the `plugins` folder. Create the folder if it is missing.
    - Windows: `C:\Users\<you>\.arduinoIDE\plugins`
    - Linux and macOS: `~/.arduinoIDE/plugins`
 3. Start Arduino IDE.
@@ -29,6 +31,10 @@ Everything else (chat, explain, debug, API providers) works as in the [original 
 With llama.cpp instead: `llama-server -hf KvcHub/Ki-Complete-1.5B:Q4_K_M --port 8012`
 
 The model must be a fill-in-the-middle model of the Qwen2.5-Coder family. Chat models do not work here.
+
+### Suggestion list
+
+Choose "Turn on" when the IDE asks, or tick File > Preferences > Editor Quick Suggestions. Tab or Enter accepts an entry. The ★ line needs the local model; the typo correction works without it.
 
 ### Theme
 
@@ -48,6 +54,8 @@ Open the command palette (Ctrl+Shift+P), "Preferences: Open Settings (UI)", and 
 | `aiduino.localCompletionUrl` | empty | Server address, if not the default port |
 | `aiduino.localCompletionModel` | Ki Complete 1.5B | Ollama model name |
 | `aiduino.localCompletionMaxLines` | 8 | Longest suggestion |
+| `aiduino.smartSuggest` | on | Typo correction and ★ line in the suggestion list |
+| `aiduino.localCompletionArduinoOnly` | on | Example sketches for the model, no desktop C++ |
 | `aiduino.localCompletionUseLibraries` | on | Read the included libraries and remove invented functions |
 | `aiduino.inlineCompletionDelay` | 200 | Typing break in ms before asking the model |
 | `aiduino.claudeCodeLearningMode` | off | Claude Code explains its changes |
