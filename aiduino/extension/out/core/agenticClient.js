@@ -124,10 +124,12 @@ class AgenticClient {
         }
 
         // Agentic runs work in the sketch folder the compile loop compiles and backs up
-        const workspacePath = options.agenticMode 
+        // or, with readSketch, only read there
+        const inFolder = options.agenticMode || options.readSketch;
+        const workspacePath = inFolder 
             ? (options.workspacePath || context.workspacePath || this.getWorkspacePath())
             : null;
-        const sessionKey = this.getSessionKey(modelId, workspacePath, options.agenticMode ? options.chatId : null);
+        const sessionKey = this.getSessionKey(modelId, workspacePath, inFolder ? options.chatId : null);
         
         // Continue the agent's own session (per chat in agentic mode), so it keeps the conversation
         let sessionId = null;

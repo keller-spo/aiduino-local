@@ -12,6 +12,7 @@ const panelManager = require('../utils/panelManager');
 const { ChatHistoryManager } = require('./chat/chatHistoryManager');
 const chatHandlers = require('./chat/chatHandlers');
 const chatRenderer = require('./chat/chatRenderer');
+const liveSketch = require('./chat/liveSketch');
 
 // Global state variables
 let historyManager = null;
@@ -76,6 +77,10 @@ function createStateObject() {
 async function showChatPanel(context) {
     const { t } = context;
     
+    // Remember the sketch before the chat takes the focus
+    liveSketch.currentEditor();
+    let sketchListener = null;
+
     // Create or reveal panel using PanelManager
     const panel = panelManager.getOrCreatePanel({
         id: 'aiduinoChatPanel',
@@ -87,6 +92,7 @@ async function showChatPanel(context) {
             localResourceRoots: []
         },
         onDispose: () => {
+            sketchListener?.dispose();
             historyManager = null;
             currentView = 'overview';
             attachedContext = null;
@@ -103,6 +109,8 @@ async function showChatPanel(context) {
         return;
     }
     
+    sketchListener = liveSketch.onChange(label => panel.webview.postMessage({ command: 'updateSketch', label }));
+
     // Initialize ChatHistoryManager for new panel
     historyManager = new ChatHistoryManager(context.settings);
     

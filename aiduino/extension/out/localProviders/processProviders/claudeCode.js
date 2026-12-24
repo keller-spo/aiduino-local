@@ -20,7 +20,7 @@ const LEARNING_RULES = [
  *
  * Permissions: AI.duino used --dangerously-skip-permissions for everything, which lets
  * Claude Code run any command without asking. By default this fork allows only what a
- * sketch needs: file edits in the sketch folder in agentic mode, no edits in the chat.
+ * sketch needs: file edits in the sketch folder in agentic mode, only reading in the chat.
  * AI.duino compiles the sketch itself, so Claude Code needs no shell for that.
  * @param {string|null} sessionId - Session ID for persistent conversations
  * @param {boolean} agenticMode - If true, allow file editing
@@ -30,9 +30,11 @@ const LEARNING_RULES = [
  */
 function buildArgs(sessionId = null, agenticMode = false, modelId = null, fullAccess = false) {
     const args = ['--print', '--output-format', 'json'];
-    if (fullAccess) {
+    if (!agenticMode) {
+        args.push('--disallowedTools', 'Edit,Write,NotebookEdit,Bash');
+    } else if (fullAccess) {
         args.push('--dangerously-skip-permissions');
-    } else if (agenticMode) {
+    } else {
         args.push('--permission-mode', 'acceptEdits');
     }
     if (modelId && modelId !== 'default') {

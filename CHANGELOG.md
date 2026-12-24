@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.0 (AI.duino Local)
+* Added: Claude Code gets the open sketch with every message, including unsaved changes, cursor and selection (chat/liveSketch.js)
+* Changed: Claude Code works in the sketch folder in the normal chat too, but cannot edit there
+
 ## 3.2.0 (AI.duino Local)
 * Added a smarter suggestion list (features/smartSuggest): typo correction, names without a selected board, and a line from the local model
 * Added example sketches from the IDE and the libraries as context for the local model (arduinoOnly.js)

@@ -11,6 +11,10 @@ const shared = require('../../shared');
 const featureUtils = require('../featureUtils');
 const contextManager = require('../../utils/contextManager');
 const fileManager = require('../../utils/fileManager');
+const liveSketch = require('./liveSketch');
+
+// Claude Code always gets the open sketch. Other providers would send it to a server without being asked.
+const seesSketch = provider => provider?.agentModule === 'claudeCode';
 
 /**
  * Get current workspace path
@@ -152,7 +156,16 @@ async function handleUserMessage(userText, panel, context, state) {
         }
         prompt = buildChatPrompt(userText, chatHistory, actualCurrentModel, context.minimalModelManager, chatId, context, state, selectionContext);
     }
-    
+    if (seesSketch(provider)) {
+        // Agentic runs read and change the file itself, so it must be up to date
+        if (state.agenticMode) await liveSketch.currentEditor()?.document.save();
+        prompt += liveSketch.describe();
+        if (!state.agenticMode) {
+            prompt += '\nYou can read the files of the sketch folder but not change them. Show changes as code in your answer.'
+                + ' If the user wants you to change the sketch yourself, tell them to switch on agentic mode with the 💬 button below the chat.';
+        }
+    }
+
     try {
         // For agentic providers, use chat's stored workspace
         const currentProvider = context.minimalModelManager.providers[actualCurrentModel];
@@ -182,10 +195,19 @@ async function handleUserMessage(userText, panel, context, state) {
             }
             result = result.response;
         } else {
+            // Claude Code works in the sketch folder here too, but only reads
+            const readContext = !seesSketch(provider) ? context : {
+                ...context,
+                callAI: (text, current) => context.agenticClient.callAgent(actualCurrentModel, text, current, {
+                    readSketch: true,
+                    workspacePath: state.historyManager.getWorkspacePath(chatId) || getWorkspacePath(),
+                    chatId
+                })
+            };
             result = await featureUtils.callAIWithProgress(
                 prompt, 
                 'progress.askingAI', 
-                context,
+                readContext,
                 { useCodeTemperature: state.chatCodeMode }
             );
         }
@@ -288,8 +310,9 @@ function buildChatPrompt(newMessage, history, currentModel, minimalModelManager,
     let hasActiveSession = false;
     if (isAgentic && context.agenticClient) {
         // Same folder and key as the agentic run (chat workspace, else the open sketch)
-        const chatWorkspace = state.historyManager.getWorkspacePath(chatId) || (includeAgentic ? getWorkspacePath() : null);
-        hasActiveSession = context.agenticClient.hasSession(currentModel, chatWorkspace, includeAgentic ? chatId : null);
+        const inFolder = includeAgentic || seesSketch(provider);
+        const chatWorkspace = state.historyManager.getWorkspacePath(chatId) || (inFolder ? getWorkspacePath() : null);
+        hasActiveSession = context.agenticClient.hasSession(currentModel, chatWorkspace, inFolder ? chatId : null);
     } else {
         const sessionKey = `${chatId}-${currentModel}`;
         hasActiveSession = provider?.persistent && state.activeSessions[sessionKey];

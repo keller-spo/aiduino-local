@@ -8,6 +8,7 @@
 const shared = require('../../shared');
 const featureUtils = require('../featureUtils');
 const fileManager = require('../../utils/fileManager');
+const liveSketch = require('./liveSketch');
 const { getSharedCSS, getPrismScripts } = require('../../utils/panels/sharedStyles');
 
 /**
@@ -214,6 +215,7 @@ function generateChatHTML(chatHistory, minimalModelManager, hasApiKey, context, 
     const selectedModel = fileManager.loadSelectedModel(minimalModelManager.providers) || Object.keys(minimalModelManager.providers)[0];
     const currentProvider = minimalModelManager.providers[selectedModel];
     const isAgenticProvider = !!currentProvider?.agentModule;
+    const seesSketch = currentProvider?.agentModule === 'claudeCode';
     
     chatHistory.forEach(msg => {
         const timeStr = new Date(msg.timestamp).toLocaleTimeString();
@@ -398,6 +400,8 @@ function generateChatHTML(chatHistory, minimalModelManager, hasApiKey, context, 
                     <button class="action-btn" onclick="clearChat()" title="${t('buttons.reset')}" style="margin-left: auto;">🗑️</button>
                 </div>
                 
+                ${seesSketch ? `<div id="liveSketch" data-agentic="${state.agenticMode ? 1 : ''}" style="font-size: 12px; padding: 4px 2px; color: var(--vscode-descriptionForeground);"></div>` : ''}
+                
                 <div class="input-row">
                     <textarea 
                         id="messageInput" 
@@ -500,8 +504,24 @@ function generateChatHTML(chatHistory, minimalModelManager, hasApiKey, context, 
                     });
                 }
                 
+                // Which part of the sketch Claude Code sees
+                let sketchLabel = ${JSON.stringify(liveSketch.label()).replace(/</g, '\\u003c')};
+                function showSketch() {
+                    const line = document.getElementById('liveSketch');
+                    if (!line) return;
+                    line.textContent = sketchLabel
+                        ? '👁 Claude sees ' + sketchLabel + (line.dataset.agentic ? ' · can edit' : ' · read only')
+                        : '👁 No sketch open';
+                }
+                showSketch();
+                
                 window.addEventListener('message', function(event) {
                     const message = event.data;
+    
+                    if (message.command === 'updateSketch') {
+                        sketchLabel = message.label;
+                        showSketch();
+                    }
     
                     if (message.command === 'insertCodeIntoInput') {
                         const input = document.getElementById('messageInput');
@@ -539,6 +559,9 @@ function generateChatHTML(chatHistory, minimalModelManager, hasApiKey, context, 
                                 'var(--vscode-button-secondaryBackground)';
                             button.textContent = message.agenticMode ? '🤖' : '💬';
                         }
+                        const line = document.getElementById('liveSketch');
+                        if (line) line.dataset.agentic = message.agenticMode ? 1 : '';
+                        showSketch();
                     }
 
                     if (message.command === 'updateAttachments') {

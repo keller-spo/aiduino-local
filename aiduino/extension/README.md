@@ -9,7 +9,8 @@ A fork of [AI.duino](https://github.com/NikolaiRadke/AI.duino) by Monster Maker 
 - **Ghost text from a local model.** Grey suggestions while you type, Tab accepts them. Works with Ollama and llama.cpp, needs no API key and sends nothing online. Suggestions appear while typing anywhere, not only after certain keywords.
 - **Knows your libraries.** It reads the headers of the libraries a sketch includes, sends their functions to the model, and removes suggestions that call functions the library does not have.
 - **Fixed inline completion.** The original registers it for `cpp` files, but Arduino IDE calls sketches `ino`. It also always asked Groq, whichever provider was selected.
-- **Claude Code with limits.** Claude Code can edit files in the sketch folder in agentic mode, and nothing in the normal chat. The original starts it with `--dangerously-skip-permissions`; here that is a setting, off by default.
+- **Claude Code sees your sketch.** Every message carries the open file with unsaved changes, the cursor line and the selection. A line in the chat shows what it sees.
+- **Claude Code with limits.** Claude Code can edit files in the sketch folder in agentic mode, and only read in the normal chat. The original starts it with `--dangerously-skip-permissions`; here that is a setting, off by default.
 - **Learning mode** for Claude Code: it explains what it changes and why.
 - **Five themes:** Midnight Peach, Deep Teal, Solder Glow, Violet Signal and Bench Paper (light).
 
@@ -18,7 +19,7 @@ Everything else (chat, explain, debug, API providers) works as in the [original 
 ## Install
 
 1. Close Arduino IDE. If the original AI.duino is installed, delete its `aiduino*.vsix` first: both use the same commands.
-2. Copy `aiduino-local-3.2.0.vsix` to the `plugins` folder. Create the folder if it is missing.
+2. Copy `aiduino-local-3.3.0.vsix` to the `plugins` folder. Create the folder if it is missing.
    - Windows: `C:\Users\<you>\.arduinoIDE\plugins`
    - Linux and macOS: `~/.arduinoIDE/plugins`
 3. Start Arduino IDE.
