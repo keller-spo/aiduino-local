@@ -14,6 +14,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { simulate, same } from './bench.mjs';
 import { questions } from './gaps.mjs';
+import { HARD_SKETCHES } from './hardgaps.mjs';
 import { JOBS } from './jobs.mjs';
 import { HARD } from './hard.mjs';
 
@@ -100,26 +101,26 @@ async function fill(model, style, question) {
 async function gaps(model, words, report) {
     const styles = STYLES.filter(style => style.words.every(word => words.has(word)));
     if (!styles.length) { report.gaps = { can: false }; say('Cannot fill gaps, the words for it are missing'); return; }
-    const all = questions(), originals = new Map();
+    const easy = questions(), hard = questions(HARD_SKETCHES).map(question => ({ ...question, hard: true })), all = [...easy, ...hard], originals = new Map();
     for (const question of all) if (!originals.has(question.sketch)) originals.set(question.sketch, (await simulate(question.whole, question.world)).events);
     const mark = async (style, question) => {
         const result = await fill(model, style, question);
         const run = result.text.trim() ? await simulate(question.prefix + result.text + question.suffix, question.world) : { built: false, events: [], problem: 'empty' };
         const right = run.built && !run.problem && same(originals.get(question.sketch), run.events);
-        return { sketch: question.sketch, number: question.number, wanted: question.answer, got: result.text.slice(0, 300), right, problem: right ? '' : run.problem || 'does something else', ms: result.ms, tokens: result.tokens, perSecond: result.perSecond };
+        return { sketch: question.sketch, number: question.number, ...(question.hard && { hard: true }), wanted: question.answer, got: result.text.slice(0, 300), right, problem: right ? '' : run.problem || 'does something else', ms: result.ms, tokens: result.tokens, perSecond: result.perSecond };
     };
     let style = styles[0];
     if (styles.length > 1) {
         const marks = [];
-        for (const one of styles) { let right = 0; for (const question of all.filter((_, i) => i % 7 === 0)) right += (await mark(one, question)).right; marks.push(right); }
+        for (const one of styles) { let right = 0; for (const question of easy.filter((_, i) => i % 7 === 0)) right += (await mark(one, question)).right; marks.push(right); }
         style = styles[marks.indexOf(Math.max(...marks))];
     }
     const answers = [];
     for (const question of all) { if (late()) break; answers.push(await mark(style, question)); }
     const middle = list => [...list].sort((a, b) => a - b)[list.length >> 1] || 0;
-    report.gaps = { can: true, style: style.name, words: style.words, asked: answers.length, right: answers.filter(answer => answer.right).length, builds: answers.filter(answer => answer.right || answer.problem === 'does something else').length,
+    report.gaps = { can: true, style: style.name, words: style.words, asked: answers.filter(answer => !answer.hard).length, right: answers.filter(answer => !answer.hard && answer.right).length, hardAsked: answers.filter(answer => answer.hard).length, hardRight: answers.filter(answer => answer.hard && answer.right).length, builds: answers.filter(answer => answer.right || answer.problem === 'does something else').length,
         ms: middle(answers.map(answer => answer.ms)), perSecond: middle(answers.map(answer => answer.perSecond).filter(Number.isFinite)), answers };
-    say(`Gaps: ${report.gaps.right} of ${answers.length} right`);
+    say(`Gaps: ${report.gaps.right} of ${report.gaps.asked} right, hard ones: ${report.gaps.hardRight} of ${report.gaps.hardAsked}, answer after ${report.gaps.ms} ms`);
 }
 
 // ===== Part 2: jobs =====
@@ -213,5 +214,5 @@ export async function exam(model, folder) {
 
 if (process.argv[1]?.endsWith('run.mjs')) {
     const report = await exam(JSON.parse(process.argv[2]), process.argv[3] || 'results');
-    say(`Done: ${JSON.stringify({ gaps: report.gaps && `${report.gaps.right}/${report.gaps.asked}`, jobs: report.jobs && `${report.jobs.right}/${report.jobs.asked}`, hard: report.jobs && `${report.jobs.hardRight}/${report.jobs.hardAsked}`, error: report.error })}`);
+    say(`Done: ${JSON.stringify({ gaps: report.gaps?.can && `${report.gaps.right}/${report.gaps.asked}`, hardGaps: report.gaps?.can && `${report.gaps.hardRight}/${report.gaps.hardAsked}`, jobs: report.jobs && `${report.jobs.right}/${report.jobs.asked}`, hard: report.jobs && `${report.jobs.hardRight}/${report.jobs.hardAsked}`, error: report.error })}`);
 }

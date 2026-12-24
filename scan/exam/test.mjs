@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import { simulate, same } from './bench.mjs';
 import { SKETCHES, questions } from './gaps.mjs';
+import { HARD_SKETCHES } from './hardgaps.mjs';
 import { JOBS } from './jobs.mjs';
 import { HARD } from './hard.mjs';
 
@@ -18,12 +19,12 @@ test('jobs: my solution passes, the wrong one does not', async () => {
 
 test('gaps: every sketch runs, and every gap matters', async () => {
     const originals = new Map();
-    for (const sketch of SKETCHES) {
+    for (const sketch of [...SKETCHES, ...HARD_SKETCHES]) {
         const result = await simulate(sketch.code.replace(/⟦|⟧/g, ''), sketch.world);
-        assert.ok(result.built && !result.problem && result.events.length > 4, sketch.name);
+        assert.ok(result.built && !result.problem && result.events.length > 4, `${sketch.name} ${result.problem}`);
         originals.set(sketch.name, result.events);
     }
-    for (const question of questions()) {
+    for (const question of [...questions(), ...questions(HARD_SKETCHES)]) {
         const empty = await simulate(question.prefix + question.suffix, question.world);
         assert.ok(!(empty.built && !empty.problem && same(originals.get(question.sketch), empty.events)), `${question.sketch} ${question.number}`);
     }

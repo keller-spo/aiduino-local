@@ -3,6 +3,12 @@ name: Exam (trial)
 # The models of scan/exam/trial.json take the exam, and the scan runs with a part of the models
 on:
   workflow_dispatch:
+    inputs:
+      list:
+        description: Which models
+        type: choice
+        options: [trial, trial-suggestions]
+        default: trial
   push:
     branches: [trial]
 
@@ -17,7 +23,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: read
-        run: echo "models=$(node -e 'console.log(JSON.stringify(require("./scan/exam/trial.json").map(model => JSON.stringify(model))))')" >> "$GITHUB_OUTPUT"
+        env:
+          LIST: ${{ inputs.list || 'trial' }}
+        run: echo "models=$(node -e 'console.log(JSON.stringify(require("./scan/exam/" + process.env.LIST + ".json").map(model => JSON.stringify(model))))')" >> "$GITHUB_OUTPUT"
 
   exam:
     needs: list
@@ -46,6 +54,7 @@ jobs:
           path: results
 
   scan:
+    if: (inputs.list || 'trial') == 'trial'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -77,9 +86,9 @@ jobs:
       - name: Save the result
         run: |
           cd out
-          git init -q -b trial-result
+          git init -q -b ${{ inputs.list || 'trial' }}-result
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -qm "Trial of $(date -u +%F)"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" trial-result
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ${{ inputs.list || 'trial' }}-result

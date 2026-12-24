@@ -1,0 +1,130 @@
+[
+ {
+  "repo": "KvcHub/Ki-Complete-1.5B",
+  "quant": "Q4_K_M",
+  "parts": [
+   "gaps"
+  ],
+  "why": "known good, hardly known"
+ },
+ {
+  "repo": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF",
+  "quant": "Q4_K_M",
+  "parts": [
+   "gaps"
+  ],
+  "why": "known good, the usual choice"
+ },
+ {
+  "repo": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF",
+  "quant": "Q8_0",
+  "parts": [
+   "gaps"
+  ],
+  "why": "the same with little compression"
+ },
+ {
+  "repo": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF",
+  "quant": "Q2_K",
+  "parts": [
+   "gaps"
+  ],
+  "why": "the same with too much compression"
+ },
+ {
+  "repo": "Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF",
+  "quant": "Q8_0",
+  "parts": [
+   "gaps"
+  ],
+  "why": "tiny, for weak PCs"
+ },
+ {
+  "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+  "quant": "Q4_K_M",
+  "parts": [
+   "gaps"
+  ],
+  "why": "known bad: not made for code"
+ },
+ {
+  "repo": "OpenInline/Qwen2.5-Coder-1.5B-Go-FIM-GGUF",
+  "quant": "Q4_K_M",
+  "parts": [
+   "gaps"
+  ],
+  "why": "made for another language"
+ },
+ {
+  "repo": "mradermacher/Wisp-2.1-1.5B-Pro-GGUF",
+  "quant": "Q4_K_M",
+  "parts": [
+   "gaps"
+  ],
+  "why": "unknown"
+ },
+ {
+  "repo": "mradermacher/Wisp-2-0.8B-GGUF",
+  "quant": "Q4_K_M",
+  "parts": [
+   "gaps"
+  ],
+  "why": "unknown"
+ },
+ {
+  "repo": "mradermacher/codemind-1.5b-fp32-GGUF",
+  "quant": "Q4_K_M",
+  "parts": [
+   "gaps"
+  ],
+  "why": "unknown"
+ },
+ {
+  "repo": "mradermacher/cellsense-fim-1.5b-GGUF",
+  "quant": "Q4_K_M",
+  "parts": [
+   "gaps"
+  ],
+  "why": "unknown"
+ },
+ {
+  "repo": "mradermacher/Klyra-350M-Copilot-GGUF",
+  "quant": "Q4_K_M",
+  "parts": [
+   "gaps"
+  ],
+  "why": "unknown"
+ },
+ {
+  "repo": "minsore/quill-1-preview",
+  "quant": "Q4_K_M",
+  "parts": [
+   "gaps"
+  ],
+  "why": "unknown"
+ },
+ {
+  "repo": "mradermacher/hence-mini-4b-GGUF",
+  "quant": "Q4_K_M",
+  "parts": [
+   "gaps"
+  ],
+  "why": "unknown"
+ },
+ {
+  "repo": "Qwen/Qwen2.5-Coder-3B-Instruct-GGUF",
+  "quant": "Q4_K_M",
+  "parts": [
+   "gaps"
+  ],
+  "why": "known good, does both"
+ },
+ {
+  "repo": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+  "quant": "Q4_K_M",
+  "parts": [
+   "gaps"
+  ],
+  "why": "known good, does both"
+ }
+]

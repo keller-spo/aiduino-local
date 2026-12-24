@@ -384,8 +384,8 @@ void loop() {
 ];
 
 /** One question for each gap. The other gaps are filled in. */
-export function questions() {
-    return SKETCHES.flatMap(sketch => {
+export function questions(sketches = SKETCHES) {
+    return sketches.flatMap(sketch => {
         const parts = sketch.code.split(/⟦|⟧/);
         const whole = parts.join('');
         return parts.map((answer, i) => i % 2 ? { sketch: sketch.name, whole, world: sketch.world, number: (i + 1) / 2, answer, prefix: parts.slice(0, i).join(''), suffix: parts.slice(i + 1).join('') } : null).filter(Boolean);
