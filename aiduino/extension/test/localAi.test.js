@@ -42,6 +42,26 @@ test('every pick leaves room, on every kind of PC', () => {
     }
 });
 
+test('colours: green is easy and fast, orange fits, red is tight and never recommended', () => {
+    const level = (id, hardware) => advisor.rate(models.find(model => model.id === id), hardware).level;
+    assert.equal(level('qwen2.5-coder:1.5b', pc(7.8)), 'green');
+    assert.equal(level('qwen2.5-coder:3b', pc(7.8)), 'red');
+    assert.equal(level('qwen2.5-coder:7b', pc(7.8)), 'none');
+    assert.equal(level('qwen2.5-coder:7b', pc(15.8, 8)), 'orange');
+    assert.equal(level('qwen2.5-coder:7b', pc(31.8, 12)), 'green');
+    assert.equal(level('qwen2.5-coder:14b', pc(31.8, 12)), 'red');
+    for (const ram of [4, 6, 8, 12, 16, 24, 32, 64]) for (const vram of [0, 4, 6, 8, 12, 16, 24]) {
+        const hardware = pc(ram, vram);
+        assert.ok(advisor.recommend(hardware, models).picks.every(model => ['green', 'orange'].includes(model.level)));
+        for (const model of models) {
+            const result = advisor.rate(model, hardware), use = advisor.usage(result);
+            assert.equal(result.fits, ['green', 'orange'].includes(result.level));
+            if (result.level === 'green') assert.ok(result.speed === 'fast' && use.share < 0.75, model.id);
+            if (result.level !== 'none') assert.ok(use.share < 1, model.id);
+        }
+    }
+});
+
 test('more hardware never gives a weaker best model', () => {
     const quality = hardware => advisor.recommend(hardware, models).picks[0]?.quality || 0;
     let last = 0;

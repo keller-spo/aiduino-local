@@ -302,7 +302,7 @@
             servers.length > 1 && el('h2', null, server),
             ...state.models.filter(model => model.server === server).sort((a, b) => b.chat - a.chat).map(model => {
                 const chosen = model.id === state.model?.id && model.engine === state.model?.engine;
-                const facts = [model.sizeGB && size(model.sizeGB), model.quant, !model.chat ? 'only for suggestions while you type' : model.fit && !model.fit.fits ? 'more than this PC can spare' : model.loaded && 'loaded'].filter(Boolean);
+                const facts = [model.sizeGB && size(model.sizeGB), model.quant, !model.chat ? 'only for suggestions while you type' : model.fit && !model.fit.fits ? model.fit.text.toLowerCase() : model.loaded && 'loaded'].filter(Boolean);
                 return el('button.option', { type: 'button', role: 'option', 'aria-selected': chosen, disabled: !model.chat, onclick: () => { close(); send({ type: 'selectModel', id: model.id, engine: model.engine }); } },
                     el('span', null, el('span.name', null, model.name), el('small', null, facts.join(', '))), chosen && icon('check'));
             })
@@ -350,6 +350,17 @@
                 el('button.button', { type: 'button', onclick: () => send({ type: 'stopJob' }) }, 'Stop'))));
     }
 
+    /** Coloured dot, words and a bar for the memory */
+    function fitLine(level, text, use) {
+        const bar = use && el('i');
+        if (bar) bar.style.width = `${Math.round(use.share * 100)}%`;
+        return el(`span.fit.${level}`, null, el('span', null, text), bar && el('span.meter', { 'aria-hidden': 'true' }, bar), use && el('small', null, use.text));
+    }
+
+    function legend() {
+        return el('div.legend', null, fitLine('green', 'Fits easily and is fast'), fitLine('orange', 'Fits, less room or slower'), fitLine('red', 'Very tight, not recommended'));
+    }
+
     const installed = id => state.models.find(model => model.id === id);
 
     function installButton(model, main) {
@@ -376,8 +387,8 @@
             box.append(el('h2', null, setup.picks.length > 1 ? `${setup.picks.length === 2 ? 'Two' : 'Three'} models that run safely here` : 'This model runs safely here'));
             box.append(el('div.cards', null, setup.picks.map(model => el(`div.card${model.best ? '.best' : ''}`, null,
                 model.best && el('span.badge', null, 'Best for this PC'), el('h3', null, model.name), el('p', null, model.about),
-                el('ul', null, el('li', null, `${size(model.sizeGB)} download`), el('li', null, model.text), el('li', null, model.suggest ? 'Chat and suggestions while you type' : 'Chat'), model.license && el('li', null, model.license)),
-                installButton(model, model.best)))));
+                el('ul', null, el('li', null, `${size(model.sizeGB)} download`), el('li', null, model.suggest ? 'Chat and suggestions while you type' : 'Chat'), model.license && el('li', null, model.license)),
+                fitLine(model.level, model.text, model.usage), installButton(model, model.best)))), legend());
             if (engine === 'missing') box.append(el('p.soft', { style: 'margin-top:10px' }, state.windows
                 ? 'Ollama, the free program that runs the models, is installed along with it. It needs about 4 GB and no administrator rights.'
                 : 'You also need Ollama, the free program that runs the models. Its download page opens when you click Install.'));
@@ -391,16 +402,17 @@
         const others = setup.all.filter(model => !setup.picks.some(pick => pick.id === model.id));
         box.append(el('details', { id: 'others', open: Boolean($('others')?.open), style: 'margin-top:14px' }, el('summary', null, 'All models on the list'),
             el('table', null, el('tbody', null, others.map(model => el('tr', null,
-                el('td', null, model.name, el('small', null, `${size(model.sizeGB)}. ${model.fits ? model.text : `${model.text}.`}`)),
-                el('td', null, model.fits || installed(model.id) ? installButton(model) : '')))))));
+                el('td', null, model.name, el('small', null, `${size(model.sizeGB)} download`), fitLine(model.level, model.text)),
+                el('td', null, model.level !== 'none' || installed(model.id) ? installButton(model) : '')))))));
 
         box.append(el('h2', null, 'Your own model'));
         if (setup.file) {
             const { file } = setup;
             const chat = el('input', { type: 'checkbox', checked: file.chat }), suggest = el('input', { type: 'checkbox', checked: file.suggest && !file.chat, disabled: !file.canSuggest });
             box.append(el('div.card', null, el('h3', null, file.name),
-                el('ul', null, el('li', null, [size(file.sizeGB), file.size, file.quant].filter(Boolean).join(', ')), el('li', null, file.text),
+                el('ul', null, el('li', null, [size(file.sizeGB), file.size, file.quant].filter(Boolean).join(', ')),
                     file.plain && el('li', null, 'The file does not say that it can chat. It may give strange answers.')),
+                fitLine(file.level, file.text, file.usage),
                 el('div.checks', null, el('label', null, chat, 'Use for the chat'), el('label', { title: file.canSuggest ? '' : 'This model cannot complete code' }, suggest, 'Use for suggestions while you type')),
                 !file.fits && !file.blocked && el('p.soft', null, 'You can still add it, but the PC may become slow or freeze.'),
                 el('div.row', null, el('button.button.primary', { type: 'button', disabled: file.blocked, onclick: () => send({ type: 'addFile', chat: chat.checked, suggest: suggest.checked }) }, 'Add it'),

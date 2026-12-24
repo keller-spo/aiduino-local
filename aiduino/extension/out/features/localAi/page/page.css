@@ -177,3 +177,17 @@ body.window #popout, #toggle-side, #new-small { display: none; }
   #toggle-side, #new-small { display: grid; }
 }
 @media (max-width: 460px) { #model-info { display: none; } }
+
+/* Does it fit? */
+.fit { display: block; font-size: 12px; line-height: 1.5; }
+.fit > span:first-child { display: flex; align-items: center; gap: 7px; font-weight: 500; }
+.fit > span:first-child::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--fit); flex: none; }
+.fit .meter { display: block; height: 5px; border-radius: 3px; background: var(--hover); overflow: hidden; margin: 6px 0 4px; }
+.fit .meter i { display: block; height: 100%; border-radius: 3px; background: var(--fit); }
+.fit small { display: block; color: var(--soft); font-size: 12px; }
+.fit { --fit: var(--soft); }
+.fit.green { --fit: #4cb782; } .fit.orange { --fit: #e8973a; } .fit.red { --fit: #e5534b; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; color: var(--soft); }
+.legend .fit > span:first-child { font-weight: 400; }
+.card > .fit { margin-top: auto; }
+.card > .fit + .button { margin-top: 10px; }

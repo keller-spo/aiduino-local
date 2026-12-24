@@ -19,6 +19,9 @@
     const WORK_GB = 0.3;                // buffers of the program that runs the model
     const KEEP_RAM_GB = 5.5;            // Windows, Arduino IDE, browser
     const KEEP_VRAM_GB = 1.5;            // the screen and other windows
+    const TIGHT_RAM_GB = 3.5;           // the least that Windows and Arduino IDE need
+    const TIGHT_VRAM_GB = 0.6;
+    const EASY = 0.75;                  // green: at least a quarter of the free memory stays free
     const KEEP_DISK_GB = 5;
     const OLLAMA_DISK_GB = 4;
     const MIN_VRAM_GB = 1.9;            // smaller cards do not help
@@ -58,35 +61,45 @@
         const ram = hardware.ramGB || 0;
         const cards = (hardware.gpus || []).filter(gpu => gpu.usable && gpu.vramGB >= MIN_VRAM_GB);
         const card = cards.sort((a, b) => b.vramGB - a.vramGB)[0] || null;
+        const free = (keepRam, keepVram, on) => Math.max(0, hardware.unified ? (on === 'gpu' ? Math.min(ram * 0.66, ram - keepRam) : 0)
+            : on === 'cpu' ? ram - keepRam : card ? card.vramGB - keepVram : 0);
         return {
             card,
-            gpu: hardware.unified ? Math.max(0, Math.min(ram * 0.66, ram - KEEP_RAM_GB)) : card ? Math.max(0, card.vramGB - KEEP_VRAM_GB) : 0,
-            cpu: hardware.unified ? 0 : Math.max(0, ram - KEEP_RAM_GB),
+            gpu: free(KEEP_RAM_GB, KEEP_VRAM_GB, 'gpu'),
+            cpu: free(KEEP_RAM_GB, KEEP_VRAM_GB, 'cpu'),
+            // The same without the reserve: it just fits
+            tightGpu: free(TIGHT_RAM_GB, TIGHT_VRAM_GB, 'gpu'),
+            tightCpu: free(TIGHT_RAM_GB, TIGHT_VRAM_GB, 'cpu'),
             disk: hardware.diskGB == null ? Infinity : hardware.diskGB - KEEP_DISK_GB - (hardware.ollama ? 0 : OLLAMA_DISK_GB)
         };
     }
 
     /**
      * How one model would run here
-     * @returns {{fits: boolean, on?: string, speed?: string, perSecond?: number, why?: string, needsGB: number}}
+     *
+     * level is the colour that people see:
+     *   green   fits easily and is fast
+     *   orange  fits, but with less room or slower answers
+     *   red     just fits, the PC may become slow. Never recommended, but possible
+     *   none    does not fit or takes forever
+     * fits is true for green and orange.
      */
     function rate(model, hardware) {
         const room = budget(hardware);
         const needsGB = memoryNeeded(model);
         const work = model.sizeGB * (model.active || 1);
-        if (model.sizeGB > room.disk && !model.installed) return { fits: false, why: 'disk', needsGB };
-        let on, perSecond;
-        if (needsGB <= room.gpu) {
-            on = 'gpu';
-            perSecond = (hardware.unified ? 70 : VRAM_SPEED) / work;
-        } else if (needsGB <= room.cpu) {
-            on = 'cpu';
-            perSecond = RAM_SPEED / work * ((hardware.cores || 4) < 4 ? 0.5 : 1);
-        } else {
-            return { fits: false, why: 'memory', needsGB };
+        const ofGB = on => on === 'gpu' && !hardware.unified ? room.card.vramGB : hardware.ramGB;
+        const speedOn = on => on === 'gpu' ? (hardware.unified ? 70 : VRAM_SPEED) / work : RAM_SPEED / work * ((hardware.cores || 4) < 4 ? 0.5 : 1);
+        if (model.sizeGB > room.disk && !model.installed) return { fits: false, level: 'none', why: 'disk', needsGB };
+
+        for (const [on, limit, tight] of [['gpu', room.gpu, false], ['cpu', room.cpu, false], ['gpu', room.tightGpu, true], ['cpu', room.tightCpu, true]]) {
+            const perSecond = speedOn(on);
+            if (needsGB > limit || perSecond < SLOWEST) continue;
+            const speed = perSecond >= FAST ? 'fast' : perSecond >= OKAY ? 'okay' : 'slow';
+            const level = tight ? 'red' : needsGB <= limit * EASY && speed === 'fast' ? 'green' : 'orange';
+            return { fits: !tight, level, on, needsGB, ofGB: ofGB(on), roomy: needsGB <= limit * EASY, perSecond, speed, ...(tight && { why: 'memory' }) };
         }
-        if (perSecond < SLOWEST) return { fits: false, why: 'speed', on, needsGB };
-        return { fits: true, on, needsGB, perSecond, speed: perSecond >= FAST ? 'fast' : perSecond >= OKAY ? 'okay' : 'slow' };
+        return { fits: false, level: 'none', why: needsGB <= Math.max(room.gpu, room.cpu) ? 'speed' : 'memory', needsGB };
     }
 
     /** Slow answers and thinking on a processor cost more than a few points of quality */
@@ -126,14 +139,22 @@
     /** Quick enough for suggestions while typing */
     const canSuggest = model => Boolean(model.suggest && model.fits && model.perSecond >= SUGGEST_SPEED);
 
-    /** Text for people */
+    /** Text for people. The colour never stands alone, because not everybody can tell them apart. */
     function explain(result) {
-        if (!result.fits) {
+        if (result.level === 'none') {
             return result.why === 'disk' ? 'Not enough free space on the disk'
-                : result.why === 'speed' ? 'Would answer too slowly here' : 'Needs more memory than this PC can spare';
+                : result.why === 'speed' ? 'Would answer too slowly here' : 'Too big for this PC';
         }
-        const place = result.on === 'gpu' ? 'on your graphics card' : 'on your processor';
-        return { fast: `Fast ${place}`, okay: `Fine ${place}`, slow: `Runs, but slowly ${place}` }[result.speed];
+        if (result.level === 'red') return 'Very tight, the PC may become slow';
+        const speed = { fast: 'fast', okay: 'normal speed', slow: 'slow answers' }[result.speed];
+        return `${result.roomy ? 'Fits easily' : 'Fits, with some room left'}, ${speed}`;
+    }
+
+    /** For the small bar: how much of the memory the model takes */
+    function usage(result) {
+        if (!result.ofGB) return null;
+        const place = result.on === 'gpu' ? 'graphics memory' : 'memory';
+        return { share: Math.min(1, result.needsGB / result.ofGB), text: `Uses about ${result.needsGB.toFixed(1)} of ${Math.round(result.ofGB)} GB ${place}` };
     }
 
     function describeHardware(hardware) {
@@ -148,5 +169,5 @@
         return parts;
     }
 
-    return { recommend, rate, explain, describeHardware, memoryNeeded, budget, canSuggest, readNvidia, rateCard, shortCpu, CONTEXT };
+    return { recommend, rate, explain, usage, describeHardware, memoryNeeded, budget, canSuggest, readNvidia, rateCard, shortCpu, CONTEXT };
 });

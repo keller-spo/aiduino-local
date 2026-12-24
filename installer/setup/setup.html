@@ -74,6 +74,17 @@ function icon(name) {
     return svg;
 }
 const size = gb => gb >= 0.95 ? `${gb.toFixed(1)} GB` : `${Math.max(1, Math.round(gb * 1000))} MB`;
+/** Coloured dot, words and a bar for the memory */
+function fitLine(level, text, use) {
+    const bar = use && el('i');
+    if (bar) bar.style.width = `${Math.round(use.share * 100)}%`;
+    return el(`span.fit.${level}`, null, el('span', null, text), bar && el('span.meter', { 'aria-hidden': 'true' }, bar), use && el('small', null, use.text));
+}
+
+function legend() {
+    return el('div.legend', null, fitLine('green', 'Fits easily and is fast'), fitLine('orange', 'Fits, less room or slower'), fitLine('red', 'Very tight, not recommended'));
+}
+
 const link = (text, url) => el('a', { href: url, target: '_blank', rel: 'noreferrer' }, text);
 
 let facts, pc, picks, why;
@@ -112,16 +123,21 @@ function draw() {
             el('div.cards', { role: 'radiogroup', 'aria-label': 'Model' }, picks.map(model => el(`label.card${model.best && !want.model && !want.file ? '.best' : ''}`, null,
                 el('input', { type: 'radio', name: 'model', checked: want.model?.id === model.id, onclick: () => choose(want.model?.id === model.id ? null : model, null) }),
                 el('span.top', null, el('span.badge', null, model.best ? 'Best for this PC' : ''), icon('check')), el('h3', null, model.name), el('p', null, model.about),
-                el('ul', null, el('li', null, `${size(model.sizeGB)} download`), el('li', null, advisor.explain(model)), el('li', null, model.suggest ? 'Chat and suggestions while you type' : 'Chat'), model.license && el('li', null, model.license))))));
+                el('ul', null, el('li', null, `${size(model.sizeGB)} download`), el('li', null, model.suggest ? 'Chat and suggestions while you type' : 'Chat'), model.license && el('li', null, model.license)), fitLine(model.level, advisor.explain(model), advisor.usage(model))))));
     } else {
         page.append(el('p', { style: 'margin-top:14px' }, el('b', null, why === 'disk' ? 'There is not enough free space on the disk for a model.' : 'This PC cannot run local AI safely.')),
             el('p', null, why === 'disk' ? 'Free some space and start Setup again, or go on without it.' : 'Even the smallest model would leave too little memory for Windows and Arduino IDE, and the PC could freeze. That is okay, everything above works without it.'));
     }
+    const others = MODELS.filter(model => !picks.some(pick => pick.id === model.id)).map(model => ({ ...model, ...advisor.rate(model, pc) }));
+    page.append(legend(), el('details', { id: 'others', open: Boolean($('others')?.open) || others.some(model => model.id === want.model?.id), style: 'margin-top:14px' }, el('summary', null, 'All models on the list'),
+        el('table', null, el('tbody', null, others.map(model => el('tr', null,
+            el('td', null, model.name, el('small', null, `${size(model.sizeGB)} download`), fitLine(model.level, advisor.explain(model))),
+            el('td', null, model.level === 'none' ? '' : el(`button.button${want.model?.id === model.id ? '.primary' : ''}`, { type: 'button', onclick: () => choose(want.model?.id === model.id ? null : model, null) }, want.model?.id === model.id ? 'Picked' : 'Pick'))))))));
     if (want.file) {
         const { file } = want, result = advisor.rate({ sizeGB: file.sizeGB }, pc);
         const check = (name, text) => el('label', null, el('input', { type: 'checkbox', checked: file[name], onchange: event => { file[name] = event.target.checked; } }), text);
-        page.append(el('div.card', { style: 'margin-top:10px;cursor:default;border-color:var(--accent)' }, el('h3', null, file.name), el('ul', null, el('li', null, size(file.sizeGB)), el('li', null, advisor.explain(result)),
-            !result.fits && el('li', null, 'You can still add it, but the PC may become slow or freeze.')), el('div.checks', null, check('chat', 'Use for the chat'), check('suggest', 'Use for suggestions while you type'))));
+        page.append(el('div.card', { style: 'margin-top:10px;cursor:default;border-color:var(--accent)' }, el('h3', null, file.name), el('ul', null, el('li', null, size(file.sizeGB))), fitLine(result.level, advisor.explain(result), advisor.usage(result)),
+            !result.fits && el('p.soft', null, 'You can still add it, but the PC may become slow or freeze.'), el('div.checks', null, check('chat', 'Use for the chat'), check('suggest', 'Use for suggestions while you type'))));
     }
     page.append(el('div.others', null,
         el(`button.button${!want.model && !want.file ? '.on' : ''}`, { type: 'button', onclick: () => choose(null, null) }, 'No local AI for now'),

@@ -16,7 +16,7 @@ Works with Claude Code. Not made by Anthropic or Arduino.
 
 **With a model on your PC** (free, private, works offline after the download)
 
-- **It picks models that your PC can run.** The setup reads memory, graphics card and disk, and shows up to three models that fit with room to spare. If nothing fits, it says so.
+- **It picks models that your PC can run.** The setup reads memory, graphics card and disk, and shows up to three models that fit with room to spare. Green means it fits easily and is fast, orange means it fits with less room or slower answers, red means it is very tight. If nothing fits, it says so.
 - **A real chat window.** As a tab on the right, or in its own window next to the IDE. Answers appear word by word, chats are sorted by sketch.
 - **It sees your sketch:** the open file with unsaved changes, other tabs, the board, the functions of your libraries and what the pin checker found.
 - **Put in sketch** replaces the function you already have instead of pasting a second `loop()`. Code that leaves parts out with "..." is refused, because it would delete yours.

@@ -171,7 +171,7 @@ class LocalAi {
             if (!model.sizeGB) continue;
             const known = CATALOG.find(entry => entry.id === model.id);
             const result = advisor.rate({ ...known, sizeGB: model.sizeGB, installed: true }, pc);
-            model.fit = { fits: result.fits, text: advisor.explain(result) };
+            model.fit = { fits: result.fits, level: result.level, text: advisor.explain(result) };
         }
     }
 
@@ -185,7 +185,7 @@ class LocalAi {
             const result = advisor.rate(model, pc);
             return {
                 id: model.id, name: model.name, about: model.about, sizeGB: model.sizeGB, license: model.license || '',
-                chat: model.chat, suggest: model.suggest, best: Boolean(model.best), fits: result.fits, text: advisor.explain(result)
+                chat: model.chat, suggest: model.suggest, best: Boolean(model.best), fits: result.fits, level: result.level, text: advisor.explain(result), usage: advisor.usage(result)
             };
         };
         Object.assign(this.setup, {
@@ -307,7 +307,7 @@ class LocalAi {
                 name: info.name, sizeGB: info.sizeGB, quant: info.quant, size: info.size,
                 // A file that says nothing about itself is offered for the chat
                 chat: info.chat || !info.suggest, suggest: info.suggest, canSuggest: info.suggest, plain: !info.chat && !info.suggest,
-                fits: result.fits, text: advisor.explain(result), blocked: !result.fits && result.why === 'disk'
+                fits: result.fits, level: result.level, text: advisor.explain(result), usage: advisor.usage(result), blocked: !result.fits && result.why === 'disk'
             };
         } catch (error) {
             this.setup.error = friendly(error);
