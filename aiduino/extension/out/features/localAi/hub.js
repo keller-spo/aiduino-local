@@ -25,6 +25,8 @@
     const LOOK_FOR = 10;        // smart models that the lists do not contain are searched by name
     const FRESH = 60 * 60 * 1000;
     const FAMOUS = 5000;        // followers that make an account a known one
+    const GOOD_CHAT = 2.8;      // billions. In the exam (scan/exam), smaller ones got nearly every job wrong.
+    const QUICK = 12;           // seconds for an answer
     const GOOD_BITS = 0.61;     // GB for a billion parameters at Q4_K_M
 
     // Who makes models. A remix of an unknown author is not bad by itself, but nobody has checked it.
@@ -38,8 +40,8 @@
     const OTHER_USE = /embed|rerank|whisper|\btts\b|\basr\b|guard|reward|\bocr\b|flux|\bwan\d|\bltx|image-(?!text)|-image\b|medgemma|medical|\bmed\b|translat|\bmath\b|role-?play|\brp\b|story|3d-?coder|draft|dflash|eagle|[-_.]base\b|vocab/i;
     const TASKS = new Set(['text-generation', 'image-text-to-text', 'any-to-any', undefined, null, '']);
     const CODE = /cod(e|er|ing|estral)\b|coder|devstral/i;
-    const COMPLETES = /qwen-?2\.5-coder|ki-?complete/i;     // knows the format of the ghost text
-    const COMPLETES_ONLY = /ki-?complete/i;
+    const COMPLETES_ONLY = /(?:^|[^a-z])fim(?:[^a-z]|$)|fill-?in|(?<!in)complet(?:e|ion)|auto-?comp/i;     // made for the ghost text, whoever has made it
+    const COMPLETES = new RegExp(`qwen-?2\\.5-coder|${COMPLETES_ONLY.source}`, 'i');
 
     // From best to smallest. Below Q3 the answers get bad.
     const QUANTS = ['Q8_0', 'Q6_K', 'Q5_K_M', 'Q5_K_S', 'Q4_K_M', 'Q4_K_S', 'IQ4_XS', 'Q4_0', 'Q3_K_L', 'Q3_K_M', 'IQ3_M'];
@@ -278,16 +280,17 @@ const eyes = files.filter(file => /mmproj/i.test(file.path)).sort((a, b) => a.si
         return { ...model, knownMaker: true, mainstream: lower === model.maker.toLowerCase() || PACKERS.has(lower) };
     }
 
-    const wanted = (model, filters) => !model.other && !model.gated && (filters.uncensored || !model.uncensored)
-        // Uncensored versions never come from the makers themselves
-        && (!filters.known || model.mainstream || (filters.uncensored && model.uncensored))
+    // Uncensored: only those, or none of them. They never come from the makers themselves, so "known"
+    // asks there who has made the model that they were made from.
+    const wanted = (model, filters) => !model.other && !model.gated && Boolean(filters.uncensored) === model.uncensored
+        && (!filters.known || (filters.uncensored ? MAKERS.has(model.from.split('/')[0].toLowerCase()) || model.knownMaker : model.mainstream))
         && (!filters.pictures || model.looks);
 
     /** Everything worth a look: the most used models, and the smartest ones wherever they are */
     async function gather(hardware, get, filters, now) {
         const questions = [{ search: 'coder' }, { pipeline_tag: 'text-generation' }, { pipeline_tag: 'image-text-to-text' },
             ...['Qwen', 'unsloth', 'bartowski', 'ggml-org', 'lmstudio-community'].map(author => ({ author }))];
-        if (filters.uncensored) questions.push({ search: 'abliterated' }, { search: 'uncensored' });
+        if (filters.uncensored) questions.push({ search: 'abliterated' }, { search: 'uncensored' }, { search: 'heretic' }, { search: 'qwen2.5-coder abliterated' });
         let problem = null;
         const [answers, know] = await Promise.all([each(questions, async options => {
             try { return await get(listUrl(options)); } catch (error) { problem = error; return []; }
@@ -318,7 +321,7 @@ const eyes = files.filter(file => /mmproj/i.test(file.path)).sort((a, b) => a.si
     /** Points on this PC: slow, tight and low-quality files count less */
     function score(model, hardware, now, know) {
         let points = quality(model, now, know) - (QUANT_LOSS[model.quant] || 0);
-        if (model.speed === 'okay') points -= 10;
+        if (model.speed === 'okay') points -= 3;     // still less than half a minute, and there is a quick one beside it
         if (model.speed === 'slow') points -= 34;
         if (advisor.heavy(model, hardware)) points -= 40;
         if (model.level === 'green') points += 2;
@@ -332,22 +335,22 @@ const eyes = files.filter(file => /mmproj/i.test(file.path)).sort((a, b) => a.si
      * The best models of Hugging Face for this PC
      * @param {Object} hardware - see advisor.js
      * @param {Function} getJson - async url => parsed answer
-     * @param {Object} filters - {known: only known makers, pictures: only models that can see pictures, uncensored: those too,
+     * @param {Object} filters - {known: only known makers, pictures: only models that can see pictures, uncensored: only those,
      *     helper: model for suggestions that is there already, false for no second model}
-     * @returns {Promise<{picks: Object[], helper: Object|null, searched: number, tested: number}>} up to three for the chat, best first,
-     *     and a small one for suggestions if there is room for both. Throws without a connection.
+     * @returns {Promise<{picks: Object[], helper: Object|null, why: string|null, searched: number, tested: number}>} up to three for the chat:
+     *     the smartest, the smartest of a known maker, a quick one (role says which), and a small one for suggestions if there is
+     *     room for both. why: 'weak' if the PC is only good for the suggestions. Throws without a connection.
      */
-    async function recommend(hardware, getJson, { known: only = true, pictures = false, uncensored = false, helper: given, now = Date.now() } = {}) {
+    async function recommend(hardware, getJson, { known: only = false, pictures = false, uncensored = false, helper: given, now = Date.now() } = {}) {
         const get = keeper(getJson), filters = { known: only, pictures, uncensored };
         const { all, know } = await gather(hardware, get, filters, now);
         const points = model => score(model, hardware, now, know);
 
         // Small models that complete code. The files are needed first, because the others have to fit beside them.
         let helpers = [null];
-        if (!advisor.canHoldTwo(hardware)) helpers = [null];
-        else if (given) helpers = [given, null];
+        if (given) helpers = [given, null];
         else if (given !== false) {
-            const small = withoutTwins(all.filter(model => model.suggest && model.mainstream && !model.gated && !model.uncensored && model.billions <= 1.6)
+            const small = withoutTwins(all.filter(model => model.suggest && !model.gated && model.billions <= 1.6 && (uncensored ? model.uncensored : model.mainstream && !model.uncensored))
                 .sort((a, b) => b.billions - a.billions || quality(b, now, know) - quality(a, now, know)));
             const ready = await each(small.slice(0, 3), async model => {
                 try {
@@ -359,29 +362,32 @@ const eyes = files.filter(file => /mmproj/i.test(file.path)).sort((a, b) => a.si
             helpers = [null, ...ready.filter(model => model && model.sizeGB <= advisor.HELPER_GB && advisor.canSuggest(model))];
         }
 
-        const candidates = all.filter(model => wanted(model, filters) && model.billions && !COMPLETES_ONLY.test(model.repo))
+        const candidates = all.filter(model => wanted(model, filters) && strength(model) >= GOOD_CHAT && !COMPLETES_ONLY.test(model.repo))
             .map(model => ({ ...model, ...finish(model, guess(model), hardware) }));
-        const { helper, models } = advisor.pair(candidates, helpers, hardware, points);
+        const { helper, models } = advisor.pair(candidates, advisor.canHoldTwo(hardware) ? helpers : [null], hardware, points);
         const order = list => list.map(model => ({ ...model, points: points(model) + advisor.suggestPoints(model, helper) })).sort((a, b) => b.points - a.points);
         // The best ones, and the best of the kinds that should not be missing
         const unique = withoutTwins(models);
         const some = test => unique.filter(test).slice(0, 3);
-        const short = [...new Set([...unique.slice(0, LOOK_INTO), ...some(model => model.suggest), ...some(model => model.level === 'green'), ...some(model => model.looks), ...(uncensored ? some(model => model.uncensored) : [])])];
+        const short = [...new Set([...unique.slice(0, LOOK_INTO), ...some(model => model.suggest), ...some(model => model.level === 'green'), ...some(model => model.looks), ...some(model => model.mainstream), ...some(model => model.seconds <= QUICK)])];
         const ready = order((await look(short, hardware, get, helper)).filter(model => model.fits && (!pictures || model.looks)));
 
-        const picks = ready.slice(0, 1);
-        const add = model => { if (model && picks.length < 3 && !picks.includes(model)) picks.push(model); };
-        if (uncensored && !picks.some(model => model.uncensored)) add(ready.find(model => model.uncensored));
-        if (!helper && !picks.some(advisor.canSuggest)) add(ready.find(advisor.canSuggest));
-        if (!picks.some(model => model.level === 'green')) add(ready.find(model => model.level === 'green'));
-        if (!picks.some(model => model.looks)) add(ready.find(model => model.looks));
-        // Something else, not the next size of the same family
+        // Three clear reasons to pick one, not three times nearly the same
+        const picks = [], people = model => model.uncensored ? wanted(model, { uncensored: true, known: true }) : model.mainstream;
+        const add = (model, role) => { if (model && picks.length < 3 && !picks.some(pick => pick.id === model.id)) picks.push({ ...prove(model, know, now), role }); };
+        const usable = ready.some(model => model.speed !== 'slow') ? ready.filter(model => model.speed !== 'slow') : ready;      // nobody likes to wait a minute
+        const [first] = usable;
+        add(first, 'smartest');
+        if (first && !people(first)) add(usable.find(people), 'known');
+        if (first) add(usable.filter(model => model.seconds <= first.seconds / 1.6).sort((x, y) => quality(y, now, know) - quality(x, now, know))[0], 'quick');
         const family = model => model.name.toLowerCase().match(/^[a-z]+[\d.-]*/)?.[0].replace(/-$/, '');
-        add(ready.find(model => !picks.some(pick => pick === model || family(pick) === family(model))));
-        for (const model of ready) add(model);
-        const sorted = order(picks).map(model => prove(model, know, now));
-        if (sorted.length) sorted[0].best = true;
-        return { picks: sorted, helper: helper || null, searched: all.length, tested: know?.count || 0 };
+        add(usable.find(model => !picks.some(pick => family(pick) === family(model))), 'other');
+        for (const model of usable) add(model, 'other');
+        if (picks.length) picks[0].best = true;
+        // Too weak for a chat that is worth it, but maybe not for the suggestions
+        const weak = !picks.length && !all.some(model => strength(model) >= GOOD_CHAT && finish(model, guess(model), hardware).fits);
+        const alone = weak ? given || helpers.find(Boolean) || null : null;
+        return { picks, helper: helper || alone, why: alone ? 'weak' : null, searched: all.length, tested: know?.count || 0 };
     }
 
     /** "https://huggingface.co/Qwen/Qwen3-8B-GGUF" or "Qwen/Qwen3-8B-GGUF" */

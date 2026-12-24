@@ -98,20 +98,27 @@ test('the part for pictures counts, because Ollama downloads it too', () => {
 
 const PCS = [pc(7.8), pc(15.7), pc(31.8), pc(15.8, 6), pc(15.8, 8), pc(31.8, 12), pc(31.8, 16), pc(63, 24), pc(16, 0, { unified: true })];
 
-test('recommendations: known, fitting, and always somebody who writes suggestions', async () => {
+test('recommendations: the smartest, one of a known maker, a quick one, and always somebody who writes suggestions', async () => {
     for (const hardware of PCS) {
-        const { picks, helper, tested } = await hub.recommend(hardware, getJson, { now });
+        const { picks, helper, why, tested } = await hub.recommend(hardware, getJson, { now });
         const label = `${hardware.ramGB}/${hardware.gpus[0]?.vramGB || 0}: ${picks.map(model => model.name)} + ${helper?.name}`;
         assert.ok(tested > 90);
+        if (hardware.ramGB < 8 && !hardware.gpus.length) { assert.ok(!picks.length && helper && why === 'weak', label); continue; }
+        assert.ok(!why);
         assert.equal(picks.length, 3, label);
         assert.equal(new Set(picks.map(model => model.name)).size, 3, label);
-        assert.ok(picks.every(model => model.mainstream && !model.uncensored && model.fits && ['green', 'orange'].includes(model.level)), label);
+        assert.ok(picks.every(model => !model.uncensored && model.fits && model.seconds <= 30 && ['green', 'orange'].includes(model.level)), label);
+        assert.ok(picks.some(model => model.mainstream), label);
+        assert.equal(picks[0].role, 'smartest');
+        const quick = picks.find(model => model.role === 'quick');
+        if (quick) assert.ok(quick.seconds < picks[0].seconds / 1.5, label);
         assert.ok(helper || picks[0].suggest, label);
-        assert.ok(picks.some(model => model.level === 'green'), label);
         assert.ok(picks.some(model => model.looks), label);
         assert.ok(picks[0].best && !picks[1].best);
     }
-    assert.equal((await hub.recommend(pc(3.9), getJson, { now })).picks.length, 0);
+    const none = await hub.recommend(pc(3.9), getJson, { now });
+    assert.ok(!none.picks.length && !none.helper);
+    assert.ok((await hub.recommend(pc(31.8, 16), getJson, { now, known: true })).picks.every(model => model.mainstream));
 });
 
 test('two models: both have room at the same time', async () => {
@@ -121,14 +128,13 @@ test('two models: both have room at the same time', async () => {
         assert.ok(helper.suggest && helper.sizeGB < 1.3);
         const small = advisor.memoryNeeded(helper), room = advisor.budget(hardware);
         for (const model of picks) {
-            const used = { gpu: 0, cpu: 0 };
-            used[model.on] += model.needsGB;
+            const used = { gpu: 0, cpu: model.spillGB || 0 };
+            used[model.on] += model.needsGB - (model.spillGB || 0);
             used[model.helperOn] += small;
             assert.ok(used.gpu <= room.gpu && used.cpu <= room.cpu, `${hardware.ramGB}: ${model.name}`);
         }
     }
     const help = async (hardware, options) => (await hub.recommend(hardware, getJson, { now, ...options })).helper;
-    assert.equal(await help(pc(7.8)), null);                            // no room for two
     assert.equal(await help(pc(31.8, 16), { helper: false }), null);    // not wanted
     assert.equal(await help({ ...pc(31.8, 16), gpus: [{ name: 'Radeon RX 7800 XT', vramGB: 16, usable: true }] }), null);   // Ollama keeps one there
 });
@@ -155,12 +161,17 @@ test('works without the test scores', async () => {
     assert.match(picks[0].proof, /^No tests published/);
 });
 
-test('uncensored versions only show up when asked for', async () => {
+test('uncensored: none without the filter, and nothing else with it', async () => {
     const names = async options => (await hub.search('qwen3.5-9b', pc(32, 16), getJson, { now, ...options })).models.map(model => model.repo);
     assert.ok((await names({})).every(name => !/uncensored|abliterated|heretic/i.test(name)));
-    assert.ok((await names({ uncensored: true })).some(name => /uncensored/i.test(name)));
-    assert.ok((await names({ uncensored: true, known: true })).some(name => /uncensored/i.test(name)));
-    assert.ok((await hub.recommend(pc(32, 16), getJson, { now, uncensored: true })).picks.some(model => model.uncensored));
+    for (const more of [{}, { known: true }]) {
+        const found = await names({ uncensored: true, ...more });
+        assert.ok(found.length && found.every(name => /uncensored|abliterated|heretic|obliterated/i.test(name)), found.join());
+    }
+    for (const hardware of PCS) {
+        const { picks, helper } = await hub.recommend(hardware, getJson, { now, uncensored: true });
+        assert.ok(picks.every(model => model.uncensored) && (!helper || helper.uncensored), `${hardware.ramGB}`);
+    }
     assert.deepEqual(await names({ known: true }), ['unsloth/Qwen3.5-9B-GGUF']);
 });
 

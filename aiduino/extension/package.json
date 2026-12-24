@@ -534,8 +534,8 @@
         },
         "aiduino.localCompletionModel": {
           "type": "string",
-          "default": "hf.co/KvcHub/Ki-Complete-1.5B:Q4_K_M",
-          "description": "Ollama model for ghost text. It must be a fill-in-the-middle model of the Qwen2.5-Coder family"
+          "default": "",
+          "description": "Ollama model for ghost text, a fill-in-the-middle model of the Qwen2.5-Coder family. Empty: the installed one that fits best"
         },
         "aiduino.localCompletionMaxLines": {
           "type": "number",

@@ -20,8 +20,10 @@ const best = hardware => advisor.recommend(hardware, models).picks.map(model => 
 
 // ===== What fits =====
 
-test('a weak PC gets the 1.5B model, a very weak one gets an honest no', () => {
-    assert.equal(best(pc(7.8))[0], 'qwen2.5-coder:1.5b');
+test('a weak PC gets suggestions only, a very weak one gets an honest no', () => {
+    const weak = advisor.recommend(pc(7.8), models);
+    assert.deepEqual([weak.picks.length, weak.why, weak.helper.id], [0, 'weak', 'qwen2.5-coder:1.5b']);
+    assert.equal(advisor.recommend(pc(7.8), models, { helper: false }).helper, null);
     const none = advisor.recommend(pc(3.9), models);
     assert.deepEqual([none.picks.length, none.why, none.helper], [0, 'memory', null]);
     assert.equal(advisor.recommend(pc(15.8, 0, { diskGB: 6 }), models).why, 'disk');
@@ -34,9 +36,9 @@ test('every pick leaves room, on every kind of PC', () => {
         assert.ok(picks.length <= 3);
         for (const model of picks) {
             const needs = advisor.memoryNeeded(model);
-            assert.ok(model.on === 'gpu' ? needs <= vram - 1.5 : needs <= ram - 5.5, `${model.id} on ${ram}/${vram}`);
+            assert.ok(model.spillGB ? needs - model.spillGB <= vram - 1.49 && model.spillGB <= ram - 5.5 : model.on === 'gpu' ? needs <= vram - 1.5 : needs <= ram - 5.5, `${model.id} on ${ram}/${vram}`);
             assert.ok(model.sizeGB <= disk - 9, `${model.id} on a disk with ${disk}`);
-            assert.ok(model.perSecond >= 4);
+            assert.ok(model.seconds <= 60);
         }
         if (picks.length) assert.equal(picks.filter(model => model.best).length, 1);
     }
@@ -49,7 +51,8 @@ test('colours: green is easy and fast, orange fits, red is tight and never recom
     assert.equal(level('qwen2.5-coder:7b', pc(7.8)), 'none');
     assert.equal(level('qwen2.5-coder:7b', pc(15.8, 8)), 'orange');
     assert.equal(level('qwen2.5-coder:7b', pc(31.8, 12)), 'green');
-    assert.equal(level('qwen2.5-coder:14b', pc(31.8, 12)), 'red');
+    assert.equal(level('qwen2.5-coder:14b', pc(31.8, 12)), 'orange');       // a bit too big for the card, the rest goes into the normal memory
+    assert.equal(level('qwen2.5-coder:14b', pc(5.5, 12)), 'red');            // no room there
     for (const ram of [4, 6, 8, 12, 16, 24, 32, 64]) for (const vram of [0, 4, 6, 8, 12, 16, 24]) {
         const hardware = pc(ram, vram);
         assert.ok(advisor.recommend(hardware, models).picks.every(model => ['green', 'orange'].includes(model.level)));
@@ -57,13 +60,13 @@ test('colours: green is easy and fast, orange fits, red is tight and never recom
             const result = advisor.rate(model, hardware), use = advisor.usage(result);
             assert.equal(result.fits, ['green', 'orange'].includes(result.level));
             if (result.level === 'green') assert.ok(result.speed === 'fast' && use.share < 0.75, model.id);
-            if (result.level !== 'none') assert.ok(use.share < 1, model.id);
+            if (result.level !== 'none') assert.ok(use.share < 1 || result.spillGB, model.id);
         }
     }
 });
 
 test('more hardware never gives a weaker best model', () => {
-    const quality = hardware => advisor.recommend(hardware, models).picks[0]?.quality || 0;
+    const quality = hardware => Math.max(0, ...advisor.recommend(hardware, models).picks.map(model => model.quality));
     let last = 0;
     for (const vram of [4, 6, 8, 12, 16, 24]) { const now = quality(pc(32, vram)); assert.ok(now >= last, `${vram} GB`); last = now; }
 });

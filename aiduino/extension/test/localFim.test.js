@@ -22,6 +22,8 @@ test('model names', () => {
     assert.equal(fim.pickModel(list, 'Ki-Complete-1.5B:Q4_K_M'), list[1]);
     assert.equal(fim.pickModel(list, 'missing'), list[1]);
     assert.equal(fim.pickModel(['llama3:latest'], 'missing'), null);
+    // Whoever has made it
+    for (const name of ['hf.co/a/cellsense-fim-1.5b-GGUF:Q4_K_M', 'hf.co/b/tiny-autocomplete:Q8_0', 'qwen2.5-coder:1.5b']) assert.equal(fim.pickModel(['llama3:latest', name], ''), name);
 });
 
 test('positions', () => {

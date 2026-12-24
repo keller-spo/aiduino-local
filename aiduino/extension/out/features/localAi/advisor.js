@@ -27,9 +27,13 @@
     const MIN_VRAM_GB = 1.9;            // smaller cards do not help
     const RAM_SPEED = 30;               // GB per second that a common PC reads from memory
     const VRAM_SPEED = 180;
-    const FAST = 20, OKAY = 9, SLOWEST = 4;     // words (tokens) per second
-    const SUGGEST_SPEED = 12;           // suggestions must keep up with typing
+    // People wait for the whole answer, not for a word. A normal one with a sketch has about this many
+    // words (tokens). For models that took the exam it is measured, some write three times as much.
+    const ANSWER = 300;
+    const FAST = 15, OKAY = 30, SLOWEST = 60;   // seconds for a normal answer. Slower than that is not usable.
+    const SUGGEST_SPEED = 12;           // words per second, so that a suggestion comes in less than two seconds
     const HELPER_GB = 1.3;              // a second model only for suggestions must be small
+    const GOOD_QUALITY = 45;            // of the built-in list. Smaller ones get most questions about sketches wrong.
 
     const MIN_NVIDIA_DRIVER = { win32: 551.61, linux: 535 };    // what Ollama asks for
     // Graphics inside the processor share the normal memory and are no help
@@ -94,12 +98,19 @@
         const speedOn = on => on === 'gpu' ? (hardware.unified ? 70 : VRAM_SPEED) / work : RAM_SPEED / work * ((hardware.cores || 4) < 4 ? 0.5 : 1);
         if (model.sizeGB + (taken.disk || 0) > room.disk && !model.installed) return { fits: false, level: 'none', why: 'disk', needsGB };
 
-        for (const [on, limit, tight] of [['gpu', room.gpu, false], ['cpu', room.cpu, false], ['gpu', room.tightGpu, true], ['cpu', room.tightCpu, true]]) {
-            const perSecond = speedOn(on), load = needsGB + (taken[on] || 0);
-            if (load > limit || perSecond < SLOWEST) continue;
-            const speed = perSecond >= FAST ? 'fast' : perSecond >= OKAY ? 'okay' : 'slow';
+        // Too big for the card, but not by much: Ollama puts the rest into the normal memory. Slower than all of
+        // it on the card, but a lot faster than none. A second model on the card would have to go each time.
+        const split = room.card && !hardware.unified && !taken.gpu && room.gpu >= 2 && needsGB > room.gpu && needsGB - room.gpu + (taken.cpu || 0) <= room.cpu;
+        const spillGB = needsGB - room.gpu;
+        for (const [on, limit, tight, part] of [['gpu', room.gpu, false], ...(split ? [['gpu', Infinity, false, true]] : []), ['cpu', room.cpu, false], ['gpu', room.tightGpu, true], ['cpu', room.tightCpu, true]]) {
+            const share = part ? spillGB / needsGB : 0;
+            const perSecond = part ? 0.8 / ((1 - share) / speedOn('gpu') + share / speedOn('cpu')) : speedOn(on), load = needsGB + (taken[on] || 0);
+            const seconds = (model.answer || ANSWER) / perSecond;
+            if (load > limit || seconds > SLOWEST) continue;
+            const speed = seconds <= FAST ? 'fast' : seconds <= OKAY ? 'okay' : 'slow';
+            if (part) return { fits: true, level: 'orange', on, needsGB, ofGB: ofGB(on), roomy: false, perSecond, seconds, speed, spillGB, onCardGB: room.gpu };
             const level = tight ? 'red' : load <= limit * EASY && speed === 'fast' ? 'green' : 'orange';
-            return { fits: !tight, level, on, needsGB, ofGB: ofGB(on), roomy: load <= limit * EASY, perSecond, speed, ...(tight && { why: 'memory' }) };
+            return { fits: !tight, level, on, needsGB, ofGB: ofGB(on), roomy: load <= limit * EASY, perSecond, seconds, speed, ...(tight && { why: 'memory' }) };
         }
         return { fits: false, level: 'none', why: needsGB <= Math.max(room.gpu, room.cpu) ? 'speed' : 'memory', needsGB };
     }
@@ -154,17 +165,18 @@
     }
 
     /** The PC would have little left for anything else */
-    const heavy = (model, hardware) => model.on === 'cpu' && model.needsGB + (model.helperOn === 'cpu' ? model.helperGB : 0) > hardware.ramGB / 2;
+    const heavy = (model, hardware) => (model.on === 'cpu' ? model.needsGB : model.spillGB || 0) + (model.helperOn === 'cpu' ? model.helperGB : 0) > hardware.ramGB / 2;
 
     /**
      * Up to three models, best first
      * @param {Object} hardware - {ramGB, cores, gpus: [{name, vramGB, usable}], unified, diskGB, ollama}
      * @param {Object[]} models - from models.json
-     * @returns {{picks: Object[], helper: Object|null, why: string|null}} why: reason if nothing fits
+     * @returns {{picks: Object[], helper: Object|null, why: string|null}} why: reason if there is no model for the chat:
+     *     weak (enough for suggestions, see helper), memory or disk
      */
     function recommend(hardware, models, { helper } = {}) {
         const small = models.filter(model => model.suggest && model.sizeGB <= HELPER_GB);
-        const found = pair(models, !canHoldTwo(hardware) ? [null] : helper ? [helper, null] : helper === false ? [null] : [null, ...small], hardware, model => {
+        const found = pair(models.filter(model => model.quality >= GOOD_QUALITY), !canHoldTwo(hardware) ? [null] : helper ? [helper, null] : helper === false ? [null] : [null, ...small], hardware, model => {
             let points = model.quality;
             if (model.speed === 'slow') points -= 30;
             if (heavy(model, hardware)) points -= 50;
@@ -179,6 +191,8 @@
         }
         if (picks.length) picks[0].best = true;
         const rated = models.map(model => ({ ...model, ...rate(model, hardware) }));
+        const only = picks.length || helper === false ? null : helper || small.map(model => ({ ...model, ...rate(model, hardware) })).filter(canSuggest).sort((a, b) => b.quality - a.quality)[0];
+        if (only) return { picks: [], helper: only, why: 'weak' };
         const why = picks.length ? null
             : rated.some(model => model.why === 'disk') && !rated.some(model => model.why === 'memory' && model.sizeGB < 1) ? 'disk' : 'memory';
         return { picks, helper: found.helper, why };
@@ -186,6 +200,12 @@
 
     /** Quick enough for suggestions while typing */
     const canSuggest = model => Boolean(model.suggest && model.fits && model.perSecond >= SUGGEST_SPEED);
+
+    /** How long people wait: "about 10 s for an answer" */
+    function waiting({ seconds, speed }) {
+        const text = seconds < 4 ? 'a few seconds' : `about ${seconds < 20 ? Math.round(seconds) : Math.round(seconds / 5) * 5} s`;
+        return speed === 'slow' ? `slow, ${text} for an answer` : `${text} for an answer`;
+    }
 
     /** Text for people. The colour never stands alone, because not everybody can tell them apart. */
     function explain(result) {
@@ -195,13 +215,13 @@
                     : result.why === 'both' ? 'Too big together with the suggestion model' : 'Too big for this PC';
         }
         if (result.level === 'red') return 'Very tight, the PC may become slow';
-        const speed = { fast: 'fast', okay: 'normal speed', slow: 'slow answers' }[result.speed];
-        return `${result.roomy ? 'Fits easily' : 'Fits, with some room left'}, ${speed}`;
+        return `${result.roomy ? 'Fits easily' : 'Fits, with some room left'}, ${waiting(result)}`;
     }
 
     /** For the small bar: how much of the memory the model takes */
     function usage(result) {
         if (!result.ofGB) return null;
+        if (result.spillGB) return { share: 1, text: `Uses about ${result.onCardGB.toFixed(1)} of ${Math.round(result.ofGB)} GB graphics memory and ${(result.spillGB + (result.helperGB || 0)).toFixed(1)} GB of normal memory` };
         const place = result.on === 'gpu' ? 'graphics memory' : 'memory', together = result.helperGB && result.helperOn === result.on;
         const used = result.needsGB + (together ? result.helperGB : 0);
         return {
@@ -222,5 +242,5 @@
         return parts;
     }
 
-    return { recommend, rate, rateBoth, canHoldTwo, pair, suggestPoints, heavy, explain, usage, describeHardware, memoryNeeded, budget, canSuggest, readNvidia, rateCard, shortCpu, CONTEXT, HELPER_GB };
+    return { recommend, rate, rateBoth, canHoldTwo, pair, suggestPoints, heavy, explain, waiting, usage, describeHardware, memoryNeeded, budget, canSuggest, readNvidia, rateCard, shortCpu, CONTEXT, HELPER_GB };
 });

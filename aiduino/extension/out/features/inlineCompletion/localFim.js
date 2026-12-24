@@ -16,9 +16,9 @@ const https = require('https');
 
 const OLLAMA_URL = 'http://127.0.0.1:11434';
 const LLAMACPP_URL = 'http://127.0.0.1:8012';
-const DEFAULT_MODEL = 'hf.co/KvcHub/Ki-Complete-1.5B:Q4_K_M';
+const DEFAULT_MODEL = 'qwen2.5-coder:1.5b';      // only named in the help, nothing is installed by itself
 // Used in this order if the configured model is not installed
-const KNOWN_FIM_MODELS = [/ki-complete/i, /qwen2\.5-coder.*base/i, /qwen2\.5-coder/i];
+const KNOWN_FIM_MODELS = [/(?:^|[^a-z])fim(?:[^a-z]|$)|fill-?in|(?<!in)complet(?:e|ion)|auto-?comp/i, /qwen2\.5-coder.*base/i, /qwen2\.5-coder/i];
 
 const MAX_PREFIX = 6000;    // characters before the cursor
 const MAX_SUFFIX = 1500;    // characters after the cursor
