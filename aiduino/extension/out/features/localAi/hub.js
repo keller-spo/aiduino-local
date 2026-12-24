@@ -5,16 +5,16 @@
  *
  * Asks the public search of Hugging Face, so new models show up by themselves. No account is
  * needed. What is sent: the words of the search. Nothing about the PC leaves it, the models
- * are matched with the hardware here.
+ * are matched with the hardware here. The order comes from published test scores, see smart.js.
  *
  * Plain functions without Node or VS Code, because the setup window loads this file too. The
  * caller gives a function that fetches JSON.
  */
 
 (function (root, factory) {
-    if (typeof module === 'object' && module.exports) module.exports = factory(require('./advisor'));
-    else root.hub = factory(root.advisor);
-})(typeof self !== 'undefined' ? self : this, function (advisor) {
+    if (typeof module === 'object' && module.exports) module.exports = factory(require('./advisor'), require('./smart'));
+    else root.hub = factory(root.advisor, root.smart);
+})(typeof self !== 'undefined' ? self : this, function (advisor, smart) {
     'use strict';
 
     const SITE = 'https://huggingface.co';
@@ -22,11 +22,15 @@
     const LIST = 100;           // models for each question, the most that one answer holds
     const LOOK_INTO = 14;       // of the best ones, the files are looked at
     const AT_ONCE = 6;
+    const LOOK_FOR = 10;        // smart models that the lists do not contain are searched by name
+    const FRESH = 60 * 60 * 1000;
+    const FAMOUS = 5000;        // followers that make an account a known one
     const GOOD_BITS = 0.61;     // GB for a billion parameters at Q4_K_M
 
     // Who makes models. A remix of an unknown author is not bad by itself, but nobody has checked it.
     const MAKERS = new Set(['qwen', 'google', 'meta-llama', 'microsoft', 'mistralai', 'deepseek-ai', 'openai', 'ibm-granite', 'huggingfacetb', 'liquidai', 'nvidia', 'zai-org', 'thudm',
-        'minimaxai', 'moonshotai', 'allenai', 'bigcode', 'internlm', 'openbmb', 'bytedance-seed', 'tencent', 'baidu', 'cohereforai', 'coherelabs', 'tiiuae', 'kwaipilot', 'stabilityai', 'ornith-ai', 'thinkingmachines']);
+        'minimaxai', 'moonshotai', 'allenai', 'bigcode', 'internlm', 'openbmb', 'bytedance-seed', 'tencent', 'baidu', 'cohereforai', 'coherelabs', 'tiiuae', 'kwaipilot', 'stabilityai', 'ornith-ai', 'thinkingmachines',
+        'amazon', 'apple', 'arcee-ai', 'facebook', 'inclusionai', 'jetbrains', 'lgai-exaone', 'nousresearch', 'poolside', 'salesforce', 'servicenow-ai', 'stepfun-ai', 'swiss-ai', 'upstage', 'xiaomimimo', '01-ai']);
     // Who turns them into .gguf files, carefully and for years
     const PACKERS = new Set(['unsloth', 'bartowski', 'ggml-org', 'lmstudio-community', 'mradermacher', 'mungert']);
 
@@ -35,6 +39,7 @@
     const TASKS = new Set(['text-generation', 'image-text-to-text', 'any-to-any', undefined, null, '']);
     const CODE = /cod(e|er|ing|estral)\b|coder|devstral/i;
     const COMPLETES = /qwen-?2\.5-coder|ki-?complete/i;     // knows the format of the ghost text
+    const COMPLETES_ONLY = /ki-?complete/i;
 
     // From best to smallest. Below Q3 the answers get bad.
     const QUANTS = ['Q8_0', 'Q6_K', 'Q5_K_M', 'Q5_K_S', 'Q4_K_M', 'Q4_K_S', 'IQ4_XS', 'Q4_0', 'Q3_K_L', 'Q3_K_M', 'IQ3_M'];
@@ -58,8 +63,11 @@
     /** Memory in KB that one token of context needs. A bit too much rather than too little. */
     function perToken(billions, name) {
         const usual = billions < 1 ? 50 : billions < 3.5 ? 115 : billions < 10 ? 150 : billions < 20 ? 200 : 265;
-        return /qwen-?2\.5/i.test(name) && billions < 10 ? Math.round(usual * 0.4) : usual;
+        return /qwen-?2\.5/i.test(name) && billions < 10 ? Math.round(usual * (billions < 3.5 ? 0.33 : 0.4)) : usual;
     }
+
+    /** Name of a model without everything that only says how it is packed */
+    const bare = name => name.replace(/[-_.](gguf|i1|imatrix|mtp|qat|bf16|fp16|fp8|nvfp4|hf|q4_0|unquantized)(?=[-_.]|$)/gi, '').toLowerCase().replace(/^nvidia[-_]/, '').replace(/[^a-z0-9.]+/g, '');
 
     /** One entry of the search as the rest of the program wants it */
     function read(entry) {
@@ -68,13 +76,16 @@
         const tags = (entry.tags || []).map(String);
         const words = `${repo} ${tags.filter(tag => !/^(base_model|dataset|arxiv|license|region):/.test(tag)).join(' ')}`;
         const original = tags.map(tag => tag.match(/^base_model:quantized:([^/]+)\/(.+)$/)).find(Boolean) || tags.map(tag => tag.match(/^base_model:([^/:]+)\/(.+)$/)).find(Boolean);
-        const maker = original ? original[1] : author;
+        const withoutMaker = text => original ? text.replace(new RegExp(`^${original[1].replace(/[^\w-]/g, '')}_`, 'i'), '') : text;
+        // Many remixes call themselves a plain copy of a famous model. The name tells the truth.
+        const copy = Boolean(original) && bare(withoutMaker(repo)) === bare(original[2]);
+        const maker = copy ? original[1] : author;
         const { billions, atWork } = sizeFromName(original && !sizeFromName(repo).billions ? original[2] : repo);
-        const name = repo.replace(/[-_.]?(i1[-_.])?gguf([-_.].*)?$/i, '').replace(new RegExp(`^${maker.replace(/[^\w-]/g, '')}_`, 'i'), '');
+        const name = withoutMaker(repo).replace(/[-_.]?(i1[-_.])?gguf([-_.].*)?$/i, '');
         const knownMaker = MAKERS.has(maker.toLowerCase());
         const lower = author.toLowerCase();
         return {
-            repo: id, author, maker, name, billions, atWork,
+            repo: id, author, maker, name, billions, atWork, original: copy ? `${original[1]}/${original[2]}` : id.replace(/[-_.]?gguf$/i, ''), from: original && !copy ? `${original[1]}/${original[2]}` : '',
             downloads: entry.downloads || 0, likes: entry.likes || 0,
             created: entry.createdAt ? Date.parse(entry.createdAt) : null,
             license: tags.find(tag => tag.startsWith('license:'))?.slice(8) || '',
@@ -90,23 +101,56 @@
         };
     }
 
-    /**
-     * How good is it for Arduino, whatever the PC is?
-     * Size says most about what a model can do. After that: made for code, new, and used by many.
-     */
-    function quality(model, now = Date.now()) {
-        const size = model.billions ? (model.atWork < model.billions ? model.billions * 0.7 : model.billions) : 1;
-        let points = 14 * Math.log2(Math.max(0.4, size) + 1);
-        if (model.code) points += 9;
-        const months = model.created ? (now - model.created) / 2.63e9 : 24;
-        points += months < 5 ? 14 : months < 11 ? 11 : months < 18 ? 4 : months < 24 ? 0 : -4;
-        points += 2.5 * Math.log10(model.downloads + 1) + 2 * Math.log10(model.likes + 1);
-        // Download counts can be pushed up, a known maker cannot be made up
-        points += model.mainstream ? 14 : model.knownMaker ? -4 : model.likes > 2000 ? -2 : -16;
-        return points;
+    /** Size that says something about what a model can do. Of a mixed one only a part works at a time, "E4B" is a bit more than 4B. */
+    const strength = ({ billions, atWork }) => billions && (atWork < billions / 2 ? billions * 0.7 : atWork < billions ? atWork * 1.3 : billions);
+    /** Size for smart.js, which knows the name and maybe the number of parameters */
+    const sizeOf = (id, parameters) => strength(sizeFromName(id.split('/').pop())) || parameters;
+    const monthsOld = (model, now) => model.created ? Math.max(0, now - model.created) / 2.63e9 : 24;
+
+    /** Names of models that others are made from, the longest first */
+    function parents(know, more = [], now) {
+        const list = [...know.models.values()].filter(entry => entry.scores.length).map(entry => ({ name: entry.name.split('/').pop(), level: entry.level }));
+        const there = new Set(list.map(entry => bare(entry.name)));
+        for (const model of more) if (model.mainstream && !there.has(bare(model.name))) list.push({ name: model.name, level: brains(model, know, now).level });
+        know.parents = list.map(entry => ({ ...entry, plain: bare(entry.name) }))
+            .filter(entry => entry.plain.length >= 7 && /\d/.test(entry.plain)).sort((a, b) => b.plain.length - a.plain.length);
     }
 
-    /** Files of one model that Ollama can use: {quant, sizeGB, path} */
+    /** The model that this one was made from, if its name still tells: "Qwen3.5-9B-Artemis" */
+    function parentOf(model, know) {
+        const from = model.from ? know.models.get(smart.key(model.from)) : null;
+        if (from?.scores.length) return { name: from.name.split('/').pop(), level: from.level };
+        const names = [bare(model.name), bare(model.from.split('/').pop())];
+        return know.parents?.find(entry => names.some(own => own.includes(entry.plain))) || null;
+    }
+
+    /**
+     * How smart is it, whatever the PC is? From its own test scores, else from the model it was
+     * made from, else from size and age. Without scores at all: from size and age only.
+     * @returns {{level: number, proof: string}}
+     */
+    function brains(model, know, now) {
+        const months = monthsOld(model, now), size = Math.log2(Math.max(0.1, strength(model) || 1));
+        const own = know?.models.get(smart.key(model.original)) || know?.models.get(smart.key(model.original).replace(/[-_](bf16|fp16)$/, ''));
+        if (own?.scores.length) {
+            const rest = own.scores.map(score => ({ ...score, ...know.tests.get(score.test) })).filter(score => score.name).sort((a, b) => b.weight - a.weight);
+            const shown = [rest.find(score => score.code), rest.find(score => !score.code)].filter(Boolean);
+            const tested = rest.some(score => score.code);
+            return { level: own.level + (model.code && !tested ? 0.2 : 0), proof: `Tests: ${shown.map(score => `${score.name} ${Math.round(score.value)}%`).join(', ')}` };
+        }
+        const parent = know && !model.mainstream && parentOf(model, know);
+        // Made from a good model is no promise. Without a test of its own it stays a little behind it.
+        if (parent) return { level: parent.level - (model.uncensored ? 0.12 : 0.06), proof: `Made from ${parent.name}, no tests of its own` };
+        const guess = smart.estimate(know || smart.GUESS, size, months);
+        return { level: guess + (model.code ? 0.2 : 0) - (model.knownMaker ? 0.2 : 0.4), proof: 'No tests published, ranked by size and age' };
+    }
+
+    /** Points for the order. Between equals, the one that more people use comes first. */
+    function quality(model, now = Date.now(), know = null) {
+        return smart.points(brains(model, know, now).level) + 0.2 * Math.log10(model.downloads + 1);
+    }
+
+    /** Files of one model that Ollama can use: {quant, sizeGB, path}. looks: there is a part for pictures. */
     function readFiles(tree) {
         const files = (Array.isArray(tree) ? tree : []).filter(file => file.type === 'file' && /\.gguf$/i.test(file.path) && !file.path.includes('/'));
         const extra = files.filter(file => /mmproj/i.test(file.path)).map(file => file.size / 1e9).sort((a, b) => a - b)[0] || 0;
@@ -117,21 +161,21 @@
             const quant = QUANTS.find(known => new RegExp(`(^|[-_.])${known}\\.gguf$`, 'i').test(file.path));
             if (!quant) continue;
             const special = /(^|[-_.])UD-/i.test(file.path);
-            if (!found.has(quant) || !special) found.set(quant, { quant, sizeGB: file.size / 1e9 + extra, path: file.path });
+            if (!found.has(quant) || !special) found.set(quant, { quant, sizeGB: file.size / 1e9 + extra, path: file.path, looks: extra > 0, picturesGB: extra });
         }
         return [...found.values()];
     }
 
-    const loadFor = (model, sizeGB) => ({
-        sizeGB, perToken: perToken(model.billions || sizeGB / GOOD_BITS, model.repo),
+    const loadFor = (model, { sizeGB, picturesGB = 0 }) => ({
+        sizeGB, picturesGB, perToken: perToken(model.billions || sizeGB / GOOD_BITS, model.repo),
         active: model.atWork && model.atWork < model.billions ? Math.min(1, model.atWork / model.billions * 1.3) : 1
     });
 
     /** The best file for this PC: more bits as long as it stays green, fewer bits to make it fit */
-    function pickFile(model, files, hardware) {
+    function pickFile(model, files, hardware, helper) {
         const small = (model.billions || 9) <= 5;
         const rated = QUANTS.map(quant => files.find(file => file.quant === quant)).filter(Boolean)
-            .map(file => ({ ...file, result: advisor.rate(loadFor(model, file.sizeGB), hardware) }));
+            .map(file => ({ ...file, result: advisor.rateBoth(loadFor(model, file), helper, hardware) }));
         const usual = rated.findIndex(file => file.quant === 'Q4_K_M');
         const better = rated.filter((file, index) => file.result.level === 'green' && (small || file.quant !== 'Q8_0' && file.quant !== 'Q6_K') && (usual < 0 || index <= usual));
         return better[0]
@@ -147,20 +191,20 @@
     const ollamaName = (model, file) => `hf.co/${model.repo}:${file.path && file.path.length <= 80 && /^[\w.-]+$/.test(file.path) ? file.path : file.quant}`;
 
     /** What the pages show and what is installed */
-    function finish(model, file, hardware) {
-        const load = loadFor(model, file.sizeGB);
-        const result = advisor.rate(load, hardware);
+    function finish(model, file, hardware, helper = null) {
+        const load = loadFor(model, file);
+        const result = advisor.rateBoth(load, helper, hardware);
         const people = model.downloads >= 1e6 ? `${(model.downloads / 1e6).toFixed(1)} million` : model.downloads >= 1000 ? `${Math.round(model.downloads / 1000)},000` : String(model.downloads);
         return {
-            ...model, ...load, ...result, quant: file.quant, exact: !file.guess,
+            ...model, ...load, ...result, quant: file.quant, exact: !file.guess, looks: file.guess ? model.looks : Boolean(file.looks),
             id: ollamaName(model, file),
             url: `${SITE}/${model.repo}`,
-            chat: !/ki-?complete/i.test(model.repo),
+            chat: !COMPLETES_ONLY.test(model.repo),
             about: `${model.maker === model.author ? `By ${model.author}` : `By ${model.maker}, packed by ${model.author}`}. ${people} downloads last month.`
         };
     }
 
-    const guess = model => ({ quant: 'Q4_K_M', sizeGB: model.billions * GOOD_BITS + (model.looks ? 0.8 : 0), guess: true });
+    const guess = model => ({ quant: 'Q4_K_M', sizeGB: model.billions * GOOD_BITS + (model.looks ? 0.8 : 0), picturesGB: model.looks ? 0.8 : 0, guess: true });
 
     function listUrl(options) {
         const query = new URLSearchParams({ filter: 'gguf', sort: 'downloads', direction: '-1', limit: String(LIST), ...options });
@@ -183,7 +227,7 @@
     function withoutTwins(models) {
         const seen = new Set();
         return models.filter(model => {
-            const key = model.name.toLowerCase().replace(/[^a-z0-9.]+/g, '').replace(/mtp$|qat$/, '');
+            const key = bare(model.name);
             if (seen.has(key)) return false;
             seen.add(key);
             return true;
@@ -191,91 +235,189 @@
     }
 
     /** Look at the files of these models and choose one for the PC */
-    async function look(models, hardware, getJson) {
+    async function look(models, hardware, get, helper = null) {
         const done = await each(models, async model => {
             try {
-                const file = pickFile(model, readFiles(await getJson(treeUrl(model.repo))), hardware);
-                return file && finish(model, file, hardware);
+                const file = pickFile(model, readFiles(await get(treeUrl(model.repo))), hardware, helper);
+                return file && finish(model, file, hardware, helper);
             } catch { return null; }
         });
         return done.filter(Boolean);
     }
 
+    /** Answers are kept for an hour, so that a click on a filter does not ask everything again */
+    const kept = new WeakMap();
+    function keeper(getJson) {
+        if (!kept.has(getJson)) kept.set(getJson, new Map());
+        const answers = kept.get(getJson);
+        return url => {
+            const old = answers.get(url);
+            if (old && Date.now() - old.time < FRESH) return old.answer;
+            const answer = getJson(url);
+            answers.set(url, { time: Date.now(), answer });
+            answer.catch(() => answers.delete(url));
+            return answer;
+        };
+    }
+
+    const scoresUrl = test => `${SITE}/api/datasets/${test.id}/leaderboard?base_model=false`;
+
+    /** Test scores of open models. null without them, then size and age decide. */
+    async function learn(get) {
+        const answers = {};
+        await each(smart.TESTS, async test => { try { answers[test.id] = await get(scoresUrl(test)); } catch { /* the others are enough */ } });
+        return smart.learn(answers, sizeOf);
+    }
+
+    /** What read() cannot know: accounts with many followers are known ones too */
+    function known(model, know) {
+        if (model.knownMaker || !(know?.authors.get(model.maker.toLowerCase()) >= FAMOUS)) return model;
+        const lower = model.author.toLowerCase();
+        return { ...model, knownMaker: true, mainstream: lower === model.maker.toLowerCase() || PACKERS.has(lower) };
+    }
+
+    const wanted = (model, filters) => !model.other && !model.gated && (filters.uncensored || !model.uncensored)
+        // Uncensored versions never come from the makers themselves
+        && (!filters.known || model.mainstream || (filters.uncensored && model.uncensored))
+        && (!filters.pictures || model.looks);
+
+    /** Everything worth a look: the most used models, and the smartest ones wherever they are */
+    async function gather(hardware, get, filters, now) {
+        const questions = [{ search: 'coder' }, { pipeline_tag: 'text-generation' }, { pipeline_tag: 'image-text-to-text' },
+            ...['Qwen', 'unsloth', 'bartowski', 'ggml-org', 'lmstudio-community'].map(author => ({ author }))];
+        if (filters.uncensored) questions.push({ search: 'abliterated' }, { search: 'uncensored' });
+        let problem = null;
+        const [answers, know] = await Promise.all([each(questions, async options => {
+            try { return await get(listUrl(options)); } catch (error) { problem = error; return []; }
+        }), learn(get)]);
+        const all = new Map();
+        const add = entries => { for (const entry of Array.isArray(entries) ? entries : []) if (entry?.id && !all.has(entry.id)) all.set(entry.id, known(read(entry), know)); };
+        answers.forEach(add);
+        if (!all.size) throw problem || new Error('Hugging Face gave no answer.');
+        if (know) {
+            smart.learnAge(know, [...all.values()].filter(model => model.created && strength(model)).map(model => ({ model, entry: know.models.get(smart.key(model.original)) }))
+                .filter(({ entry }) => entry).map(({ model, entry }) => ({ size: Math.log2(strength(model)), months: monthsOld(model, now), level: entry.level })));
+            // Smart models that would fit but are not in the lists of the most used ones
+            const there = new Set([...all.values()].map(model => smart.key(model.original)));
+            const missing = [...know.models.values()].filter(entry => {
+                const billions = entry.size === null ? null : 2 ** entry.size, maker = entry.id.split('/')[0];
+                return billions && !there.has(entry.id) && !OTHER_USE.test(entry.name) && (!filters.known || MAKERS.has(maker) || know.authors.get(maker) >= FAMOUS)
+                    && !/[-_](nvfp4|mxfp4|fp8|fp16|bf16|mlx|awq|gptq|gguf)\b/i.test(entry.name)
+                    && advisor.rate({ sizeGB: billions * GOOD_BITS, perToken: perToken(billions, entry.name) }, hardware).fits;
+            }).sort((a, b) => b.level - a.level).slice(0, LOOK_FOR);
+            (await each(missing, async entry => {
+                try { return (await get(listUrl({ search: entry.name.split('/').pop(), limit: '10' }))).filter(found => smart.key(read(found).original) === entry.id); } catch { return []; }
+            })).forEach(add);
+            parents(know, [...all.values()], now);
+        }
+        return { all: [...all.values()], know };
+    }
+
     /** Points on this PC: slow, tight and low-quality files count less */
-    function score(model, hardware, now) {
-        let points = quality(model, now) - (QUANT_LOSS[model.quant] || 0);
-        if (model.speed === 'okay') points -= 6;
+    function score(model, hardware, now, know) {
+        let points = quality(model, now, know) - (QUANT_LOSS[model.quant] || 0);
+        if (model.speed === 'okay') points -= 10;
         if (model.speed === 'slow') points -= 34;
-        if (model.on === 'cpu' && model.needsGB > hardware.ramGB / 2) points -= 40;
-        if (advisor.canSuggest(model)) points += 12;
+        if (advisor.heavy(model, hardware)) points -= 40;
+        if (model.level === 'green') points += 2;
         return points;
     }
+
+    /** "Tests: ..." for people, and one name for each model */
+    const prove = (model, know, now) => ({ ...model, proof: brains(model, know, now).proof });
 
     /**
      * The best models of Hugging Face for this PC
      * @param {Object} hardware - see advisor.js
      * @param {Function} getJson - async url => parsed answer
-     * @returns {Promise<{picks: Object[], searched: number}>} up to three, best first. Throws without a connection.
+     * @param {Object} filters - {known: only known makers, pictures: only models that can see pictures, uncensored: those too,
+     *     helper: model for suggestions that is there already, false for no second model}
+     * @returns {Promise<{picks: Object[], helper: Object|null, searched: number, tested: number}>} up to three for the chat, best first,
+     *     and a small one for suggestions if there is room for both. Throws without a connection.
      */
-    async function recommend(hardware, getJson, { uncensored = false, now = Date.now() } = {}) {
-        const questions = [{ search: 'coder' }, { pipeline_tag: 'text-generation' }, { pipeline_tag: 'image-text-to-text' },
-            ...['Qwen', 'unsloth', 'bartowski', 'ggml-org', 'lmstudio-community'].map(author => ({ author }))];
-        if (uncensored) questions.push({ search: 'abliterated' }, { search: 'uncensored' });
-        let problem = null;
-        const answers = await each(questions, async options => {
-            try { return await getJson(listUrl(options)); } catch (error) { problem = error; return []; }
-        });
-        const all = new Map(answers.flat().filter(entry => entry?.id).map(entry => [entry.id, entry]));
-        if (!all.size) throw problem || new Error('Hugging Face gave no answer.');
+    async function recommend(hardware, getJson, { known: only = true, pictures = false, uncensored = false, helper: given, now = Date.now() } = {}) {
+        const get = keeper(getJson), filters = { known: only, pictures, uncensored };
+        const { all, know } = await gather(hardware, get, filters, now);
+        const points = model => score(model, hardware, now, know);
 
-        const fitting = [...all.values()].map(read)
-            .filter(model => !model.other && !model.gated && model.uncensored === uncensored && (model.mainstream || uncensored) && model.billions)
-            .map(model => ({ ...model, ...finish(model, guess(model), hardware) }))
-            .filter(model => model.fits)
-            .sort((a, b) => score(b, hardware, now) - score(a, hardware, now));
-        // The best ones, and the best that can write suggestions
-        const unique = withoutTwins(fitting);
-        const short = [...new Set([...unique.slice(0, LOOK_INTO), ...unique.filter(model => model.suggest).slice(0, 3), ...unique.filter(model => model.level === 'green').slice(0, 3)])];
-        const ready = (await look(short, hardware, getJson)).filter(model => model.fits).sort((a, b) => score(b, hardware, now) - score(a, hardware, now));
+        // Small models that complete code. The files are needed first, because the others have to fit beside them.
+        let helpers = [null];
+        if (!advisor.canHoldTwo(hardware)) helpers = [null];
+        else if (given) helpers = [given, null];
+        else if (given !== false) {
+            const small = withoutTwins(all.filter(model => model.suggest && model.mainstream && !model.gated && !model.uncensored && model.billions <= 1.6)
+                .sort((a, b) => b.billions - a.billions || quality(b, now, know) - quality(a, now, know)));
+            const ready = await each(small.slice(0, 3), async model => {
+                try {
+                    const files = readFiles(await get(treeUrl(model.repo)));
+                    const file = files.find(entry => entry.quant === (model.billions < 1 ? 'Q8_0' : 'Q4_K_M')) || files.find(entry => entry.quant === 'Q4_K_M');
+                    return file && prove(finish(model, file, hardware), know, now);
+                } catch { return null; }
+            });
+            helpers = [null, ...ready.filter(model => model && model.sizeGB <= advisor.HELPER_GB && advisor.canSuggest(model))];
+        }
+
+        const candidates = all.filter(model => wanted(model, filters) && model.billions && !COMPLETES_ONLY.test(model.repo))
+            .map(model => ({ ...model, ...finish(model, guess(model), hardware) }));
+        const { helper, models } = advisor.pair(candidates, helpers, hardware, points);
+        const order = list => list.map(model => ({ ...model, points: points(model) + advisor.suggestPoints(model, helper) })).sort((a, b) => b.points - a.points);
+        // The best ones, and the best of the kinds that should not be missing
+        const unique = withoutTwins(models);
+        const some = test => unique.filter(test).slice(0, 3);
+        const short = [...new Set([...unique.slice(0, LOOK_INTO), ...some(model => model.suggest), ...some(model => model.level === 'green'), ...some(model => model.looks), ...(uncensored ? some(model => model.uncensored) : [])])];
+        const ready = order((await look(short, hardware, get, helper)).filter(model => model.fits && (!pictures || model.looks)));
 
         const picks = ready.slice(0, 1);
         const add = model => { if (model && picks.length < 3 && !picks.includes(model)) picks.push(model); };
-        if (!picks.some(advisor.canSuggest)) add(ready.find(advisor.canSuggest));
+        if (uncensored && !picks.some(model => model.uncensored)) add(ready.find(model => model.uncensored));
+        if (!helper && !picks.some(advisor.canSuggest)) add(ready.find(advisor.canSuggest));
         if (!picks.some(model => model.level === 'green')) add(ready.find(model => model.level === 'green'));
+        if (!picks.some(model => model.looks)) add(ready.find(model => model.looks));
         // Something else, not the next size of the same family
         const family = model => model.name.toLowerCase().match(/^[a-z]+[\d.-]*/)?.[0].replace(/-$/, '');
         add(ready.find(model => !picks.some(pick => pick === model || family(pick) === family(model))));
         for (const model of ready) add(model);
-        const order = [picks[0], ...picks.slice(1).sort((a, b) => score(b, hardware, now) - score(a, hardware, now))].filter(Boolean);
-        if (order.length) order[0].best = true;
-        return { picks: order, searched: all.size };
+        const sorted = order(picks).map(model => prove(model, know, now));
+        if (sorted.length) sorted[0].best = true;
+        return { picks: sorted, helper: helper || null, searched: all.length, tested: know?.count || 0 };
     }
 
     /** "https://huggingface.co/Qwen/Qwen3-8B-GGUF" or "Qwen/Qwen3-8B-GGUF" */
     const repoFrom = text => text.trim().match(/^(?:https?:\/\/)?(?:(?:www\.)?huggingface\.co\/|hf\.co\/)?([\w.-]+\/[\w.-]+?)(?::[\w.-]+)?(?:\/(?:tree|blob|resolve)\/.*)?\/?$/)?.[1] || null;
 
     /**
-     * Search all .gguf models
-     * @param {string} text - Words or a link
-     * @param {Object} options - {known: only known makers, uncensored: show those too, from: skip so many}
-     * @returns {Promise<{models: Object[], more: boolean}>}
+     * Search all .gguf models. The smartest that fit come first.
+     * @param {string} text - Words or a link, empty for the smartest of all
+     * @param {Object} options - filters like recommend(), helper: model that runs beside it, from: skip so many
+     * @returns {Promise<{models: Object[], more: boolean, hidden: number}>} hidden: left out because the maker is not known
      */
-    async function search(text, hardware, getJson, { known = false, uncensored = false, from = 0, count = 12, now = Date.now() } = {}) {
+    async function search(text, hardware, getJson, { known: only = false, pictures = false, uncensored = false, helper = null, from = 0, count = 12, now = Date.now() } = {}) {
+        const get = keeper(getJson), filters = { known: only, pictures, uncensored };
         const repo = repoFrom(text);
-        let entries;
+        if (!advisor.canHoldTwo(hardware)) helper = null;
+        let models, know;
         if (repo) {
             const query = new URLSearchParams();
             for (const field of FIELDS) query.append('expand[]', field);
-            entries = [await getJson(`${SITE}/api/models/${repo}?${query}`)];
-        } else entries = await getJson(listUrl(text.trim() ? { search: text.trim() } : { pipeline_tag: 'text-generation' }));
-        const models = entries.filter(entry => entry?.id).map(read)
-            .filter(model => repo || (!model.other && !model.gated && (uncensored || !model.uncensored) && (!known || model.mainstream)))
-            // Relevance is the job of Hugging Face, the order here is the job of quality()
-            .map(model => ({ model, points: quality(model, now) + (model.billions && !finish(model, guess(model), hardware).fits ? -60 : 0) }))
+            const [entry, scores] = await Promise.all([get(`${SITE}/api/models/${repo}?${query}`), learn(get)]);
+            know = scores;
+            models = [entry].filter(one => one?.id).map(one => known(read(one), know));
+        } else if (text.trim()) {
+            const [entries, scores] = await Promise.all([get(listUrl({ search: text.trim() })), learn(get)]);
+            know = scores;
+            models = entries.filter(entry => entry?.id).map(entry => known(read(entry), know));
+        } else ({ all: models, know } = await gather(hardware, get, filters, now));
+        if (know && !know.parents) parents(know, models, now);
+        const found = repo ? models : models.filter(model => wanted(model, filters));
+        const hidden = only && !repo ? models.filter(model => wanted(model, { ...filters, known: false })).length - found.length : 0;
+        const sorted = found.map(model => ({ model, points: quality(model, now, know) + (model.billions && !finish(model, guess(model), hardware, helper).fits ? -200 : 0) }))
             .sort((a, b) => b.points - a.points).map(entry => entry.model);
-        const part = models.slice(from, from + count);
-        return { models: await look(part, hardware, getJson), more: models.length > from + count, total: models.length };
+        const list = withoutTwins(sorted);
+        const part = (await look(list.slice(from, from + count), hardware, get, helper)).filter(model => repo || !pictures || model.looks);
+        // Now that the real files are known, the order of what fits can be a little different
+        const place = model => (model.fits ? 0 : model.level === 'red' ? 1 : 2);
+        return { models: part.sort((a, b) => place(a) - place(b)).map(model => prove(model, know, now)), more: list.length > from + count, total: list.length, hidden };
     }
 
-    return { recommend, search, read, readFiles, pickFile, quality, sizeFromName, repoFrom, SITE };
+    return { recommend, search, learn, brains, read, readFiles, pickFile, quality, sizeFromName, repoFrom, SITE };
 });

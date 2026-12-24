@@ -5,9 +5,9 @@
     { "id": "qwen2.5-coder:0.5b", "name": "Qwen2.5 Coder 0.5B", "sizeGB": 0.4, "perToken": 12, "quality": 10, "chat": true, "suggest": true, "about": "Tiny. Good for suggestions while you type, weak at explaining." },
     { "id": "qwen2.5-coder:1.5b", "name": "Qwen2.5 Coder 1.5B", "sizeGB": 1.0, "perToken": 28, "quality": 30, "chat": true, "suggest": true, "about": "Small and quick. Made for code, runs on almost any PC." },
     { "id": "qwen2.5-coder:3b", "name": "Qwen2.5 Coder 3B", "sizeGB": 1.9, "perToken": 36, "quality": 45, "chat": true, "suggest": true, "about": "Quick, with decent answers. A good middle for laptops.", "license": "Free for personal, study and research use only" },
-    { "id": "qwen3.5:4b", "name": "Qwen3.5 4B", "sizeGB": 3.4, "perToken": 40, "quality": 55, "chat": true, "suggest": false, "thinks": true, "about": "Better at explaining than its size suggests. Chat only." },
+    { "id": "qwen3.5:4b", "name": "Qwen3.5 4B", "sizeGB": 3.4, "perToken": 40, "quality": 55, "chat": true, "suggest": false, "looks": true, "thinks": true, "about": "Better at explaining than its size suggests. Chat only." },
     { "id": "qwen2.5-coder:7b", "name": "Qwen2.5 Coder 7B", "sizeGB": 4.7, "perToken": 56, "quality": 65, "chat": true, "suggest": true, "about": "Strong at Arduino code. Best with a graphics card." },
-    { "id": "qwen3.5:9b", "name": "Qwen3.5 9B", "sizeGB": 6.6, "perToken": 60, "quality": 75, "chat": true, "suggest": false, "thinks": true, "about": "Explains well and finds harder mistakes. Chat only." },
+    { "id": "qwen3.5:9b", "name": "Qwen3.5 9B", "sizeGB": 6.6, "perToken": 60, "quality": 75, "chat": true, "suggest": false, "looks": true, "thinks": true, "about": "Explains well and finds harder mistakes. Chat only." },
     { "id": "qwen2.5-coder:14b", "name": "Qwen2.5 Coder 14B", "sizeGB": 9.0, "perToken": 192, "quality": 80, "chat": true, "suggest": true, "about": "For bigger sketches with several libraries." },
     { "id": "qwen3-coder:30b", "name": "Qwen3 Coder 30B", "sizeGB": 19.0, "perToken": 96, "quality": 90, "chat": true, "suggest": false, "active": 0.15, "about": "The strongest one here. Needs a lot of memory." }
   ]

@@ -7,12 +7,12 @@
 "downloads": 43338531,
 "createdAt": "2026-12-03T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational",
-"base_model:Qwen/Qwen4-35B-A3B-GGUF",
-"base_model:quantized:Qwen/Qwen4-35B-A3B-GGUF"
+"base_model:Qwen/Qwen4-35B-A3B",
+"base_model:quantized:Qwen/Qwen4-35B-A3B"
 ]
 },
 {
@@ -21,12 +21,12 @@
 "downloads": 8371822,
 "createdAt": "2026-08-13T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational",
-"base_model:Qwen/Qwen3.8-27B-GGUF",
-"base_model:quantized:Qwen/Qwen3.8-27B-GGUF"
+"base_model:Qwen/Qwen3.8-27B",
+"base_model:quantized:Qwen/Qwen3.8-27B"
 ]
 },
 {
@@ -35,12 +35,12 @@
 "downloads": 4833552,
 "createdAt": "2026-04-01T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational",
-"base_model:google/gemma-4-26B-A4B-it-GGUF",
-"base_model:quantized:google/gemma-4-26B-A4B-it-GGUF"
+"base_model:google/gemma-4-26B-A4B-it",
+"base_model:quantized:google/gemma-4-26B-A4B-it"
 ]
 },
 {
@@ -49,12 +49,12 @@
 "downloads": 4225382,
 "createdAt": "2026-02-28T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational",
-"base_model:Qwen/Qwen3.5-9B-GGUF",
-"base_model:quantized:Qwen/Qwen3.5-9B-GGUF"
+"base_model:Qwen/Qwen3.5-9B",
+"base_model:quantized:Qwen/Qwen3.5-9B"
 ]
 },
 {
@@ -63,12 +63,12 @@
 "downloads": 2253750,
 "createdAt": "2026-04-16T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational",
-"base_model:Qwen/Qwen3.6-35B-A3B-GGUF",
-"base_model:quantized:Qwen/Qwen3.6-35B-A3B-GGUF"
+"base_model:Qwen/Qwen3.6-35B-A3B",
+"base_model:quantized:Qwen/Qwen3.6-35B-A3B"
 ]
 },
 {
@@ -77,12 +77,12 @@
 "downloads": 2415172,
 "createdAt": "2026-05-29T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational",
-"base_model:google/gemma-4-12b-it-GGUF",
-"base_model:quantized:google/gemma-4-12b-it-GGUF"
+"base_model:google/gemma-4-12b-it",
+"base_model:quantized:google/gemma-4-12b-it"
 ]
 },
 {
@@ -91,12 +91,12 @@
 "downloads": 2383615,
 "createdAt": "2026-03-02T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational",
-"base_model:Qwen/Qwen3.5-4B-GGUF",
-"base_model:quantized:Qwen/Qwen3.5-4B-GGUF"
+"base_model:Qwen/Qwen3.5-4B",
+"base_model:quantized:Qwen/Qwen3.5-4B"
 ]
 },
 {
@@ -109,8 +109,8 @@
 "tags": [
 "gguf",
 "conversational",
-"base_model:Qwen/Qwen3-4B-Instruct-2507-GGUF",
-"base_model:quantized:Qwen/Qwen3-4B-Instruct-2507-GGUF"
+"base_model:Qwen/Qwen3-4B-Instruct-2507",
+"base_model:quantized:Qwen/Qwen3-4B-Instruct-2507"
 ]
 },
 {
@@ -119,12 +119,12 @@
 "downloads": 1391810,
 "createdAt": "2026-04-01T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational",
-"base_model:google/gemma-4-E2B-it-GGUF",
-"base_model:quantized:google/gemma-4-E2B-it-GGUF"
+"base_model:google/gemma-4-E2B-it",
+"base_model:quantized:google/gemma-4-E2B-it"
 ]
 },
 {
@@ -133,12 +133,12 @@
 "downloads": 1307005,
 "createdAt": "2026-02-28T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational",
-"base_model:Qwen/Qwen3.5-2B-GGUF",
-"base_model:quantized:Qwen/Qwen3.5-2B-GGUF"
+"base_model:Qwen/Qwen3.5-2B",
+"base_model:quantized:Qwen/Qwen3.5-2B"
 ]
 },
 {
@@ -147,12 +147,12 @@
 "downloads": 1211053,
 "createdAt": "2026-04-01T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational",
-"base_model:google/gemma-4-E4B-it-GGUF",
-"base_model:quantized:google/gemma-4-E4B-it-GGUF"
+"base_model:google/gemma-4-E4B-it",
+"base_model:quantized:google/gemma-4-E4B-it"
 ]
 },
 {
@@ -161,12 +161,12 @@
 "downloads": 1075583,
 "createdAt": "2026-04-01T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational",
-"base_model:google/gemma-4-31B-it-GGUF",
-"base_model:quantized:google/gemma-4-31B-it-GGUF"
+"base_model:google/gemma-4-31B-it",
+"base_model:quantized:google/gemma-4-31B-it"
 ]
 },
 {
@@ -175,12 +175,12 @@
 "downloads": 976411,
 "createdAt": "2026-03-01T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational",
-"base_model:Qwen/Qwen3.5-0.8B-GGUF",
-"base_model:quantized:Qwen/Qwen3.5-0.8B-GGUF"
+"base_model:Qwen/Qwen3.5-0.8B",
+"base_model:quantized:Qwen/Qwen3.5-0.8B"
 ]
 },
 {
@@ -193,8 +193,8 @@
 "tags": [
 "gguf",
 "conversational",
-"base_model:LiquidAI/LFM2.5-24B-A2B-GGUF",
-"base_model:quantized:LiquidAI/LFM2.5-24B-A2B-GGUF"
+"base_model:LiquidAI/LFM2.5-24B-A2B",
+"base_model:quantized:LiquidAI/LFM2.5-24B-A2B"
 ]
 },
 {
@@ -207,8 +207,8 @@
 "tags": [
 "gguf",
 "conversational",
-"base_model:Qwen/Qwen3-1.7B-GGUF",
-"base_model:quantized:Qwen/Qwen3-1.7B-GGUF"
+"base_model:Qwen/Qwen3-1.7B",
+"base_model:quantized:Qwen/Qwen3-1.7B"
 ]
 },
 {
@@ -221,8 +221,8 @@
 "tags": [
 "gguf",
 "conversational",
-"base_model:openai/gpt-oss-20b-GGUF",
-"base_model:quantized:openai/gpt-oss-20b-GGUF"
+"base_model:openai/gpt-oss-20b",
+"base_model:quantized:openai/gpt-oss-20b"
 ]
 },
 {
@@ -235,8 +235,8 @@
 "tags": [
 "gguf",
 "conversational",
-"base_model:Qwen/Qwen3-0.6B-GGUF",
-"base_model:quantized:Qwen/Qwen3-0.6B-GGUF"
+"base_model:Qwen/Qwen3-0.6B",
+"base_model:quantized:Qwen/Qwen3-0.6B"
 ]
 },
 {
@@ -249,8 +249,8 @@
 "tags": [
 "gguf",
 "conversational",
-"base_model:Qwen/Qwen3-Coder-30B-A3B-Instruct-GGUF",
-"base_model:quantized:Qwen/Qwen3-Coder-30B-A3B-Instruct-GGUF"
+"base_model:Qwen/Qwen3-Coder-30B-A3B-Instruct",
+"base_model:quantized:Qwen/Qwen3-Coder-30B-A3B-Instruct"
 ]
 },
 {
@@ -263,8 +263,8 @@
 "tags": [
 "gguf",
 "conversational",
-"base_model:Qwen/Qwen-Image-2.1-GGUF",
-"base_model:quantized:Qwen/Qwen-Image-2.1-GGUF"
+"base_model:Qwen/Qwen-Image-2.1",
+"base_model:quantized:Qwen/Qwen-Image-2.1"
 ]
 },
 {
@@ -277,8 +277,8 @@
 "tags": [
 "gguf",
 "conversational",
-"base_model:black-forest-labs/FLUX.2-klein-4B-GGUF",
-"base_model:quantized:black-forest-labs/FLUX.2-klein-4B-GGUF"
+"base_model:black-forest-labs/FLUX.2-klein-4B",
+"base_model:quantized:black-forest-labs/FLUX.2-klein-4B"
 ]
 },
 {
@@ -291,8 +291,8 @@
 "tags": [
 "gguf",
 "conversational",
-"base_model:google/medgemma-2-E4B-it-GGUF",
-"base_model:quantized:google/medgemma-2-E4B-it-GGUF"
+"base_model:google/medgemma-2-E4B-it",
+"base_model:quantized:google/medgemma-2-E4B-it"
 ]
 },
 {
@@ -305,8 +305,8 @@
 "tags": [
 "gguf",
 "conversational",
-"base_model:nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF",
-"base_model:quantized:nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF"
+"base_model:nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
+"base_model:quantized:nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16"
 ]
 },
 {
@@ -315,7 +315,7 @@
 "downloads": 5818874,
 "createdAt": "2026-08-19T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational"
@@ -327,7 +327,7 @@
 "downloads": 4582148,
 "createdAt": "2026-08-18T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational"
@@ -339,12 +339,12 @@
 "downloads": 904699,
 "createdAt": "2026-12-04T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational",
-"base_model:Qwen/Qwen4-35B-A3B-GGUF",
-"base_model:quantized:Qwen/Qwen4-35B-A3B-GGUF"
+"base_model:Qwen/Qwen4-35B-A3B",
+"base_model:quantized:Qwen/Qwen4-35B-A3B"
 ]
 },
 {
@@ -357,8 +357,8 @@
 "tags": [
 "gguf",
 "conversational",
-"base_model:LiquidAI/LiquidAI_LFM2.5-1.2B-Instruct-GGUF",
-"base_model:quantized:LiquidAI/LiquidAI_LFM2.5-1.2B-Instruct-GGUF"
+"base_model:LiquidAI/LiquidAI_LFM2.5-1.2B-Instruct",
+"base_model:quantized:LiquidAI/LiquidAI_LFM2.5-1.2B-Instruct"
 ]
 },
 {
@@ -371,8 +371,8 @@
 "tags": [
 "gguf",
 "conversational",
-"base_model:Kwaipilot/Kwaipilot_KAT-Coder-V2.5-Dev-GGUF",
-"base_model:quantized:Kwaipilot/Kwaipilot_KAT-Coder-V2.5-Dev-GGUF"
+"base_model:Kwaipilot/Kwaipilot_KAT-Coder-V2.5-Dev",
+"base_model:quantized:Kwaipilot/Kwaipilot_KAT-Coder-V2.5-Dev"
 ]
 },
 {
@@ -385,8 +385,8 @@
 "tags": [
 "gguf",
 "conversational",
-"base_model:Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
-"base_model:quantized:Qwen/Qwen2.5-Coder-7B-Instruct-GGUF"
+"base_model:Qwen/Qwen2.5-Coder-7B-Instruct",
+"base_model:quantized:Qwen/Qwen2.5-Coder-7B-Instruct"
 ]
 },
 {
@@ -399,8 +399,8 @@
 "tags": [
 "gguf",
 "conversational",
-"base_model:huihui-ai/Qwen2.5-Coder-7B-Instruct-abliterated-GGUF",
-"base_model:quantized:huihui-ai/Qwen2.5-Coder-7B-Instruct-abliterated-GGUF"
+"base_model:huihui-ai/Qwen2.5-Coder-7B-Instruct-abliterated",
+"base_model:quantized:huihui-ai/Qwen2.5-Coder-7B-Instruct-abliterated"
 ]
 },
 {
@@ -413,8 +413,8 @@
 "tags": [
 "gguf",
 "conversational",
-"base_model:huihui-ai/huihui-ai_Qwen3-Coder-Next-abliterated-GGUF",
-"base_model:quantized:huihui-ai/huihui-ai_Qwen3-Coder-Next-abliterated-GGUF"
+"base_model:huihui-ai/huihui-ai_Qwen3-Coder-Next-abliterated",
+"base_model:quantized:huihui-ai/huihui-ai_Qwen3-Coder-Next-abliterated"
 ]
 },
 {
@@ -427,8 +427,8 @@
 "tags": [
 "gguf",
 "conversational",
-"base_model:openai/gpt-oss-20b-GGUF",
-"base_model:quantized:openai/gpt-oss-20b-GGUF"
+"base_model:openai/gpt-oss-20b",
+"base_model:quantized:openai/gpt-oss-20b"
 ]
 },
 {
@@ -533,7 +533,7 @@
 "downloads": 3192007,
 "createdAt": "2026-09-01T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational"
@@ -545,7 +545,7 @@
 "downloads": 1978221,
 "createdAt": "2026-07-19T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational"
@@ -557,12 +557,12 @@
 "downloads": 2407672,
 "createdAt": "2026-08-24T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational",
-"base_model:ornith-ai/Tiel-Coder-35B-A3B-GGUF-MTP",
-"base_model:quantized:ornith-ai/Tiel-Coder-35B-A3B-GGUF-MTP"
+"base_model:ornith-ai/Ornith-1.5-35B-A3B",
+"base_model:quantized:ornith-ai/Ornith-1.5-35B-A3B"
 ]
 },
 {
@@ -571,12 +571,12 @@
 "downloads": 1892800,
 "createdAt": "2026-10-15T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational",
-"base_model:Qwen/Qwen3.5-9B-Artemis-GGUF",
-"base_model:quantized:Qwen/Qwen3.5-9B-Artemis-GGUF"
+"base_model:Qwen/Qwen3.5-9B",
+"base_model:quantized:Qwen/Qwen3.5-9B"
 ]
 },
 {
@@ -589,8 +589,8 @@
 "tags": [
 "gguf",
 "conversational",
-"base_model:nvidia/Nemotron-3.5-Bolt-E4B-Artemis-GGUF",
-"base_model:quantized:nvidia/Nemotron-3.5-Bolt-E4B-Artemis-GGUF"
+"base_model:nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16",
+"base_model:quantized:nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16"
 ]
 },
 {
@@ -599,12 +599,12 @@
 "downloads": 1804462,
 "createdAt": "2026-09-16T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational",
-"base_model:khazarai/Qwen3.5-9B-Kimi-k3-Distilled-GGUF",
-"base_model:quantized:khazarai/Qwen3.5-9B-Kimi-k3-Distilled-GGUF"
+"base_model:khazarai/Qwen3.5-9B-Kimi-k3-Distilled",
+"base_model:quantized:khazarai/Qwen3.5-9B-Kimi-k3-Distilled"
 ]
 },
 {
@@ -613,12 +613,12 @@
 "downloads": 5933175,
 "createdAt": "2026-08-14T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational",
-"base_model:Qwen/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF",
-"base_model:quantized:Qwen/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF"
+"base_model:Qwen/Qwen3.8-27B-Heretic-Abliterated-Uncensored",
+"base_model:quantized:Qwen/Qwen3.8-27B-Heretic-Abliterated-Uncensored"
 ]
 },
 {
@@ -627,7 +627,7 @@
 "downloads": 1058374,
 "createdAt": "2026-03-04T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational",
@@ -641,12 +641,12 @@
 "downloads": 731296,
 "createdAt": "2026-03-10T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational",
-"base_model:huihui-ai/Huihui-Qwen3.5-9B-abliterated-GGUF",
-"base_model:quantized:huihui-ai/Huihui-Qwen3.5-9B-abliterated-GGUF"
+"base_model:huihui-ai/Huihui-Qwen3.5-9B-abliterated",
+"base_model:quantized:huihui-ai/Huihui-Qwen3.5-9B-abliterated"
 ]
 },
 {
@@ -655,7 +655,7 @@
 "downloads": 899902,
 "createdAt": "2026-08-15T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational"
@@ -667,7 +667,7 @@
 "downloads": 753840,
 "createdAt": "2026-08-15T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational"
@@ -679,7 +679,7 @@
 "downloads": 613685,
 "createdAt": "2026-10-25T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational"
@@ -703,10 +703,63 @@
 "downloads": 251686,
 "createdAt": "2026-09-19T00:00:00.000Z",
 "gated": false,
-"pipeline_tag": "text-generation",
+"pipeline_tag": "image-text-to-text",
 "tags": [
 "gguf",
 "conversational"
+]
+},
+{
+"id": "prithivMLmods/OxCoder-9B-GGUF",
+"downloads": 7825,
+"likes": 14,
+"createdAt": "2026-09-08T03:55:20.000Z",
+"gated": false,
+"tags": [
+"gguf",
+"conversational",
+"base_model:OrionLLM/OxCoder-9B",
+"base_model:quantized:OrionLLM/OxCoder-9B"
+],
+"pipeline_tag": "image-text-to-text"
+},
+{
+"id": "nerun/OxCoder-9B-i1-MTP-GGUF",
+"downloads": 5480,
+"likes": 1,
+"createdAt": "2026-11-17T01:16:57.000Z",
+"gated": false,
+"tags": [
+"gguf",
+"conversational",
+"base_model:mradermacher/OxCoder-9B-i1-GGUF",
+"base_model:quantized:mradermacher/OxCoder-9B-i1-GGUF"
+]
+},
+{
+"id": "mradermacher/OxCoder-9B-i1-GGUF",
+"downloads": 5069,
+"likes": 7,
+"createdAt": "2026-09-08T19:21:52.000Z",
+"gated": false,
+"tags": [
+"gguf",
+"conversational",
+"base_model:OrionLLM/OxCoder-9B",
+"base_model:quantized:OrionLLM/OxCoder-9B"
+]
+},
+{
+"id": "mradermacher/OxCoder-9B-GGUF",
+"downloads": 2883,
+"likes": 7,
+"createdAt": "2026-09-08T12:09:19.000Z",
+"gated": false,
+"tags": [
+"gguf",
+"conversational",
+"base_model:OrionLLM/OxCoder-9B",
+"base_model:quantized:OrionLLM/OxCoder-9B"
 ]
 }
 ],
@@ -868,5 +921,2854 @@
 "path": "qwen2.5-coder-7b-instruct-q8_0.gguf",
 "size": 8098525184
 }
+],
+"scores": {
+"SWE-bench/SWE-bench_Verified": [
+{
+"modelId": "Qwen/Qwen3.6-27B",
+"value": 77.2,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "Qwen/Qwen3.5-27B",
+"value": 72.4,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "Qwen/Qwen3.6-35B-A3B",
+"value": 73.4,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 35950000000
+},
+{
+"modelId": "Qwen/Qwen3.5-35B-A3B",
+"value": 69.2,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 35950000000
+},
+{
+"modelId": "Qwen/Qwen3-Coder-Next",
+"value": 70.6,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 79670000000
+},
+{
+"modelId": "Qwen/Qwen3.5-397B-A17B",
+"value": 76.4,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 403400000000
+},
+{
+"modelId": "Qwen/Qwen3.5-122B-A10B",
+"value": 72.0,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 125090000000
+},
+{
+"modelId": "ornith-ai/Ornith-1.5-35B-A3B",
+"value": 79.0,
+"verified": false,
+"author": {
+"name": "ornith-ai",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 35950000000
+},
+{
+"modelId": "ornith-ai/Ornith-1.5-9B",
+"value": 70.6,
+"verified": false,
+"author": {
+"name": "ornith-ai",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 9650000000
+},
+{
+"modelId": "ornith-ai/Ornith-1.0-9B",
+"value": 69.4,
+"verified": false,
+"author": {
+"name": "ornith-ai",
+"followerCount": 1500
+},
+"lower_is_better": false
+},
+{
+"modelId": "ornith-ai/Ornith-1.0-35B",
+"value": 75.6,
+"verified": false,
+"author": {
+"name": "ornith-ai",
+"followerCount": 1500
+},
+"lower_is_better": false
+},
+{
+"modelId": "ornith-ai/Ornith-1.5-397B",
+"value": 86.0,
+"verified": false,
+"author": {
+"name": "ornith-ai",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 403400000000
+},
+{
+"modelId": "OrionLLM/OxCoder-9B",
+"value": 73.5,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 9410000000
+},
+{
+"modelId": "OrionLLM/GRM-3.2-Cliff",
+"value": 70.3,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 9410000000
+},
+{
+"modelId": "OrionLLM/GRM-3.2-Sky",
+"value": 81.4,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 35110000000
+},
+{
+"modelId": "OrionLLM/GRM-2.6-Plus-0628",
+"value": 79.7,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "OrionLLM/GRM-2.6-Plus",
+"value": 77.7,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "OrionLLM/Terminus-Qwen3-8b",
+"value": 15.7,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 8189999999
+},
+{
+"modelId": "Nanbeige/Nanbeige4.2-3B",
+"value": 63.6,
+"verified": false,
+"author": {
+"name": "Nanbeige",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 4170000000
+},
+{
+"modelId": "tsinghua-sigs-robot-lab/VeriLoop-Coder-E1",
+"value": 85.2,
+"verified": false,
+"author": {
+"name": "tsinghua-sigs-robot-lab",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "amazon/LAR-27B",
+"value": 84.2,
+"verified": false,
+"author": {
+"name": "amazon",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 26900000000
+},
+{
+"modelId": "amazon/LAR-9B",
+"value": 64.2,
+"verified": false,
+"author": {
+"name": "amazon",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 8950000000
+},
+{
+"modelId": "thinkingmachines/Inkling-2-Mini",
+"value": 79.2,
+"verified": false,
+"author": {
+"name": "thinkingmachines",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 26390000000
+},
+{
+"modelId": "meta-models/Muse-Glimmer-30B",
+"value": 76.0,
+"verified": false,
+"author": {
+"name": "meta-models",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 29780000000
+},
+{
+"modelId": "nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
+"value": 75.7,
+"verified": false,
+"author": {
+"name": "nvidia",
+"followerCount": 83225
+},
+"lower_is_better": false,
+"num_parameters": 31580000000
+},
+{
+"modelId": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+"value": 51.56,
+"verified": false,
+"author": {
+"name": "nvidia",
+"followerCount": 83225
+},
+"lower_is_better": false,
+"num_parameters": 31580000000
+},
+{
+"modelId": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
+"value": 60.47,
+"verified": false,
+"author": {
+"name": "nvidia",
+"followerCount": 83225
+},
+"lower_is_better": false,
+"num_parameters": 123600000000
+},
+{
+"modelId": "poolside/Laguna-XS-2.1",
+"value": 70.9,
+"verified": false,
+"author": {
+"name": "poolside",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 33439999999
+},
+{
+"modelId": "poolside/Laguna-XS.2",
+"value": 69.9,
+"verified": false,
+"author": {
+"name": "poolside",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 33439999999
+},
+{
+"modelId": "CohereLabs/North-Mini-Code-1.0",
+"value": 67.6,
+"verified": false,
+"author": {
+"name": "CohereLabs",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 30480000000
+},
+{
+"modelId": "XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B",
+"value": 61.1,
+"verified": false,
+"author": {
+"name": "XiaomiMiMo",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 9410000000
+},
+{
+"modelId": "microsoft/FrogNano-4B-2609",
+"value": 61.5,
+"verified": false,
+"author": {
+"name": "microsoft",
+"followerCount": 30000
+},
+"lower_is_better": false,
+"num_parameters": 4660000000
+},
+{
+"modelId": "openai/gpt-oss-20b",
+"value": 60.7,
+"verified": false,
+"author": {
+"name": "openai",
+"followerCount": 45981
+},
+"lower_is_better": false,
+"num_parameters": 20910000000
+},
+{
+"modelId": "openai/gpt-oss-120b",
+"value": 62.4,
+"verified": false,
+"author": {
+"name": "openai",
+"followerCount": 45981
+},
+"lower_is_better": false,
+"num_parameters": 116830000000
+},
+{
+"modelId": "openbmb/MiniCPM5-2B",
+"value": 46.4,
+"verified": false,
+"author": {
+"name": "openbmb",
+"followerCount": 6000
+},
+"lower_is_better": false,
+"num_parameters": 2520000000
+},
+{
+"modelId": "LiquidAI/LFM3-1.7B",
+"value": 43.4,
+"verified": false,
+"author": {
+"name": "LiquidAI",
+"followerCount": 8547
+},
+"lower_is_better": false,
+"num_parameters": 1730000000
+},
+{
+"modelId": "LiquidAI/LFM2.5-24B-A2B",
+"value": 51.0,
+"verified": false,
+"author": {
+"name": "LiquidAI",
+"followerCount": 8547
+},
+"lower_is_better": false,
+"num_parameters": 23970000000
+},
+{
+"modelId": "ibm-granite/granite-4.2-30b",
+"value": 57.0,
+"verified": false,
+"author": {
+"name": "ibm-granite",
+"followerCount": 6875
+},
+"lower_is_better": false,
+"num_parameters": 29280000000
+},
+{
+"modelId": "ibm-granite/granite-4.2-8b",
+"value": 47.67,
+"verified": false,
+"author": {
+"name": "ibm-granite",
+"followerCount": 6875
+},
+"lower_is_better": false,
+"num_parameters": 8790000000
+},
+{
+"modelId": "JetBrains/Mellum2.1-12B-A2.5B-Thinking",
+"value": 47.0,
+"verified": false,
+"author": {
+"name": "JetBrains",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 12150000000
+},
+{
+"modelId": "allenai/tmax-9b",
+"value": 53.5,
+"verified": false,
+"author": {
+"name": "allenai",
+"followerCount": 8000
+},
+"lower_is_better": false,
+"num_parameters": 8950000000
+},
+{
+"modelId": "allenai/SERA-8B",
+"value": 31.7,
+"verified": false,
+"author": {
+"name": "allenai",
+"followerCount": 8000
+},
+"lower_is_better": false,
+"num_parameters": 8189999999
+},
+{
+"modelId": "Multilingual-Multimodal-NLP/LoopCoder-V2",
+"value": 64.4,
+"verified": false,
+"author": {
+"name": "Multilingual-Multimodal-NLP",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 7620000000
+},
+{
+"modelId": "zai-org/GLM-4.7-Flash",
+"value": 59.2,
+"verified": false,
+"author": {
+"name": "zai-org",
+"followerCount": 15000
+},
+"lower_is_better": false,
+"num_parameters": 31220000000
+},
+{
+"modelId": "deepseek-ai/DeepSeek-V4-Pro",
+"value": 80.6,
+"verified": false,
+"author": {
+"name": "deepseek-ai",
+"followerCount": 90000
+},
+"lower_is_better": false,
+"num_parameters": 1598000000000
+},
+{
+"modelId": "deepseek-ai/DeepSeek-V3.2",
+"value": 70.0,
+"verified": false,
+"author": {
+"name": "deepseek-ai",
+"followerCount": 90000
+},
+"lower_is_better": false,
+"num_parameters": 685000000000
+},
+{
+"modelId": "moonshotai/Kimi-K2.6",
+"value": 80.2,
+"verified": false,
+"author": {
+"name": "moonshotai",
+"followerCount": 15000
+},
+"lower_is_better": false,
+"num_parameters": 1026000000000
+},
+{
+"modelId": "MiniMaxAI/MiniMax-M2.5",
+"value": 75.8,
+"verified": false,
+"author": {
+"name": "MiniMaxAI",
+"followerCount": 8000
+},
+"lower_is_better": false,
+"num_parameters": 228700000000
+},
+{
+"modelId": "MiniMaxAI/MiniMax-M2.1",
+"value": 74.0,
+"verified": false,
+"author": {
+"name": "MiniMaxAI",
+"followerCount": 8000
+},
+"lower_is_better": false,
+"num_parameters": 228700000000
+},
+{
+"modelId": "zai-org/GLM-5",
+"value": 77.8,
+"verified": false,
+"author": {
+"name": "zai-org",
+"followerCount": 15000
+},
+"lower_is_better": false,
+"num_parameters": 753900000000
+},
+{
+"modelId": "tencent/Hy3",
+"value": 78.0,
+"verified": false,
+"author": {
+"name": "tencent",
+"followerCount": 8000
+},
+"lower_is_better": false,
+"num_parameters": 298800000000
+},
+{
+"modelId": "stepfun-ai/Step-3.5-Flash",
+"value": 74.4,
+"verified": false,
+"author": {
+"name": "stepfun-ai",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 199400000000
+}
+],
+"ScaleAI/SWE-bench_Pro": [
+{
+"modelId": "Qwen/Qwen3.8-27B",
+"value": 61.7,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "Qwen/Qwen3.6-27B",
+"value": 53.5,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "Qwen/Qwen3.6-35B-A3B",
+"value": 49.5,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 35950000000
+},
+{
+"modelId": "Qwen/Qwen3-Coder-Next",
+"value": 44.3,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 79670000000
+},
+{
+"modelId": "ornith-ai/Ornith-1.5-35B-A3B",
+"value": 59.6,
+"verified": false,
+"author": {
+"name": "ornith-ai",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 35950000000
+},
+{
+"modelId": "ornith-ai/Ornith-1.5-9B",
+"value": 47.5,
+"verified": false,
+"author": {
+"name": "ornith-ai",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 9650000000
+},
+{
+"modelId": "ornith-ai/Ornith-1.0-9B",
+"value": 42.9,
+"verified": false,
+"author": {
+"name": "ornith-ai",
+"followerCount": 1500
+},
+"lower_is_better": false
+},
+{
+"modelId": "ornith-ai/Ornith-1.0-35B",
+"value": 50.4,
+"verified": false,
+"author": {
+"name": "ornith-ai",
+"followerCount": 1500
+},
+"lower_is_better": false
+},
+{
+"modelId": "ornith-ai/Ornith-1.5-397B",
+"value": 65.1,
+"verified": false,
+"author": {
+"name": "ornith-ai",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 403400000000
+},
+{
+"modelId": "OrionLLM/OxCoder-9B",
+"value": 49.1,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 9410000000
+},
+{
+"modelId": "OrionLLM/GRM-3.2-Cliff",
+"value": 43.4,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 9410000000
+},
+{
+"modelId": "OrionLLM/GRM-3.2-Sky",
+"value": 58.3,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 35110000000
+},
+{
+"modelId": "OrionLLM/GRM-2.6-Plus-0628",
+"value": 56.1,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "OrionLLM/GRM-2.6-Plus",
+"value": 54.0,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "Nanbeige/Nanbeige4.3-3B",
+"value": 67.85,
+"verified": false,
+"author": {
+"name": "Nanbeige",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 4170000000
+},
+{
+"modelId": "Nanbeige/Nanbeige4.2-3B",
+"value": 46.9,
+"verified": false,
+"author": {
+"name": "Nanbeige",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 4170000000
+},
+{
+"modelId": "Nanbeige/Nanbeige4.3-33B",
+"value": 60.3,
+"verified": false,
+"author": {
+"name": "Nanbeige",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 33119999999
+},
+{
+"modelId": "tsinghua-sigs-robot-lab/VeriLoop-Coder-E1",
+"value": 62.4,
+"verified": false,
+"author": {
+"name": "tsinghua-sigs-robot-lab",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "tsinghua-sigs-robot-lab/VeriLoop-E2",
+"value": 76.2,
+"verified": false,
+"author": {
+"name": "tsinghua-sigs-robot-lab",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 27870000000
+},
+{
+"modelId": "meta-models/Muse-Glimmer-30B",
+"value": 51.2,
+"verified": false,
+"author": {
+"name": "meta-models",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 29780000000
+},
+{
+"modelId": "nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
+"value": 95.3,
+"verified": false,
+"author": {
+"name": "nvidia",
+"followerCount": 83225
+},
+"lower_is_better": false,
+"num_parameters": 31580000000
+},
+{
+"modelId": "poolside/Laguna-XS-2.1",
+"value": 47.6,
+"verified": false,
+"author": {
+"name": "poolside",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 33439999999
+},
+{
+"modelId": "poolside/Laguna-XS.2",
+"value": 46.3,
+"verified": false,
+"author": {
+"name": "poolside",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 33439999999
+},
+{
+"modelId": "CohereLabs/North-Mini-Code-1.0",
+"value": 40.2,
+"verified": false,
+"author": {
+"name": "CohereLabs",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 30480000000
+},
+{
+"modelId": "XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B",
+"value": 44.6,
+"verified": false,
+"author": {
+"name": "XiaomiMiMo",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 9410000000
+},
+{
+"modelId": "microsoft/FrogNano-4B-2609",
+"value": 37.6,
+"verified": false,
+"author": {
+"name": "microsoft",
+"followerCount": 30000
+},
+"lower_is_better": false,
+"num_parameters": 4660000000
+},
+{
+"modelId": "openai/gpt-oss-120b",
+"value": 16.2,
+"verified": false,
+"author": {
+"name": "openai",
+"followerCount": 45981
+},
+"lower_is_better": false,
+"num_parameters": 116830000000
+},
+{
+"modelId": "google/gemma-3-27b-it",
+"value": 11.38,
+"verified": false,
+"author": {
+"name": "google",
+"followerCount": 80568
+},
+"lower_is_better": false,
+"num_parameters": 27430000000
+},
+{
+"modelId": "ibm-granite/granite-4.2-30b",
+"value": 33.29,
+"verified": false,
+"author": {
+"name": "ibm-granite",
+"followerCount": 6875
+},
+"lower_is_better": false,
+"num_parameters": 29280000000
+},
+{
+"modelId": "ibm-granite/granite-4.2-8b",
+"value": 19.11,
+"verified": false,
+"author": {
+"name": "ibm-granite",
+"followerCount": 6875
+},
+"lower_is_better": false,
+"num_parameters": 8790000000
+},
+{
+"modelId": "JetBrains/Mellum2.1-12B-A2.5B-Thinking",
+"value": 28.0,
+"verified": false,
+"author": {
+"name": "JetBrains",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 12150000000
+},
+{
+"modelId": "deepseek-ai/DeepSeek-V4-Pro",
+"value": 55.4,
+"verified": false,
+"author": {
+"name": "deepseek-ai",
+"followerCount": 90000
+},
+"lower_is_better": false,
+"num_parameters": 1598000000000
+},
+{
+"modelId": "deepseek-ai/DeepSeek-V3.2",
+"value": 15.56,
+"verified": false,
+"author": {
+"name": "deepseek-ai",
+"followerCount": 90000
+},
+"lower_is_better": false,
+"num_parameters": 685000000000
+},
+{
+"modelId": "moonshotai/Kimi-K2.6",
+"value": 58.6,
+"verified": false,
+"author": {
+"name": "moonshotai",
+"followerCount": 15000
+},
+"lower_is_better": false,
+"num_parameters": 1026000000000
+},
+{
+"modelId": "MiniMaxAI/MiniMax-M2.5",
+"value": 55.4,
+"verified": false,
+"author": {
+"name": "MiniMaxAI",
+"followerCount": 8000
+},
+"lower_is_better": false,
+"num_parameters": 228700000000
+},
+{
+"modelId": "MiniMaxAI/MiniMax-M2.1",
+"value": 36.81,
+"verified": false,
+"author": {
+"name": "MiniMaxAI",
+"followerCount": 8000
+},
+"lower_is_better": false,
+"num_parameters": 228700000000
+},
+{
+"modelId": "zai-org/GLM-5.2",
+"value": 62.1,
+"verified": false,
+"author": {
+"name": "zai-org",
+"followerCount": 15000
+},
+"lower_is_better": false,
+"num_parameters": 753300000000
+},
+{
+"modelId": "tencent/Hy3",
+"value": 57.9,
+"verified": false,
+"author": {
+"name": "tencent",
+"followerCount": 8000
+},
+"lower_is_better": false,
+"num_parameters": 298800000000
+}
+],
+"harborframework/terminal-bench-2.1": [
+{
+"modelId": "Qwen/Qwen3.8-27B",
+"value": 73.0,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "ornith-ai/Ornith-1.5-9B",
+"value": 47.0,
+"verified": false,
+"author": {
+"name": "ornith-ai",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 9650000000
+},
+{
+"modelId": "ornith-ai/Ornith-1.0-9B",
+"value": 43.1,
+"verified": false,
+"author": {
+"name": "ornith-ai",
+"followerCount": 1500
+},
+"lower_is_better": false
+},
+{
+"modelId": "ornith-ai/Ornith-1.0-35B",
+"value": 64.2,
+"verified": false,
+"author": {
+"name": "ornith-ai",
+"followerCount": 1500
+},
+"lower_is_better": false
+},
+{
+"modelId": "ornith-ai/Ornith-1.5-397B",
+"value": 86.1,
+"verified": false,
+"author": {
+"name": "ornith-ai",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 403400000000
+},
+{
+"modelId": "OrionLLM/OxCoder-9B",
+"value": 50.8,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 9410000000
+},
+{
+"modelId": "OrionLLM/GRM-3.2-Cliff",
+"value": 45.3,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 9410000000
+},
+{
+"modelId": "OrionLLM/GRM-3.2-Sky",
+"value": 66.3,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 35110000000
+},
+{
+"modelId": "Nanbeige/Nanbeige4.3-3B",
+"value": 68.57,
+"verified": false,
+"author": {
+"name": "Nanbeige",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 4170000000
+},
+{
+"modelId": "Nanbeige/Nanbeige4.3-33B",
+"value": 80.9,
+"verified": false,
+"author": {
+"name": "Nanbeige",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 33119999999
+},
+{
+"modelId": "tsinghua-sigs-robot-lab/VeriLoop-E2",
+"value": 88.8,
+"verified": false,
+"author": {
+"name": "tsinghua-sigs-robot-lab",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 27870000000
+},
+{
+"modelId": "amazon/LAR-27B",
+"value": 77.3,
+"verified": false,
+"author": {
+"name": "amazon",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 26900000000
+},
+{
+"modelId": "amazon/LAR-9B",
+"value": 29.5,
+"verified": false,
+"author": {
+"name": "amazon",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 8950000000
+},
+{
+"modelId": "thinkingmachines/Inkling-2-Mini",
+"value": 71.6,
+"verified": false,
+"author": {
+"name": "thinkingmachines",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 26390000000
+},
+{
+"modelId": "meta-models/Muse-Glimmer-30B",
+"value": 51.7,
+"verified": false,
+"author": {
+"name": "meta-models",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 29780000000
+},
+{
+"modelId": "nvidia/Nemotron-Labs-Cascade-3-30B-A3B",
+"value": 85.3,
+"verified": false,
+"author": {
+"name": "nvidia",
+"followerCount": 83225
+},
+"lower_is_better": false,
+"num_parameters": 31580000000
+},
+{
+"modelId": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+"value": 24.58,
+"verified": false,
+"author": {
+"name": "nvidia",
+"followerCount": 83225
+},
+"lower_is_better": false,
+"num_parameters": 31580000000
+},
+{
+"modelId": "XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B",
+"value": 37.1,
+"verified": false,
+"author": {
+"name": "XiaomiMiMo",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 9410000000
+},
+{
+"modelId": "LiquidAI/LFM3-1.7B",
+"value": 12.92,
+"verified": false,
+"author": {
+"name": "LiquidAI",
+"followerCount": 8547
+},
+"lower_is_better": false,
+"num_parameters": 1730000000
+},
+{
+"modelId": "ibm-granite/granite-4.2-30b",
+"value": 29.24,
+"verified": false,
+"author": {
+"name": "ibm-granite",
+"followerCount": 6875
+},
+"lower_is_better": false,
+"num_parameters": 29280000000
+},
+{
+"modelId": "ibm-granite/granite-4.2-8b",
+"value": 20.56,
+"verified": false,
+"author": {
+"name": "ibm-granite",
+"followerCount": 6875
+},
+"lower_is_better": false,
+"num_parameters": 8790000000
+},
+{
+"modelId": "JetBrains/Mellum2.1-12B-A2.5B-Thinking",
+"value": 17.4,
+"verified": false,
+"author": {
+"name": "JetBrains",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 12150000000
+},
+{
+"modelId": "zai-org/GLM-5.2",
+"value": 82.7,
+"verified": false,
+"author": {
+"name": "zai-org",
+"followerCount": 15000
+},
+"lower_is_better": false,
+"num_parameters": 753300000000
+},
+{
+"modelId": "tencent/Hy3",
+"value": 71.7,
+"verified": false,
+"author": {
+"name": "tencent",
+"followerCount": 8000
+},
+"lower_is_better": false,
+"num_parameters": 298800000000
+}
+],
+"harborframework/terminal-bench-2.0": [
+{
+"modelId": "Qwen/Qwen3.6-27B",
+"value": 59.3,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "Qwen/Qwen3.5-27B",
+"value": 41.6,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "Qwen/Qwen3.6-35B-A3B",
+"value": 51.5,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 35950000000
+},
+{
+"modelId": "Qwen/Qwen3.5-35B-A3B",
+"value": 40.5,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 35950000000
+},
+{
+"modelId": "Qwen/Qwen3-Coder-Next",
+"value": 36.2,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 79670000000
+},
+{
+"modelId": "Qwen/Qwen3.5-397B-A17B",
+"value": 52.5,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 403400000000
+},
+{
+"modelId": "Qwen/Qwen3.5-122B-A10B",
+"value": 49.4,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 125090000000
+},
+{
+"modelId": "OrionLLM/GRM-2.6-Plus-0628",
+"value": 62.6,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "OrionLLM/GRM-2.6-Plus",
+"value": 59.8,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "OrionLLM/Terminus-Qwen3-8b",
+"value": 4.9,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 8189999999
+},
+{
+"modelId": "Nanbeige/Nanbeige4.2-3B",
+"value": 44.1,
+"verified": false,
+"author": {
+"name": "Nanbeige",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 4170000000
+},
+{
+"modelId": "tsinghua-sigs-robot-lab/VeriLoop-Coder-E1",
+"value": 76.4,
+"verified": false,
+"author": {
+"name": "tsinghua-sigs-robot-lab",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "amazon/LAR-27B",
+"value": 68.2,
+"verified": false,
+"author": {
+"name": "amazon",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 26900000000
+},
+{
+"modelId": "amazon/LAR-9B",
+"value": 32.8,
+"verified": false,
+"author": {
+"name": "amazon",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 8950000000
+},
+{
+"modelId": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
+"value": 31.0,
+"verified": false,
+"author": {
+"name": "nvidia",
+"followerCount": 83225
+},
+"lower_is_better": false,
+"num_parameters": 123600000000
+},
+{
+"modelId": "poolside/Laguna-XS-2.1",
+"value": 37.5,
+"verified": false,
+"author": {
+"name": "poolside",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 33439999999
+},
+{
+"modelId": "poolside/Laguna-XS.2",
+"value": 35.7,
+"verified": false,
+"author": {
+"name": "poolside",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 33439999999
+},
+{
+"modelId": "CohereLabs/North-Mini-Code-1.0",
+"value": 36.0,
+"verified": false,
+"author": {
+"name": "CohereLabs",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 30480000000
+},
+{
+"modelId": "microsoft/FrogNano-4B-2609",
+"value": 31.1,
+"verified": false,
+"author": {
+"name": "microsoft",
+"followerCount": 30000
+},
+"lower_is_better": false,
+"num_parameters": 4660000000
+},
+{
+"modelId": "allenai/tmax-9b",
+"value": 27.2,
+"verified": false,
+"author": {
+"name": "allenai",
+"followerCount": 8000
+},
+"lower_is_better": false,
+"num_parameters": 8950000000
+},
+{
+"modelId": "Multilingual-Multimodal-NLP/LoopCoder-V2",
+"value": 21.0,
+"verified": false,
+"author": {
+"name": "Multilingual-Multimodal-NLP",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 7620000000
+},
+{
+"modelId": "TMaxxx/tmax-4b-v1.1",
+"value": 25.1,
+"verified": false,
+"author": {
+"name": "TMaxxx",
+"followerCount": 20
+},
+"lower_is_better": false,
+"num_parameters": 4210000000
+},
+{
+"modelId": "TMaxxx/tmax-2b-v1.1",
+"value": 9.36,
+"verified": false,
+"author": {
+"name": "TMaxxx",
+"followerCount": 20
+},
+"lower_is_better": false,
+"num_parameters": 1880000000
+},
+{
+"modelId": "deepseek-ai/DeepSeek-V4-Pro",
+"value": 67.9,
+"verified": false,
+"author": {
+"name": "deepseek-ai",
+"followerCount": 90000
+},
+"lower_is_better": false,
+"num_parameters": 1598000000000
+},
+{
+"modelId": "deepseek-ai/DeepSeek-V3.2",
+"value": 39.6,
+"verified": false,
+"author": {
+"name": "deepseek-ai",
+"followerCount": 90000
+},
+"lower_is_better": false,
+"num_parameters": 685000000000
+},
+{
+"modelId": "moonshotai/Kimi-K2.6",
+"value": 66.7,
+"verified": false,
+"author": {
+"name": "moonshotai",
+"followerCount": 15000
+},
+"lower_is_better": false,
+"num_parameters": 1026000000000
+},
+{
+"modelId": "MiniMaxAI/MiniMax-M2.1",
+"value": 29.2,
+"verified": false,
+"author": {
+"name": "MiniMaxAI",
+"followerCount": 8000
+},
+"lower_is_better": false,
+"num_parameters": 228700000000
+},
+{
+"modelId": "zai-org/GLM-5",
+"value": 52.4,
+"verified": false,
+"author": {
+"name": "zai-org",
+"followerCount": 15000
+},
+"lower_is_better": false,
+"num_parameters": 753900000000
+},
+{
+"modelId": "stepfun-ai/Step-3.5-Flash",
+"value": 51.0,
+"verified": false,
+"author": {
+"name": "stepfun-ai",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 199400000000
+}
+],
+"Idavidrein/gpqa": [
+{
+"modelId": "Qwen/Qwen3.8-27B",
+"value": 89.2,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "Qwen/Qwen3.6-27B",
+"value": 87.8,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "Qwen/Qwen3.5-27B",
+"value": 85.5,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "Qwen/Qwen4-35B-A3B",
+"value": 86.9,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 35950000000
+},
+{
+"modelId": "Qwen/Qwen3.6-35B-A3B",
+"value": 86.0,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 35950000000
+},
+{
+"modelId": "Qwen/Qwen3.5-35B-A3B",
+"value": 84.2,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 35950000000
+},
+{
+"modelId": "Qwen/Qwen3.5-9B",
+"value": 81.7,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 9650000000
+},
+{
+"modelId": "Qwen/Qwen3.5-4B",
+"value": 76.2,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 4660000000
+},
+{
+"modelId": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+"value": 72.2,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 30530000000
+},
+{
+"modelId": "Qwen/Qwen3-4B-Instruct-2507",
+"value": 62.0,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 4019999999
+},
+{
+"modelId": "Qwen/Qwen3-4B-Thinking-2507",
+"value": 65.8,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 4019999999
+},
+{
+"modelId": "Qwen/Qwen3.5-397B-A17B",
+"value": 88.4,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 403400000000
+},
+{
+"modelId": "Qwen/Qwen3.5-122B-A10B",
+"value": 86.6,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 125090000000
+},
+{
+"modelId": "ornith-ai/Ornith-1.5-35B-A3B",
+"value": 89.2,
+"verified": false,
+"author": {
+"name": "ornith-ai",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 35950000000
+},
+{
+"modelId": "ornith-ai/Ornith-1.5-9B",
+"value": 86.4,
+"verified": false,
+"author": {
+"name": "ornith-ai",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 9650000000
+},
+{
+"modelId": "ornith-ai/Ornith-1.5-397B",
+"value": 92.8,
+"verified": false,
+"author": {
+"name": "ornith-ai",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 403400000000
+},
+{
+"modelId": "OrionLLM/OxCoder-9B",
+"value": 86.9,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 9410000000
+},
+{
+"modelId": "OrionLLM/GRM-3.2-Cliff",
+"value": 82.4,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 9410000000
+},
+{
+"modelId": "OrionLLM/GRM-3.2-Sky",
+"value": 90.6,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 35110000000
+},
+{
+"modelId": "OrionLLM/GRM-2.6-Plus-0628",
+"value": 90.1,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "OrionLLM/GRM-2.6-Plus",
+"value": 88.3,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "OrionLLM/GRM-2.5",
+"value": 76.7,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 4660000000
+},
+{
+"modelId": "FINAL-Bench/Darwin-4B-David",
+"value": 85.0,
+"verified": false,
+"author": {
+"name": "FINAL-Bench",
+"followerCount": 439
+},
+"lower_is_better": false,
+"num_parameters": 8000000000
+},
+{
+"modelId": "FINAL-Bench/Darwin-9B-NEG",
+"value": 84.34,
+"verified": false,
+"author": {
+"name": "FINAL-Bench",
+"followerCount": 439
+},
+"lower_is_better": false,
+"num_parameters": 9650000000
+},
+{
+"modelId": "FINAL-Bench/Darwin-9B-Opus",
+"value": 82.5,
+"verified": false,
+"author": {
+"name": "FINAL-Bench",
+"followerCount": 439
+},
+"lower_is_better": false,
+"num_parameters": 9650000000
+},
+{
+"modelId": "FINAL-Bench/Darwin-28B-Opus",
+"value": 88.89,
+"verified": false,
+"author": {
+"name": "FINAL-Bench",
+"followerCount": 439
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "FINAL-Bench/Darwin-28B-REASON",
+"value": 89.39,
+"verified": false,
+"author": {
+"name": "FINAL-Bench",
+"followerCount": 439
+},
+"lower_is_better": false,
+"num_parameters": 26900000000
+},
+{
+"modelId": "FINAL-Bench/Ourbox-35B-JGOS",
+"value": 86.36,
+"verified": false,
+"author": {
+"name": "FINAL-Bench",
+"followerCount": 439
+},
+"notes": "majority-of-8+ (maj@8 with 16-vote tiebreaker)",
+"lower_is_better": false,
+"num_parameters": 34660000000
+},
+{
+"modelId": "JGOS-Model/JGOS-31B-Citizen",
+"value": 84.34,
+"verified": false,
+"author": {
+"name": "JGOS-Model",
+"followerCount": 50
+},
+"notes": "maj@8 + DELPHI + near-miss maj@32-64 weighted vote, Pass@1",
+"lower_is_better": false,
+"num_parameters": 31270000000
+},
+{
+"modelId": "Nanbeige/Nanbeige4.2-3B",
+"value": 87.4,
+"verified": false,
+"author": {
+"name": "Nanbeige",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 4170000000
+},
+{
+"modelId": "tsinghua-sigs-robot-lab/VeriLoop-E2",
+"value": 93.9,
+"verified": false,
+"author": {
+"name": "tsinghua-sigs-robot-lab",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 27870000000
+},
+{
+"modelId": "meta-models/Muse-Glimmer-30B",
+"value": 83.5,
+"verified": false,
+"author": {
+"name": "meta-models",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 29780000000
+},
+{
+"modelId": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+"value": 75.44,
+"verified": false,
+"author": {
+"name": "nvidia",
+"followerCount": 83225
+},
+"lower_is_better": false,
+"num_parameters": 31580000000
+},
+{
+"modelId": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
+"value": 82.7,
+"verified": false,
+"author": {
+"name": "nvidia",
+"followerCount": 83225
+},
+"lower_is_better": false,
+"num_parameters": 123600000000
+},
+{
+"modelId": "openai/gpt-oss-20b",
+"value": 71.5,
+"verified": false,
+"author": {
+"name": "openai",
+"followerCount": 45981
+},
+"lower_is_better": false,
+"num_parameters": 20910000000
+},
+{
+"modelId": "openai/gpt-oss-120b",
+"value": 80.1,
+"verified": false,
+"author": {
+"name": "openai",
+"followerCount": 45981
+},
+"lower_is_better": false,
+"num_parameters": 116830000000
+},
+{
+"modelId": "google/gemma-4-31B-it",
+"value": 84.3,
+"verified": false,
+"author": {
+"name": "google",
+"followerCount": 80568
+},
+"lower_is_better": false,
+"num_parameters": 31270000000
+},
+{
+"modelId": "google/gemma-4-26B-A4B-it",
+"value": 82.3,
+"verified": false,
+"author": {
+"name": "google",
+"followerCount": 80568
+},
+"lower_is_better": false,
+"num_parameters": 25810000000
+},
+{
+"modelId": "google/gemma-4-12B-it",
+"value": 78.8,
+"verified": false,
+"author": {
+"name": "google",
+"followerCount": 80568
+},
+"lower_is_better": false,
+"num_parameters": 11960000000
+},
+{
+"modelId": "openbmb/MiniCPM5-1B",
+"value": 26.26,
+"verified": false,
+"author": {
+"name": "openbmb",
+"followerCount": 6000
+},
+"lower_is_better": false,
+"num_parameters": 1080000000
+},
+{
+"modelId": "LiquidAI/LFM2-8B-A1B",
+"value": 29.29,
+"verified": false,
+"author": {
+"name": "LiquidAI",
+"followerCount": 8547
+},
+"lower_is_better": false,
+"num_parameters": 8340000000
+},
+{
+"modelId": "ibm-granite/granite-4.1-8b",
+"value": 41.96,
+"verified": false,
+"author": {
+"name": "ibm-granite",
+"followerCount": 6875
+},
+"lower_is_better": false,
+"num_parameters": 8790000000
+},
+{
+"modelId": "ibm-granite/granite-4.1-3b",
+"value": 31.7,
+"verified": false,
+"author": {
+"name": "ibm-granite",
+"followerCount": 6875
+},
+"lower_is_better": false,
+"num_parameters": 3400000000
+},
+{
+"modelId": "Zyphra/ZAYA1-8B",
+"value": 71.0,
+"verified": false,
+"author": {
+"name": "Zyphra",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 8840000000
+},
+{
+"modelId": "WeiboAI/VibeThinker-3B",
+"value": 70.2,
+"verified": false,
+"author": {
+"name": "WeiboAI",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 3090000000
+},
+{
+"modelId": "zai-org/GLM-4.7-Flash",
+"value": 75.2,
+"verified": false,
+"author": {
+"name": "zai-org",
+"followerCount": 15000
+},
+"lower_is_better": false,
+"num_parameters": 31220000000
+},
+{
+"modelId": "Axonry/pr181-qwen3.5-2b",
+"value": 58.59,
+"verified": false,
+"author": {
+"name": "Axonry",
+"followerCount": 1
+},
+"lower_is_better": false,
+"num_parameters": 2270000000
+},
+{
+"modelId": "Axonry/pr171-qwen3.5-0.8b",
+"value": 37.25,
+"verified": false,
+"author": {
+"name": "Axonry",
+"followerCount": 1
+},
+"lower_is_better": false,
+"num_parameters": 870000000
+},
+{
+"modelId": "deepseek-ai/DeepSeek-V4-Pro",
+"value": 90.1,
+"verified": false,
+"author": {
+"name": "deepseek-ai",
+"followerCount": 90000
+},
+"lower_is_better": false,
+"num_parameters": 1598000000000
+},
+{
+"modelId": "moonshotai/Kimi-K2.6",
+"value": 90.5,
+"verified": false,
+"author": {
+"name": "moonshotai",
+"followerCount": 15000
+},
+"lower_is_better": false,
+"num_parameters": 1026000000000
+},
+{
+"modelId": "MiniMaxAI/MiniMax-M2.5",
+"value": 85.2,
+"verified": false,
+"author": {
+"name": "MiniMaxAI",
+"followerCount": 8000
+},
+"lower_is_better": false,
+"num_parameters": 228700000000
+},
+{
+"modelId": "MiniMaxAI/MiniMax-M2.1",
+"value": 80.8,
+"verified": false,
+"author": {
+"name": "MiniMaxAI",
+"followerCount": 8000
+},
+"lower_is_better": false,
+"num_parameters": 228700000000
+},
+{
+"modelId": "zai-org/GLM-5",
+"value": 86.0,
+"verified": false,
+"author": {
+"name": "zai-org",
+"followerCount": 15000
+},
+"lower_is_better": false,
+"num_parameters": 753900000000
+},
+{
+"modelId": "zai-org/GLM-5.2",
+"value": 91.2,
+"verified": false,
+"author": {
+"name": "zai-org",
+"followerCount": 15000
+},
+"lower_is_better": false,
+"num_parameters": 753300000000
+},
+{
+"modelId": "tencent/Hy3",
+"value": 90.4,
+"verified": false,
+"author": {
+"name": "tencent",
+"followerCount": 8000
+},
+"lower_is_better": false,
+"num_parameters": 298800000000
+},
+{
+"modelId": "stepfun-ai/Step-3.5-Flash",
+"value": 83.5,
+"verified": false,
+"author": {
+"name": "stepfun-ai",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 199400000000
+}
+],
+"TIGER-Lab/MMLU-Pro": [
+{
+"modelId": "Qwen/Qwen3.6-27B",
+"value": 86.2,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "Qwen/Qwen3.5-27B",
+"value": 86.1,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "Qwen/Qwen3.6-35B-A3B",
+"value": 85.2,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 35950000000
+},
+{
+"modelId": "Qwen/Qwen3.5-35B-A3B",
+"value": 85.3,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 35950000000
+},
+{
+"modelId": "Qwen/Qwen3.5-9B",
+"value": 82.5,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 9650000000
+},
+{
+"modelId": "Qwen/Qwen3.5-4B",
+"value": 79.1,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 4660000000
+},
+{
+"modelId": "Qwen/Qwen3.5-2B",
+"value": 55.3,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 2270000000
+},
+{
+"modelId": "Qwen/Qwen3.5-0.8B",
+"value": 29.7,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 870000000
+},
+{
+"modelId": "Qwen/Qwen3-30B-A3B-Thinking-2507",
+"value": 80.9,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 30530000000
+},
+{
+"modelId": "Qwen/Qwen3-4B-Instruct-2507",
+"value": 69.6,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 4019999999
+},
+{
+"modelId": "Qwen/Qwen2.5-32B",
+"value": 69.23,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 32759999999
+},
+{
+"modelId": "Qwen/Qwen2.5-14B",
+"value": 63.69,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 14770000000
+},
+{
+"modelId": "Qwen/Qwen2.5-7B",
+"value": 45.0,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 7620000000
+},
+{
+"modelId": "Qwen/Qwen2.5-3B",
+"value": 43.73,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 3090000000
+},
+{
+"modelId": "Qwen/Qwen2.5-1.5B",
+"value": 32.1,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 1540000000
+},
+{
+"modelId": "Qwen/Qwen2.5-0.5B",
+"value": 14.92,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 490000000
+},
+{
+"modelId": "Qwen/Qwen2-7B-Instruct",
+"value": 47.24,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 7620000000
+},
+{
+"modelId": "Qwen/Qwen3.5-397B-A17B",
+"value": 87.8,
+"verified": false,
+"author": {
+"name": "Qwen",
+"followerCount": 130534
+},
+"lower_is_better": false,
+"num_parameters": 403400000000
+},
+{
+"modelId": "OrionLLM/GRM-3.2-Cliff",
+"value": 83.3,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 9410000000
+},
+{
+"modelId": "OrionLLM/GRM-3.2-Sky",
+"value": 89.5,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 35110000000
+},
+{
+"modelId": "OrionLLM/GRM-2.6-Plus-0628",
+"value": 88.1,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "OrionLLM/GRM-2.6-Plus",
+"value": 86.8,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 27780000000
+},
+{
+"modelId": "OrionLLM/GRM-2.5",
+"value": 80.1,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 4660000000
+},
+{
+"modelId": "OrionLLM/GRM-2.5-Air",
+"value": 43.6,
+"verified": false,
+"author": {
+"name": "OrionLLM",
+"followerCount": 800
+},
+"lower_is_better": false,
+"num_parameters": 870000000
+},
+{
+"modelId": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+"value": 81.94,
+"verified": false,
+"author": {
+"name": "nvidia",
+"followerCount": 83225
+},
+"lower_is_better": false,
+"num_parameters": 31580000000
+},
+{
+"modelId": "microsoft/phi-4",
+"value": 70.4,
+"verified": false,
+"author": {
+"name": "microsoft",
+"followerCount": 30000
+},
+"lower_is_better": false,
+"num_parameters": 14660000000
+},
+{
+"modelId": "microsoft/Phi-4-reasoning-plus",
+"value": 76.0,
+"verified": false,
+"author": {
+"name": "microsoft",
+"followerCount": 30000
+},
+"lower_is_better": false,
+"num_parameters": 14660000000
+},
+{
+"modelId": "microsoft/Phi-4-mini-instruct",
+"value": 52.8,
+"verified": false,
+"author": {
+"name": "microsoft",
+"followerCount": 30000
+},
+"lower_is_better": false,
+"num_parameters": 3840000000
+},
+{
+"modelId": "microsoft/Phi-3.5-mini-instruct",
+"value": 47.87,
+"verified": false,
+"author": {
+"name": "microsoft",
+"followerCount": 30000
+},
+"lower_is_better": false,
+"num_parameters": 3820000000
+},
+{
+"modelId": "openai/gpt-oss-20b",
+"value": 73.6,
+"verified": false,
+"author": {
+"name": "openai",
+"followerCount": 45981
+},
+"lower_is_better": false,
+"num_parameters": 20910000000
+},
+{
+"modelId": "google/gemma-4-31B-it",
+"value": 85.2,
+"verified": false,
+"author": {
+"name": "google",
+"followerCount": 80568
+},
+"lower_is_better": false,
+"num_parameters": 31270000000
+},
+{
+"modelId": "google/gemma-4-26B-A4B-it",
+"value": 82.6,
+"verified": false,
+"author": {
+"name": "google",
+"followerCount": 80568
+},
+"lower_is_better": false,
+"num_parameters": 25810000000
+},
+{
+"modelId": "google/gemma-4-12B-it",
+"value": 77.2,
+"verified": false,
+"author": {
+"name": "google",
+"followerCount": 80568
+},
+"lower_is_better": false,
+"num_parameters": 11960000000
+},
+{
+"modelId": "google/gemma-4-E4B-it",
+"value": 69.4,
+"verified": false,
+"author": {
+"name": "google",
+"followerCount": 80568
+},
+"lower_is_better": false,
+"num_parameters": 8000000000
+},
+{
+"modelId": "google/gemma-4-E2B-it",
+"value": 60.0,
+"verified": false,
+"author": {
+"name": "google",
+"followerCount": 80568
+},
+"lower_is_better": false,
+"num_parameters": 5120000000
+},
+{
+"modelId": "openbmb/MiniCPM5-2B",
+"value": 70.8,
+"verified": false,
+"author": {
+"name": "openbmb",
+"followerCount": 6000
+},
+"lower_is_better": false,
+"num_parameters": 2520000000
+},
+{
+"modelId": "openbmb/MiniCPM5-1B",
+"value": 48.85,
+"verified": false,
+"author": {
+"name": "openbmb",
+"followerCount": 6000
+},
+"lower_is_better": false,
+"num_parameters": 1080000000
+},
+{
+"modelId": "LiquidAI/LFM2.5-1.2B-Thinking",
+"value": 49.65,
+"verified": false,
+"author": {
+"name": "LiquidAI",
+"followerCount": 8547
+},
+"lower_is_better": false,
+"num_parameters": 1170000000
+},
+{
+"modelId": "LiquidAI/LFM2-8B-A1B",
+"value": 37.42,
+"verified": false,
+"author": {
+"name": "LiquidAI",
+"followerCount": 8547
+},
+"lower_is_better": false,
+"num_parameters": 8340000000
+},
+{
+"modelId": "LiquidAI/LFM2.5-350M",
+"value": 20.01,
+"verified": false,
+"author": {
+"name": "LiquidAI",
+"followerCount": 8547
+},
+"lower_is_better": false,
+"num_parameters": 350000000
+},
+{
+"modelId": "ibm-granite/granite-4.2-30b",
+"value": 77.6,
+"verified": false,
+"author": {
+"name": "ibm-granite",
+"followerCount": 6875
+},
+"lower_is_better": false,
+"num_parameters": 29280000000
+},
+{
+"modelId": "ibm-granite/granite-4.2-8b",
+"value": 74.04,
+"verified": false,
+"author": {
+"name": "ibm-granite",
+"followerCount": 6875
+},
+"lower_is_better": false,
+"num_parameters": 8790000000
+},
+{
+"modelId": "ibm-granite/granite-4.2-3b",
+"value": 67.84,
+"verified": false,
+"author": {
+"name": "ibm-granite",
+"followerCount": 6875
+},
+"lower_is_better": false,
+"num_parameters": 3660000000
+},
+{
+"modelId": "ibm-granite/granite-4.1-8b",
+"value": 55.99,
+"verified": false,
+"author": {
+"name": "ibm-granite",
+"followerCount": 6875
+},
+"lower_is_better": false,
+"num_parameters": 8790000000
+},
+{
+"modelId": "ibm-granite/granite-4.1-3b",
+"value": 49.83,
+"verified": false,
+"author": {
+"name": "ibm-granite",
+"followerCount": 6875
+},
+"lower_is_better": false,
+"num_parameters": 3400000000
+},
+{
+"modelId": "Zyphra/ZAYA1-8B",
+"value": 74.2,
+"verified": false,
+"author": {
+"name": "Zyphra",
+"followerCount": 1500
+},
+"lower_is_better": false,
+"num_parameters": 8840000000
+},
+{
+"modelId": "mistralai/Mistral-Small-3.1-24B-Instruct-2503",
+"value": 66.8,
+"verified": false,
+"author": {
+"name": "mistralai",
+"followerCount": 20000
+},
+"lower_is_better": false,
+"num_parameters": 24010000000
+},
+{
+"modelId": "mistralai/Mistral-Nemo-Instruct-2407",
+"value": 44.81,
+"verified": false,
+"author": {
+"name": "mistralai",
+"followerCount": 20000
+},
+"lower_is_better": false,
+"num_parameters": 12250000000
+},
+{
+"modelId": "mistralai/Mistral-7B-Instruct-v0.2",
+"value": 30.84,
+"verified": false,
+"author": {
+"name": "mistralai",
+"followerCount": 20000
+},
+"lower_is_better": false,
+"num_parameters": 7240000000
+},
+{
+"modelId": "meta-llama/Meta-Llama-3-8B-Instruct",
+"value": 40.98,
+"verified": false,
+"author": {
+"name": "meta-llama",
+"followerCount": 60000
+},
+"lower_is_better": false,
+"num_parameters": 8029999999
+},
+{
+"modelId": "meta-llama/Llama-3.2-3B",
+"value": 22.17,
+"verified": false,
+"author": {
+"name": "meta-llama",
+"followerCount": 60000
+},
+"lower_is_better": false,
+"num_parameters": 3210000000
+},
+{
+"modelId": "meta-llama/Llama-3.2-1B",
+"value": 11.95,
+"verified": false,
+"author": {
+"name": "meta-llama",
+"followerCount": 60000
+},
+"lower_is_better": false,
+"num_parameters": 1240000000
+},
+{
+"modelId": "HuggingFaceTB/SmolLM3-3B-Base",
+"value": 32.7,
+"verified": false,
+"author": {
+"name": "HuggingFaceTB",
+"followerCount": 10000
+},
+"lower_is_better": false,
+"num_parameters": 3080000000
+},
+{
+"modelId": "HuggingFaceTB/SmolLM2-1.7B",
+"value": 18.31,
+"verified": false,
+"author": {
+"name": "HuggingFaceTB",
+"followerCount": 10000
+},
+"lower_is_better": false,
+"num_parameters": 1710000000
+},
+{
+"modelId": "HuggingFaceTB/SmolLM2-360M",
+"value": 11.38,
+"verified": false,
+"author": {
+"name": "HuggingFaceTB",
+"followerCount": 10000
+},
+"lower_is_better": false,
+"num_parameters": 360000000
+},
+{
+"modelId": "Axonry/pr181-qwen3.5-2b",
+"value": 66.75,
+"verified": false,
+"author": {
+"name": "Axonry",
+"followerCount": 1
+},
+"lower_is_better": false,
+"num_parameters": 2270000000
+},
+{
+"modelId": "Axonry/pr171-qwen3.5-0.8b",
+"value": 47.97,
+"verified": false,
+"author": {
+"name": "Axonry",
+"followerCount": 1
+},
+"lower_is_better": false,
+"num_parameters": 870000000
+},
+{
+"modelId": "deepseek-ai/DeepSeek-V4-Pro",
+"value": 87.5,
+"verified": false,
+"author": {
+"name": "deepseek-ai",
+"followerCount": 90000
+},
+"lower_is_better": false,
+"num_parameters": 1598000000000
+},
+{
+"modelId": "MiniMaxAI/MiniMax-M2.1",
+"value": 88.0,
+"verified": false,
+"author": {
+"name": "MiniMaxAI",
+"followerCount": 8000
+},
+"lower_is_better": false,
+"num_parameters": 228700000000
+}
 ]
+},
+"scoresNote": "Part of the answers of https://huggingface.co/api/datasets/.../leaderboard?base_model=false, read on 24 Dec 2026. Mostly models up to 40B. Follower counts are real for Qwen, google, nvidia, openai, LiquidAI, ibm-granite, FINAL-Bench and Axonry, the others are placeholders."
 }

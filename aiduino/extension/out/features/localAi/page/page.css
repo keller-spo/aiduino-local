@@ -202,3 +202,29 @@ body.window #popout, #toggle-side, #new-small { display: none; }
 td a, .card a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 td a:hover, .card a:hover { text-decoration-color: currentColor; }
 .cards.waits { opacity: .55; }
+
+.filters { margin: 14px 0 4px; }
+.beside { margin: 10px 0 0 !important; }
+label.card.beside { flex-direction: row; gap: 12px; align-items: flex-start; cursor: pointer; padding: 11px 14px; }
+.beside > input { margin-top: 3px; }
+.beside > div { flex: 1; min-width: 0; }
+.beside .button { margin: 0 !important; padding: 3px 12px; font-size: 12px; }
+.beside b { font-weight: 500; }
+.beside small { display: block; color: var(--soft); font-size: 12px; line-height: 1.5; }
+.proof { color: var(--text) !important; }
+.link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Pictures in the chat */
+#pictures { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 9px; }
+.shot { position: relative; }
+.shot img { display: block; height: 58px; max-width: 120px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+.shot button { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); border-color: var(--line); }
+.shot button svg { width: 11px; height: 11px; }
+#blind { font-size: 12px; margin: 0 0 9px; color: var(--soft); line-height: 1.5; }
+#blind button { margin-left: 2px; }
+.sent { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; justify-content: flex-end; }
+.sent img { max-height: 130px; max-width: 100%; border-radius: 8px; cursor: zoom-in; display: block; }
+.sent img.big { max-height: none; cursor: zoom-out; }
+.drop #composer { border-color: var(--accent); border-style: dashed; }
+#menu .fit { margin: 6px 10px 8px; }
+#menu .off { padding: 4px 10px 6px; color: var(--soft); font-size: 12px; }

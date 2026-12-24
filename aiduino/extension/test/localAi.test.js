@@ -23,7 +23,7 @@ const best = hardware => advisor.recommend(hardware, models).picks.map(model => 
 test('a weak PC gets the 1.5B model, a very weak one gets an honest no', () => {
     assert.equal(best(pc(7.8))[0], 'qwen2.5-coder:1.5b');
     const none = advisor.recommend(pc(3.9), models);
-    assert.deepEqual([none.picks.length, none.why, none.suggestId], [0, 'memory', null]);
+    assert.deepEqual([none.picks.length, none.why, none.helper], [0, 'memory', null]);
     assert.equal(advisor.recommend(pc(15.8, 0, { diskGB: 6 }), models).why, 'disk');
 });
 
@@ -200,6 +200,27 @@ test('the prompt always fits and keeps the place of the cursor', () => {
         assert.equal(result[1].role, 'user');
         assert.equal(result[result.length - 1].content, messages[40].content);
     }
+});
+
+test('pictures: kept as files, sent to models that can see, and removed with the chat', () => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'pictures-'));
+    const store = new ChatStore(path.join(folder, 'chats.json'));
+    const url = `data:image/jpeg;base64,${Buffer.from('not really a picture').toString('base64')}`;
+    const name = store.addPicture(url);
+    assert.equal(store.picture(name).data, url.split(',')[1]);
+    for (const wrong of ['data:text/html;base64,PGI+', 'https://example.com/a.jpg', 'data:image/svg+xml;base64,PHN2Zz4=', '']) assert.equal(store.addPicture(wrong), null);
+    for (const wrong of ['../chats.json', 'chats.json', '..\\x.jpg', '']) assert.equal(store.picture(wrong), null);
+
+    const chat = store.create({ name: 'a', folder: '/a' });
+    for (let i = 0; i < 5; i++) store.add(chat, { role: i % 2 ? 'assistant' : 'user', content: `text ${i}`, ...(i % 2 === 0 && { pictures: [name, name] }) });
+    const count = options => build({ messages: chat.messages, sketch: null, context: 8192, ...options }).flatMap(message => message.pictures || []).length;
+    assert.equal(count(), 2);
+    assert.equal(count({ context: 16384 }), 3);
+    assert.equal(count({ sees: false }), 0);
+    assert.match(build({ messages: chat.messages, sketch: null, context: 8192 })[0].content, /Never guess a pin/);
+    assert.doesNotMatch(build({ messages: chat.messages, sketch: null, context: 8192, sees: false })[0].content, /picture/);
+    store.remove(chat.id);
+    assert.deepEqual(fs.readdirSync(path.join(folder, 'local-pictures')), []);
 });
 
 test('failed answers are not sent to the model', () => {

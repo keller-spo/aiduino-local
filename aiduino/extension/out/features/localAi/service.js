@@ -26,11 +26,13 @@ const liveSketch = require('../chat/liveSketch');
 const arduinoState = require('../../utils/arduinoState');
 const shared = require('../../shared');
 const { LibraryContext, libraryFolders } = require('../inlineCompletion/libraryContext');
+const fim = require('../inlineCompletion/localFim');
 
 // Used when Hugging Face cannot be reached
 const CATALOG = require('./models.json').models;
 const HUB_TIMEOUT = 15000;          // ms
-const HUB_FRESH = 60 * 60 * 1000;   // ask again after an hour
+const FILTERS = { known: true, pictures: false, uncensored: false };
+const MAX_PICTURES = 3;     // in one question
 const SKETCH_FILE = /\.(ino|cpp|c|h|hpp)$/i;
 const CHUNK_MS = 40;        // collect words for this long before the page is updated
 const SETTINGS = { temperature: 0.3, context: 8192, think: false, sketch: true };
@@ -47,6 +49,7 @@ function friendly(error) {
     if (/more system memory|out of memory|insufficient memory|cudaMalloc|unable to allocate/i.test(text)) return 'There is not enough free memory for this model right now. Close some programs or pick a smaller model.';
     if (/ENOSPC|no space left/i.test(text)) return 'The disk is full.';
     if (/not found/i.test(text) && /model/i.test(text)) return 'This model is not installed any more. Pick another one at the top.';
+    if (/image input|does not support (images?|vision|multimodal)|mmproj|data required for image/i.test(text)) return 'This model cannot see pictures. Pick another one at the top.';
     if (/does not support chat/i.test(text)) return 'This model only completes code. Pick another one for the chat.';
     if (/newer version of ollama|requires a newer/i.test(text)) return 'This model needs a newer Ollama. Update it from ollama.com.';
     return text;
@@ -66,12 +69,12 @@ async function askHub(url) {
 const NO_HUB = 'No connection to Hugging Face. Check the internet. Some school networks block it.';
 const hubProblem = error => /ENOTFOUND|EAI_AGAIN|ECONN|timeout|socket|certificate|getaddrinfo|JSON/i.test(String(error?.message || error)) ? NO_HUB : String(error.message || error);
 
-/** What the page gets to know about a model */
-const tidy = (model, pc) => {
-    const result = model.level ? model : advisor.rate(model, pc);
+/** What the page gets to know about a model. helper: the small one that runs beside it. */
+const tidy = (model, pc, helper) => {
+    const result = advisor.rateBoth(model, helper, pc);
     return {
-        id: model.id, name: model.name, about: model.about, sizeGB: model.sizeGB, license: model.license || '', quant: model.quant || '', url: model.url || '',
-        mainstream: model.mainstream !== false, uncensored: Boolean(model.uncensored), chat: model.chat, suggest: Boolean(model.suggest), best: Boolean(model.best),
+        id: model.id, name: model.name, about: model.about, proof: model.proof || '', sizeGB: model.sizeGB, license: model.license || '', quant: model.quant || '', url: model.url || '',
+        mainstream: model.mainstream !== false, uncensored: Boolean(model.uncensored), chat: model.chat, looks: Boolean(model.looks), suggest: Boolean(model.suggest), best: Boolean(model.best),
         fits: result.fits, level: result.level, text: advisor.explain(result), usage: advisor.usage(result)
     };
 };
@@ -91,7 +94,9 @@ class LocalAi {
         this.chat = null;
         this.running = null;            // {chat, message, stop}
         this.view = 'chat';
-        this.setup = { hardware: null, picks: [], why: null, looking: false, searched: 0, offline: null, job: null, error: null, file: null, note: null };
+        this.setup = { hardware: null, picks: [], helper: null, why: null, looking: false, searched: 0, tested: 0, offline: null, job: null, error: null, file: null, note: null };
+        this.found = { picks: [], helper: null };       // the same with all details
+        fim.useProcessor(context.globalState.get('localAi.helperOnProcessor', false));
         this.libraries = new LibraryContext(() => libraryFolders({ configFile: shared.findArduinoCliConfig(), fqbn: arduinoState.fqbn() }));
         this.readHandover(path.join(os.homedir(), '.arduinoIDE', 'aiduino-setup.json')).catch(error => console.error('[AI.duino] Setup note:', error));
         context.subscriptions.push(liveSketch.onChange(() => this.sendSketch()), { dispose: () => this.store.saveNow() });
@@ -129,10 +134,12 @@ class LocalAi {
             type: 'state',
             view: this.view,
             engine: this.engine,
-            models: this.models.map(({ id, engine, name, sizeGB, size, quant, chat, suggest, thinks, loaded, server, fit }) =>
-                ({ id, engine, name, sizeGB, size, quant, chat, suggest, thinks, loaded, server, fit })),
+            models: this.models.map(({ id, engine, name, sizeGB, size, quant, chat, suggest, thinks, sees, loaded, server, fit }) =>
+                ({ id, engine, name, sizeGB, size, quant, chat, suggest, thinks, sees, loaded, server, fit })),
             model: model && { id: model.id, engine: model.engine },
             suggestModel: this.suggestModel(),
+            together: this.together || null,
+            filters: this.filters(), withHelper: this.withHelper(),
             groups: this.store.groups(this.sketchFolder()),
             chat: this.chat && { id: this.chat.id, title: this.chat.title, sketch: this.chat.sketch, messages: this.chat.messages },
             busy: Boolean(this.running),
@@ -154,6 +161,7 @@ class LocalAi {
         if (!(name in SETTINGS) || typeof value !== typeof SETTINGS[name]) return;
         if (LIMITS[name]) value = Math.min(LIMITS[name][1], Math.max(LIMITS[name][0], value));
         await this.context.globalState.update('localAi.settings', { ...this.settings(), [name]: value });
+        this.rateModels();
         this.sendState();
     }
 
@@ -166,20 +174,43 @@ class LocalAi {
             || usable.slice().sort((a, b) => (b.fit?.fits - a.fit?.fits) || (b.sizeGB || 0) - (a.sizeGB || 0))[0] || null;
     }
 
-    /** Installed model that writes the ghost text */
+    /** Installed model that writes the ghost text, chosen like localFim.js does it */
     suggestModel() {
-        const wanted = (vscode.workspace.getConfiguration('aiduino').get('localCompletionModel', '') || '').toLowerCase();
-        const own = this.models.filter(model => model.engine === 'ollama');
-        return (own.find(model => model.id.toLowerCase() === wanted || model.id.toLowerCase() === `${wanted}:latest`
-            || model.id.toLowerCase().endsWith('/' + wanted.split('/').pop())))?.id || null;
+        const wanted = vscode.workspace.getConfiguration('aiduino').get('localCompletionModel', '') || '';
+        return fim.pickModel(this.models.filter(model => model.engine === 'ollama').map(model => model.id), wanted);
+    }
+
+    /** The small model beside the chat model: the one that is installed, or the recommended one */
+    helper() {
+        const own = this.models.find(model => model.engine === 'ollama' && model.id === this.suggestModel());
+        if (own && own.sizeGB <= advisor.HELPER_GB * 1.4) return { ...own, perToken: this.offered.get(own.id)?.perToken || 40, suggest: true, installed: true };
+        return this.withHelper() ? this.found.helper : null;
+    }
+
+    withHelper() {
+        return this.context.globalState.get('localAi.withHelper', true);
+    }
+
+    filters() {
+        return { ...FILTERS, ...this.context.globalState.get('localAi.filters', {}) };
+    }
+
+    async setFilter(name, value) {
+        if (name === 'helper') await this.context.globalState.update('localAi.withHelper', Boolean(value));
+        else if (name in FILTERS) await this.context.globalState.update('localAi.filters', { ...this.filters(), [name]: Boolean(value) });
+        else return;
+        this.sendState();
+        await this.findPicks();
     }
 
     async setSuggestModel(id) {
         await vscode.workspace.getConfiguration('aiduino').update('localCompletionModel', id, vscode.ConfigurationTarget.Global);
+        this.rateModels();
     }
 
     async selectModel(id, engine) {
         await this.context.globalState.update('localAi.model', { id, engine });
+        this.rateModels();
         this.sendState();
     }
 
@@ -198,14 +229,28 @@ class LocalAi {
         this.sendState();
     }
 
+    /** Does each model fit here, and do the two that are in use fit together? */
     rateModels() {
         const { hardware: pc } = this.setup;
+        if (!pc) return;
+        const details = model => ({ perToken: this.offered.get(model.id)?.perToken, active: this.offered.get(model.id)?.active, sizeGB: model.sizeGB, id: model.id, installed: true });
+        const helper = this.models.find(model => model.engine === 'ollama' && model.id === this.suggestModel());
         for (const model of this.models) {
             if (!model.sizeGB) continue;
-            const known = this.offered.get(model.id);
-            const result = advisor.rate({ perToken: known?.perToken, active: known?.active, sizeGB: model.sizeGB, installed: true }, pc);
+            const result = advisor.rate(details(model), pc);
             model.fit = { fits: result.fits, level: result.level, text: advisor.explain(result) };
         }
+        const chat = this.currentModel();
+        this.together = null;
+        let processor = false;
+        if (chat?.engine === 'ollama' && helper && chat.id !== helper.id) {
+            const result = advisor.canHoldTwo(pc) ? advisor.rateBoth(details(chat), details(helper), pc) : { fits: false, level: 'none', why: 'both' };
+            processor = result.level !== 'none' && result.on === 'gpu' && result.helperOn === 'cpu';
+            this.together = { level: result.level, usage: advisor.usage(result), text: result.level === 'none' ? 'Not enough memory for both at once. They take turns, and each change takes seconds.' : 'Both stay in memory and work at the same time' };
+        }
+        fim.useProcessor(processor);
+        fim.useContext(chat && helper && chat.id === helper.id ? this.settings().context : 0);
+        this.context.globalState.update('localAi.helperOnProcessor', processor);
     }
 
     // ===== SETUP =====
@@ -213,13 +258,12 @@ class LocalAi {
     async checkPc() {
         const pc = await hardware.detect();
         pc.ollama = this.engine === 'running' || this.engine === 'installed';
-        const { picks, why } = advisor.recommend(pc, CATALOG);
-        Object.assign(this.setup, {
-            hardware: pc, parts: advisor.describeHardware(pc), why,
-            // Until Hugging Face has answered, and if it does not
-            ...(!this.setup.searched && { picks: picks.map(model => tidy(model, pc)) }),
-            oldDriver: pc.gpus.some(gpu => gpu.note === 'driver')
-        });
+        this.setup.hardware = pc;
+        this.rateModels();
+        const { picks, helper, why } = advisor.recommend(pc, CATALOG, { helper: this.wantedHelper() });
+        Object.assign(this.setup, { parts: advisor.describeHardware(pc), why, oldDriver: pc.gpus.some(gpu => gpu.note === 'driver') });
+        // Until Hugging Face has answered, and if it does not
+        if (!this.setup.searched) this.showPicks(picks, helper);
         this.rateModels();
         this.sendState();
     }
@@ -233,18 +277,34 @@ class LocalAi {
         await this.findPicks();
     }
 
-    /** The best models of Hugging Face for this PC */
+    /** For recommend(): the installed one, false for none, undefined for "choose one" */
+    wantedHelper() {
+        const helper = this.helper();
+        return helper?.installed ? helper : this.withHelper() ? undefined : false;
+    }
+
+    showPicks(picks, helper) {
+        const { setup } = this, own = this.helper()?.installed;
+        this.found = { picks, helper: own ? null : helper };
+        this.offer([...picks, ...(helper && !own ? [helper] : [])]);
+        setup.picks = picks.map(model => tidy(model, setup.hardware, helper));
+        // The offer stays on the page when somebody has switched it off
+        if (own || helper || this.withHelper()) setup.helper = this.found.helper && { id: helper.id, name: helper.name, sizeGB: helper.sizeGB, about: helper.about };
+    }
+
+    /** The best models of Hugging Face for this PC, with the filters of the page */
     async findPicks() {
-        const { setup } = this;
-        if (setup.looking || Date.now() - (this.searchedAt || 0) < HUB_FRESH) return;
+        const { setup } = this, mine = this.asking = (this.asking || 0) + 1;
+        if (!setup.hardware) return;
         setup.looking = true;
         this.sendState();
         try {
-            const { picks, searched } = await hub.recommend(setup.hardware, this.getJson);
-            this.offer(picks);
-            this.searchedAt = Date.now();
-            Object.assign(setup, { picks: picks.map(model => tidy(model, setup.hardware)), searched, offline: null, why: picks.length ? null : setup.why || 'memory' });
+            const { picks, helper, searched, tested } = await hub.recommend(setup.hardware, this.getJson, { ...this.filters(), helper: this.wantedHelper() });
+            if (mine !== this.asking) return;       // a filter was clicked in the meantime
+            this.showPicks(picks, helper);
+            Object.assign(setup, { searched, tested, offline: null });
         } catch (error) {
+            if (mine !== this.asking) return;
             setup.offline = hubProblem(error);
         }
         setup.looking = false;
@@ -256,13 +316,14 @@ class LocalAi {
     }
 
     /** Question of the search box. The answer goes only to the page that has asked. */
-    async searchModels({ ask, text, known, uncensored, from }, client) {
+    async searchModels({ ask, text, from }, client) {
         const answer = { type: 'found', ask };
         try {
             if (!this.setup.hardware) await this.checkPc();
-            const found = await hub.search(String(text || '').slice(0, 200), this.setup.hardware, this.getJson, { known: Boolean(known), uncensored: Boolean(uncensored), from: Number(from) || 0 });
+            const helper = this.helper();
+            const found = await hub.search(String(text || '').slice(0, 200), this.setup.hardware, this.getJson, { ...this.filters(), helper, from: Number(from) || 0 });
             this.offer(found.models);
-            Object.assign(answer, { models: found.models.map(model => tidy(model, this.setup.hardware)), more: found.more });
+            Object.assign(answer, { models: found.models.map(model => tidy(model, this.setup.hardware, helper)), more: found.more, hidden: found.hidden });
         } catch (error) {
             answer.error = hubProblem(error);
         }
@@ -316,15 +377,43 @@ class LocalAi {
         throw new Error('Ollama was installed but does not answer. Restart the PC, then try again.');
     }
 
+    /** The model for the chat, and the small one for suggestions if it is ticked and not there yet */
     async install(id) {
         const model = this.offered.get(id);
         if (!model) return;
-        const done = await this.job(`Installing ${model.name}`, async options => {
+        const helper = this.withHelper() && !this.helper()?.installed && this.found.helper?.id !== id ? this.found.helper : null;
+        const all = [model, helper].filter(Boolean);
+        let ready = 0;
+        await this.job(`Installing ${model.name}`, async options => {
+            await this.ensureOllama(options);
+            for (const one of all) {
+                options.signal.throwIfAborted();
+                this.setup.job.title = `Installing ${one.name}${all.length > 1 ? ` (${ready + 1} of 2)` : ''}`;
+                await this.ollama.download(one.id, options);
+                ready++;
+            }
+        });
+        if (!ready) return;
+        // Also if only the first one is done: it can be used
+        const { error } = this.setup;
+        if (ready > 1) await this.setSuggestModel(helper.id);
+        await this.useNewModel(id, model.name, { chat: model.chat, suggest: !helper && model.suggest && this.quickEnough(model), helper: ready > 1 ? helper.name : '' });
+        if (error) { this.setup.error = error; this.sendState(); }
+    }
+
+    /** Only the small one, for people who have a chat model already */
+    async installHelper() {
+        const { helper } = this.found;
+        if (!helper) return;
+        const done = await this.job(`Installing ${helper.name}`, async options => {
             await this.ensureOllama(options);
             options.signal.throwIfAborted();
-            await this.ollama.download(id, options);
+            await this.ollama.download(helper.id, options);
         });
-        if (done) await this.useNewModel(id, model.name, { chat: model.chat, suggest: model.suggest && this.quickEnough(model) });
+        if (!done) return;
+        await this.setSuggestModel(helper.id);
+        this.setup.note = `${helper.name} is ready and writes the suggestions while you type.`;
+        await this.findPicks();
     }
 
     /** The setup window leaves a note about the model that it has installed */
@@ -334,9 +423,11 @@ class LocalAi {
             note = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
             fs.unlinkSync(file);
         } catch { return; }
-        if (typeof note.model !== 'string') return;
-        if (note.chat) await this.selectModel(note.model, 'ollama');
-        if (note.suggest) await this.setSuggestModel(note.model);
+        if (typeof note.model === 'string') {
+            if (note.chat) await this.selectModel(note.model, 'ollama');
+            if (note.suggest) await this.setSuggestModel(note.model);
+        }
+        if (typeof note.suggestModel === 'string') await this.setSuggestModel(note.suggestModel);
     }
 
     quickEnough(model) {
@@ -344,11 +435,11 @@ class LocalAi {
     }
 
     /** After a download: use it for the chat, and for suggestions if nothing does that yet */
-    async useNewModel(id, name, { chat, suggest, force = false }) {
+    async useNewModel(id, name, { chat, suggest, force = false, helper = '' }) {
         const uses = [];
         if (chat) { await this.selectModel(id, 'ollama'); uses.push('the chat'); }
-        if (suggest && (force || !this.suggestModel())) { await this.setSuggestModel(id); uses.push('suggestions while you type'); }
-        this.setup.note = `${name} is ready${uses.length ? ` and used for ${uses.join(' and ')}` : ''}.`;
+        if (suggest && (force || !this.suggestModel() || this.suggestModel() === id)) { await this.setSuggestModel(id); uses.push('suggestions while you type'); }
+        this.setup.note = `${name} is ready${uses.length ? ` and used for ${uses.join(' and ')}` : ''}.${helper ? ` ${helper} writes the suggestions while you type.` : ''}`;
         if (chat) this.view = 'chat';
         this.sendState();
     }
@@ -468,26 +559,30 @@ class LocalAi {
      * @param {string} text - Question
      * @param {Object} options - {title: name of the chat, fresh: start a new chat, shown: short text for the page, sketch: always send the sketch}
      */
-    async ask(text, { title = '', fresh = false, shown = '', sketch = false } = {}) {
-        text = String(text || '').trim();
+    async ask(text, { title = '', fresh = false, shown = '', sketch = false, pictures = [] } = {}) {
+        pictures = (Array.isArray(pictures) ? pictures : []).slice(0, MAX_PICTURES);
+        text = String(text || '').trim() || (pictures.length ? 'What is in this picture?' : '');
         if (!text || this.running) return;
         this.view = 'chat';
         if (!this.currentModel()) await this.refresh();
         const model = this.currentModel();
         if (!model) { await this.openSetup(); return; }
+        if (pictures.length && model.sees === false) { this.toast(`${model.name} cannot see pictures. Pick another model at the top.`, true); return; }
         // Stay with this one, also when another model is in memory
         await this.context.globalState.update('localAi.model', { id: model.id, engine: model.engine });
         if (fresh || !this.chat) {
             this.chat = this.store.create(this.sketchInfo());
         }
-        this.store.add(this.chat, { role: 'user', content: text, ...(title && { title }), ...(shown && { shown }) });
+        const names = pictures.map(picture => this.store.addPicture(picture)).filter(Boolean);
+        this.store.add(this.chat, { role: 'user', content: text, ...(title && { title }), ...(shown && { shown }), ...(names.length && { pictures: names }) });
         await this.answer(model, sketch);
     }
 
     async answer(model, sketch = false) {
         const { chat } = this;
         const settings = this.settings();
-        const messages = build({ messages: chat.messages, sketch: settings.sketch || sketch ? this.readSketch() : null, context: settings.context });
+        const messages = build({ messages: chat.messages, sketch: settings.sketch || sketch ? this.readSketch() : null, context: settings.context, sees: model.sees !== false })
+            .map(message => message.pictures ? { ...message, pictures: message.pictures.map(name => this.store.picture(name)).filter(Boolean) } : message);
         const message = this.store.add(chat, { role: 'assistant', content: '', model: model.name });
         const stop = new AbortController();
         this.running = { chat, message, stop: () => stop.abort() };
@@ -591,7 +686,13 @@ class LocalAi {
                 this.theme = { variables: message.variables, kind: message.kind };
                 for (const other of this.clients) if (other.kind === 'window') other.post({ type: 'theme', ...this.theme });
                 break;
-            case 'ask': await this.ask(message.text); break;
+            case 'ask': await this.ask(message.text, { pictures: message.pictures }); break;
+            case 'picture': {
+                const picture = this.store.picture(message.name);
+                client.post({ type: 'picture', name: message.name, url: picture ? `data:${picture.kind};base64,${picture.data}` : '' });
+                break;
+            }
+            case 'filter': await this.setFilter(message.name, message.value); break;
             case 'stop': this.running?.stop(); break;
             case 'retry': await this.retry(); break;
             case 'newChat': this.newChat(); break;
@@ -602,7 +703,11 @@ class LocalAi {
             case 'setting': await this.setSetting(message.name, message.value); break;
             case 'insert': await this.insert(message.code); break;
             case 'copy': await vscode.env.clipboard.writeText(String(message.text || '')); break;
-            case 'openSetup': await this.openSetup(); break;
+            case 'openSetup':
+                if (message.pictures) await this.context.globalState.update('localAi.filters', { ...this.filters(), pictures: true });
+                await this.openSetup();
+                break;
+            case 'installHelper': await this.installHelper(); break;
             case 'closeSetup': this.view = 'chat'; this.setup.note = this.setup.error = null; this.sendState(); break;
             case 'install': await this.install(message.id); break;
             case 'startOllama':

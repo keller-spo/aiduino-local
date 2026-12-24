@@ -118,7 +118,8 @@ class Ollama {
         const details = {
             chat: !abilities.includes('embedding') && !bare && !/complet|[-_.:]base\b|[-_.:]fim\b|embed/i.test(model.name),
             suggest: abilities.includes('insert') || /complet|qwen2\.5-coder|[-_.:]fim\b/i.test(model.name),
-            thinks: abilities.includes('thinking')
+            thinks: abilities.includes('thinking'),
+            sees: abilities.includes('vision')
         };
         this.details.set(model.digest, details);
         return details;
@@ -155,7 +156,7 @@ class Ollama {
     async chat({ model, messages, temperature, context, think, signal, onText, onThinking }) {
         const speed = new Speed();
         let last = null, problem = null;
-        const body = { model: model.id, messages, stream: true, keep_alive: KEEP_LOADED, options: { temperature, num_ctx: context } };
+        const body = { model: model.id, messages: messages.map(({ role, content, pictures }) => ({ role, content, ...(pictures?.length && { images: pictures.map(picture => picture.data) }) })), stream: true, keep_alive: KEEP_LOADED, options: { temperature, num_ctx: context } };
         if (model.thinks) body.think = Boolean(think);
         check(await request(`${this.url}/api/chat`, {
             method: 'POST', body, signal,
@@ -247,6 +248,11 @@ class Ollama {
     }
 }
 
+/** Pictures as LM Studio and llama.cpp want them */
+const withPictures = ({ role, content, pictures }) => ({
+    role, content: !pictures?.length ? content : [{ type: 'text', text: content }, ...pictures.map(({ kind, data }) => ({ type: 'image_url', image_url: { url: `data:${kind};base64,${data}` } }))]
+});
+
 class OpenAiServer {
     constructor(url, name = 'Local server') {
         this.url = url.replace(/\/+$/, '').replace(/\/v1$/, '');
@@ -270,7 +276,7 @@ class OpenAiServer {
         let usage = null, reason = null, problem = null;
         check(await request(`${this.url}/v1/chat/completions`, {
             method: 'POST', signal,
-            body: { model: model.id, messages, temperature, stream: true, stream_options: { include_usage: true } },
+            body: { model: model.id, messages: messages.map(withPictures), temperature, stream: true, stream_options: { include_usage: true } },
             onLine: line => {
                 if (!line.startsWith('data:')) return;
                 const part = readJson(line.slice(5).trim());    // null for [DONE]

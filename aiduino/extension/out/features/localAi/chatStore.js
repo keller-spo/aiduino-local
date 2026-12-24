@@ -14,6 +14,8 @@ const path = require('path');
 const MAX_CHATS = 200;
 const TITLE_LENGTH = 42;
 const SAVE_DELAY = 500;     // ms
+const MAX_PICTURE = 6e6;    // characters
+const KINDS = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -27,6 +29,7 @@ function titleOf(text) {
 class ChatStore {
     constructor(file) {
         this.file = file;
+        this.folder = path.join(path.dirname(file), 'local-pictures');
         this.chats = [];
         this.timer = null;
         try {
@@ -57,7 +60,9 @@ class ChatStore {
 
     touch(chat) {
         chat.updated = Date.now();
-        this.chats = [chat, ...this.chats.filter(other => other !== chat)].slice(0, MAX_CHATS);
+        const all = [chat, ...this.chats.filter(other => other !== chat)];
+        this.chats = all.slice(0, MAX_CHATS);
+        all.slice(MAX_CHATS).forEach(old => this.dropPictures(old));
         this.save();
     }
 
@@ -67,8 +72,32 @@ class ChatStore {
     }
 
     remove(id) {
+        this.dropPictures(this.get(id));
         this.chats = this.chats.filter(chat => chat.id !== id);
         this.save();
+    }
+
+    /** Pictures are files of their own, the chats only know their names. @returns {string|null} name */
+    addPicture(url) {
+        const match = String(url).slice(0, MAX_PICTURE + 1).match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+=*)$/);
+        if (!match || url.length > MAX_PICTURE) return null;
+        const name = `${newId()}.${match[1] === 'jpeg' ? 'jpg' : match[1]}`;
+        fs.mkdirSync(this.folder, { recursive: true });
+        fs.writeFileSync(path.join(this.folder, name), Buffer.from(match[2], 'base64'));
+        return name;
+    }
+
+    /** @returns {{kind: string, data: string}|null} data is base64 */
+    picture(name) {
+        const type = String(name).match(/^[a-z0-9]+\.(jpg|png|webp)$/)?.[1];
+        if (!type) return null;
+        try { return { kind: KINDS[type], data: fs.readFileSync(path.join(this.folder, name)).toString('base64') }; } catch { return null; }
+    }
+
+    dropPictures(chat) {
+        for (const message of chat?.messages || []) {
+            for (const name of message.pictures || []) if (this.picture(name)) fs.rmSync(path.join(this.folder, name), { force: true });
+        }
     }
 
     /** Newest chat of a sketch, so that it goes on where the user stopped */

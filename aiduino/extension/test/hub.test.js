@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const hub = require('../out/features/localAi/hub');
+const advisor = require('../out/features/localAi/advisor');
 const { shortName } = require('../out/features/localAi/engines');
 const data = require('./data/huggingface.json');
 
@@ -14,13 +15,15 @@ async function getJson(url) {
     asked.push(url);
     const { pathname, searchParams } = new URL(url);
     const tree = pathname.match(/models\/(.+)\/tree/)?.[1];
+    if (pathname.startsWith('/api/datasets/')) return data.scores[pathname.match(/datasets\/(.+)\/leaderboard/)[1]];
     if (tree === 'unsloth/Qwen3.5-4B-GGUF') return data.tree;
     if (tree === 'Qwen/Qwen2.5-Coder-7B-Instruct-GGUF') return data.treeInParts;
-    if (tree) return Object.entries(BITS).map(([quant, bits]) => ({ type: 'file', path: `m-${quant}.gguf`, size: hub.sizeFromName(tree).billions * bits * 1e9 }));
+    if (tree) return [...Object.entries(BITS).map(([quant, bits]) => ({ type: 'file', path: `m-${quant}.gguf`, size: hub.sizeFromName(tree).billions * bits * 1e9 })),
+        ...(data.models.find(model => model.id === tree)?.pipeline_tag === 'image-text-to-text' ? [{ type: 'file', path: 'mmproj-F16.gguf', size: 0.85e9 }] : [])];
     const one = pathname.match(/models\/([^/]+\/[^/]+)$/)?.[1];
     if (one) return data.models.find(model => model.id === one);
     const get = name => searchParams.get(name);
-    return data.models.filter(model => (!get('author') || model.id.startsWith(`${get('author')}/`)) && (!get('search') || model.id.toLowerCase().includes(get('search').toLowerCase()))
+    return data.models.filter(model => (get('search') || model.downloads > 40000) && (!get('author') || model.id.startsWith(`${get('author')}/`)) && (!get('search') || model.id.toLowerCase().includes(get('search').toLowerCase()))
         && (!get('pipeline_tag') || model.pipeline_tag === get('pipeline_tag')));
 }
 
@@ -42,11 +45,37 @@ test('knows who made a model, whoever has packed it', () => {
     for (const id of ['unsloth/Qwen-Image-2.1-GGUF', 'unsloth/FLUX.2-klein-4B-GGUF', 'unsloth/medgemma-2-E4B-it-GGUF']) assert.equal(read(id).other, true, id);
 });
 
-test('a well-known model beats a remix with more downloads', () => {
-    const points = id => hub.quality(hub.read(data.models.find(model => model.id === id)), now);
-    assert.ok(points('unsloth/Qwen3.8-27B-GGUF') > points('DavidAU/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP-GGUF'));
-    assert.ok(points('unsloth/Qwen3.5-9B-GGUF') > points('turintech/Qwen3.5-9B-Artemis-GGUF'));
-    assert.ok(points('unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF') > points('peculiar-ragdoll/Tiel-Coder-35B-A3B-GGUF-MTP'));
+const find = id => hub.read(data.models.find(model => model.id === id));
+
+test('tests decide the order, whoever has made the model', async () => {
+    const know = await hub.learn(getJson);
+    const level = id => hub.brains(find(id), know, now).level;
+    // Better in all tests, made by somebody hardly known
+    assert.ok(level('mradermacher/OxCoder-9B-GGUF') > level('ornith-ai/Ornith-1.5-9B-GGUF'));
+    assert.ok(level('ornith-ai/Ornith-1.5-9B-GGUF') > level('unsloth/Qwen3.5-9B-GGUF'));
+    assert.ok(level('unsloth/Qwen3.8-27B-GGUF') > level('unsloth/Qwen3.5-9B-GGUF'));
+    assert.ok(level('unsloth/Qwen3.5-4B-GGUF') > level('unsloth/Qwen3.5-2B-GGUF'));
+    assert.match(hub.brains(find('ornith-ai/Ornith-1.5-9B-GGUF'), know, now).proof, /^Tests: fixing bugs 71%, science questions 86%$/);
+});
+
+test('claims that are too good to be true are held back', async () => {
+    const know = await hub.learn(getJson), level = id => know.models.get(id.toLowerCase()).level;
+    // Claims 85 in one test where the model it comes from has 76, but it is an unknown account and there is no second test
+    assert.ok(level('FINAL-Bench/Darwin-4B-David') < level('Qwen/Qwen3.5-9B'));
+    // 3B that says to be better at hard bugs than 27B
+    assert.ok(level('Nanbeige/Nanbeige4.3-3B') < level('Qwen/Qwen3.6-27B'));
+    // Voting over many tries is no score of the model
+    assert.equal(know.models.has('final-bench/ourbox-35b-jgos'), false);
+});
+
+test('a remix without tests stays behind the model it was made from', async () => {
+    const know = await hub.learn(getJson);
+    for (const [remix, original] of [['turintech/Qwen3.5-9B-Artemis-GGUF', 'unsloth/Qwen3.5-9B-GGUF'], ['mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF', 'unsloth/Qwen3.5-9B-GGUF'],
+        ['peculiar-ragdoll/Tiel-Coder-35B-A3B-GGUF-MTP', 'ornith-ai/Ornith-1.5-35B-A3B-GGUF']]) {
+        const result = hub.brains(find(remix), know, now);
+        assert.ok(result.level < hub.brains(find(original), know, now).level, remix);
+        assert.doesNotMatch(result.proof, /^Tests/, remix);
+    }
 });
 
 test('files in parts are left out, and the full file name is used', async () => {
@@ -67,24 +96,71 @@ test('the part for pictures counts, because Ollama downloads it too', () => {
     assert.equal(Math.round(file.sizeGB * 1000), 2741 + 672);
 });
 
-test('recommendations: known, fitting, and one that can write suggestions', async () => {
-    for (const hardware of [pc(7.8), pc(15.7), pc(31.8), pc(15.8, 6), pc(15.8, 8), pc(31.8, 12), pc(31.8, 16), pc(63, 24), pc(16, 0, { unified: true })]) {
-        const { picks } = await hub.recommend(hardware, getJson, { now });
-        const label = `${hardware.ramGB}/${hardware.gpus[0]?.vramGB || 0}: ${picks.map(model => model.name)}`;
+const PCS = [pc(7.8), pc(15.7), pc(31.8), pc(15.8, 6), pc(15.8, 8), pc(31.8, 12), pc(31.8, 16), pc(63, 24), pc(16, 0, { unified: true })];
+
+test('recommendations: known, fitting, and always somebody who writes suggestions', async () => {
+    for (const hardware of PCS) {
+        const { picks, helper, tested } = await hub.recommend(hardware, getJson, { now });
+        const label = `${hardware.ramGB}/${hardware.gpus[0]?.vramGB || 0}: ${picks.map(model => model.name)} + ${helper?.name}`;
+        assert.ok(tested > 90);
         assert.equal(picks.length, 3, label);
         assert.equal(new Set(picks.map(model => model.name)).size, 3, label);
         assert.ok(picks.every(model => model.mainstream && !model.uncensored && model.fits && ['green', 'orange'].includes(model.level)), label);
-        assert.ok(picks.some(model => model.suggest), label);
+        assert.ok(helper || picks[0].suggest, label);
         assert.ok(picks.some(model => model.level === 'green'), label);
+        assert.ok(picks.some(model => model.looks), label);
         assert.ok(picks[0].best && !picks[1].best);
     }
     assert.equal((await hub.recommend(pc(3.9), getJson, { now })).picks.length, 0);
+});
+
+test('two models: both have room at the same time', async () => {
+    for (const hardware of PCS) {
+        const { picks, helper } = await hub.recommend(hardware, getJson, { now });
+        if (!helper) continue;
+        assert.ok(helper.suggest && helper.sizeGB < 1.3);
+        const small = advisor.memoryNeeded(helper), room = advisor.budget(hardware);
+        for (const model of picks) {
+            const used = { gpu: 0, cpu: 0 };
+            used[model.on] += model.needsGB;
+            used[model.helperOn] += small;
+            assert.ok(used.gpu <= room.gpu && used.cpu <= room.cpu, `${hardware.ramGB}: ${model.name}`);
+        }
+    }
+    const help = async (hardware, options) => (await hub.recommend(hardware, getJson, { now, ...options })).helper;
+    assert.equal(await help(pc(7.8)), null);                            // no room for two
+    assert.equal(await help(pc(31.8, 16), { helper: false }), null);    // not wanted
+    assert.equal(await help({ ...pc(31.8, 16), gpus: [{ name: 'Radeon RX 7800 XT', vramGB: 16, usable: true }] }), null);   // Ollama keeps one there
+});
+
+test('filters: unknown makers and pictures', async () => {
+    const hardware = pc(31.8, 16);
+    const all = await hub.recommend(hardware, getJson, { now, known: false });
+    // Not in the list of the most used ones, found because of its tests
+    assert.ok(all.picks.some(model => model.name === 'OxCoder-9B'), all.picks.map(model => model.name).join());
+    assert.ok((await hub.recommend(hardware, getJson, { now, pictures: true })).picks.every(model => model.looks));
+    const found = await hub.search('9b', hardware, getJson, { now, known: true });
+    assert.ok(found.hidden > 0 && found.models.every(model => model.mainstream));
+    const open = await hub.search('9b', hardware, getJson, { now });
+    assert.equal(open.hidden, 0);
+    assert.equal(open.models[0].name, 'OxCoder-9B');
+    assert.equal(open.models.filter(model => model.name === 'OxCoder-9B').length, 1);
+});
+
+test('works without the test scores', async () => {
+    const without = async url => { if (url.includes('/datasets/')) throw new Error('timeout'); return getJson(url); };
+    const { picks, tested } = await hub.recommend(pc(31.8, 16), without, { now });
+    assert.equal(tested, 0);
+    assert.equal(picks.length, 3);
+    assert.match(picks[0].proof, /^No tests published/);
 });
 
 test('uncensored versions only show up when asked for', async () => {
     const names = async options => (await hub.search('qwen3.5-9b', pc(32, 16), getJson, { now, ...options })).models.map(model => model.repo);
     assert.ok((await names({})).every(name => !/uncensored|abliterated|heretic/i.test(name)));
     assert.ok((await names({ uncensored: true })).some(name => /uncensored/i.test(name)));
+    assert.ok((await names({ uncensored: true, known: true })).some(name => /uncensored/i.test(name)));
+    assert.ok((await hub.recommend(pc(32, 16), getJson, { now, uncensored: true })).picks.some(model => model.uncensored));
     assert.deepEqual(await names({ known: true }), ['unsloth/Qwen3.5-9B-GGUF']);
 });
 
@@ -97,7 +173,7 @@ test('asks only Hugging Face and tells nothing about the PC', () => {
     assert.ok(asked.length > 50);
     for (const url of asked) {
         assert.equal(new URL(url).origin, 'https://huggingface.co');
-        assert.doesNotMatch(url, /ram|gpu|cpu|vram|memory/i);
+        assert.doesNotMatch(url.replace('leaderboard', ''), /ram(?!e)|gpu|cpu|memory/i);
     }
 });
 

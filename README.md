@@ -16,8 +16,10 @@ Works with Claude Code. Not made by Anthropic or Arduino.
 
 **With a model on your PC** (free, private, works offline after the download)
 
-- **It finds the best model for your PC.** It reads memory, graphics card and disk, asks the public search of Hugging Face, and recommends up to three models that fit with room to spare. Green means it fits easily and is fast, orange means it fits with less room or slower answers, red means it is very tight. If nothing fits, it says so.
-- **Search every `.gguf` model on Hugging Face**, by name or link, with the same colours. Uncensored versions are hidden until you ask for them.
+- **It finds the smartest model for your PC.** It reads memory, graphics card and disk, asks the public search of Hugging Face, and recommends up to three models that fit with room to spare. Green means it fits easily and is fast, orange means it fits with less room or slower answers, red means it is very tight. If nothing fits, it says so.
+- **Two models at once.** A big one for the chat and a small one (about 1 GB) that writes the suggestions while you type. Both count in the memory check, so they stay loaded together. On a small PC one model does both.
+- **Pictures.** Paste a screenshot, or add a photo of your wiring. Works with models that can see pictures; if yours cannot, it offers one that can.
+- **Search every `.gguf` model on Hugging Face**, by name or link, with the same colours. Three filters count for the recommendations too: *Show known makers only*, *Can see pictures*, *Show uncensored versions*.
 - **A real chat window.** As a tab on the right, or in its own window next to the IDE. Answers appear word by word, chats are sorted by sketch.
 - **It sees your sketch:** the open file with unsaved changes, other tabs, the board, the functions of your libraries and what the pin checker found.
 - **Put in sketch** replaces the function you already have instead of pasting a second `loop()`. Code that leaves parts out with "..." is refused, because it would delete yours.
@@ -55,7 +57,7 @@ The look changes three files of Arduino IDE 2.3.11 and keeps a backup. `undo_loo
 ### By hand, Linux and macOS
 
 1. Close Arduino IDE. If the original AI.duino is installed, delete its `aiduino*.vsix` first: both use the same commands.
-2. Copy `aiduino-local-4.0.0.vsix` to the `plugins` folder. Create the folder if it is missing.
+2. Copy `aiduino-local-4.1.0.vsix` to the `plugins` folder. Create the folder if it is missing.
    - Windows: `C:\Users\<you>\.arduinoIDE\plugins`
    - Linux and macOS: `~/.arduinoIDE/plugins`
 3. Start Arduino IDE and open Local AI on the right to pick a model.
@@ -70,7 +72,22 @@ LM Studio: start its server, and its models show up in the list. For a server on
 
 ![Search](docs/search.png)
 
-**How models are ranked.** Size counts most, then: made for code, new, used by many, and whether it comes from a known maker and a known packer. Download counts alone are not enough, because many of the most downloaded files are remixes that nobody has checked. The rules are in `out/features/localAi/hub.js`. Hugging Face only gets the words of the search, nothing about your PC. Ollama downloads the model straight from Hugging Face, no account needed. If Hugging Face is blocked or offline, a short built-in list from Ollama's own library is used.
+**How models are ranked.** By published test scores. Hugging Face collects them, and six tests are used: SWE-bench Verified and SWE-bench Pro (fixing bugs), Terminal-Bench 2.0 and 2.1 (working on its own), GPQA (science questions) and MMLU-Pro (knowledge). Nearly all scores come from the makers themselves and nobody has checked them, so they are never used as they are (`out/features/localAi/smart.js`):
+
+1. All tests are put on one scale. Models that took part in several of them connect the tests, like players who have met in several tournaments.
+2. A model starts at what its size lets expect, and its scores move it from there. Several tests that agree move it far, a single claim less.
+3. Claims of accounts that few people follow count less. Scores from voting over many tries do not count.
+4. A remix without tests of its own stays a little behind the model it was made from. A model without any tests is ranked by size and age, and stays behind comparable ones with tests.
+
+Then the PC decides: slow answers, little memory left and strong compression cost points. Without the filter for known makers, everybody is ranked by the same rules. Tests say something about code and thinking in general, there is none for Arduino.
+
+Hugging Face only gets the words of the search, nothing about your PC. Ollama downloads the model straight from Hugging Face, no account needed. If Hugging Face is blocked or offline, a short built-in list from Ollama's own library is used.
+
+![Two models and pictures](docs/two-models-and-pictures.png)
+
+**Pictures** are made smaller, lose the place and time that phones write into photos, and stay in a folder of the extension until you delete the chat. Small models read error messages and recognise parts quite well. They are weak at following wires, so check every pin yourself.
+
+**Radeon cards under Windows:** Ollama keeps only one model in memory there, so one model does both jobs.
 
 ### Ghost text
 

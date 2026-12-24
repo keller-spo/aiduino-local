@@ -19,7 +19,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
 
-const MAX_BODY = 1e6;
+const MAX_BODY = 20e6;      // a question with three pictures
 const COOKIE = 'aiduino';
 const TICKET_MS = 60000;
 const SIZE = '1080,760';

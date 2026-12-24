@@ -374,7 +374,7 @@ function Send-Ollama($route, $body, [scriptblock]$onLine) {
     } finally { $response.Close() }
 }
 
-function Install-Model($model) {
+function Get-Model($model) {
     Install-Ollama
     $layers = @{}
     Send-Ollama '/api/pull' @{ model = $model.id; stream = $true } {
@@ -386,7 +386,18 @@ function Install-Model($model) {
             Say 'Downloading the model' $done $total
         } elseif ($part.status -match 'verif|writing') { Say 'Checking the download' }
     }
-    Save-Handover $model.id $model.chat $model.suggest
+}
+
+function Install-Model($model) {
+    Get-Model $model
+    Save-Handover @{ model = $model.id; chat = [bool]$model.chat; suggest = [bool]$model.suggest }
+    return "$($model.name) is ready"
+}
+
+# The small second one that writes the suggestions
+function Install-Helper($model) {
+    Get-Model $model
+    Save-Handover @{ suggestModel = $model.id }
     return "$($model.name) is ready"
 }
 
@@ -425,14 +436,15 @@ function Install-ModelFile($file) {
     if (-not $id) { $id = 'my-model' }
     if ($id.Length -gt 60) { $id = $id.Substring(0, 60) }
     Send-Ollama '/api/create' @{ model = $id; files = @{ ([IO.Path]::GetFileName($path)) = $digest }; stream = $true } $null
-    Save-Handover "${id}:latest" $file.chat $file.suggest
+    Save-Handover @{ model = "${id}:latest"; chat = [bool]$file.chat; suggest = [bool]$file.suggest }
     return "$([IO.Path]::GetFileName($path)) is ready"
 }
 
-# Arduino IDE reads this when it starts
-function Save-Handover($id, $chat, $suggest) {
+# Arduino IDE reads this when it starts. Each step adds what it has installed.
+function Save-Handover([hashtable]$values) {
     [void][IO.Directory]::CreateDirectory($Settings)
-    [IO.File]::WriteAllText((Join-All $Settings 'aiduino-setup.json'), (@{ model = $id; chat = [bool]$chat; suggest = [bool]$suggest } | ConvertTo-Json -Compress))
+    foreach ($name in $values.Keys) { $script:Handover[$name] = $values[$name] }
+    [IO.File]::WriteAllText((Join-All $Settings 'aiduino-setup.json'), ($script:Handover | ConvertTo-Json -Compress))
 }
 
 # ----- The look: three small changes in the program folder of Arduino IDE, each with a backup -----
@@ -497,6 +509,7 @@ function Remove-Look {
 # ----- All together -----
 
 function Invoke-Setup($choices) {
+    $script:Handover = @{}
     $plan = @()
     if ($choices.ide) { $plan += , @('ide', 'Arduino IDE', { Install-Ide }) }
     $plan += , @('addon', 'AI.duino Local', { Install-Addon })
@@ -504,6 +517,7 @@ function Invoke-Setup($choices) {
     if ($choices.look) { $plan += , @('look', 'VS Code style look', { Install-Look }) }
     if ($choices.claude) { $plan += , @('claude', 'Claude Code', { Install-Claude }) }
     if ($choices.model) { $plan += , @('model', "Local AI: $($choices.model.name)", { Install-Model $choices.model }) }
+    if ($choices.helper) { $plan += , @('helper', "Suggestions while you type: $($choices.helper.name)", { Install-Helper $choices.helper }) }
     if ($choices.file) { $plan += , @('model', "Local AI: $([IO.Path]::GetFileName($choices.file.path))", { Install-ModelFile $choices.file }) }
     foreach ($entry in $plan) { [void]$State.steps.Add([hashtable]::Synchronized(@{ id = $entry[0]; name = $entry[1]; status = 'waiting'; text = ''; done = 0; total = 0 })) }
     $State.running = $true

@@ -29,6 +29,7 @@
     const VRAM_SPEED = 180;
     const FAST = 20, OKAY = 9, SLOWEST = 4;     // words (tokens) per second
     const SUGGEST_SPEED = 12;           // suggestions must keep up with typing
+    const HELPER_GB = 1.3;              // a second model only for suggestions must be small
 
     const MIN_NVIDIA_DRIVER = { win32: 551.61, linux: 535 };    // what Ollama asks for
     // Graphics inside the processor share the normal memory and are no help
@@ -83,57 +84,104 @@
      *   red     just fits, the PC may become slow. Never recommended, but possible
      *   none    does not fit or takes forever
      * fits is true for green and orange.
+     * @param {Object} taken - What another model uses at the same time: {gpu, cpu, disk} in GB
      */
-    function rate(model, hardware) {
+    function rate(model, hardware, taken = {}) {
         const room = budget(hardware);
         const needsGB = memoryNeeded(model);
-        const work = model.sizeGB * (model.active || 1);
+        const work = (model.sizeGB - (model.picturesGB || 0)) * (model.active || 1);    // the part for pictures is not read for every word
         const ofGB = on => on === 'gpu' && !hardware.unified ? room.card.vramGB : hardware.ramGB;
         const speedOn = on => on === 'gpu' ? (hardware.unified ? 70 : VRAM_SPEED) / work : RAM_SPEED / work * ((hardware.cores || 4) < 4 ? 0.5 : 1);
-        if (model.sizeGB > room.disk && !model.installed) return { fits: false, level: 'none', why: 'disk', needsGB };
+        if (model.sizeGB + (taken.disk || 0) > room.disk && !model.installed) return { fits: false, level: 'none', why: 'disk', needsGB };
 
         for (const [on, limit, tight] of [['gpu', room.gpu, false], ['cpu', room.cpu, false], ['gpu', room.tightGpu, true], ['cpu', room.tightCpu, true]]) {
-            const perSecond = speedOn(on);
-            if (needsGB > limit || perSecond < SLOWEST) continue;
+            const perSecond = speedOn(on), load = needsGB + (taken[on] || 0);
+            if (load > limit || perSecond < SLOWEST) continue;
             const speed = perSecond >= FAST ? 'fast' : perSecond >= OKAY ? 'okay' : 'slow';
-            const level = tight ? 'red' : needsGB <= limit * EASY && speed === 'fast' ? 'green' : 'orange';
-            return { fits: !tight, level, on, needsGB, ofGB: ofGB(on), roomy: needsGB <= limit * EASY, perSecond, speed, ...(tight && { why: 'memory' }) };
+            const level = tight ? 'red' : load <= limit * EASY && speed === 'fast' ? 'green' : 'orange';
+            return { fits: !tight, level, on, needsGB, ofGB: ofGB(on), roomy: load <= limit * EASY, perSecond, speed, ...(tight && { why: 'memory' }) };
         }
         return { fits: false, level: 'none', why: needsGB <= Math.max(room.gpu, room.cpu) ? 'speed' : 'memory', needsGB };
     }
 
-    /** Slow answers and thinking on a processor cost more than a few points of quality */
-    function score(model, result, hardware) {
-        let points = model.quality;
-        if (result.speed === 'slow') points -= 30;
-        // Possible, but the PC would have little left for anything else
-        if (result.on === 'cpu' && result.needsGB > hardware.ramGB / 2) points -= 50;
-        if (model.thinks && result.on === 'cpu') points -= 15;
-        // One model for the chat and for suggestions saves a second download and memory
-        if (canSuggest({ ...model, ...result })) points += 12;
-        return points;
+    /** On Radeon cards under Windows, Ollama keeps only one model in memory */
+    const canHoldTwo = hardware => !/radeon/i.test(budget(hardware).card?.name || '');
+
+    /**
+     * The same with a small second model that writes the suggestions. Both stay in memory, because
+     * loading one of them again and again takes seconds. If the graphics card has no room for the
+     * small one, it runs on the processor.
+     * @returns {Object} like rate(), with helperOn and helperGB
+     */
+    function rateBoth(model, helper, hardware) {
+        if (!helper || helper.id === model.id) return rate(model, hardware);
+        const room = budget(hardware), helperGB = memoryNeeded(helper);
+        const speed = { gpu: VRAM_SPEED / helper.sizeGB, cpu: RAM_SPEED / helper.sizeGB * ((hardware.cores || 4) < 4 ? 0.5 : 1) };
+        const results = ['gpu', 'cpu'].filter(on => helperGB <= room[on] && speed[on] >= SUGGEST_SPEED)
+            .map(on => ({ ...rate(model, hardware, { [on]: helperGB, disk: helper.installed ? 0 : helper.sizeGB }), helperOn: on, helperGB }))
+            .filter(result => result.level !== 'none');
+        // Suggestions have to come at once, so the small one gets its place on the card if the chat does not suffer
+        const order = { green: 0, orange: 0, red: 1, fast: 0, okay: 1, slow: 2 };
+        results.sort((a, b) => order[a.level] - order[b.level] || order[a.speed] - order[b.speed]);
+        return results[0] || { ...rate(model, hardware), fits: false, level: 'none', why: 'both' };
     }
+
+    /** What the suggestions are worth. On the processor they come late, and a tiny model is hardly worse there. */
+    function suggestPoints(model, helper) {
+        if (!helper) return canSuggest(model) ? 12 : 0;
+        const tiny = helper.sizeGB < 0.7;
+        return model.helperOn === 'gpu' ? (tiny ? 11 : 14) : (tiny ? 7 : 8);
+    }
+
+    /**
+     * Which models for the chat, and is there room for a small one beside them that writes the suggestions?
+     * @param {Object[]} models - Candidates with sizeGB, perToken, suggest
+     * @param {Object[]} helpers - Small models for suggestions, [null] for "one model has to do both"
+     * @param {Function} points - model => how good it is here
+     * @returns {{helper: Object|null, models: Object[]}} the models that fit, best first
+     */
+    function pair(models, helpers, hardware, points) {
+        let best = null;
+        for (const helper of helpers) {
+            const fitting = models.filter(model => !helper || model.sizeGB > helper.sizeGB)
+                .map(model => ({ ...model, ...rateBoth(model, helper, hardware) })).filter(model => model.fits)
+                .map(model => ({ ...model, points: points(model) + suggestPoints(model, helper) }))
+                .sort((a, b) => b.points - a.points || a.sizeGB - b.sizeGB);
+            if (!fitting.length) continue;
+            if (!best || fitting[0].points > best.models[0].points) best = { helper, models: fitting };
+        }
+        return best || { helper: null, models: [] };
+    }
+
+    /** The PC would have little left for anything else */
+    const heavy = (model, hardware) => model.on === 'cpu' && model.needsGB + (model.helperOn === 'cpu' ? model.helperGB : 0) > hardware.ramGB / 2;
 
     /**
      * Up to three models, best first
      * @param {Object} hardware - {ramGB, cores, gpus: [{name, vramGB, usable}], unified, diskGB, ollama}
      * @param {Object[]} models - from models.json
-     * @returns {{picks: Object[], why: string|null, suggestId: string|null}} why: reason if nothing fits
+     * @returns {{picks: Object[], helper: Object|null, why: string|null}} why: reason if nothing fits
      */
-    function recommend(hardware, models) {
-        const rated = models.map(model => ({ ...model, ...rate(model, hardware) }));
-        const fitting = rated.filter(model => model.fits)
-            .sort((a, b) => score(b, b, hardware) - score(a, a, hardware) || a.sizeGB - b.sizeGB);
-        const picks = fitting.slice(0, 3);
+    function recommend(hardware, models, { helper } = {}) {
+        const small = models.filter(model => model.suggest && model.sizeGB <= HELPER_GB);
+        const found = pair(models, !canHoldTwo(hardware) ? [null] : helper ? [helper, null] : helper === false ? [null] : [null, ...small], hardware, model => {
+            let points = model.quality;
+            if (model.speed === 'slow') points -= 30;
+            if (heavy(model, hardware)) points -= 50;
+            if (model.thinks && model.on === 'cpu') points -= 15;
+            return points;
+        });
+        const picks = found.models.slice(0, 3);
         // One of them should be able to complete code while typing
-        if (picks.length === 3 && !picks.some(canSuggest)) {
-            const helper = fitting.find(canSuggest);
-            if (helper) picks[2] = helper;
+        if (!found.helper && picks.length === 3 && !picks.some(canSuggest)) {
+            const other = found.models.find(canSuggest);
+            if (other) picks[2] = other;
         }
         if (picks.length) picks[0].best = true;
+        const rated = models.map(model => ({ ...model, ...rate(model, hardware) }));
         const why = picks.length ? null
             : rated.some(model => model.why === 'disk') && !rated.some(model => model.why === 'memory' && model.sizeGB < 1) ? 'disk' : 'memory';
-        return { picks, why, suggestId: fitting.find(canSuggest)?.id || null };
+        return { picks, helper: found.helper, why };
     }
 
     /** Quick enough for suggestions while typing */
@@ -143,7 +191,8 @@
     function explain(result) {
         if (result.level === 'none') {
             return result.why === 'disk' ? 'Not enough free space on the disk'
-                : result.why === 'speed' ? 'Would answer too slowly here' : 'Too big for this PC';
+                : result.why === 'speed' ? 'Would answer too slowly here'
+                    : result.why === 'both' ? 'Too big together with the suggestion model' : 'Too big for this PC';
         }
         if (result.level === 'red') return 'Very tight, the PC may become slow';
         const speed = { fast: 'fast', okay: 'normal speed', slow: 'slow answers' }[result.speed];
@@ -153,8 +202,12 @@
     /** For the small bar: how much of the memory the model takes */
     function usage(result) {
         if (!result.ofGB) return null;
-        const place = result.on === 'gpu' ? 'graphics memory' : 'memory';
-        return { share: Math.min(1, result.needsGB / result.ofGB), text: `Uses about ${result.needsGB.toFixed(1)} of ${Math.round(result.ofGB)} GB ${place}` };
+        const place = result.on === 'gpu' ? 'graphics memory' : 'memory', together = result.helperGB && result.helperOn === result.on;
+        const used = result.needsGB + (together ? result.helperGB : 0);
+        return {
+            share: Math.min(1, used / result.ofGB),
+            text: `${together ? 'Both models use' : 'Uses'} about ${used.toFixed(1)} of ${Math.round(result.ofGB)} GB ${place}${result.helperGB && !together ? `, the suggestions ${result.helperGB.toFixed(1)} GB of ${result.helperOn === 'gpu' ? 'graphics' : 'normal'} memory` : ''}`
+        };
     }
 
     function describeHardware(hardware) {
@@ -169,5 +222,5 @@
         return parts;
     }
 
-    return { recommend, rate, explain, usage, describeHardware, memoryNeeded, budget, canSuggest, readNvidia, rateCard, shortCpu, CONTEXT };
+    return { recommend, rate, rateBoth, canHoldTwo, pair, suggestPoints, heavy, explain, usage, describeHardware, memoryNeeded, budget, canSuggest, readNvidia, rateCard, shortCpu, CONTEXT, HELPER_GB };
 });

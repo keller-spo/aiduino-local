@@ -9,7 +9,7 @@
 <style nonce="{{nonce}}">{{css}}
 :root { color-scheme: dark; }
 body { overflow: auto; font-size: 14px; }
-#page { max-width: 720px; margin: 0 auto; padding: 28px 24px 110px; }
+#page { max-width: 760px; margin: 0 auto; padding: 28px 24px 110px; }
 h1 { font-size: 1.6em; font-weight: 600; margin: 0 0 2px; line-height: 1.3; }
 h2 { font-size: 1.05em; font-weight: 600; margin: 30px 0 10px; }
 p { margin: 0 0 10px; }
@@ -33,7 +33,7 @@ label.item:hover { background: color-mix(in srgb, var(--text) 3%, var(--bg)); }
 .item .bar { margin: 8px 0 4px; }
 .card { cursor: pointer; }
 .card:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--bg)); }
-.card > input { position: absolute; opacity: 0; pointer-events: none; }
+.cards .card > input { position: absolute; opacity: 0; pointer-events: none; }
 .card:has(input:focus-visible) { outline: 1px solid var(--focus); outline-offset: 2px; }
 .card .top { display: flex; justify-content: space-between; min-height: 21px; }
 .card .top svg { visibility: hidden; color: var(--accent); }
@@ -50,6 +50,7 @@ footer .button { padding: 8px 22px; font-size: 14px; }
 <footer hidden><div><span id="sum" class="soft"></span><span class="space"></span><button id="second" class="button" type="button" hidden></button><button id="main" class="button primary" type="button"></button></div></footer>
 <div id="gone" hidden><div><p><b>The setup was closed</b></p><p>Start Setup.bat again to go on.</p></div></div>
 <script nonce="{{nonce}}">{{advisor}}</script>
+<script nonce="{{nonce}}">{{smart}}</script>
 <script nonce="{{nonce}}">{{hub}}</script>
 <script nonce="{{nonce}}">{{parts}}</script>
 <script nonce="{{nonce}}">
@@ -57,10 +58,11 @@ const KEY = '{{key}}', ICONS = {{icons}}, MODELS = {{models}}.models;
 const $ = id => document.getElementById(id);
 const call = (route, body) => fetch(`${route}?key=${KEY}`, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(answer => answer.json());
 
-const { el, icon, size, fitLine, legend, searchBox } = makeParts(ICONS);
+const { el, icon, size, fitLine, legend, filterRow, helperRow, searchBox } = makeParts(ICONS);
 const link = (text, url) => el('a', { href: url, target: '_blank', rel: 'noreferrer' }, text);
 
-let facts, pc, picks, why, live = { looking: false }, search = null;
+let facts, pc, picks, why, helper = null, offer = null, live = { looking: false }, search = null, asking = 0;
+const filters = { known: true, pictures: false, uncensored: false };
 
 /** Hugging Face directly, or through the setup if this browser cannot reach it */
 let direct = true;
@@ -83,10 +85,10 @@ const pickButton = model => el(`button.button${want.model?.id === model.id ? '.p
 
 function searchPart() {
     search ??= searchBox({
-        link, action: pickButton,
+        link, action: pickButton, showAll: () => filter('known', false),
         ask: async question => {
-            const found = await hub.search(question.text, pc, getJson, question);
-            return { more: found.more, models: found.models.map(model => ({ ...model, text: advisor.explain(model), usage: advisor.usage(model) })) };
+            const found = await hub.search(question.text, pc, getJson, { ...filters, helper, from: question.from });
+            return { more: found.more, hidden: found.hidden, models: found.models.map(model => ({ ...model, text: advisor.explain(model), usage: advisor.usage(model) })) };
         }
     });
     search.refresh();
@@ -95,21 +97,31 @@ function searchPart() {
 
 /** The best of Hugging Face for this PC. Until it has answered, and without a connection, the built-in list counts. */
 async function findPicks() {
+    const mine = ++asking;
     live = { looking: true };
     draw();
     try {
-        const found = await hub.recommend(pc, getJson);
+        const found = await hub.recommend(pc, getJson, { ...filters, helper: want.helper ? undefined : false });
+        if (mine !== asking) return;        // a filter was clicked in the meantime
         // Do not take away what somebody has picked in the meantime
-        picks = found.picks;
+        ({ picks, helper } = found);
         if (want.model && !picks.some(model => model.id === want.model.id)) want.model = null;
-        if (!picks.length) why ??= 'memory';
-        live = { searched: found.searched };
+        live = { searched: found.searched, tested: found.tested };
     } catch (error) {
+        if (mine !== asking) return;
+        ({ picks, helper } = advisor.recommend(pc, MODELS, { helper: want.helper ? undefined : false }));
         live = { offline: error.message };
     }
+    if (want.helper) offer = helper;
     if (document.querySelector('.cards') || $('search')) draw();
 }
-const want = { ide: false, boards: false, claude: false, look: false, model: null, file: null };
+
+/** Counts for the recommendations and for the search */
+function filter(name, value) {
+    if (name === 'helper') want.helper = value; else filters[name] = value;
+    findPicks().then(() => search?.again());
+}
+const want = { ide: false, boards: false, claude: false, look: false, model: null, file: null, helper: true };
 
 function row(name, title, text, state, options = {}) {
     const box = options.fixed ? el('span.mark.done', null, icon('check')) : el('input', { type: 'checkbox', checked: want[name], disabled: Boolean(options.off), onchange: event => { want[name] = event.target.checked; if (name === 'ide') draw(); else total(); } });
@@ -141,13 +153,17 @@ function draw() {
         el('p.soft', null, 'A model that runs on this PC: free, no account, and your code stays here.'),
         el('div.pc', null, advisor.describeHardware(pc).map(part => el('span.chip.small.plain', null, el('span', null, part)))));
 
+    page.append(filterRow(filters, filter));
     if (picks.length) {
         page.append(el('p', { style: 'margin-top:14px' }, picks.length > 1 ? `${picks.length === 2 ? 'Two' : 'Three'} models that run safely here. Pick one or none:` : 'One model runs safely here:'),
-            el('p.soft', { 'aria-live': 'polite' }, live.looking ? 'Looking on Hugging Face for the best ones for this PC' : live.offline ? `${live.offline} This is the built-in list.` : live.searched ? `The best of ${live.searched} popular models on Hugging Face, checked just now.` : ''),
+            el('p.soft', { 'aria-live': 'polite' }, live.looking ? 'Looking on Hugging Face for the best ones for this PC' : live.offline ? `${live.offline} This is the built-in list.` : live.searched ? `The best of ${live.searched} models on Hugging Face${live.tested ? `, compared by the test scores of ${live.tested} models` : ''}.` : ''),
             el(`div.cards${live.looking ? '.waits' : ''}`, { role: 'radiogroup', 'aria-label': 'Model' }, picks.map(model => el(`label.card${model.best && !want.model && !want.file ? '.best' : ''}`, null,
                 el('input', { type: 'radio', name: 'model', checked: want.model?.id === model.id, onclick: () => choose(want.model?.id === model.id ? null : model, null) }),
                 el('span.top', null, el('span.badge', null, model.best ? 'Best for this PC' : ''), icon('check')), el('h3', null, model.name), el('p', null, model.about),
-                el('ul', null, el('li', null, [`${size(model.sizeGB)} download`, model.quant].filter(Boolean).join(', ')), model.url && el('li', null, link('Look at it on Hugging Face', model.url)), el('li', null, model.suggest ? 'Chat and suggestions while you type' : 'Chat'), model.license && el('li', null, model.license)), fitLine(model.level, advisor.explain(model), advisor.usage(model))))));
+                el('ul', null, model.proof && el('li.proof', null, model.proof), el('li', null, [`${size(model.sizeGB)} download`, model.quant].filter(Boolean).join(', ')), model.url && el('li', null, link('Look at it on Hugging Face', model.url)), el('li', null, model.looks ? 'Chat with pictures' : model.suggest && !helper ? 'Chat and suggestions while you type' : 'Chat'), model.license && el('li', null, model.license)), fitLine(model.level, advisor.explain(model), advisor.usage(model))))),
+            helperRow({ helper: offer, on: want.helper, change: value => filter('helper', value), single: want.helper && picks[0].suggest }));
+    } else if (!why) {
+        page.append(el('p', { style: 'margin-top:14px' }, live.looking ? 'Looking on Hugging Face' : 'No model with these filters fits this PC. Untick one of them.'));
     } else {
         page.append(el('p', { style: 'margin-top:14px' }, el('b', null, why === 'disk' ? 'There is not enough free space on the disk for a model.' : 'This PC cannot run local AI safely.')),
             el('p', null, why === 'disk' ? 'Free some space and start Setup again, or go on without it.' : 'Even the smallest model would leave too little memory for Windows and Arduino IDE, and the PC could freeze. That is okay, everything above works without it.'));
@@ -190,10 +206,13 @@ function alertLine(text) {
     $('sum').style.color = 'var(--bad)';
 }
 
+/** The small model for suggestions comes along with a model for the chat */
+const second = () => Boolean(want.model && want.helper && helper && helper.id !== want.model.id);
+
 function total() {
     const footer = document.querySelector('footer');
     footer.hidden = false;
-    const sum = (want.ide ? 0.153 : 0) + (want.boards ? 0.05 : 0) + (want.model ? want.model.sizeGB : 0) + ((want.model || want.file) && !facts.ollama ? 1.2 : 0);
+    const sum = (want.ide ? 0.153 : 0) + (want.boards ? 0.05 : 0) + (want.model ? want.model.sizeGB : 0) + (second() ? helper.sizeGB : 0) + ((want.model || want.file) && !facts.ollama ? 1.2 : 0);
     $('sum').style.color = '';
     $('sum').textContent = sum ? `About ${size(sum)} to download${want.claude && !facts.claude.code ? ', plus Claude Code' : ''}` : want.claude && !facts.claude.code ? 'Only Claude Code to download' : 'Nothing to download';
     const main = $('main');
@@ -207,7 +226,8 @@ async function install() {
     const { model, file } = want;
     const answer = await call('install', {
         ide: want.ide, boards: want.boards, claude: want.claude, look: want.look,
-        model: model && { id: model.id, name: model.name, chat: true, suggest: advisor.canSuggest(model) },
+        model: model && { id: model.id, name: model.name, chat: true, suggest: !second() && advisor.canSuggest(model) },
+        helper: second() ? { id: helper.id, name: helper.name } : null,
         file: file && { path: file.path, chat: file.chat, suggest: file.suggest }
     });
     if (answer.open) { alertLine('Arduino IDE is open. Save your sketch and close it, then click Install again.'); return; }
@@ -271,8 +291,9 @@ async function begin() {
     const raw = facts.hardware;
     const nvidia = advisor.readNvidia(raw.nvidia || '', 'win32');
     pc = { ramGB: raw.ramGB, cores: raw.cores, cpu: advisor.shortCpu(raw.cpu), gpus: nvidia.length ? nvidia : [].concat(raw.cards || []).map(advisor.rateCard), unified: false, diskGB: raw.diskGB, ollama: facts.ollama };
-    ({ picks, why } = advisor.recommend(pc, MODELS));
-    Object.assign(want, { ide: !facts.ide.found, claude: Boolean(facts.claude.code && !facts.claude.installed), look: true, boards: !facts.boards && !facts.admin, model: null, file: null });
+    ({ picks, helper, why } = advisor.recommend(pc, MODELS));
+    offer = helper;
+    Object.assign(want, { ide: !facts.ide.found, claude: Boolean(facts.claude.code && !facts.claude.installed), look: true, boards: !facts.boards && !facts.admin, model: null, file: null, helper: true });
     $('main').className = 'button primary';
     search = null;
     draw();

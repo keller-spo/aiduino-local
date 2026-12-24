@@ -44,25 +44,44 @@ function makeParts(ICONS) {
         return el('div.legend', null, fitLine('green', 'Fits easily and is fast'), fitLine('orange', 'Fits, less room or slower'), fitLine('red', 'Very tight, not recommended'));
     }
 
+    /** The three questions that matter when choosing. They count for the recommendations and for the search. */
+    function filterRow(filters, change) {
+        const box = (name, text, title) => el('label', { title }, el('input', { type: 'checkbox', checked: filters[name], onchange: event => change(name, event.target.checked) }), text);
+        return el('div.checks.filters', { role: 'group', 'aria-label': 'Which models to show' },
+            box('known', 'Show known makers only', 'Google, Qwen, NVIDIA and others with a name to lose. Without it, versions by unknown people are ranked by the same tests.'),
+            box('pictures', 'Can see pictures', 'For photos of your wiring, parts and screenshots of errors'),
+            box('uncensored', 'Show uncensored versions', 'They refuse less, but are not better at code'));
+    }
+
+    /** The small second model for suggestions. on: ticked, both: there is room for two */
+    function helperRow({ helper, on, change, installed, single, only }) {
+        if (installed) return el('p.soft.beside', null, `Suggestions while you type: ${installed} is installed for them.`);
+        if (!helper) return single ? el('p.soft.beside', null, 'This PC has room for one model at a time, so the first one does both: the chat and the suggestions while you type.') : '';
+        return el('label.card.beside', null, el('input', { type: 'checkbox', checked: on, onchange: event => change(event.target.checked) }),
+            el('div', null, el('b', null, 'Add a small second model for suggestions while you type'),
+                el('small', null, `${helper.name}, ${size(helper.sizeGB)} download. Both run at the same time, and the colours count both.`)),
+            only && el('button.button', { type: 'button', onclick: event => { event.preventDefault(); only(); } }, 'Install only this'));
+    }
+
     /**
      * Search over all models of Hugging Face
      * @param {Object} options
-     * @param {Function} options.ask - async {text, known, uncensored, from} => {models, more} or {error}
+     * @param {Function} options.ask - async {text, from} => {models, more, hidden} or {error}
      * @param {Function} options.action - model => button
      * @param {Function} options.link - (text, url) => link
+     * @param {Function} options.showAll - switches "known makers only" off
      */
-    function searchBox({ ask, action, link }) {
-        let models = [], more = false, asked = null, running = 0;
-        const input = el('input', { type: 'text', placeholder: 'Name or link, for example gemma', 'aria-label': 'Search models', autocomplete: 'off', spellcheck: false });
-        const known = el('input', { type: 'checkbox' }), uncensored = el('input', { type: 'checkbox' });
+    function searchBox({ ask, action, link, showAll }) {
+        let models = [], more = false, hidden = 0, asked = null, running = 0;
+        const input = el('input', { type: 'text', placeholder: 'Name or link, or leave it empty for the smartest', 'aria-label': 'Search models', autocomplete: 'off', spellcheck: false });
         const list = el('div'), note = el('p.soft', { 'aria-live': 'polite' });
         const next = el('button.button', { type: 'button', hidden: true, onclick: () => run(true) }, 'Show more');
 
         function row(model) {
-            const facts = [`${size(model.sizeGB)} download`, model.quant, model.license].filter(Boolean).join(', ');
+            const facts = [`${size(model.sizeGB)} download`, model.quant, model.looks && 'sees pictures', model.license].filter(Boolean).join(', ');
             return el('tr', null,
-                el('td', null, el('b', null, link(model.name, model.url)), el('small', null, model.about), el('small', null, facts),
-                    !model.mainstream && el('small', null, model.uncensored ? 'Uncensored version. Refuses less, but is not better at code.' : 'Not from a well-known maker.'),
+                el('td', null, el('b', null, link(model.name, model.url)), el('small', null, model.about), model.proof && el('small.proof', null, model.proof), el('small', null, facts),
+                    model.uncensored ? el('small', null, 'Uncensored version. Refuses less, but is not better at code.') : !model.mainstream && el('small', null, 'Not from a well-known maker.'),
                     fitLine(model.level, model.text, model.usage)),
                 el('td', null, model.level === 'none' ? '' : action(model)));
         }
@@ -72,25 +91,23 @@ function makeParts(ICONS) {
         }
         async function run(further = false) {
             const mine = ++running;
-            if (!further) { asked = { text: input.value.trim(), known: known.checked, uncensored: uncensored.checked, from: 0 }; }
-            else asked = { ...asked, from: asked.from + 12 };
+            asked = further ? { ...asked, from: asked.from + 12 } : { text: input.value.trim(), from: 0 };
             note.textContent = 'Searching Hugging Face';
             next.hidden = true;
             const answer = await ask(asked).catch(error => ({ error: String(error?.message || error) }));
             if (mine !== running) return;       // a newer search is on its way
             if (answer.error) { note.textContent = answer.error; return; }
             models = further ? [...models, ...answer.models] : answer.models;
-            more = answer.more;
-            note.textContent = models.length ? '' : 'Nothing found that Ollama can run. Try another word' + (known.checked ? ' or untick "Only known makers".' : '.');
+            ({ more, hidden = 0 } = answer);
+            note.replaceChildren(...[!models.length && 'Nothing found that Ollama can run. ',
+                hidden > 0 && `${hidden} ${hidden === 1 ? 'version' : 'versions'} by unknown makers left out. `, hidden > 0 && el('button.link', { type: 'button', onclick: showAll }, 'Show them')].filter(Boolean));
             draw();
         }
         const form = el('form.search', { onsubmit: event => { event.preventDefault(); run(); } }, input, el('button.button.primary', { type: 'submit' }, 'Search'));
-        for (const box of [known, uncensored]) box.addEventListener('change', () => { if (asked) run(); });
         const node = el('div', { id: 'search' }, el('h2', null, 'Search all of Hugging Face'),
-            el('p.soft', null, 'Every model with .gguf files, sorted by how good it should be for Arduino code on this PC.'), form,
-            el('div.checks', null, el('label', null, known, 'Only known makers'), el('label', null, uncensored, 'Show uncensored versions')), note, list, next);
-        return { node, refresh: draw };
+            el('p.soft', null, 'Every model with .gguf files. The smartest ones that fit this PC come first.'), form, note, list, next);
+        return { node, refresh: draw, again: () => { if (asked) run(); } };
     }
 
-    return { el, icon, size, fitLine, legend, searchBox };
+    return { el, icon, size, fitLine, legend, filterRow, helperRow, searchBox };
 }

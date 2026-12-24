@@ -52,6 +52,7 @@
             case 'job': if (state) { state.setup.job = message.job; drawJob(); } break;
             case 'toast': toast(message.text, message.bad); break;
             case 'focus': $('input').focus(); break;
+            case 'picture': showPicture(message); break;
             case 'found': waitingFor.get(message.ask)?.(message); waitingFor.delete(message.ask); break;
             case 'theme': {
                 const root = document.documentElement.style;
@@ -64,7 +65,7 @@
 
     // ===== SMALL HELPERS =====
 
-    const { el, icon, size, fitLine, legend, searchBox } = makeParts(ICONS);
+    const { el, icon, size, fitLine, legend, filterRow, helperRow, searchBox } = makeParts(ICONS);
 
     function toast(text, bad) {
         const box = $('toast');
@@ -199,6 +200,21 @@
                 : el('button.button.primary', { type: 'button', onclick: () => send({ type: 'openSetup' }) }, 'Set up local AI'));
     }
 
+    // Pictures of the chat are asked for once and then kept
+    const album = new Map();
+    function sent(name) {
+        const image = el('img', { alt: 'Picture you have sent', onclick: () => image.classList.toggle('big') });
+        image.dataset.name = name;
+        if (album.get(name)) image.src = album.get(name);
+        else if (!album.has(name)) { album.set(name, ''); send({ type: 'picture', name }); }
+        return image;
+    }
+    function showPicture({ name, url }) {
+        const area = $('chat'), atEnd = area.scrollHeight - area.scrollTop - area.clientHeight < 60;
+        album.set(name, url);
+        for (const image of document.querySelectorAll('.sent img')) if (image.dataset.name === name) { image.onload = () => { if (atEnd) area.scrollTop = area.scrollHeight; }; image.src = url; }
+    }
+
     let live = null, waiting = null;
 
     function drawChat() {
@@ -210,7 +226,7 @@
         if (!messages.length) { box.replaceChildren(hello()); return; }
         box.replaceChildren(...messages.map((message, i) => {
             const last = i === messages.length - 1;
-            if (message.role === 'user') return el('div.user', null, message.shown || message.content);
+            if (message.role === 'user') return el('div.user', null, message.pictures?.length && el('div.sent', null, message.pictures.map(sent)), message.shown || message.content);
             const busy = last && state.busyHere;
             const body = answer(message, busy);
             const node = el('div', null, body, !busy && meta(message, last));
@@ -274,17 +290,23 @@
 
     function drawMenu() {
         const menu = $('menu');
-        const servers = [...new Set(state.models.map(model => model.server))];
-        menu.replaceChildren(...servers.flatMap(server => [
-            servers.length > 1 && el('h2', null, server),
-            ...state.models.filter(model => model.server === server).sort((a, b) => b.chat - a.chat).map(model => {
-                const chosen = model.id === state.model?.id && model.engine === state.model?.engine;
-                const facts = [model.sizeGB && size(model.sizeGB), model.quant, !model.chat ? 'only for suggestions while you type' : model.fit && !model.fit.fits ? model.fit.text.toLowerCase() : model.loaded && 'loaded'].filter(Boolean);
-                return el('button.option', { type: 'button', role: 'option', 'aria-selected': chosen, disabled: !model.chat, onclick: () => { close(); send({ type: 'selectModel', id: model.id, engine: model.engine }); } },
-                    el('span', null, el('span.name', null, model.name), el('small', null, facts.join(', '))), chosen && icon('check'));
-            })
-        ]).filter(Boolean), state.models.length ? el('hr') : '',
-            el('button.option', { type: 'button', onclick: () => { close(); send({ type: 'openSetup' }); } }, el('span', null, 'Get or remove models')));
+        const usable = state.models.filter(model => model.chat), servers = [...new Set(usable.map(model => model.server))];
+        const helpers = state.models.filter(model => model.engine === 'ollama' && model.suggest);
+        const facts = model => [model.sizeGB && size(model.sizeGB), model.sees && 'sees pictures', model.fit && !model.fit.fits ? model.fit.text.toLowerCase() : model.loaded && 'loaded'].filter(Boolean).join(', ');
+        const option = (model, chosen, pick) => el('button.option', { type: 'button', role: 'option', 'aria-selected': chosen, onclick: () => { close(); pick(); } },
+            el('span', null, el('span.name', null, model.name), el('small', null, facts(model))), chosen && icon('check'));
+        menu.replaceChildren(...[
+            ...servers.flatMap(server => [
+                el('h2', null, servers.length > 1 ? `Chat, from ${server}` : 'Chat'),
+                ...usable.filter(model => model.server === server).map(model => option(model, model.id === state.model?.id && model.engine === state.model?.engine, () => send({ type: 'selectModel', id: model.id, engine: model.engine })))
+            ]),
+            state.models.length > 0 && el('h2', null, 'Suggestions while you type'),
+            ...helpers.map(model => option(model, model.id === state.suggestModel, () => send({ type: 'useForSuggestions', id: model.id }))),
+            state.models.length > 0 && !helpers.length && el('div.off', null, 'No model for them yet. A small one is enough.'),
+            state.together && fitLine(state.together.level, state.together.text, state.together.usage),
+            state.models.length > 0 && el('hr'),
+            el('button.option', { type: 'button', onclick: () => { close(); send({ type: 'openSetup' }); } }, el('span', null, 'Get or remove models'))
+        ].filter(Boolean));
     }
 
     function drawSettings() {
@@ -320,10 +342,17 @@
         search ??= searchBox({
             link: webLink,
             action: model => installButton(model),
+            showAll: () => filter('known', false),
             ask: question => new Promise(resolve => { const ask = ++asks; waitingFor.set(ask, resolve); send({ type: 'searchModels', ask, ...question }); })
         });
         search.refresh();
         return search.node;
+    }
+
+    /** A filter counts for the recommendations and for the search */
+    function filter(name, value) {
+        send({ type: 'filter', name, value });
+        search?.again();
     }
 
     function drawJob() {
@@ -342,6 +371,7 @@
                 el('button.button', { type: 'button', onclick: () => send({ type: 'stopJob' }) }, 'Stop'))));
     }
 
+    const uses = model => model.looks ? 'Chat with pictures' : model.suggest && !state.setup.helper ? 'Chat and suggestions while you type' : 'Chat';
     const installed = id => state.models.find(model => model.id === id);
 
     function installButton(model, main) {
@@ -364,17 +394,25 @@
         if (setup.error) box.append(el('div.problem', { role: 'alert', style: 'margin-top:14px' }, icon('warning'), el('div', null, setup.error)));
         box.append(el('div', { id: 'job' }));
 
+        box.append(filterRow(state.filters, filter));
         if (setup.picks.length) {
             box.append(el('h2', null, setup.picks.length > 1 ? `${setup.picks.length === 2 ? 'Two' : 'Three'} models that run safely here` : 'This model runs safely here'),
                 el('p.soft', { 'aria-live': 'polite' }, setup.looking ? 'Looking on Hugging Face for the best ones for this PC' : setup.offline ? `${setup.offline} This is the built-in list.`
-                    : setup.searched ? `The best of ${setup.searched} popular models on Hugging Face, checked just now.` : ''));
+                    : setup.searched ? `The best of ${setup.searched} models on Hugging Face${setup.tested ? `, compared by the test scores of ${setup.tested} models` : ''}.` : ''));
             box.append(el(`div.cards${setup.looking ? '.waits' : ''}`, null, setup.picks.map(model => el(`div.card${model.best ? '.best' : ''}`, null,
                 model.best && el('span.badge', null, 'Best for this PC'), el('h3', null, model.url ? webLink(model.name, model.url) : model.name), el('p', null, model.about),
-                el('ul', null, el('li', null, [`${size(model.sizeGB)} download`, model.quant].filter(Boolean).join(', ')), el('li', null, model.suggest ? 'Chat and suggestions while you type' : 'Chat'), model.license && el('li', null, model.license)),
-                fitLine(model.level, model.text, model.usage), installButton(model, model.best)))), legend());
+                el('ul', null, model.proof && el('li.proof', null, model.proof), el('li', null, [`${size(model.sizeGB)} download`, model.quant].filter(Boolean).join(', ')), el('li', null, uses(model)), model.license && el('li', null, model.license)),
+                fitLine(model.level, model.text, model.usage), installButton(model, model.best)))),
+                helperRow({
+                    helper: setup.helper, on: state.withHelper, change: value => send({ type: 'filter', name: 'helper', value }),
+                    installed: state.models.find(model => model.id === state.suggestModel)?.name, single: state.withHelper && setup.picks[0].suggest,
+                    only: state.models.some(model => model.chat) && (() => send({ type: 'installHelper' }))
+                }), legend());
             if (engine === 'missing') box.append(el('p.soft', { style: 'margin-top:10px' }, state.windows
                 ? 'Ollama, the free program that runs the models, is installed along with it. It needs about 4 GB and no administrator rights.'
                 : 'You also need Ollama, the free program that runs the models. Its download page opens when you click Install.'));
+        } else if (!setup.why) {
+            box.append(el('p', null, setup.looking ? 'Looking on Hugging Face' : 'No model with these filters fits this PC. Untick one of them.'));
         } else {
             box.append(el('h2', null, setup.why === 'disk' ? 'Not enough free space' : 'This PC cannot run local AI safely'),
                 el('p', null, setup.why === 'disk'
@@ -428,7 +466,7 @@
         $('chat').hidden = $('composer').hidden = setup;
         drawHeader();
         drawChats();
-        if (setup) drawSetup(); else drawChat();
+        if (setup) drawSetup(); else { drawChat(); drawPictures(); }
         drawSketch();
         if (open === 'menu') drawMenu();
         const button = $('send');
@@ -445,11 +483,84 @@
     });
     function submit() {
         const text = input.value.trim();
-        if (!text) return;
+        if (!text && !pictures.length) return;
+        if (pictures.length && current()?.sees === false) { drawPictures(); return; }
         input.value = '';
         grow();
-        send({ type: 'ask', text });
+        send({ type: 'ask', text, ...(pictures.length && { pictures }) });
+        pictures = [];
+        drawPictures();
     }
+
+    // ===== PICTURES =====
+
+    const MAX_PICTURES = 3, LONG_SIDE = 1280;     // models make them smaller anyway
+    let pictures = [];
+
+    /** Small enough for the model, and without the place and time that phones put into photos */
+    function shrink(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = reject;
+            reader.onload = () => {
+                const image = new Image();
+                image.onerror = reject;
+                image.onload = () => {
+                    const scale = Math.min(1, LONG_SIDE / Math.max(image.naturalWidth, image.naturalHeight));
+                    const canvas = el('canvas', { width: Math.max(1, Math.round(image.naturalWidth * scale)), height: Math.max(1, Math.round(image.naturalHeight * scale)) });
+                    const context = canvas.getContext('2d');
+                    context.fillStyle = '#fff';
+                    context.fillRect(0, 0, canvas.width, canvas.height);
+                    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                    resolve(canvas.toDataURL('image/jpeg', 0.88));
+                };
+                image.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function addPictures(files) {
+        for (const file of [...files].filter(one => one.type.startsWith('image/'))) {
+            if (pictures.length >= MAX_PICTURES) { toast(`${MAX_PICTURES} pictures at a time`, true); break; }
+            try { pictures.push(await shrink(file)); } catch { toast('This picture cannot be opened.', true); }
+        }
+        drawPictures();
+        input.focus();
+    }
+
+    function drawPictures() {
+        const box = $('pictures'), blind = $('blind'), model = current();
+        box.hidden = !pictures.length;
+        box.replaceChildren(...pictures.map((url, i) => el('span.shot', null, el('img', { src: url, alt: `Picture ${i + 1}` }),
+            el('button', { type: 'button', title: 'Remove', 'aria-label': `Remove picture ${i + 1}`, onclick: () => { pictures.splice(i, 1); drawPictures(); } }, icon('close')))));
+        const cannot = pictures.length > 0 && model?.sees === false;
+        blind.hidden = !cannot;
+        if (!cannot) return;
+        const other = state.models.filter(one => one.chat && one.sees).sort((a, b) => (b.fit?.fits !== false) - (a.fit?.fits !== false) || (b.sizeGB || 0) - (a.sizeGB || 0))[0];
+        blind.replaceChildren(`${model.name} cannot see pictures. `, other
+            ? el('button.link', { type: 'button', onclick: () => send({ type: 'selectModel', id: other.id, engine: other.engine }) }, `Use ${other.name}`)
+            : el('button.link', { type: 'button', onclick: () => send({ type: 'openSetup', pictures: true }) }, 'Get one that can'));
+    }
+
+    $('add-picture').addEventListener('click', () => $('picture-file').click());
+    $('picture-file').addEventListener('change', event => { addPictures([...event.target.files]); event.target.value = ''; });
+    document.addEventListener('paste', event => {
+        const files = [...(event.clipboardData?.files || [])].filter(file => file.type.startsWith('image/'));
+        if (files.length && state?.view === 'chat') { event.preventDefault(); addPictures(files); }
+    });
+    for (const kind of ['dragenter', 'dragover']) document.addEventListener(kind, event => {
+        if (![...(event.dataTransfer?.items || [])].some(item => item.kind === 'file')) return;
+        event.preventDefault();
+        document.body.classList.add('drop');
+    });
+    document.addEventListener('dragleave', event => { if (!event.relatedTarget) document.body.classList.remove('drop'); });
+    document.addEventListener('drop', event => {
+        document.body.classList.remove('drop');
+        if (!event.dataTransfer?.files.length) return;
+        event.preventDefault();
+        if (state?.view === 'chat') addPictures([...event.dataTransfer.files]);
+    });
     $('composer').addEventListener('submit', event => { event.preventDefault(); if (state?.busy) send({ type: 'stop' }); else submit(); });
     $('sketch').addEventListener('click', () => send({ type: 'setting', name: 'sketch', value: !state.settings.sketch }));
     for (const id of ['new', 'new-small']) $(id).addEventListener('click', () => { document.body.classList.remove('side-open'); send({ type: 'newChat' }); input.focus(); });

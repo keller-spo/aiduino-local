@@ -29,6 +29,14 @@ const STOP_TOKENS = [
     '<|fim_middle|>', '<|file_sep|>', '<|repo_name|>', '<|im_end|>'
 ];
 
+let onProcessor = false;
+/** The chat model fills the graphics card: leave it there, and let the small one run on the processor */
+function useProcessor(value) { onProcessor = Boolean(value); }
+
+let context = 8192;
+/** If one model does the chat too, both have to ask for the same size, or Ollama loads it again each time */
+function useContext(tokens) { context = tokens || 8192; }
+
 /**
  * JSON request that can be cancelled. Closing the connection makes Ollama and
  * llama.cpp stop generating, so an outdated request does not block the next one.
@@ -262,7 +270,7 @@ async function complete(server, run) {
             raw: true,          // no chat template around the prompt
             stream: false,
             keep_alive: '30m',  // loading the model takes seconds, so keep it
-            options: { temperature: 0, num_predict: limit, num_ctx: 8192, stop: STOP_TOKENS }
+            options: { temperature: 0, num_predict: limit, num_ctx: context, stop: STOP_TOKENS, ...(onProcessor && { num_gpu: 0 }) }
         }, { timeout: 60000, onCancel });
         raw = answer.response;
     } else {
@@ -285,6 +293,8 @@ async function complete(server, run) {
 module.exports = {
     DEFAULT_MODEL,
     findServer,
+    useProcessor,
+    useContext,
     pickModel,
     splitAtCursor,
     buildFimPrompt,

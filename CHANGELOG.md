@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.1.0 (AI.duino Local)
+* Added two models at once: a small one for suggestions beside the chat model. The memory check, the colours and the setup window count both
+* Added pictures in the Local AI chat: add, paste or drop up to three
+* Changed the ranking of models: published test scores from Hugging Face instead of size, age and downloads (localAi/smart.js)
+* Added filters for recommendations and search: known makers only, can see pictures, uncensored versions
+* Changed the list of models at the top: one part for the chat, one for suggestions, and if both fit together
+* Fixed: a remix that calls itself a copy of a known model is now shown under its own maker
+* Fixed: one model for chat and suggestions was loaded again each time if the chat used another memory size
+
 ## 4.0.0 (AI.duino Local)
 * Added Local AI (features/localAi): a chat for Ollama, LM Studio and llama.cpp as a tab on the right, a tab above the sketch or in its own window. Answers arrive word by word
 * Added a check of the PC that recommends up to three models from Hugging Face (hub.js), installs Ollama and the model, and adds .gguf files
