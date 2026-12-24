@@ -30,13 +30,14 @@
     // People wait for the whole answer, not for a word. A normal one with a sketch has about this many
     // words (tokens). For models that took the exam it is measured, some write three times as much.
     const ANSWER = 300;
-    const FAST = 15, OKAY = 30, SLOWEST = 60;   // seconds for a normal answer. Slower than that is not usable.
+    const FAST = 8, OKAY = 15, SLOWEST = 60;    // seconds until a normal answer is finished. Above OKAY a model is never suggested, only found.
     const SUGGEST_SPEED = 12;           // words per second, so that a suggestion comes in less than two seconds
     const HELPER_GB = 1.3;              // a second model only for suggestions must be small
     const GOOD_QUALITY = 45;            // of the built-in list. Smaller ones get most questions about sketches wrong.
 
     const MIN_NVIDIA_DRIVER = { win32: 551.61, linux: 535 };    // what Ollama asks for
     // Graphics inside the processor share the normal memory and are no help
+    const ARC = /\barc\b.*\b[ab]\d{3}m?\b/i;      // real cards, "Arc Graphics" alone is inside a processor
     const BUILT_IN = /intel|radeon(\(tm\))? graphics|vega \d+ graphics|radeon \d{3}m\b|microsoft|virtual|remote|parsec|displaylink/i;
 
     /** Lines of nvidia-smi: "NVIDIA GeForce RTX 3060, 12288, 566.03" */
@@ -48,10 +49,10 @@
             });
     }
 
-    /** Other cards: Ollama runs on AMD cards of the Radeon RX/Pro kind */
+    /** Other cards: Ollama runs on AMD cards of the Radeon RX/Pro kind, and on others with a driver for Vulkan */
     function rateCard(card) {
-        const usable = !BUILT_IN.test(card.name) && /radeon (rx|pro|vii)/i.test(card.name) && card.vramGB >= 3.5;
-        return { ...card, name: card.name.replace(/^AMD\s+/, ''), usable };
+        const usable = card.vramGB >= 3.5 && (ARC.test(card.name) || !BUILT_IN.test(card.name) && /radeon (rx|pro|vii)/i.test(card.name));
+        return { ...card, name: card.name.replace(/\((R|TM)\)/gi, '').replace(/^AMD\s+/, '').replace(/\s+/g, ' ').trim(), usable };
     }
 
     const shortCpu = name => (name || '').replace(/\((R|TM)\)|CPU|Processor|\d+-Core|@.*$|with Radeon.*$/gi, '').replace(/\s+/g, ' ').trim();
@@ -155,7 +156,7 @@
         let best = null;
         for (const helper of helpers) {
             const fitting = models.filter(model => !helper || model.sizeGB > helper.sizeGB)
-                .map(model => ({ ...model, ...rateBoth(model, helper, hardware) })).filter(model => model.fits)
+                .map(model => ({ ...model, ...rateBoth(model, helper, hardware) })).filter(model => model.fits && model.speed !== 'slow')
                 .map(model => ({ ...model, points: points(model) + suggestPoints(model, helper) }))
                 .sort((a, b) => b.points - a.points || a.sizeGB - b.sizeGB);
             if (!fitting.length) continue;

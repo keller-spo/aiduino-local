@@ -48,10 +48,14 @@ function makeParts(ICONS) {
     function filterRow(filters, change) {
         const box = (name, text, title) => el('label', { title }, el('input', { type: 'checkbox', checked: filters[name], onchange: event => change(name, event.target.checked) }), text);
         return el('div.checks.filters', { role: 'group', 'aria-label': 'Which models to show' },
-            box('known', 'Show known makers only', 'Google, Qwen, NVIDIA and others with a name to lose. Without it, versions by unknown people are ranked by the same tests.'),
+            box('known', 'Known makers only', 'Google, Qwen, NVIDIA and others with a name to lose. Without it, versions by unknown people take part too, and the same tests decide.'),
             box('pictures', 'Can see pictures', 'For photos of your wiring, parts and screenshots of errors'),
-            box('uncensored', 'Show uncensored versions', 'They refuse less, but are not better at code'));
+            box('uncensored', 'Uncensored only', 'Every model that is suggested or found is an uncensored one then. They refuse less, but are not better at code.'));
     }
+
+    /** Why this one is among the three */
+    const ROLES = { smartest: 'Smartest for this PC', known: 'Smartest by a known maker', quick: 'Quicker answers', other: 'Also good here' };
+    const role = model => ROLES[model.role] || (model.best ? 'Best for this PC' : '');
 
     /** The small second model for suggestions. on: ticked, both: there is room for two */
     function helperRow({ helper, on, change, installed, single, only }) {
@@ -59,7 +63,7 @@ function makeParts(ICONS) {
         if (!helper) return single ? el('p.soft.beside', null, 'This PC has room for one model at a time, so the first one does both: the chat and the suggestions while you type.') : '';
         return el('label.card.beside', null, el('input', { type: 'checkbox', checked: on, onchange: event => change(event.target.checked) }),
             el('div', null, el('b', null, 'Add a small second model for suggestions while you type'),
-                el('small', null, `${helper.name}, ${size(helper.sizeGB)} download. Both run at the same time, and the colours count both.`)),
+                el('small', null, `${helper.name}, ${size(helper.sizeGB)} download. Both run at the same time.`)),
             only && el('button.button', { type: 'button', onclick: event => { event.preventDefault(); only(); } }, 'Install only this'));
     }
 
@@ -81,7 +85,7 @@ function makeParts(ICONS) {
             const facts = [`${size(model.sizeGB)} download`, model.quant, model.looks && 'sees pictures', model.license].filter(Boolean).join(', ');
             return el('tr', null,
                 el('td', null, el('b', null, link(model.name, model.url)), el('small', null, model.about), model.proof && el('small.proof', null, model.proof), el('small', null, facts),
-                    model.uncensored ? el('small', null, 'Uncensored version. Refuses less, but is not better at code.') : !model.mainstream && el('small', null, 'Not from a well-known maker.'),
+                    !model.uncensored && !model.mainstream && el('small', null, 'Not from a well-known maker.'),
                     fitLine(model.level, model.text, model.usage)),
                 el('td', null, model.level === 'none' ? '' : action(model)));
         }
@@ -104,10 +108,10 @@ function makeParts(ICONS) {
             draw();
         }
         const form = el('form.search', { onsubmit: event => { event.preventDefault(); run(); } }, input, el('button.button.primary', { type: 'submit' }, 'Search'));
-        const node = el('div', { id: 'search' }, el('h2', null, 'Search all of Hugging Face'),
-            el('p.soft', null, 'Every model with .gguf files. The smartest ones that fit this PC come first.'), form, note, list, next);
+        const node = el('div', { id: 'search' }, el('h2', null, 'Choose another model'),
+            el('p.soft', null, 'Every model on Hugging Face with .gguf files. The smartest ones that fit this PC come first.'), form, note, list, next);
         return { node, refresh: draw, again: () => { if (asked) run(); } };
     }
 
-    return { el, icon, size, fitLine, legend, filterRow, helperRow, searchBox };
+    return { el, icon, size, role, fitLine, legend, filterRow, helperRow, searchBox };
 }

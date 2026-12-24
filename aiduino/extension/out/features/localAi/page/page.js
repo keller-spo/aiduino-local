@@ -65,7 +65,7 @@
 
     // ===== SMALL HELPERS =====
 
-    const { el, icon, size, fitLine, legend, filterRow, helperRow, searchBox } = makeParts(ICONS);
+    const { el, icon, size, role, fitLine, legend, filterRow, helperRow, searchBox } = makeParts(ICONS);
 
     function toast(text, bad) {
         const box = $('toast');
@@ -400,7 +400,7 @@
                 el('p.soft', { 'aria-live': 'polite' }, setup.looking ? 'Looking on Hugging Face for the best ones for this PC' : setup.offline ? `${setup.offline} This is the built-in list.`
                     : setup.searched ? `The best of ${setup.searched} models on Hugging Face${setup.tested ? `, compared by the test scores of ${setup.tested} models` : ''}.` : ''));
             box.append(el(`div.cards${setup.looking ? '.waits' : ''}`, null, setup.picks.map(model => el(`div.card${model.best ? '.best' : ''}`, null,
-                model.best && el('span.badge', null, 'Best for this PC'), el('h3', null, model.url ? webLink(model.name, model.url) : model.name), el('p', null, model.about),
+                el('span.badge', null, role(model)), el('h3', null, model.url ? webLink(model.name, model.url) : model.name), el('p', null, model.about),
                 el('ul', null, model.proof && el('li.proof', null, model.proof), el('li', null, [`${size(model.sizeGB)} download`, model.quant].filter(Boolean).join(', ')), el('li', null, uses(model)), model.license && el('li', null, model.license)),
                 fitLine(model.level, model.text, model.usage), installButton(model, model.best)))),
                 helperRow({

@@ -705,6 +705,9 @@ function clearAIContext() {
  * Ensures all resources are properly disposed of
  */
 function deactivate() {
+    // The local AI ends with Arduino IDE
+    require('./features/localAi').close();
+
     // Cleanup command registry
     commandRegistry.dispose();
     commandRegistry = null;

@@ -22,6 +22,8 @@ const { Ollama, findServers, request } = require('./engines');
 const { ChatStore } = require('./chatStore');
 const { build } = require('./prompt');
 const { place } = require('./placeCode');
+const { Power } = require('./power');
+const { Memory } = require('./memory');
 const liveSketch = require('../chat/liveSketch');
 const arduinoState = require('../../utils/arduinoState');
 const shared = require('../../shared');
@@ -31,7 +33,7 @@ const fim = require('../inlineCompletion/localFim');
 // Used when Hugging Face cannot be reached
 const CATALOG = require('./models.json').models;
 const HUB_TIMEOUT = 15000;          // ms
-const FILTERS = { known: true, pictures: false, uncensored: false };
+const FILTERS = { known: false, pictures: false, uncensored: false };
 const MAX_PICTURES = 3;     // in one question
 const SKETCH_FILE = /\.(ino|cpp|c|h|hpp)$/i;
 const CHUNK_MS = 40;        // collect words for this long before the page is updated
@@ -81,10 +83,11 @@ const tidy = (model, pc, helper) => {
 
 class LocalAi {
     /** @param {vscode.ExtensionContext} context */
-    constructor(context, { ollama = new Ollama(), getJson = askHub } = {}) {
+    constructor(context, { ollama = new Ollama(), getJson = askHub, home = os.homedir() } = {}) {
         this.getJson = getJson;
         this.offered = new Map(CATALOG.map(model => [model.id, model]));    // only these can be installed
         this.context = context;
+        this.known = new Memory(path.join(context.globalStorageUri.fsPath, 'local-ai.json'), context.globalState);
         this.ollama = ollama;
         this.clients = new Set();
         this.store = new ChatStore(path.join(context.globalStorageUri.fsPath, 'local-chats.json'));
@@ -96,10 +99,73 @@ class LocalAi {
         this.view = 'chat';
         this.setup = { hardware: null, picks: [], helper: null, why: null, looking: false, searched: 0, tested: 0, offline: null, job: null, error: null, file: null, note: null };
         this.found = { picks: [], helper: null };       // the same with all details
-        fim.useProcessor(context.globalState.get('localAi.helperOnProcessor', false));
+        fim.useProcessor(this.known.get('localAi.helperOnProcessor', false));
         this.libraries = new LibraryContext(() => libraryFolders({ configFile: shared.findArduinoCliConfig(), fqbn: arduinoState.fqbn() }));
-        this.readHandover(path.join(os.homedir(), '.arduinoIDE', 'aiduino-setup.json')).catch(error => console.error('[AI.duino] Setup note:', error));
+        const folder = path.join(home, '.arduinoIDE');
+        this.power = new Power({ ollama, folder: path.join(folder, 'aiduino-local-ai'), program: ollamaSetup.program, models: () => this.wantedModels(), onChange: () => this.powerChanged() });
+        // Known from the last time, so that the page is not empty while the local AI is off
+        this.models = this.known.get('localAi.lastModels', []);
+        this.begun = this.readHandover(path.join(folder, 'aiduino-setup.json')).catch(error => console.error('[AI.duino] Setup note:', error)).then(() => this.begin());
         context.subscriptions.push(liveSketch.onChange(() => this.sendSketch()), { dispose: () => this.store.saveNow() });
+    }
+
+    // ===== ON AND OFF =====
+
+    option(name) {
+        return vscode.workspace.getConfiguration('aiduino').get(name, true);
+    }
+
+    async setOption(name, value) {
+        await vscode.workspace.getConfiguration('aiduino').update(name, value, vscode.ConfigurationTarget.Global);
+    }
+
+    /** Arduino IDE has opened */
+    async begin() {
+        const enabled = this.option('localAiEnabled');
+        fim.pause(!enabled);
+        await vscode.commands.executeCommand('setContext', 'aiduino.localAiHidden', !enabled);
+        // Somebody has to have picked a model once, else there is nothing to start
+        const picked = this.known.get('localAi.model') || this.option('localCompletionModel') || this.models.length;
+        await this.power.open(Boolean(enabled && picked && this.option('localAiStartWithIde')));
+        this.powerChanged();
+    }
+
+    /** What should be in the memory: the two models that are in use, or only the one for suggestions if there is no room for both */
+    async wantedModels() {
+        await this.refresh();
+        if (!this.setup.hardware) await this.checkPc();
+        const own = this.models.filter(model => model.engine === 'ollama'), chat = own.find(model => model.id === this.currentModel()?.id), small = own.find(model => model.id === this.suggestModel());
+        const list = small && small !== chat && this.together?.level === 'none' ? [small] : [chat, small].filter(Boolean);
+        return [...new Set(list)].map(model => ({ id: model.id, options: model === small ? fim.loadOptions() : { num_ctx: this.settings().context } }));
+    }
+
+    async switchOn() {
+        if (!this.option('localAiEnabled')) await this.setOption('localAiEnabled', true);
+        fim.pause(false);
+        if (!await this.power.start() && !ollamaSetup.find()) await this.openSetup();
+    }
+
+    /** Suggestions must not load the model again when somebody wants the memory for something else */
+    async powerChanged() {
+        const { state } = this.power;
+        fim.pause(state === 'off' || state === 'stopping' || !this.option('localAiEnabled'));
+        this.onPower?.(state);
+        this.sendState();
+        if (state !== 'on' && state !== 'off') return;
+        await this.refresh();
+        // Slow although the PC has a good card: mostly an old driver
+        const loaded = this.models.find(model => model.loaded && model.id === this.currentModel()?.id)?.loaded, { card } = this.setup.hardware ? advisor.budget(this.setup.hardware) : {};
+        this.warning = state === 'on' && card && loaded?.on === 'processor' && this.currentModel()?.fit?.level !== 'none' && !this.currentModel()?.fit?.processor
+            ? `The model runs on the processor and not on your ${card.name}. Update the driver of the graphics card, then restart Arduino IDE.` : '';
+        this.onPower?.(state);
+        fim.powerChanged();
+        this.sendState();
+    }
+
+    /** What stopping would free, in GB */
+    memory() {
+        const loaded = this.models.filter(model => model.loaded).map(model => model.loaded);
+        return { all: loaded.reduce((sum, one) => sum + one.sizeGB, 0), card: loaded.some(one => /graphics/.test(one.on)) };
     }
 
     // ===== PAGES =====
@@ -133,7 +199,7 @@ class LocalAi {
         return {
             type: 'state',
             view: this.view,
-            engine: this.engine,
+            engine: this.engine, power: this.power.state, warning: this.warning || '',
             models: this.models.map(({ id, engine, name, sizeGB, size, quant, chat, suggest, thinks, sees, loaded, server, fit }) =>
                 ({ id, engine, name, sizeGB, size, quant, chat, suggest, thinks, sees, loaded, server, fit })),
             model: model && { id: model.id, engine: model.engine },
@@ -154,19 +220,19 @@ class LocalAi {
     // ===== SETTINGS AND MODELS =====
 
     settings() {
-        return { ...SETTINGS, ...this.context.globalState.get('localAi.settings', {}) };
+        return { ...SETTINGS, ...this.known.get('localAi.settings', {}) };
     }
 
     async setSetting(name, value) {
         if (!(name in SETTINGS) || typeof value !== typeof SETTINGS[name]) return;
         if (LIMITS[name]) value = Math.min(LIMITS[name][1], Math.max(LIMITS[name][0], value));
-        await this.context.globalState.update('localAi.settings', { ...this.settings(), [name]: value });
+        await this.known.update('localAi.settings', { ...this.settings(), [name]: value });
         this.rateModels();
         this.sendState();
     }
 
     currentModel() {
-        const wanted = this.context.globalState.get('localAi.model');
+        const wanted = this.known.get('localAi.model');
         const usable = this.models.filter(model => model.chat);
         return usable.find(model => model.id === wanted?.id && model.engine === wanted?.engine)
             || usable.find(model => model.loaded)
@@ -188,16 +254,16 @@ class LocalAi {
     }
 
     withHelper() {
-        return this.context.globalState.get('localAi.withHelper', true);
+        return this.known.get('localAi.withHelper', true);
     }
 
     filters() {
-        return { ...FILTERS, ...this.context.globalState.get('localAi.filters', {}) };
+        return { ...FILTERS, ...this.known.get('localAi.filters', {}) };
     }
 
     async setFilter(name, value) {
-        if (name === 'helper') await this.context.globalState.update('localAi.withHelper', Boolean(value));
-        else if (name in FILTERS) await this.context.globalState.update('localAi.filters', { ...this.filters(), [name]: Boolean(value) });
+        if (name === 'helper') await this.known.update('localAi.withHelper', Boolean(value));
+        else if (name in FILTERS) await this.known.update('localAi.filters', { ...this.filters(), [name]: Boolean(value) });
         else return;
         this.sendState();
         await this.findPicks();
@@ -209,7 +275,7 @@ class LocalAi {
     }
 
     async selectModel(id, engine) {
-        await this.context.globalState.update('localAi.model', { id, engine });
+        await this.known.update('localAi.model', { id, engine });
         this.rateModels();
         this.sendState();
     }
@@ -219,7 +285,10 @@ class LocalAi {
         const extra = vscode.workspace.getConfiguration('aiduino').get('localChatUrl', '').trim();
         const [version, others, loaded] = await Promise.all([this.ollama.version(), findServers(extra), this.ollama.loaded()]);
         this.engine = version ? 'running' : ollamaSetup.find() ? 'installed' : 'missing';
-        const own = version ? await this.ollama.models().catch(() => []) : [];
+        // Switched off: the models are still on the disk
+        const before = this.engine === 'missing' ? [] : this.known.get('localAi.lastModels', []);
+        const own = version ? await this.ollama.models().catch(() => before) : before;
+        if (version) await this.known.update('localAi.lastModels', own);
         this.servers = new Map(others.map(({ server }) => [server.url, server]));
         this.models = [
             ...own.map(model => ({ ...model, server: 'Ollama', loaded: loaded[model.id] || null })),
@@ -238,7 +307,7 @@ class LocalAi {
         for (const model of this.models) {
             if (!model.sizeGB) continue;
             const result = advisor.rate(details(model), pc);
-            model.fit = { fits: result.fits, level: result.level, text: advisor.explain(result) };
+            model.fit = { fits: result.fits, level: result.level, text: advisor.explain(result), processor: result.on === 'cpu' };
         }
         const chat = this.currentModel();
         this.together = null;
@@ -250,7 +319,7 @@ class LocalAi {
         }
         fim.useProcessor(processor);
         fim.useContext(chat && helper && chat.id === helper.id ? this.settings().context : 0);
-        this.context.globalState.update('localAi.helperOnProcessor', processor);
+        this.known.update('localAi.helperOnProcessor', processor);
     }
 
     // ===== SETUP =====
@@ -364,16 +433,16 @@ class LocalAi {
 
     /** Get Ollama running, install it if it is missing. @returns {Promise<boolean>} */
     async ensureOllama(options) {
-        if (await ollamaSetup.start(this.ollama, options.signal)) return true;
+        if (await this.power.server(options.signal)) return true;
         if (options.signal.aborted) return false;
-        if (ollamaSetup.find()) throw new Error('Ollama is installed but does not start. Open it from the start menu, then try again.');
+        if (ollamaSetup.find()) throw new Error('Ollama is installed but does not start. Restart the PC, then try again.');
         if (process.platform !== 'win32') {
             await vscode.env.openExternal(vscode.Uri.parse(ollamaSetup.PAGE_URL));
             options.onProgress({ done: 0, total: 0, text: 'Install Ollama from the page that opened. This goes on by itself afterwards.' });
             if (await ollamaSetup.waitUntilRunning(this.ollama, 15 * 60 * 1000, options.signal)) return true;
             throw new Error('Ollama did not start. Install it from ollama.com, then try again.');
         }
-        if (await ollamaSetup.install(this.ollama, options)) return true;
+        if (await ollamaSetup.install(this.ollama, options) && await this.power.server(options.signal)) return true;
         throw new Error('Ollama was installed but does not answer. Restart the PC, then try again.');
     }
 
@@ -428,6 +497,8 @@ class LocalAi {
             if (note.suggest) await this.setSuggestModel(note.model);
         }
         if (typeof note.suggestModel === 'string') await this.setSuggestModel(note.suggestModel);
+        if (typeof note.start === 'boolean') await this.setOption('localAiStartWithIde', note.start);
+        if (typeof note.enabled === 'boolean') await this.setOption('localAiEnabled', note.enabled);
     }
 
     quickEnough(model) {
@@ -567,9 +638,11 @@ class LocalAi {
         if (!this.currentModel()) await this.refresh();
         const model = this.currentModel();
         if (!model) { await this.openSetup(); return; }
+        // A question is a good reason to start it
+        if (model.engine === 'ollama' && this.power.state !== 'on') { this.toast('Starting the local AI'); await this.switchOn(); }
         if (pictures.length && model.sees === false) { this.toast(`${model.name} cannot see pictures. Pick another model at the top.`, true); return; }
         // Stay with this one, also when another model is in memory
-        await this.context.globalState.update('localAi.model', { id: model.id, engine: model.engine });
+        await this.known.update('localAi.model', { id: model.id, engine: model.engine });
         if (fresh || !this.chat) {
             this.chat = this.store.create(this.sketchInfo());
         }
@@ -704,15 +777,15 @@ class LocalAi {
             case 'insert': await this.insert(message.code); break;
             case 'copy': await vscode.env.clipboard.writeText(String(message.text || '')); break;
             case 'openSetup':
-                if (message.pictures) await this.context.globalState.update('localAi.filters', { ...this.filters(), pictures: true });
+                if (message.pictures) await this.known.update('localAi.filters', { ...this.filters(), pictures: true });
                 await this.openSetup();
                 break;
             case 'installHelper': await this.installHelper(); break;
             case 'closeSetup': this.view = 'chat'; this.setup.note = this.setup.error = null; this.sendState(); break;
             case 'install': await this.install(message.id); break;
-            case 'startOllama':
-                await this.job('Starting Ollama', options => this.ensureOllama(options));
-                break;
+            case 'power': await (message.on ? this.switchOn() : this.power.stop()); break;
+            case 'startOllama': await this.switchOn(); break;
+            case 'noThanks': await this.setOption('localAiEnabled', false); break;
             case 'searchModels': await this.searchModels(message, client); break;
             case 'stopJob': this.stopJob?.(); break;
             case 'pickFile': await this.pickFile(); break;

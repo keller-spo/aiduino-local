@@ -37,10 +37,22 @@ function candidates(platform = process.platform, env = process.env) {
 
 const find = (platform, env) => candidates(platform, env).find(file => fs.existsSync(file)) || null;
 
-function launch(file, args) {
-    const child = spawn(file, args, { detached: true, stdio: 'ignore', windowsHide: true });
-    child.on('error', () => { });
-    child.unref();
+/** The program without a window and without an icon beside the clock */
+function program(platform = process.platform, env = process.env) {
+    const file = find(platform, env);
+    if (!file) return null;
+    const plain = platform === 'win32' ? path.join(path.dirname(file), 'ollama.exe') : platform === 'darwin' ? path.join(file, 'Contents', 'Resources', 'ollama') : file;
+    return fs.existsSync(plain) ? plain : null;
+}
+
+/**
+ * Ollama wants to start with Windows. If AI.duino Local has installed it, it only runs with Arduino IDE
+ * instead. Never done with an Ollama that somebody has installed himself.
+ */
+async function onlyWithIde(env = process.env) {
+    if (process.platform !== 'win32') return;
+    if (env.APPDATA) await fs.promises.rm(path.join(env.APPDATA, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'Ollama.lnk'), { force: true }).catch(() => { });
+    for (const name of ['ollama app.exe', 'ollama.exe']) await new Promise(resolve => execFile('taskkill', ['/IM', name, '/T', '/F'], { windowsHide: true, timeout: 10000 }, () => resolve()));
 }
 
 async function waitUntilRunning(ollama, timeout = START_TIMEOUT, signal) {
@@ -50,16 +62,6 @@ async function waitUntilRunning(ollama, timeout = START_TIMEOUT, signal) {
         await new Promise(resolve => setTimeout(resolve, 700));
     }
     return false;
-}
-
-/** Start Ollama if it is installed. @returns {Promise<boolean>} running */
-async function start(ollama, signal) {
-    if (await ollama.version()) return true;
-    const file = find();
-    if (!file) return false;
-    if (process.platform === 'darwin') launch('open', ['-g', '-a', file]);
-    else launch(file, /app\.exe$/.test(file) ? [] : ['serve']);
-    return waitUntilRunning(ollama, START_TIMEOUT, signal);
 }
 
 function download(url, file, { signal, onProgress }, redirects = 0) {
@@ -103,7 +105,7 @@ const isFromOllama = text => /^Valid\|.*\bOllama\b/i.test(text);
 
 /**
  * Download and install on Windows
- * @returns {Promise<boolean>} running afterwards
+ * @returns {Promise<boolean>} installed. It is started by power.js.
  */
 async function install(ollama, { signal, onProgress }) {
     const folder = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'aiduino-'));
@@ -119,10 +121,12 @@ async function install(ollama, { signal, onProgress }) {
             child.on('exit', code => code === 0 ? resolve() : reject(new Error(`The Ollama installer stopped (${code}).`)));
         });
         onProgress({ done: 1, total: 1, text: 'Starting Ollama' });
-        return await start(ollama, signal);
+        await waitUntilRunning(ollama, 15000, signal);      // its installer starts it
+        await onlyWithIde();
+        return true;
     } finally {
         await fs.promises.rm(folder, { recursive: true, force: true }).catch(() => { });
     }
 }
 
-module.exports = { find, candidates, start, install, waitUntilRunning, isFromOllama, PAGE_URL };
+module.exports = { find, program, candidates, install, onlyWithIde, waitUntilRunning, isFromOllama, PAGE_URL };

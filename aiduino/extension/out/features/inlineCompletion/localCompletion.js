@@ -41,6 +41,7 @@ class LocalCompletion {
         });
         this.status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 99);
         this.status.command = 'aiduino.localCompletionStatus';
+        this.power = fim.onPower(() => { this.reset(); this.isReady(); });
     }
 
     config() {
@@ -76,6 +77,9 @@ class LocalCompletion {
 
     /** Find the server once; parallel callers share the search */
     async getServer(force = false) {
+        const off = fim.isPaused();
+        if (off !== this.off) { this.off = off; this.reset(); }
+        if (off && this.config().engine !== 'llamacpp') { this.show('$(circle-slash) Ghost text', 'Off, because the local AI is switched off'); return null; }
         if (this.server) return this.server;
         if (!force && Date.now() - this.failedAt < RETRY_MS) return null;
         if (!this.searching) {
@@ -146,7 +150,7 @@ class LocalCompletion {
     isReady() {
         const config = vscode.workspace.getConfiguration('aiduino');
         if (!config.get('inlineCompletionEnabled', true) || config.get('inlineCompletionProvider', 'local') !== 'local') return false;
-        if (!this.server) this.getServer();
+        if (!this.server || fim.isPaused()) this.getServer();
         return Boolean(this.server);
     }
 

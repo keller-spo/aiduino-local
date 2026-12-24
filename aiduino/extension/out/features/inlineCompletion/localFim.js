@@ -33,6 +33,15 @@ let onProcessor = false;
 /** The chat model fills the graphics card: leave it there, and let the small one run on the processor */
 function useProcessor(value) { onProcessor = Boolean(value); }
 
+let paused = false;
+/** The local AI is switched off: do not ask, that would load the model again. Does not count for llama.cpp. */
+function pause(value) { paused = Boolean(value); }
+const isPaused = () => paused;
+/** Called when the local AI has started or stopped */
+const listeners = new Set();
+const onPower = listener => { listeners.add(listener); return { dispose: () => listeners.delete(listener) }; };
+const powerChanged = () => listeners.forEach(listener => listener());
+
 let context = 8192;
 /** If one model does the chat too, both have to ask for the same size, or Ollama loads it again each time */
 function useContext(tokens) { context = tokens || 8192; }
@@ -109,6 +118,9 @@ function pickModel(installed, wanted) {
     return null;
 }
 
+/** The same options for loading and for asking, or Ollama loads the model twice */
+const loadOptions = () => ({ num_ctx: context, ...(onProcessor && { num_gpu: 0 }) });
+
 /**
  * Find the local server
  * @param {Object} config - {engine: 'auto'|'ollama'|'llamacpp', url, model}
@@ -117,7 +129,8 @@ function pickModel(installed, wanted) {
 async function findServer({ engine = 'auto', url = '', model = '' }) {
     const problems = [];
 
-    if (engine === 'auto' || engine === 'ollama') {
+    if (paused && engine !== 'llamacpp') problems.push('The local AI is switched off');
+    else if (engine === 'auto' || engine === 'ollama') {
         const base = url || OLLAMA_URL;
         try {
             const tags = await requestJson('GET', base, '/api/tags', null, { timeout: 2000 });
@@ -264,13 +277,14 @@ async function complete(server, run) {
     let raw;
 
     if (server.engine === 'ollama') {
+        if (paused) return '';
         const answer = await requestJson('POST', server.url, '/api/generate', {
             model: server.model,
             prompt: buildFimPrompt({ fileName, prefix, suffix, extra }),
             raw: true,          // no chat template around the prompt
             stream: false,
-            keep_alive: '30m',  // loading the model takes seconds, so keep it
-            options: { temperature: 0, num_predict: limit, num_ctx: context, stop: STOP_TOKENS, ...(onProcessor && { num_gpu: 0 }) }
+            keep_alive: '10m',  // power.js says every few minutes that it is still needed
+            options: { temperature: 0, num_predict: limit, stop: STOP_TOKENS, ...loadOptions() }
         }, { timeout: 60000, onCancel });
         raw = answer.response;
     } else {
@@ -293,6 +307,11 @@ async function complete(server, run) {
 module.exports = {
     DEFAULT_MODEL,
     findServer,
+    pause,
+    isPaused,
+    onPower,
+    powerChanged,
+    loadOptions,
     useProcessor,
     useContext,
     pickModel,

@@ -26,7 +26,8 @@
     const FRESH = 60 * 60 * 1000;
     const FAMOUS = 5000;        // followers that make an account a known one
     const GOOD_CHAT = 2.8;      // billions. In the exam (scan/exam), smaller ones got nearly every job wrong.
-    const QUICK = 12;           // seconds for an answer
+    const QUICK = 6;            // seconds for an answer
+    const SQUEEZE = 7;          // billions. Small models lose too much below four bits: 1.5B fell from 62 to 38 points in the exam.
     const GOOD_BITS = 0.61;     // GB for a billion parameters at Q4_K_M
 
     // Who makes models. A remix of an unknown author is not bad by itself, but nobody has checked it.
@@ -36,7 +37,7 @@
     // Who turns them into .gguf files, carefully and for years
     const PACKERS = new Set(['unsloth', 'bartowski', 'ggml-org', 'lmstudio-community', 'mradermacher', 'mungert']);
 
-    const UNCENSORED = /ablit|uncensor|decensor|heretic|obliterat|nsfw|unfiltered/i;
+    const UNCENSORED = /ablit|ablat|uncensor|decensor|heretic|obliterat|derestrict|nsfw|unfiltered|unshackl|dolphin|josiefied|amoral|no-?refus/i;
     const OTHER_USE = /embed|rerank|whisper|\btts\b|\basr\b|guard|reward|\bocr\b|flux|\bwan\d|\bltx|image-(?!text)|-image\b|medgemma|medical|\bmed\b|translat|\bmath\b|role-?play|\brp\b|story|3d-?coder|draft|dflash|eagle|[-_.]base\b|vocab/i;
     const TASKS = new Set(['text-generation', 'image-text-to-text', 'any-to-any', undefined, null, '']);
     const CODE = /cod(e|er|ing|estral)\b|coder|devstral/i;
@@ -178,7 +179,7 @@ const eyes = files.filter(file => /mmproj/i.test(file.path)).sort((a, b) => a.si
     /** The best file for this PC: more bits as long as it stays green, fewer bits to make it fit */
     function pickFile(model, files, hardware, helper) {
         const small = (model.billions || 9) <= 5;
-        const rated = QUANTS.map(quant => files.find(file => file.quant === quant)).filter(Boolean)
+        const rated = QUANTS.map(quant => files.find(file => file.quant === quant)).filter(file => file && !((model.billions || 9) < SQUEEZE && QUANT_LOSS[file.quant] >= 6 && files.some(other => !(QUANT_LOSS[other.quant] >= 6))))
             .map(file => ({ ...file, result: advisor.rateBoth(loadFor(model, file), helper, hardware) }));
         const usual = rated.findIndex(file => file.quant === 'Q4_K_M');
         const better = rated.filter((file, index) => file.result.level === 'green' && (small || file.quant !== 'Q8_0' && file.quant !== 'Q6_K') && (usual < 0 || index <= usual));
@@ -208,7 +209,14 @@ const eyes = files.filter(file => /mmproj/i.test(file.path)).sort((a, b) => a.si
         };
     }
 
-    const guess = model => ({ quant: 'Q4_K_M', sizeGB: model.billions * GOOD_BITS + (model.looks ? 0.8 : 0), picturesGB: model.looks ? 0.8 : 0, guess: true });
+    const guess = (model, quant = 'Q4_K_M', bits = GOOD_BITS) => ({ quant, sizeGB: model.billions * bits + (model.looks ? 0.8 : 0), picturesGB: model.looks ? 0.8 : 0, guess: true });
+    /** A bigger model with more compression is often smarter than a smaller one with less, so both ways count. What it loses is in QUANT_LOSS. */
+    const guessBest = (model, hardware) => {
+        const usual = finish(model, guess(model), hardware);
+        if (usual.fits && usual.speed !== 'slow' || model.billions < SQUEEZE) return usual;
+        const small = finish(model, guess(model, 'Q3_K_M', 0.49), hardware);
+        return small.fits ? small : usual;
+    };
 
     function listUrl(options) {
         const query = new URLSearchParams({ filter: 'gguf', sort: 'downloads', direction: '-1', limit: String(LIST), ...options });
@@ -363,7 +371,7 @@ const eyes = files.filter(file => /mmproj/i.test(file.path)).sort((a, b) => a.si
         }
 
         const candidates = all.filter(model => wanted(model, filters) && strength(model) >= GOOD_CHAT && !COMPLETES_ONLY.test(model.repo))
-            .map(model => ({ ...model, ...finish(model, guess(model), hardware) }));
+            .map(model => guessBest(model, hardware));
         const { helper, models } = advisor.pair(candidates, advisor.canHoldTwo(hardware) ? helpers : [null], hardware, points);
         const order = list => list.map(model => ({ ...model, points: points(model) + advisor.suggestPoints(model, helper) })).sort((a, b) => b.points - a.points);
         // The best ones, and the best of the kinds that should not be missing
@@ -375,7 +383,7 @@ const eyes = files.filter(file => /mmproj/i.test(file.path)).sort((a, b) => a.si
         // Three clear reasons to pick one, not three times nearly the same
         const picks = [], people = model => model.uncensored ? wanted(model, { uncensored: true, known: true }) : model.mainstream;
         const add = (model, role) => { if (model && picks.length < 3 && !picks.some(pick => pick.id === model.id)) picks.push({ ...prove(model, know, now), role }); };
-        const usable = ready.some(model => model.speed !== 'slow') ? ready.filter(model => model.speed !== 'slow') : ready;      // nobody likes to wait a minute
+        const usable = ready.filter(model => model.speed !== 'slow');
         const [first] = usable;
         add(first, 'smartest');
         if (first && !people(first)) add(usable.find(people), 'known');
@@ -385,7 +393,7 @@ const eyes = files.filter(file => /mmproj/i.test(file.path)).sort((a, b) => a.si
         for (const model of usable) add(model, 'other');
         if (picks.length) picks[0].best = true;
         // Too weak for a chat that is worth it, but maybe not for the suggestions
-        const weak = !picks.length && !all.some(model => strength(model) >= GOOD_CHAT && finish(model, guess(model), hardware).fits);
+        const weak = !picks.length && !all.some(model => { const result = strength(model) >= GOOD_CHAT && finish(model, guess(model), hardware); return result && result.fits && result.speed !== 'slow'; });
         const alone = weak ? given || helpers.find(Boolean) || null : null;
         return { picks, helper: helper || alone, why: alone ? 'weak' : null, searched: all.length, tested: know?.count || 0 };
     }

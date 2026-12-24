@@ -2,7 +2,7 @@
   "name": "aiduino-local",
   "displayName": "AI.duino Local",
   "description": "Fork of AI.duino for Arduino IDE 2: ghost text from a local model, Claude Code chat with safer defaults, and extra themes.",
-  "version": "4.1.1",
+  "version": "4.2.0",
   "license": "Apache-2.0",
   "publisher": "aiduino-local",
   "icon": "icons/aiduino.png",
@@ -73,7 +73,8 @@
         {
           "type": "webview",
           "id": "aiduino.localAiView",
-          "name": "Local AI"
+          "name": "Local AI",
+          "when": "!aiduino.localAiHidden"
         }
       ]
     },
@@ -253,6 +254,26 @@
       {
         "command": "aiduino.localAi.setup",
         "title": "Set Up Local AI",
+        "category": "AI.duino"
+      },
+      {
+        "command": "aiduino.localAi.start",
+        "title": "Start Local AI",
+        "category": "AI.duino"
+      },
+      {
+        "command": "aiduino.localAi.stop",
+        "title": "Stop Local AI and Free the Memory",
+        "category": "AI.duino"
+      },
+      {
+        "command": "aiduino.localAi.toggleStartWithIde",
+        "title": "Start Local AI with Arduino IDE: On or Off",
+        "category": "AI.duino"
+      },
+      {
+        "command": "aiduino.localAi.toggleUse",
+        "title": "Use Local AI: On or Off",
         "category": "AI.duino"
       },
       {
@@ -531,6 +552,16 @@
           "type": "string",
           "default": "",
           "description": "Address of the local server. Empty: the default port of the engine"
+        },
+        "aiduino.localAiStartWithIde": {
+          "type": "boolean",
+          "default": true,
+          "description": "Start the local AI together with Arduino IDE. It always ends with Arduino IDE"
+        },
+        "aiduino.localAiEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Use local AI. Off: no tab, no suggestions from a model on this PC, and nothing is started"
         },
         "aiduino.localCompletionModel": {
           "type": "string",

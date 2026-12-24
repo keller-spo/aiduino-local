@@ -46,7 +46,7 @@ test('every pick leaves room, on every kind of PC', () => {
 
 test('colours: green is easy and fast, orange fits, red is tight and never recommended', () => {
     const level = (id, hardware) => advisor.rate(models.find(model => model.id === id), hardware).level;
-    assert.equal(level('qwen2.5-coder:1.5b', pc(7.8)), 'green');
+    assert.equal(level('qwen2.5-coder:1.5b', pc(7.8)), 'orange');       // 10 seconds on the processor
     assert.equal(level('qwen2.5-coder:3b', pc(7.8)), 'red');
     assert.equal(level('qwen2.5-coder:7b', pc(7.8)), 'none');
     assert.equal(level('qwen2.5-coder:7b', pc(15.8, 8)), 'orange');

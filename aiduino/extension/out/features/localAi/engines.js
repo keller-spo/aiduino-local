@@ -21,7 +21,7 @@ const OTHER_SERVERS = [
     { url: 'http://127.0.0.1:8080', name: 'llama.cpp' }
 ];
 const LOOK_TIMEOUT = 1500;      // ms to find out if a program is running
-const KEEP_LOADED = '15m';
+const KEEP_LOADED = '10m';       // power.js says every few minutes that it is still needed
 const PROGRESS_MS = 200;
 
 const HUB = 'https://huggingface.co';
@@ -178,6 +178,11 @@ class Ollama {
             quant: model.details?.quantization_level || '',
             ...await this.describe(model).catch(() => ({ chat: true, suggest: false, thinks: false }))
         })));
+    }
+
+    /** Into the memory without a question. The options have to be the ones that the questions use, or it is loaded again. */
+    async load(id, options, keep) {
+        check(await request(`${this.url}/api/generate`, { method: 'POST', body: { model: id, keep_alive: keep, options }, timeout: 180000 }));
     }
 
     /** Models in memory: {name: where it runs} */

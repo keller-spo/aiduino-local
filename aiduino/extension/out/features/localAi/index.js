@@ -78,15 +78,37 @@ async function ask(text, options) {
     await service.ask(text, options);
 }
 
+/** A click on "Local AI" at the bottom */
+async function openMenu() {
+    const on = service.power.state === 'on', { all, card } = service.memory();
+    const picked = await vscode.window.showQuickPick([
+        { label: '$(comment) Open the chat', id: 'open' },
+        on ? { label: '$(debug-stop) Stop the local AI', description: all ? `frees ${all.toFixed(1)} GB of ${card ? 'graphics ' : ''}memory, Arduino IDE stays open` : 'Arduino IDE stays open', id: 'stop' } : { label: '$(play) Start the local AI', id: 'start' },
+        { label: '$(gear) Choose a model', id: 'setup' },
+        { label: `${service.option('localAiStartWithIde') ? '$(check)' : '$(blank)'} Start it with Arduino IDE`, id: 'toggleStartWithIde' }
+    ], { placeHolder: 'Local AI' });
+    if (picked) await vscode.commands.executeCommand(`aiduino.localAi.${picked.id}`);
+}
+
+/** Arduino IDE closes. Has to be quick, the rest is done by guard.js. */
+function close() {
+    service?.power.close();
+}
+
 /** @param {vscode.ExtensionContext} context */
 function register(context) {
     service = new LocalAi(context);
     windows = new WindowServer({ service, html });
     const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 98);
-    status.text = '$(hubot) Local AI';
-    status.tooltip = 'Chat with a model on this PC';
-    status.command = 'aiduino.localAi.open';
-    status.show();
+    status.command = 'aiduino.localAi.menu';
+    const sayState = state => {
+        const { all, card } = service.memory(), use = all ? `, uses ${all.toFixed(1)} GB of ${card ? 'graphics ' : ''}memory` : '';
+        [status.text, status.tooltip] = { on: ['$(hubot) Local AI', `On${use}`], starting: ['$(sync~spin) Local AI', 'Starting'], stopping: ['$(sync~spin) Local AI', 'Stopping'], off: ['$(circle-slash) Local AI', 'Off, the memory is free'] }[state];
+        if (service.option('localAiEnabled')) status.show(); else status.hide();
+        vscode.commands.executeCommand('setContext', 'aiduino.localAiOn', state === 'on' || state === 'starting');
+    };
+    service.onPower = sayState;
+    sayState(service.power.state);
     context.subscriptions.push(
         windows, status,
         vscode.window.registerWebviewViewProvider(VIEW, provider, { webviewOptions: { retainContextWhenHidden: true } }),
@@ -94,8 +116,21 @@ function register(context) {
         vscode.commands.registerCommand('aiduino.localAi.openTab', openTab),
         vscode.commands.registerCommand('aiduino.localAi.openWindow', openWindow),
         vscode.commands.registerCommand('aiduino.localAi.setup', async () => { await openSide(); await service.openSetup(); }),
+        { dispose: close },
+        vscode.commands.registerCommand('aiduino.localAi.menu', openMenu),
+        vscode.commands.registerCommand('aiduino.localAi.start', () => service.switchOn()),
+        vscode.commands.registerCommand('aiduino.localAi.stop', () => service.power.stop()),
+        vscode.commands.registerCommand('aiduino.localAi.toggleStartWithIde', () => service.setOption('localAiStartWithIde', !service.option('localAiStartWithIde'))),
+        vscode.commands.registerCommand('aiduino.localAi.toggleUse', () => service.setOption('localAiEnabled', !service.option('localAiEnabled'))),
+        vscode.workspace.onDidChangeConfiguration(async event => {
+            if (!event.affectsConfiguration('aiduino.localAiEnabled')) return;
+            const use = service.option('localAiEnabled');
+            await vscode.commands.executeCommand('setContext', 'aiduino.localAiHidden', !use);
+            await (use ? service.switchOn() : service.power.stop());
+            sayState(service.power.state);
+        }),
         vscode.commands.registerCommand('aiduino.localAi.newChat', async () => { await openSide(); service.newChat(); })
     );
 }
 
-module.exports = { register, ask, isOpen, isReady, html };
+module.exports = { register, close, ask, isOpen, isReady, html };

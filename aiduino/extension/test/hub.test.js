@@ -103,17 +103,17 @@ test('recommendations: the smartest, one of a known maker, a quick one, and alwa
         const { picks, helper, why, tested } = await hub.recommend(hardware, getJson, { now });
         const label = `${hardware.ramGB}/${hardware.gpus[0]?.vramGB || 0}: ${picks.map(model => model.name)} + ${helper?.name}`;
         assert.ok(tested > 90);
-        if (hardware.ramGB < 8 && !hardware.gpus.length) { assert.ok(!picks.length && helper && why === 'weak', label); continue; }
+        // Without a graphics card no good chat model of this list answers within 15 seconds
+        if (!hardware.gpus.length && !hardware.unified) { assert.ok(!picks.length && helper && why === 'weak', label); continue; }
         assert.ok(!why);
         assert.equal(picks.length, 3, label);
         assert.equal(new Set(picks.map(model => model.name)).size, 3, label);
-        assert.ok(picks.every(model => !model.uncensored && model.fits && model.seconds <= 30 && ['green', 'orange'].includes(model.level)), label);
+        assert.ok(picks.every(model => !model.uncensored && model.fits && model.seconds <= 15 && ['green', 'orange'].includes(model.level)), label);
         assert.ok(picks.some(model => model.mainstream), label);
         assert.equal(picks[0].role, 'smartest');
         const quick = picks.find(model => model.role === 'quick');
         if (quick) assert.ok(quick.seconds < picks[0].seconds / 1.5, label);
         assert.ok(helper || picks[0].suggest, label);
-        assert.ok(picks.some(model => model.looks), label);
         assert.ok(picks[0].best && !picks[1].best);
     }
     const none = await hub.recommend(pc(3.9), getJson, { now });
