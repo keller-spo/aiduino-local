@@ -20,6 +20,7 @@ import zlib from 'node:zlib';
 import { gather, addTested, isTested, rank, choose, plan, examFile, withoutSize, report } from './rank.mjs';
 import { memoryFromHeader } from './header.mjs';
 import { TESTS } from './tests.mjs';
+import { activePart } from './exam/steps.mjs';
 
 const option = (name, usual) => { const at = process.argv.indexOf(`--${name}`); return at > 0 ? process.argv[at + 1] : usual; };
 const SITE = option('site', 'https://huggingface.co');
@@ -168,9 +169,9 @@ if (PLACES) {
     await each(candidates(1.7).filter(group => !group.page), group => page(group), 'Pages for the exam');
     learned = rank(groups, scores);
     await each(candidates(1.4), takeFiles, 'Files for the exam');
-    const list = plan(groups, PLACES, { withFiles: true }).map(({ group, class: gb, part, quant }) => ({
-        repo: group.repo, quant, file: examFile(group).parts[0], parts: [part], class: gb, id: group.id, name: group.name, level: Number(group.level.toFixed(2)), how: group.how, parent: group.parent, billions: Number(group.billions.toFixed(2)),
-        likes: group.likes + (group.page?.likes || 0), downloads: group.all, ...(group.known && { known: 1 }), ...(group.uncensored && { uncensored: 1 }), ...(group.looks && { looks: 1 }), why: `${part} ${gb} GB`
+    const list = plan(groups, PLACES, { withFiles: true }).map(({ group, class: gb, part, quant, why, seconds }) => ({
+        repo: group.repo, quant, file: { ...examFile(group).parts[0], picturesGB: examFile(group).picturesGB || 0 }, parts: [part], class: gb, id: group.id, name: group.name, level: Number(group.level.toFixed(2)), how: group.how, parent: group.parent, billions: Number(group.billions.toFixed(2)), active: Number(activePart(group).toFixed(3)), public: group.public === null ? undefined : Number(group.public.toFixed(2)),
+        likes: group.likes + (group.page?.likes || 0), downloads: group.all, ...(group.known && { known: 1 }), ...(group.uncensored && { uncensored: 1 }), ...(group.looks && { looks: 1 }), why, guess: { card: Math.round(seconds.card), processor: Math.round(seconds.processor) }
     }));
     save('plan.json', JSON.stringify(list, null, 1));
     say(`${list.length} models for the exam: ${[...new Set(list.map(entry => entry.why))].map(why => `${why} ${list.filter(entry => entry.why === why).length}`).join(', ')}`);

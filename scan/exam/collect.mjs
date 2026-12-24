@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { JOBS } from './jobs.mjs';
 import { HARD } from './hard.mjs';
+import { STEPS, FILL_STEPS, BITS, LIMIT, ANSWER, stepOf, seconds } from './steps.mjs';
 
 const find = folder => fs.existsSync(folder) ? fs.readdirSync(folder, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? find(path.join(folder, entry.name)) : entry.name.endsWith('.json') ? [path.join(folder, entry.name)] : []) : [];
 
@@ -43,6 +44,29 @@ export const points = {
 const name = report => `${report.repo.split('/').pop().replace(/[-_.]?(i1[-_.])?gguf$/i, '')} ${report.quant || ''}`.trim();
 const what = report => [report.known ? '' : 'unknown maker', report.uncensored ? 'uncensored' : '', report.likes === undefined ? '' : `${report.likes} likes`].filter(Boolean).join(', ');
 const cell = text => String(text).replace(/\|/g, '/');
+const fullSize = report => (report.sizeGB || 0) + (report.picturesGB || 0);
+
+/** Seconds until a normal answer is finished. How much a model writes is measured, the speed of a card is calculated. */
+export function waiting(report) {
+    const words = middle((report.jobs?.answers || []).filter(answer => !answer.hard && answer.tokens > 20).map(answer => answer.tokens)) || ANSWER;
+    return { words, ...seconds((report.sizeGB || 0) * (report.active || 1), words) };
+}
+
+/**
+ * The order. The exam decides. If two models are so close that it can be luck, public tests may turn it
+ * around, at most by four points. A model without public tests loses nothing.
+ */
+export function order(list, part) {
+    const own = new Map(list.map(entry => [entry, points[part](entry)]));
+    const value = entry => {
+        if (entry.public === undefined || entry.public === null) return own.get(entry);
+        const near = list.filter(other => other.public !== undefined && other.public !== null && Math.abs(own.get(other) - own.get(entry)) <= 8).map(other => other.public);
+        const usual = near.reduce((sum, one) => sum + one, 0) / near.length;
+        return own.get(entry) + 4 * Math.tanh((entry.public - usual) / 0.5);
+    };
+    const values = new Map(list.map(entry => [entry, value(entry)]));
+    return [...list].sort((a, b) => values.get(b) - values.get(a) || fullSize(a) - fullSize(b));
+}
 
 /** Of two models of the same size: how often did the estimate before the exam pick the better one? */
 function guessed(list, score) {
@@ -56,23 +80,48 @@ function guessed(list, score) {
     return all > 20 ? `Before the exam, the estimate picked the better one of two in ${Math.round(right / all * 100)}% of ${all} pairs (chance: 50%).` : '';
 }
 
+const isFill = report => report.parts?.includes('gaps') || Boolean(report.gaps);
+
 export function report(reports) {
-    const list = part => reports.filter(entry => points[part](entry) !== null).sort((a, b) => points[part](b) - points[part](a) || a.sizeGB - b.sizeGB);
-    const classes = entries => [...new Set(entries.map(entry => entry.class || 0))].sort((a, b) => a - b);
-    const title = gb => gb ? `### ${gb} GB` : '### All';
-    const chat = list('chat'), fill = list('fill');
-    const failed = reports.filter(entry => entry.error || entry.gaps?.can === false);
-    const text = [`# Exam, ${new Date().toISOString().slice(0, 10)}`, '', `${reports.length} models took part. The code of every answer was run on a simulated Arduino. Hard questions count double.`, ''];
+    const chat = order(reports.filter(entry => points.chat(entry) !== null), 'chat'), fill = order(reports.filter(entry => points.fill(entry) !== null), 'fill');
+    const failed = reports.filter(entry => entry.error && !/^no Q\d/.test(entry.error) || entry.gaps?.can === false);
+    const time = entry => { const { card, processor } = waiting(entry); return `${Math.max(1, Math.round(card))} s, ${Math.round(processor)} s`; };
+    const chatRow = entry => `| ${points.chat(entry)} | ${cell(name(entry))} | ${fullSize(entry).toFixed(2)} GB | ${entry.jobs.right} of ${Math.max(entry.jobs.asked, JOBS.length)} | ${entry.jobs.hardAsked ? `${entry.jobs.hardRight} of ${HARD.length}` : '-'} | ${time(entry)} | ${what(entry)} |`;
+    const chatHead = ['', '| Points | Model | Size | Jobs | Hard | Answer with and without a graphics card | About it |', '| --- | --- | --- | --- | --- | --- | --- |'];
+    const text = [`# Exam, ${new Date().toISOString().slice(0, 10)}`, '', `${reports.length} models took part. The code of every answer was run on a simulated Arduino. Hard questions count double. Less than about 8 points between two models can be luck.`, ''];
     text.push('## Suggestions while you type', '', guessed(fill, points.fill), '');
-    for (const gb of classes(fill)) text.push(title(gb), '', '| Points | Model | Size | Easy | Hard | Answer after | About it |', '| --- | --- | --- | --- | --- | --- | --- |',
-        ...fill.filter(entry => (entry.class || 0) === gb).slice(0, 15).map(entry => `| ${points.fill(entry)} | ${cell(name(entry))} | ${entry.sizeGB.toFixed(2)} GB | ${entry.gaps.right} of 50 | ${entry.gaps.hardRight} of 33 | ${(entry.gaps.ms / 1000).toFixed(1)} s | ${what(entry)} |`), '');
+    for (const step of FILL_STEPS) {
+        const here = fill.filter(entry => stepOf(fullSize(entry), FILL_STEPS) === step);
+        if (here.length) text.push(`### Files up to ${step} GB (${here.length} tested)`, '', '| Points | Model | Size | Easy | Hard | About it |', '| --- | --- | --- | --- | --- | --- |', ...here.slice(0, 20).map(entry => `| ${points.fill(entry)} | ${cell(name(entry))} | ${fullSize(entry).toFixed(2)} GB | ${entry.gaps.right} of 50 | ${entry.gaps.hardRight} of 33 | ${what(entry)} |`), '');
+    }
     text.push('## Chat', '', guessed(chat, points.chat), '');
-    for (const gb of classes(chat)) text.push(title(gb), '', '| Points | Model | Size | Jobs | Hard | One answer | About it |', '| --- | --- | --- | --- | --- | --- | --- |',
-        ...chat.filter(entry => (entry.class || 0) === gb).slice(0, 15).map(entry => `| ${points.chat(entry)} | ${cell(name(entry))} | ${entry.sizeGB.toFixed(2)} GB | ${entry.jobs.right} of ${Math.max(entry.jobs.asked, JOBS.length)} | ${entry.jobs.hardAsked ? `${entry.jobs.hardRight} of ${HARD.length}` : '-'} | ${middle(entry.jobs.answers.map(answer => answer.seconds || 0))} s | ${what(entry)} |`), '');
+    for (const step of STEPS) {
+        const here = chat.filter(entry => stepOf(fullSize(entry)) === step);
+        if (here.length) text.push(`### Files up to ${step} GB (${here.length} tested)`, ...chatHead, ...here.slice(0, 15).map(chatRow), '');
+    }
+    const quick = chat.filter(entry => waiting(entry).processor <= LIMIT);
+    if (quick.length) text.push('### Quick enough without a graphics card', ...chatHead, ...quick.slice(0, 15).map(chatRow), '');
+    const levels = new Map();
+    for (const entry of [...chat, ...fill]) { const key = `${entry.repo} ${isFill(entry) ? 'fill' : 'chat'}`; if (!levels.has(key)) levels.set(key, []); levels.get(key).push(entry); }
+    const names = Object.keys(BITS), several = [...levels.values()].filter(list => list.length > 1);
+    if (several.length) text.push('## What compression costs', '', 'Points of the same model, from strong to light compression.', '', `| Model | ${names.join(' | ')} |`, `| --- | ${names.map(() => '---').join(' | ')} |`,
+        ...several.map(list => `| ${cell(name({ ...list[0], quant: '' }))} | ${names.map(quant => { const one = list.find(entry => entry.quant === quant); return one ? points[isFill(one) ? 'fill' : 'chat'](one) : ''; }).join(' | ')} |`), '');
     if (failed.length) text.push('## Did not work', '', ...failed.map(entry => `- ${name(entry)}: ${entry.error || 'cannot fill gaps'}`), '');
-    const time = reports.reduce((sum, entry) => sum + (entry.minutes || 0), 0);
-    text.push(`${Math.round(time / 60)} hours of work for all machines together, without a graphics card. A normal PC with one is a lot faster.`, '');
+    text.push(`${Math.round(reports.reduce((sum, entry) => sum + (entry.minutes || 0), 0) / 60)} hours of work for all machines together, without a graphics card. A normal PC with one is a lot faster.`, '');
     return text.join('\n');
+}
+
+/** What Setup and the extension need to find the best model for a PC. Best first, chat and suggestions separately. */
+export function ranking(reports) {
+    const entries = part => order(reports.filter(entry => points[part](entry) !== null && !entry.error), part).map(entry => {
+        const { words } = waiting(entry);
+        return {
+            repo: entry.repo, name: entry.name, original: entry.id, quant: entry.quant, file: { path: entry.path, bytes: entry.bytes, sha: entry.sha }, sizeGB: Number((entry.sizeGB || 0).toFixed(3)), ...(entry.picturesGB && { picturesGB: Number(entry.picturesGB.toFixed(3)) }),
+            points: points[part](entry), ...(part === 'chat' && { answer: words, hard: entry.jobs.hardAsked ? entry.jobs.hardRight : undefined }), ...(part === 'fill' && { style: entry.gaps.style }),
+            active: entry.active, perToken: entry.perToken, public: entry.public, billions: entry.billions, arch: entry.arch, known: entry.known, uncensored: entry.uncensored, looks: entry.looks || (entry.picturesGB ? 1 : undefined), thinks: entry.thinks || undefined, likes: entry.likes, parent: entry.parent || undefined
+        };
+    });
+    return { version: 1, date: new Date().toISOString().slice(0, 10), limit: LIMIT, chat: entries('chat'), suggestions: entries('fill') };
 }
 
 if (process.argv[1]?.endsWith('collect.mjs')) {
@@ -81,11 +130,6 @@ if (process.argv[1]?.endsWith('collect.mjs')) {
     fs.mkdirSync(to, { recursive: true });
     fs.writeFileSync(path.join(to, 'exam.md'), text);
     fs.writeFileSync(path.join(to, 'exam.json'), JSON.stringify(reports));
-    // Small: only what the ranking needs
-    fs.writeFileSync(path.join(to, 'marks.json'), JSON.stringify(reports.map(entry => ({
-        repo: entry.repo, id: entry.id, quant: entry.quant, path: entry.path, sizeGB: Number((entry.sizeGB || 0).toFixed(3)), picturesGB: entry.picturesGB || undefined, class: entry.class, known: entry.known, uncensored: entry.uncensored, looks: entry.looks, arch: entry.arch, thinks: entry.thinks || undefined, error: entry.error,
-        chat: points.chat(entry) ?? undefined, fill: points.fill(entry) ?? undefined, style: entry.gaps?.style, level: entry.level,
-        tokens: entry.jobs ? middle(entry.jobs.answers.map(answer => answer.tokens || 0)) : undefined, perSecond: Number((entry.jobs?.perSecond || entry.gaps?.perSecond || 0).toFixed(1)), ms: entry.gaps?.ms
-    })), null, 0));
+    fs.writeFileSync(path.join(to, 'ranking.json'), JSON.stringify(ranking(reports)));
     console.log(text);
 }

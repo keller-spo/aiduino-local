@@ -10,6 +10,7 @@
 
 import { createRequire } from 'node:module';
 import { TESTS } from './tests.mjs';
+import { STEPS, FILL_STEPS, BITS, LIMIT, stepOf, seconds, activePart } from './exam/steps.mjs';
 
 const require = createRequire(import.meta.url);
 const hub = require('../aiduino/extension/out/features/localAi/hub.js');
@@ -27,7 +28,7 @@ const KINDS = {
     thinking: /reason|think|\bcot\b|grpo|\bo1\b/i,
     merge: /merge|slerp|\bties\b|frankenmerge|moe-?merge/i,
     story: /role-?play|\be?rp\b|story|writer|novel|creative|dark|horror|waifu/i,
-    uncensored: /ablit|uncensor|decensor|heretic|obliterat|nsfw|unfiltered/i
+    uncensored: /ablit|ablat|uncensor|decensor|heretic|obliterat|derestrict|nsfw|unfiltered|unshackl|dolphin|josiefied|amoral|no-?refus/i
 };
 const NAMES = Object.keys(KINDS);
 
@@ -163,6 +164,9 @@ function trial(rows, pull) {
 export function rank(groups, scores) {
     const know = smart.learn(scores, hub.sizeOf, TESTS);
     const tested = new Map([...know.models.values()].map(entry => [tidy(entry.id), entry]));
+    // Only the tests about code and about following instructions. They decide when the own exam says "about the same".
+    const purpose = TESTS.filter(test => test.code || /instructions|format/.test(test.name)), some = Object.fromEntries(purpose.map(test => [test.id, scores[test.id] || []]));
+    const suits = new Map([...(smart.learn(some, hub.sizeOf, purpose)?.models.values() || [])].filter(entry => entry.scores.length).map(entry => [tidy(entry.id), entry.level]));
     const known = group => hub.read({ id: `${group.maker}/x`, tags: [] }).knownMaker || (know.authors.get(key(group.maker)) || 0) >= 5000;
 
     // Names of models that others are made from. "Huihui-Qwen3.5-9B-abliterated" has "Qwen3.5-9B" in it.
@@ -226,6 +230,7 @@ export function rank(groups, scores) {
         group.suggest ||= group.fills > 0;
         const entry = tested.get(tidy(group.id));
         group.entry = entry?.scores.length ? entry : null;
+        group.public = suits.get(tidy(group.id)) ?? null;
         group.level = null;
     }
 
@@ -316,15 +321,16 @@ export function choose(groups, count) {
 
 // ===== Who takes the exam =====
 
-// Biggest file in GB for a PC with so much memory. The rest is for the context, the screen and Arduino IDE.
-export const CLASSES = { 1: 0.65, 2: 1.45, 3: 2.35, 4: 3.15, 6: 5.05, 8: 6.95, 10: 8.8, 12: 10.4 };
-const FILL_CLASSES = { 1: 0.7, 2: 1.45, 3: 2.5 };
 // Autofill models are small and take minutes only, so many more of them can take the exam. That is
 // how one without likes and with a name that gives nothing away gets its chance.
 const TICKETS = 0.5;
 const ticket = group => [...`${group.id} ${Math.floor(NOW / 6.048e8)}`].reduce((sum, letter) => (sum * 33 + letter.charCodeAt(0)) % 1000003, 7);
-const FILL_PLACES = { 1: 2.4, 2: 5, 3: 2 };
-const classOf = (sizeGB, classes) => Number(Object.keys(classes).map(Number).sort((a, b) => a - b).find(gb => sizeGB <= classes[gb]) || 0);
+const FILL_PLACES = { 0.7: 2.4, 1.45: 5, 2.5: 2 };
+// Share of the places for every step of size, and for those that are quick without a graphics card
+const CHAT_PLACES = { 0.7: 0.8, 1.4: 0.8, 2.4: 0.8, 3.2: 0.8, 4.2: 0.6, 5: 0.8, 6: 0.8, 7: 0.5, 8.5: 0.6, 10: 0.5, 12.5: 0.3 };
+const PROCESSOR_PLACES = 0.5;
+/** GB that are read for every word */
+const workOf = group => { const file = group.files && examFile(group); return (file ? file.sizeGB - (file.picturesGB || 0) : group.billions * BITS.Q4_K_M) * activePart(group); };
 /** About four bits, that is where a model keeps nearly all it knows and is small. Others only if there is nothing else. */
 const EXAM_FILES = ['Q4_K_M', 'Q4_K_S', 'Q5_K_M', 'Q5_K_S', 'IQ4_XS', 'Q4_0', 'Q6_K', 'Q8_0'];
 export const examFile = group => EXAM_FILES.map(quant => group.files?.find(file => file.quant === quant && file.parts?.[0]?.sha)).find(Boolean);
@@ -350,37 +356,42 @@ function fair(lists, limits, { perMaker = 3, perParent = 6 } = {}) {
 }
 
 /**
- * The candidates for the exam: so many for every size of memory. Half of the places belong to
+ * The candidates for the exam: so many for every size of file. Half of the places belong to
  * makers that nobody knows, and a part of those to models that nobody has liked yet.
  */
 export function plan(groups, places, { withFiles = false } = {}) {
     const result = [], all = [...groups.values()].filter(group => group.packs.length && !group.gated && group.billions && !group.wrongSize && group.months < 40 && (!withFiles || group.files?.length));
     const promise = group => group.level + 0.12 * group.people + 0.07 * group.used + 0.1 * group.kinds.code + 0.05 * Math.min(4, group.says);
     const chat = all.filter(group => fine(group) && !group.special && !group.raw);
-    for (const gb of Object.keys(CLASSES).map(Number)) {
-        const here = chat.filter(group => classOf(sizeAtQ4(group), CLASSES) === gb).sort((a, b) => promise(b) - promise(a));
-        const count = gb >= 12 ? Math.ceil(places / 2) : places, part = share => Math.round(count * share);
+    // Nobody waits longer than 15 seconds: who needs more on a common graphics card gets no place
+    const quick = chat.filter(group => seconds(workOf(group)).card <= LIMIT);
+    const choose = (list, count, taken = []) => {
+        const here = list.filter(group => !taken.includes(group)).sort((a, b) => promise(b) - promise(a)), part = share => Math.round(count * share);
         const known = here.filter(group => (group.known || group.entry) && !group.uncensored).sort((a, b) => b.sure - a.sure);
         const strangers = here.filter(group => !group.known && !group.entry && !group.uncensored);
         const lists = [known, strangers.filter(group => group.people >= 0.5), strangers.filter(group => group.people < 0.5), here.filter(group => group.uncensored)];
         // The last list fills the places that the others left free
-        const chosen = fair([...lists, here], [part(0.36), part(0.24), part(0.22), part(0.18), Infinity]).slice(0, count);
-        for (const group of chosen) result.push({ group, class: gb, part: 'jobs', quant: examFile(group)?.quant || 'Q4_K_M' });
-    }
+        return fair([...lists, here], [part(0.36), part(0.24), part(0.22), part(0.18), Infinity]).slice(0, count);
+    };
+    const add = (group, why) => result.push({ group, class: stepOf(sizeAtQ4(group)), part: 'jobs', quant: examFile(group)?.quant || 'Q4_K_M', why, seconds: seconds(workOf(group)) });
+    for (const step of STEPS) for (const group of choose(quick.filter(group => stepOf(sizeAtQ4(group)) === step), Math.round(places * CHAT_PLACES[step]))) add(group, `chat, file up to ${step} GB`);
+    // Without a graphics card only few models are quick enough, mostly mixed ones that use a small part for every word
+    const taken = result.map(entry => entry.group);
+    for (const group of choose(quick.filter(group => group.billions >= 2.8 && stepOf(sizeAtQ4(group)) && seconds(workOf(group)).processor <= LIMIT * 1.2), Math.round(places * PROCESSOR_PLACES), taken)) add(group, 'chat, for PCs without a graphics card');
     // Suggestions while you type. Models that are not finished for chatting ("base") are welcome here.
     const month = group => Math.max(0, 1 - group.months / 24);
     const worth = group => group.fills + 0.35 * group.people + 0.15 * group.used + 0.5 * month(group) + 0.1 * Math.min(4, group.says) + (group.known ? 0.4 : 0);
     const fillers = all.filter(group => group.fills);
-    for (const gb of Object.keys(FILL_CLASSES).map(Number)) {
-        const here = fillers.filter(group => classOf(sizeAtQ4(group), FILL_CLASSES) === gb).sort((a, b) => worth(b) - worth(a));
+    for (const gb of FILL_STEPS) {
+        const here = fillers.filter(group => stepOf(sizeAtQ4(group), FILL_STEPS) === gb).sort((a, b) => worth(b) - worth(a));
         const count = Math.round(places * FILL_PLACES[gb]);
         const lists = [here.filter(group => group.fills > 1 && !group.uncensored), here.filter(group => group.fills === 1 && !group.uncensored), here.filter(group => group.uncensored)];
         // Nearly all of them were made from the same few models, so the parent does not matter here
         const chosen = fair([...lists, here], [0.45, 0.47, 0.08].map(share => Math.round(count * share)).concat(Infinity), { perMaker: 5, perParent: Infinity }).slice(0, count);
-        for (const group of chosen) result.push({ group, class: gb, part: 'gaps', quant: examFile(group)?.quant || 'Q4_K_M' });
+        for (const group of chosen) result.push({ group, class: gb, part: 'gaps', quant: examFile(group)?.quant || 'Q4_K_M', why: `autofill, file up to ${gb} GB`, seconds: seconds(workOf(group)) });
         // Tickets for models whose name and page say nothing at all: every week others get the chance
-        const silent = all.filter(group => !group.fills && !group.known && !group.entry && !group.special && !group.other && !group.uncensored && group.months < 18 && group.likes < 3 && classOf(sizeAtQ4(group), FILL_CLASSES) === gb);
-        for (const group of silent.sort((a, b) => ticket(a) - ticket(b)).slice(0, Math.round(places * TICKETS))) result.push({ group, class: gb, part: 'gaps', quant: examFile(group)?.quant || 'Q4_K_M' });
+        const silent = all.filter(group => !group.fills && !group.known && !group.entry && !group.special && !group.other && !group.uncensored && group.months < 18 && group.likes < 3 && stepOf(sizeAtQ4(group), FILL_STEPS) === gb);
+        for (const group of silent.sort((a, b) => ticket(a) - ticket(b)).slice(0, Math.round(places * TICKETS))) result.push({ group, class: gb, part: 'gaps', quant: examFile(group)?.quant || 'Q4_K_M', why: `autofill ticket, file up to ${gb} GB`, seconds: seconds(workOf(group)) });
     }
     return result;
 }

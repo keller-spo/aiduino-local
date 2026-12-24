@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       places:
-        description: Models for every size of memory
+        description: Measure for the number of models (50 are about 750)
         default: '50'
       machines:
         description: How many shares the first round is cut into
-        default: '100'
+        default: '120'
       sample:
         description: Only so many models (0 = all)
         default: '0'
@@ -95,7 +95,7 @@ jobs:
       - id: pick
         run: |
           node scan/exam/pick.mjs all plan2.json
-          echo "shares=$(node -e 'console.log(JSON.stringify([...Array(Math.min(40, require("./plan2.json").length)).keys()]))')" >> "$GITHUB_OUTPUT"
+          echo "shares=$(node -e 'console.log(JSON.stringify([...Array(Math.min(60, require("./plan2.json").length)).keys()]))')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: plan2

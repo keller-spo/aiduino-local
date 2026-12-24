@@ -40,8 +40,11 @@ export function readHeader(buffer) {
     return info;
 }
 
-export function memoryFromHeader(buffer) {
-    const info = readHeader(buffer), kind = info['general.architecture'];
+export const memoryFromHeader = buffer => memoryFromInfo(readHeader(buffer));
+
+/** info: what the file or Ollama says about the model */
+export function memoryFromInfo(info) {
+    const kind = info['general.architecture'];
     const get = name => info[`${kind}.${name}`];
     const layers = get('block_count');
     if (!kind || !layers) return {};

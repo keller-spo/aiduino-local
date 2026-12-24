@@ -17,6 +17,7 @@ import { questions } from './gaps.mjs';
 import { HARD_SKETCHES } from './hardgaps.mjs';
 import { JOBS } from './jobs.mjs';
 import { HARD } from './hard.mjs';
+import { memoryFromInfo } from '../header.mjs';
 
 const require = createRequire(import.meta.url);
 const EXTENSION = '../../aiduino/extension/out/features/';
@@ -198,7 +199,7 @@ export async function exam(model, folder) {
         fs.writeFileSync(path.join(folder, `${model.repo.replace(/[^\w.-]+/g, '_')}-${report.quant || 'none'}-${model.parts.join('+')}.json`), JSON.stringify(report, null, 1));
     } });
     try {
-        const known = model.file && { path: model.file.path, quant: model.quant, sizeGB: model.file.bytes / 1e9, picturesGB: 0, sha: model.file.sha, bytes: model.file.bytes };
+        const known = model.file && { path: model.file.path, quant: model.quant, sizeGB: model.file.bytes / 1e9, picturesGB: model.file.picturesGB || 0, sha: model.file.sha, bytes: model.file.bytes };
         const file = known || choose(await files(model.repo), model.quant);
         if (!file) throw new Error('no file that Ollama can use');
         if (model.only && file.quant !== model.quant) throw new Error(`no ${model.quant} file`);
@@ -218,6 +219,8 @@ export async function exam(model, folder) {
         const info = facts.model_info || {}, kind = info['general.architecture'];
         Object.assign(report, { arch: kind, parameters: info['general.parameter_count'] || null, thinks: (facts.capabilities || []).includes('thinking'), sees: (facts.capabilities || []).includes('vision'),
             chats: !/^\s*\{\{-?\s*\.Prompt\s*-?\}\}\s*$/.test(facts.template || '') });
+        const memory = memoryFromInfo(info);
+        if (memory.perToken > 0) report.perToken = memory.perToken;
         const words = new Set(info['tokenizer.ggml.tokens'] || []);
         await ollama('/api/generate', { model: id, prompt: '', keep_alive: '30m' });      // does it load?
         if (model.parts.includes('gaps')) await gaps(id, words, report, model.everything);
