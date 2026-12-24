@@ -161,6 +161,42 @@ test('a download that breaks off is no success', async () => {
     server.close();
 });
 
+test('if Ollama cannot download a model, it is fetched directly, also over a bad line', async () => {
+    const file = Buffer.from('GGUF'.repeat(60000)), eyes = Buffer.from('eyes'.repeat(9000)), sha = data => require('node:crypto').createHash('sha256').update(data).digest('hex');
+    const taken = {}, asked = [];
+    let created = null, broken = 0;
+    const server = http.createServer(async (request, response) => {
+        const body = [];
+        for await (const chunk of request) body.push(chunk);
+        const data = Buffer.concat(body), blob = request.url.match(/blobs\/sha256:(\w+)/)?.[1];
+        if (request.url === '/api/pull') response.end('{"status":"pulling manifest"}\n{"error":"http: no Location header in response"}\n');
+        else if (blob && request.method === 'HEAD') { response.statusCode = taken[blob] ? 200 : 404; response.end(); }
+        else if (blob) { if (sha(data) !== blob) response.statusCode = 400; else taken[blob] = true; response.end(); }
+        else if (request.url === '/api/create') { created = JSON.parse(data); response.end('{"status":"success"}\n'); }
+        else if (request.url.startsWith('/me/x/resolve/main/')) { response.writeHead(302, { Location: `/cdn/${request.url.split('/').pop()}` }); response.end(); }
+        else {
+            const all = request.url.includes('eyes') ? eyes : file, from = Number(request.headers.range?.match(/\d+/)?.[0] || 0);
+            asked.push(from);
+            response.writeHead(from ? 206 : 200, { 'Content-Length': all.length - from });
+            if (all === file && broken++ < 1) response.write(all.subarray(from, from + 100000), () => response.destroy());
+            else response.end(all.subarray(from));
+        }
+    });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    const url = `http://127.0.0.1:${server.address().port}`, ollama = new Ollama(url, url);
+    const model = { repo: 'me/x', parts: [{ path: 'x-Q4_K_M.gguf', bytes: file.length, sha: sha(file) }, { path: 'eyes.gguf', bytes: eyes.length, sha: sha(eyes) }] };
+    let last = null;
+    await ollama.download('hf.co/me/x:x-Q4_K_M.gguf', { onProgress: progress => { last = progress; } }, model);
+    assert.deepEqual(created, { model: 'hf.co/me/x:x-Q4_K_M.gguf', files: { 'x-Q4_K_M.gguf': `sha256:${sha(file)}`, 'eyes.gguf': `sha256:${sha(eyes)}` }, stream: true });
+    assert.ok(asked[1] > 0, 'goes on where it stopped');
+    assert.equal(last.done, last.total);
+    // An exchanged file is refused, and without the parts the message of Ollama stays
+    const wrong = { ...model, parts: [{ ...model.parts[0], sha: sha(eyes).replace(/^./, digit => digit === '0' ? '1' : '0') }] };
+    await assert.rejects(ollama.download('x', { onProgress() {} }, wrong));
+    await assert.rejects(ollama.download('x', { onProgress() {} }), /Location header/);
+    server.close();
+});
+
 test('LM Studio: stream with [DONE] and the number of words', async () => {
     const server = await serve((request, response) => response.end('data: {"choices":[{"delta":{"content":"Hi"}}]}\n\ndata: {"choices":[{"delta":{"content":"!"},"finish_reason":"stop"}]}\n\ndata: {"choices":[],"usage":{"completion_tokens":2}}\n\ndata: [DONE]\n\n'));
     let text = '';

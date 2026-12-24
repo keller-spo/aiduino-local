@@ -374,8 +374,62 @@ function Send-Ollama($route, $body, [scriptblock]$onLine) {
     } finally { $response.Close() }
 }
 
+# Straight from Hugging Face into Ollama, without a second copy on the disk. If the connection breaks, it goes on where it stopped.
+function Save-Direct($model) {
+    $parts = @($model.parts); $total = [long]0; $done = [long]0; $files = @{}
+    foreach ($part in $parts) { $total += [long]$part.bytes }
+    foreach ($part in $parts) {
+        $size = [long]$part.bytes; $digest = "sha256:$($part.sha)"; $files["$($part.path)"] = $digest
+        $request = [Net.HttpWebRequest]::Create("$OllamaUrl/api/blobs/$digest"); $request.Proxy = $null; $request.Method = 'HEAD'
+        try { $request.GetResponse().Close(); $done += $size; continue } catch { }
+        $request = [Net.HttpWebRequest]::Create("$OllamaUrl/api/blobs/$digest")
+        $request.Proxy = $null; $request.Method = 'POST'; $request.ContentType = 'application/octet-stream'
+        $request.ContentLength = $size; $request.AllowWriteStreamBuffering = $false
+        $request.Timeout = 600000; $request.ReadWriteTimeout = 600000
+        $target = $request.GetRequestStream()
+        $at = [long]0; $tries = 0; $shown = [DateTime]::MinValue; $buffer = New-Object byte[] 1048576
+        while ($at -lt $size) {
+            $before = $at; $answer = $null
+            try {
+                $source = Open-Web "$HubSite/$($model.repo)/resolve/main/$([Uri]::EscapeDataString($part.path))"
+                $source.ReadWriteTimeout = 60000
+                if ($at -gt 0) { $source.AddRange($at) }
+                $answer = $source.GetResponse()
+                if ($at -gt 0 -and [int]$answer.StatusCode -ne 206) { throw 'Hugging Face cannot go on with this download. Try again.' }
+                $reading = $answer.GetResponseStream()
+                while (($count = $reading.Read($buffer, 0, $buffer.Length)) -gt 0) {
+                    Assert-Going
+                    $target.Write($buffer, 0, $count); $at += $count
+                    if (([DateTime]::UtcNow - $shown).TotalMilliseconds -gt 200) { $shown = [DateTime]::UtcNow; Say 'Downloading the model' ($done + $at) $total }
+                }
+            } catch {
+                Assert-Going
+                if ($at -gt $before) { $tries = 0 }
+                $tries++
+                if ($tries -gt 5) { $request.Abort(); throw }
+                Start-Sleep -Seconds (2 * $tries)
+            } finally { if ($answer) { $answer.Close() } }
+        }
+        $target.Close()
+        # Ollama compares the checksum, so a damaged or exchanged file is refused
+        $request.GetResponse().Close()
+        $done += $size
+    }
+    Say 'Finishing'
+    Send-Ollama '/api/create' @{ model = $model.id; files = $files; stream = $true } $null
+}
+
 function Get-Model($model) {
     Install-Ollama
+    # The own download of Ollama fails if a repository has a LICENSE file (0.40), and with models that are also there in parts
+    try { Get-ModelByOllama $model } catch {
+        $bad = @($model.parts | Where-Object { "$($_.sha)" -notmatch '^[0-9a-f]{64}$' })
+        if ($State.stop -or -not $model.parts -or $bad.Count -or "$_" -notmatch 'location header|sharded|split gguf|unexpected status code') { throw }
+        Save-Direct $model
+    }
+}
+
+function Get-ModelByOllama($model) {
     $layers = @{}
     Send-Ollama '/api/pull' @{ model = $model.id; stream = $true } {
         param($part)

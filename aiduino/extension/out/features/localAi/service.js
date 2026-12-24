@@ -389,7 +389,7 @@ class LocalAi {
             for (const one of all) {
                 options.signal.throwIfAborted();
                 this.setup.job.title = `Installing ${one.name}${all.length > 1 ? ` (${ready + 1} of 2)` : ''}`;
-                await this.ollama.download(one.id, options);
+                await this.ollama.download(one.id, options, one);
                 ready++;
             }
         });
@@ -408,7 +408,7 @@ class LocalAi {
         const done = await this.job(`Installing ${helper.name}`, async options => {
             await this.ensureOllama(options);
             options.signal.throwIfAborted();
-            await this.ollama.download(helper.id, options);
+            await this.ollama.download(helper.id, options, helper);
         });
         if (!done) return;
         await this.setSuggestModel(helper.id);

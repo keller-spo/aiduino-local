@@ -1,5 +1,8 @@
 # Changelog
 
+## 4.1.1 (AI.duino Local)
+* Fixed: some models from Hugging Face could not be downloaded ("no Location header in response"), among them the ones of Qwen. If Ollama cannot do it, the file is fetched directly and checked
+
 ## 4.1.0 (AI.duino Local)
 * Added two models at once: a small one for suggestions beside the chat model. The memory check, the colours and the setup window count both
 * Added pictures in the Local AI chat: add, paste or drop up to three

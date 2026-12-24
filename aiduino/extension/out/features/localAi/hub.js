@@ -153,7 +153,9 @@
     /** Files of one model that Ollama can use: {quant, sizeGB, path}. looks: there is a part for pictures. */
     function readFiles(tree) {
         const files = (Array.isArray(tree) ? tree : []).filter(file => file.type === 'file' && /\.gguf$/i.test(file.path) && !file.path.includes('/'));
-        const extra = files.filter(file => /mmproj/i.test(file.path)).map(file => file.size / 1e9).sort((a, b) => a - b)[0] || 0;
+const eyes = files.filter(file => /mmproj/i.test(file.path)).sort((a, b) => a.size - b.size)[0] || null;
+        const extra = eyes ? eyes.size / 1e9 : 0;
+        const part = file => ({ path: file.path, bytes: file.size, sha: file.lfs?.oid || '' });
         const found = new Map();
         for (const file of files) {
             // Files in several parts are not supported by Ollama
@@ -161,7 +163,7 @@
             const quant = QUANTS.find(known => new RegExp(`(^|[-_.])${known}\\.gguf$`, 'i').test(file.path));
             if (!quant) continue;
             const special = /(^|[-_.])UD-/i.test(file.path);
-            if (!found.has(quant) || !special) found.set(quant, { quant, sizeGB: file.size / 1e9 + extra, path: file.path, looks: extra > 0, picturesGB: extra });
+            if (!found.has(quant) || !special) found.set(quant, { quant, sizeGB: file.size / 1e9 + extra, path: file.path, looks: extra > 0, picturesGB: extra, parts: [part(file), ...(eyes ? [part(eyes)] : [])] });
         }
         return [...found.values()];
     }
@@ -197,7 +199,7 @@
         const people = model.downloads >= 1e6 ? `${(model.downloads / 1e6).toFixed(1)} million` : model.downloads >= 1000 ? `${Math.round(model.downloads / 1000)},000` : String(model.downloads);
         return {
             ...model, ...load, ...result, quant: file.quant, exact: !file.guess, looks: file.guess ? model.looks : Boolean(file.looks),
-            id: ollamaName(model, file),
+            id: ollamaName(model, file), parts: file.parts || [],
             url: `${SITE}/${model.repo}`,
             chat: !COMPLETES_ONLY.test(model.repo),
             about: `${model.maker === model.author ? `By ${model.author}` : `By ${model.maker}, packed by ${model.author}`}. ${people} downloads last month.`

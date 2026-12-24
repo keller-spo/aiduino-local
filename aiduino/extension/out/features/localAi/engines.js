@@ -13,6 +13,7 @@ const fs = require('fs');
 const http = require('http');
 const https = require('https');
 const crypto = require('crypto');
+const { Readable } = require('stream');
 
 const OLLAMA_URL = 'http://127.0.0.1:11434';
 const OTHER_SERVERS = [
@@ -22,6 +23,10 @@ const OTHER_SERVERS = [
 const LOOK_TIMEOUT = 1500;      // ms to find out if a program is running
 const KEEP_LOADED = '15m';
 const PROGRESS_MS = 200;
+
+const HUB = 'https://huggingface.co';
+// Its own download fails if a repository has a LICENSE file (0.40), and with models that are also there in parts
+const USE_DIRECT = /location header|sharded|split gguf|unexpected status code/i;
 
 class EngineError extends Error { }
 
@@ -59,6 +64,42 @@ function request(url, { method = 'GET', body = null, timeout = 0, signal, onLine
     });
 }
 
+/** Opens a file on the web, also after it was moved. @returns {Promise<http.IncomingMessage>} */
+function open(url, headers, signal, hops = 6) {
+    return new Promise((resolve, reject) => {
+        const target = new URL(url);
+        const call = (target.protocol === 'https:' ? https : http).get(target, { headers, signal }, response => {
+            const next = response.headers.location;
+            if (response.statusCode >= 300 && response.statusCode < 400 && next) {
+                response.resume();
+                if (hops <= 0) { reject(new EngineError('Too many redirects')); return; }
+                open(new URL(next, target).href, headers, signal, hops - 1).then(resolve, reject);
+            } else resolve(response);
+        });
+        call.setTimeout(60000, () => call.destroy(new Error('timeout')));
+        call.on('error', reject);
+    });
+}
+
+/** Bytes of a file. If the connection breaks, it goes on where it stopped. */
+async function* bytesOf(url, total, signal, onBytes) {
+    let at = 0;
+    for (let tries = 0; at < total;) {
+        const before = at;
+        try {
+            const response = await open(url, at ? { Range: `bytes=${at}-` } : {}, signal);
+            if (response.statusCode !== (at ? 206 : 200)) { response.destroy(); throw new EngineError(`Hugging Face answers with ${response.statusCode}`); }
+            for await (const chunk of response) { at += chunk.length; onBytes(chunk.length); yield chunk; }
+            if (at < total) throw new Error('ended too early');
+        } catch (error) {
+            if (signal?.aborted || error instanceof EngineError) throw error;
+            tries = at > before ? 0 : tries + 1;
+            if (tries > 5) throw new EngineError('The connection breaks again and again. Try it later.');
+            await new Promise(resolve => setTimeout(resolve, 2000 * (tries + 1)));
+        }
+    }
+}
+
 function readJson(text) {
     try { return JSON.parse(text); } catch { return null; }
 }
@@ -93,8 +134,9 @@ function shortName(name) {
 }
 
 class Ollama {
-    constructor(url = OLLAMA_URL) {
+    constructor(url = OLLAMA_URL, hub = HUB) {
         this.url = url.replace(/\/+$/, '');
+        this.hub = hub;
         this.name = 'Ollama';
         this.details = new Map();
     }
@@ -183,7 +225,44 @@ class Ollama {
      * Download a model
      * @param {Function} onProgress - Gets {done, total} in bytes and a text
      */
-    async download(id, { signal, onProgress }) {
+    async download(id, options, model = null) {
+        try {
+            await this.pull(id, options);
+        } catch (error) {
+            if (options.signal?.aborted || !USE_DIRECT.test(error.message) || !model?.parts?.length || model.parts.some(part => !/^[0-9a-f]{64}$/.test(part.sha))) throw error;
+            await this.fetchDirect(id, model, options);
+        }
+    }
+
+    /** Straight from Hugging Face into Ollama, without a second copy on the disk */
+    async fetchDirect(id, { repo, parts }, { signal, onProgress }) {
+        const total = parts.reduce((sum, part) => sum + part.bytes, 0);
+        const files = {};
+        let done = 0, shown = 0;
+        const count = bytes => {
+            done += bytes;
+            if (Date.now() - shown < PROGRESS_MS) return;
+            shown = Date.now();
+            onProgress({ done, total, text: 'Downloading' });
+        };
+        for (const part of parts) {
+            const digest = `sha256:${part.sha}`;
+            const there = await request(`${this.url}/api/blobs/${digest}`, { method: 'HEAD', signal });
+            if (there.status === 200) count(part.bytes);
+            else {
+                const source = Readable.from(bytesOf(`${this.hub}/${repo}/resolve/main/${encodeURIComponent(part.path)}`, part.bytes, signal, count), { objectMode: false });
+                // Ollama compares the checksum, so a damaged or exchanged file is refused
+                check(await request(`${this.url}/api/blobs/${digest}`, { method: 'POST', source, length: part.bytes, signal }));
+            }
+            files[part.path] = digest;
+        }
+        onProgress({ done: total, total, text: 'Finishing' });
+        let problem = null;
+        check(await request(`${this.url}/api/create`, { method: 'POST', body: { model: id, files, stream: true }, signal, onLine: line => { problem = readJson(line)?.error || problem; } }));
+        if (problem) throw new EngineError(problem);
+    }
+
+    async pull(id, { signal, onProgress }) {
         const layers = new Map();
         let finished = false, problem = null, shown = 0;
         check(await request(`${this.url}/api/pull`, {

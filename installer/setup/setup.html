@@ -226,8 +226,8 @@ async function install() {
     const { model, file } = want;
     const answer = await call('install', {
         ide: want.ide, boards: want.boards, claude: want.claude, look: want.look,
-        model: model && { id: model.id, name: model.name, chat: true, suggest: !second() && advisor.canSuggest(model) },
-        helper: second() ? { id: helper.id, name: helper.name } : null,
+        model: model && { id: model.id, name: model.name, chat: true, suggest: !second() && advisor.canSuggest(model), repo: model.repo || '', parts: model.parts || [] },
+        helper: second() ? { id: helper.id, name: helper.name, repo: helper.repo || '', parts: helper.parts || [] } : null,
         file: file && { path: file.path, chat: file.chat, suggest: file.suggest }
     });
     if (answer.open) { alertLine('Arduino IDE is open. Save your sketch and close it, then click Install again.'); return; }

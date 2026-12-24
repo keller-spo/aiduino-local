@@ -1,33 +1,22 @@
 name: Check downloads
 
-# Which name of a model does Ollama accept for a download from Hugging Face?
+# The downloads of the extension with the real Hugging Face and the newest Ollama
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '41 5 * * 3'
+
+permissions:
+  contents: read
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - run: curl -fsSL https://ollama.com/install.sh | sh; sleep 3; ollama --version
-      - name: Names
-        run: |
-          try() { echo "=== $1"; timeout 300 ollama pull "$1" 2>&1 | tr '\r' '\n' | grep -aE 'rror|success' | tail -1; }
-          try hf.co/KvcHub/Ki-Complete-1.5B:Q4_K_M
-          try hf.co/KvcHub/Ki-Complete-1.5B:ki-complete-1.5b-q4_k_m.gguf
-          try huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF:qwen2.5-coder-0.5b-instruct-q4_k_m.gguf
-          try hf.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF:Q8_0
-          try hf.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF:q8_0
-          try hf.co/unsloth/Qwen3.5-0.8B-GGUF:Q4_K_M
-          try hf.co/unsloth/Qwen3.5-0.8B-GGUF:Qwen3.5-0.8B-Q4_K_M.gguf
-          try hf.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF:Q4_K_M
-          try qwen2.5-coder:0.5b
-          ollama list
-      - name: What the site answers for each part
-        run: |
-          for name in KvcHub/Ki-Complete-1.5B/manifests/Q4_K_M KvcHub/Ki-Complete-1.5B/manifests/ki-complete-1.5b-q4_k_m.gguf; do
-            repo=$(echo $name | sed 's#/manifests.*##'); echo "=== $name"
-            curl -sL https://hf.co/v2/$name -A 'ollama/0.40.0 (amd64 linux) Go/go1.24' | tee m.json; echo
-            for d in $(grep -oE 'sha256:[0-9a-f]{64}' m.json | sort -u); do echo "$d $(curl -s -o /dev/null -w '%{http_code} size %{size_download} -> %{redirect_url}' -r 0-0 -A 'ollama/0.40.0 (amd64 linux) Go/go1.24' https://huggingface.co/v2/$repo/blobs/$d | cut -c1-120)"; done
-          done
-          journalctl -u ollama --no-pager | grep -iE 'error|warn|location' | tail -20 | cut -c1-300
+      - run: node scan/exam/check-download.mjs

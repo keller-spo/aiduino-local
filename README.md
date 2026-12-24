@@ -57,7 +57,7 @@ The look changes three files of Arduino IDE 2.3.11 and keeps a backup. `undo_loo
 ### By hand, Linux and macOS
 
 1. Close Arduino IDE. If the original AI.duino is installed, delete its `aiduino*.vsix` first: both use the same commands.
-2. Copy `aiduino-local-4.1.0.vsix` to the `plugins` folder. Create the folder if it is missing.
+2. Copy `aiduino-local-4.1.1.vsix` to the `plugins` folder. Create the folder if it is missing.
    - Windows: `C:\Users\<you>\.arduinoIDE\plugins`
    - Linux and macOS: `~/.arduinoIDE/plugins`
 3. Start Arduino IDE and open Local AI on the right to pick a model.

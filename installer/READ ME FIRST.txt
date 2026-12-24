@@ -1,4 +1,4 @@
-AI.duino Local 4.1.0
+AI.duino Local 4.1.1
 
 1. Unpack the whole zip first (right click, "Extract All").
 2. Close Arduino IDE.
@@ -7,7 +7,7 @@ AI.duino Local 4.1.0
 
 You need no administrator rights. If your school or company blocks Setup.bat, ask the IT team.
 
-Without Setup: copy aiduino-local-4.1.0.vsix into the folder .arduinoIDE\plugins in your user folder
+Without Setup: copy aiduino-local-4.1.1.vsix into the folder .arduinoIDE\plugins in your user folder
 (create "plugins" if it is missing) and start Arduino IDE.
 
 undo_look.bat gives Arduino IDE its own look back.
