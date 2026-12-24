@@ -2,7 +2,7 @@
   "name": "aiduino-local",
   "displayName": "AI.duino Local",
   "description": "Fork of AI.duino for Arduino IDE 2: ghost text from a local model, Claude Code chat with safer defaults, and extra themes.",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "license": "Apache-2.0",
   "publisher": "aiduino-local",
   "icon": "icons/aiduino.png",
@@ -48,6 +48,26 @@
           "name": "AI.duino Quick Menu",
           "when": "true"
         }
+      ],
+      "aiduino-claude": [
+        {
+          "type": "webview",
+          "id": "claudeVSCodeSidebar",
+          "name": "Claude Code",
+          "when": "aiduino.officialClaude"
+        },
+        {
+          "type": "webview",
+          "id": "claudeVSCodeSidebarSecondary",
+          "name": "Claude Code",
+          "when": "false"
+        },
+        {
+          "type": "webview",
+          "id": "claudeVSCodeSessionsList",
+          "name": "Sessions",
+          "when": "false"
+        }
       ]
     },
     "viewsContainers": {
@@ -56,6 +76,13 @@
           "id": "aiduino-activitybar",
           "title": "AI.duino",
           "icon": "./icons/aiduino-icon.svg"
+        }
+      ],
+      "right": [
+        {
+          "id": "aiduino-claude",
+          "title": "Claude Code",
+          "icon": "$(comment-discussion)"
         }
       ]
     },
@@ -186,6 +213,10 @@
       {
         "command": "aiduino.localCompletionStatus",
         "title": "AI.duino: Check local ghost text model"
+      },
+      {
+        "command": "aiduino.openClaudeCode",
+        "title": "AI.duino: Open Claude Code on the right"
       }
     ],
     "keybindings": [
@@ -495,6 +526,11 @@
           "type": "boolean",
           "default": true,
           "description": "Keep the local model on Arduino code: give it a similar example sketch, and remove suggestions with desktop C++ or functions that are unknown in the sketch"
+        },
+        "aiduino.openClaudeCodeOnStart": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the official Claude Code extension on the right when Arduino IDE starts. It must be installed separately"
         }
       }
     },

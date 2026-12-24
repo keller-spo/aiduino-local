@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.4.0 (AI.duino Local)
+* Added a place in the right side bar for the official Claude Code extension
+* Added a Windows installer that also copies the Claude Code extension from VS Code
+* Changed the themes: tabs like in the themes of Arduino, without lines and accent colour
+
 ## 3.3.0 (AI.duino Local)
 * Added: Claude Code gets the open sketch with every message, including unsaved changes, cursor and selection (chat/liveSketch.js)
 * Changed: Claude Code works in the sketch folder in the normal chat too, but cannot edit there

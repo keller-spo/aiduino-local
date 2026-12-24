@@ -90,8 +90,8 @@ class StatusBarManager {
                 t('messages.noPath', providerInfo.name) :
                 t('messages.noApiKey', providerInfo.name);
         
-            // Set warning background color
-            this.statusBarItem.backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
+            // No provider chosen is normal in this fork: ghost text and Claude Code work without one
+            this.statusBarItem.backgroundColor = undefined;
         }
     }
 

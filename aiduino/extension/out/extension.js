@@ -523,6 +523,9 @@ async function activate(context) {
 
     // Initialize inline completion (only activates if enabled in settings)
 
+    // Button for the official Claude Code extension, if it is installed
+    require('./features/officialClaude').register(context).catch(error => console.error('[AI.duino] Claude Code button:', error));
+
     // Initialize inline completion (only activates if enabled in settings)
     inlineCompletion.registerInlineCompletion(getDependencies())
         .then(() => {
