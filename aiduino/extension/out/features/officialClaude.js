@@ -17,12 +17,26 @@ const EXTENSION = 'anthropic.claude-code';
 const FOCUS = 'claudeVSCodeSidebar.focus';
 const START_DELAY = 3000;   // ms
 
+const isInstalled = () => Boolean(vscode.extensions.getExtension(EXTENSION));
+
 async function open() {
-    if (!vscode.extensions.getExtension(EXTENSION)) {
-        vscode.window.showInformationMessage('The official Claude Code extension is not installed in Arduino IDE.');
+    if (!isInstalled()) {
+        vscode.window.showInformationMessage('The official Claude Code extension is not installed in Arduino IDE. The setup of AI.duino Local can add it.');
         return;
     }
     await vscode.commands.executeCommand(FOCUS);
+}
+
+/** Open the panel with a question in its box. The user looks at it and sends it. */
+async function ask(prompt) {
+    await vscode.extensions.getExtension(EXTENSION).activate();
+    try {
+        await vscode.commands.executeCommand('claude-vscode.sidebar.open', { prompt });
+    } catch {
+        await vscode.env.clipboard.writeText(prompt);
+        await open();
+        vscode.window.showInformationMessage('The error is copied. Paste it into Claude Code with Ctrl+V.');
+    }
 }
 
 /** @param {vscode.ExtensionContext} context */
@@ -53,4 +67,4 @@ async function register(context) {
     if (editor) await vscode.window.showTextDocument(editor.document, { viewColumn: editor.viewColumn, preview: false });
 }
 
-module.exports = { register, open };
+module.exports = { register, open, ask, isInstalled };

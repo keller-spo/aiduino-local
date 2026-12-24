@@ -35,6 +35,8 @@ function buildMenuItems(context) {
     
     // Block 1: Core action items
     const coreItems = [
+        { label: '$(hubot) Local AI', description: 'Chat with a model on this PC', command: 'aiduino.localAi.open' },
+        { label: '$(wrench) Fix the last compile error', description: '', command: 'aiduino.fixThis' },
         createMenuItem('$(symbol-method)', 'improveCode', hasSelection, t),
         createMenuItem('$(comment-discussion)', 'explainCode', hasSelection, t),
         createMenuItem('$(edit)', 'addComments', hasSelection, t),
@@ -42,7 +44,7 @@ function buildMenuItems(context) {
         createMenuItem('$(error)', 'explainCopiedError', false, t, 'descriptions.explainCopiedError'),
         createMenuItem('$(bug)', 'debugHelp', false, t, 'descriptions.debugHelp'),
         createMenuItem('$(graph)', 'analyzeCode', false, t, 'descriptions.analyzeCode'),
-        createMenuItem('$(comment-discussion)', 'openChatPanel', false, t, 'descriptions.openChatPanel'),
+        { label: '$(cloud) AI Chat with online models', description: '', command: 'aiduino.openChatPanel' },
         createMenuItem('$(play)', 'runCustomAgent', false, t, 'descriptions.runCustomAgent'),
         createMenuItem('$(question)', 'askAI', false, t, 'descriptions.askAI'),
     ];

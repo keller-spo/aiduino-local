@@ -67,7 +67,7 @@ class StatusBarManager {
         
         if (hasApiKey) {
             // Normal operation - show model with optional cost
-            this.statusBarItem.text = `${providerInfo.icon} AI.duino${costDisplay}`;
+            this.statusBarItem.text = `AI.duino${costDisplay}`;
             
             // Build detailed tooltip
             const totalTokens = modelUsage.input + modelUsage.output;
@@ -85,7 +85,8 @@ class StatusBarManager {
             const provider = modelManager.providers[currentModel];
             const isLocal = provider && provider.type === 'local';
     
-            this.statusBarItem.text = `${providerInfo.icon} AI.duino $(warning)`;
+            // No key for an online model is normal here, so there is no warning sign
+            this.statusBarItem.text = 'AI.duino';
             this.statusBarItem.tooltip = isLocal ? 
                 t('messages.noPath', providerInfo.name) :
                 t('messages.noApiKey', providerInfo.name);

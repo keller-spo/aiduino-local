@@ -521,7 +521,12 @@ async function activate(context) {
         }, 3000);
     }
 
-    // Initialize inline completion (only activates if enabled in settings)
+    // Local AI, pin checker and "Fix this"
+    require('./features/localAi').register(context);
+    require('./utils/arduinoState').init().then(() => {
+        require('./features/pinChecker').register(context);
+        require('./features/fixThis').register(context);
+    }).catch(error => console.error('[AI.duino] Pin checker:', error));
 
     // Button for the official Claude Code extension, if it is installed
     require('./features/officialClaude').register(context).catch(error => console.error('[AI.duino] Claude Code button:', error));

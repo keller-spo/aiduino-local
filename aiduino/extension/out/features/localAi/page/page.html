@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-{{nonce}}'; script-src 'nonce-{{nonce}}'; connect-src {{connect}}; img-src data:;">
+<title>Local AI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23141414'/%3E%3Cpath d='M4 5.2c0-.7.5-1.2 1.2-1.2h5.6c.7 0 1.2.5 1.2 1.2v4c0 .7-.5 1.2-1.2 1.2H8L5.6 12.6v-2.2h-.4C4.500 10.400 4 9.900 4 9.200z' fill='%23f6c89f'/%3E%3C/svg%3E">
+<style nonce="{{nonce}}">{{css}}</style>
+</head>
+<body class="{{kind}}">
+<div id="app">
+  <aside id="side" aria-label="Chats">
+    <button id="new" class="primary wide"><svg data-icon="plus"></svg>New chat</button>
+    <nav id="chats"></nav>
+    <button id="manage" class="quiet wide"><svg data-icon="models"></svg>Models</button>
+  </aside>
+  <div id="shade"></div>
+  <main>
+    <header>
+      <button id="toggle-side" class="icon" title="Chats" aria-label="Chats"><svg data-icon="history"></svg></button>
+      <button id="picker" class="chip" aria-haspopup="listbox"><span id="dot"></span><span id="model-name"></span><svg data-icon="down"></svg></button>
+      <span id="model-info"></span>
+      <span class="space"></span>
+      <button id="new-small" class="icon" title="New chat" aria-label="New chat"><svg data-icon="plus"></svg></button>
+      <button id="open-settings" class="icon" title="Settings" aria-label="Settings"><svg data-icon="settings"></svg></button>
+      <button id="popout" class="icon" title="Open in its own window" aria-label="Open in its own window"><svg data-icon="popout"></svg></button>
+    </header>
+    <div id="menu" class="popup" role="listbox" hidden></div>
+    <div id="settings" class="popup" hidden></div>
+    <section id="chat">
+      <div id="messages" aria-live="off"></div>
+    </section>
+    <section id="setup" hidden></section>
+    <form id="composer">
+      <textarea id="input" rows="1" placeholder="Ask about your sketch" aria-label="Your question"></textarea>
+      <div class="row">
+        <button type="button" id="sketch" class="chip small"><svg data-icon="file"></svg><span></span></button>
+        <span class="chip small plain" title="The model runs on this computer. Your code and your questions stay here."><svg data-icon="lock"></svg><span>Stays on this PC</span></span>
+        <span class="space"></span>
+        <button type="submit" id="send" class="primary round" title="Send (Enter)" aria-label="Send"><svg data-icon="send"></svg></button>
+      </div>
+    </form>
+  </main>
+</div>
+<div id="toast" role="status" hidden></div>
+<div id="gone" hidden><div><p><b>Arduino IDE is closed</b></p><p>Open it again to go on with this chat. It is saved.</p></div></div>
+<script nonce="{{nonce}}">const ICONS = {{icons}};
+{{js}}</script>
+</body>
+</html>

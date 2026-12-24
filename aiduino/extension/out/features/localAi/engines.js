@@ -1,0 +1,297 @@
+/*
+ * AI.duino Local - Talk to Ollama and LM Studio
+ *
+ * Licensed under the Apache License, Version 2.0
+ *
+ * Both run on this computer. Ollama has its own interface, LM Studio and llama.cpp
+ * (llama-server) understand the one of OpenAI. Answers arrive word by word.
+ */
+
+"use strict";
+
+const fs = require('fs');
+const http = require('http');
+const https = require('https');
+const crypto = require('crypto');
+
+const OLLAMA_URL = 'http://127.0.0.1:11434';
+const OTHER_SERVERS = [
+    { url: 'http://127.0.0.1:1234', name: 'LM Studio' },
+    { url: 'http://127.0.0.1:8080', name: 'llama.cpp' }
+];
+const LOOK_TIMEOUT = 1500;      // ms to find out if a program is running
+const KEEP_LOADED = '15m';
+const PROGRESS_MS = 200;
+
+class EngineError extends Error { }
+
+/**
+ * One request
+ * @param {Object} options - {method, body, headers, timeout, signal, onLine, onBytes, source, length}
+ * @returns {Promise<{status: number, text: string}>} text is empty if onLine is used
+ */
+function request(url, { method = 'GET', body = null, timeout = 0, signal, onLine, source = null, length = 0 } = {}) {
+    return new Promise((resolve, reject) => {
+        const target = new URL(url);
+        const data = body === null ? null : Buffer.from(JSON.stringify(body));
+        const headers = data ? { 'Content-Type': 'application/json', 'Content-Length': data.length }
+            : source ? { 'Content-Type': 'application/octet-stream', 'Content-Length': length } : {};
+        const call = (target.protocol === 'https:' ? https : http).request(target, { method, headers, signal }, response => {
+            response.setEncoding('utf8');
+            let text = '', rest = '';
+            const streaming = onLine && response.statusCode < 400;
+            response.on('data', chunk => {
+                if (!streaming) { text += chunk; return; }
+                const lines = (rest + chunk).split('\n');
+                rest = lines.pop();
+                for (const line of lines) if (line.trim()) onLine(line.trim());
+            });
+            response.on('error', reject);
+            response.on('end', () => {
+                if (streaming && rest.trim()) onLine(rest.trim());
+                resolve({ status: response.statusCode, text });
+            });
+        });
+        if (timeout) call.setTimeout(timeout, () => call.destroy(new Error('timeout')));
+        call.on('error', reject);
+        if (source) source.on('error', error => call.destroy(error)).pipe(call);
+        else call.end(data);
+    });
+}
+
+function readJson(text) {
+    try { return JSON.parse(text); } catch { return null; }
+}
+
+/** Message of a failed answer: {"error": "..."} or {"error": {"message": "..."}} */
+function errorText({ status, text }) {
+    const error = readJson(text)?.error;
+    return (typeof error === 'string' ? error : error?.message) || text.slice(0, 200) || `Error ${status}`;
+}
+
+function check(result) {
+    if (result.status >= 400) throw new EngineError(errorText(result));
+    return result;
+}
+
+/** Collects words so that the window is not updated for each of them */
+class Speed {
+    constructor() { this.started = Date.now(); this.first = null; this.words = 0; }
+    word() { this.first ??= Date.now(); this.words++; }
+    result() {
+        const time = Date.now() - (this.first ?? this.started);
+        return { words: this.words, perSecond: this.words > 1 && time ? this.words * 1000 / time : null, waited: (this.first ?? Date.now()) - this.started };
+    }
+}
+
+class Ollama {
+    constructor(url = OLLAMA_URL) {
+        this.url = url.replace(/\/+$/, '');
+        this.name = 'Ollama';
+        this.details = new Map();
+    }
+
+    /** Version text, or null if Ollama is not running */
+    async version() {
+        try {
+            const { status, text } = await request(`${this.url}/api/version`, { timeout: LOOK_TIMEOUT });
+            return status === 200 ? readJson(text)?.version || null : null;
+        } catch { return null; }
+    }
+
+    /** Can it chat, can it complete code? */
+    async describe(model) {
+        const known = this.details.get(model.digest);
+        if (known) return known;
+        const { status, text } = await request(`${this.url}/api/show`, { method: 'POST', body: { model: model.name }, timeout: 10000 });
+        const info = status === 200 ? readJson(text) || {} : {};
+        const abilities = info.capabilities || [];
+        const bare = /^\s*\{\{-?\s*\.Prompt\s*-?\}\}\s*$/.test(info.template || '');
+        const details = {
+            chat: !abilities.includes('embedding') && !bare && !/complet|[-_.:]base\b|[-_.:]fim\b|embed/i.test(model.name),
+            suggest: abilities.includes('insert') || /complet|qwen2\.5-coder|[-_.:]fim\b/i.test(model.name),
+            thinks: abilities.includes('thinking')
+        };
+        this.details.set(model.digest, details);
+        return details;
+    }
+
+    async models() {
+        const list = readJson(check(await request(`${this.url}/api/tags`, { timeout: 5000 })).text)?.models || [];
+        return Promise.all(list.map(async model => ({
+            id: model.name,
+            engine: 'ollama',
+            name: model.name.replace(/^hf\.co\/[^/]+\//, '').replace(/:latest$/, ''),
+            sizeGB: model.size / 1e9,
+            size: model.details?.parameter_size || '',
+            quant: model.details?.quantization_level || '',
+            ...await this.describe(model).catch(() => ({ chat: true, suggest: false, thinks: false }))
+        })));
+    }
+
+    /** Models in memory: {name: where it runs} */
+    async loaded() {
+        try {
+            const list = readJson((await request(`${this.url}/api/ps`, { timeout: LOOK_TIMEOUT })).text)?.models || [];
+            return Object.fromEntries(list.map(model => [model.name, {
+                sizeGB: model.size / 1e9,
+                on: !model.size_vram ? 'processor' : model.size_vram >= model.size * 0.99 ? 'graphics card' : 'graphics card and processor'
+            }]));
+        } catch { return {}; }
+    }
+
+    /**
+     * @param {Object} chat - {model, messages, temperature, context, think, signal, onText, onThinking}
+     * @returns {Promise<Object>} {words, perSecond, waited, cut}
+     */
+    async chat({ model, messages, temperature, context, think, signal, onText, onThinking }) {
+        const speed = new Speed();
+        let last = null, problem = null;
+        const body = { model: model.id, messages, stream: true, keep_alive: KEEP_LOADED, options: { temperature, num_ctx: context } };
+        if (model.thinks) body.think = Boolean(think);
+        check(await request(`${this.url}/api/chat`, {
+            method: 'POST', body, signal,
+            onLine: line => {
+                const part = readJson(line);
+                if (!part) return;
+                if (part.error) { problem = part.error; return; }
+                if (part.message?.thinking) onThinking?.(part.message.thinking);
+                if (part.message?.content) { speed.word(); onText(part.message.content); }
+                if (part.done) last = part;
+            }
+        }));
+        if (problem) throw new EngineError(problem);
+        const result = speed.result();
+        if (last?.eval_count && last.eval_duration) {
+            result.words = last.eval_count;
+            result.perSecond = last.eval_count / last.eval_duration * 1e9;
+        }
+        result.cut = last?.done_reason === 'length';
+        return result;
+    }
+
+    /**
+     * Download a model
+     * @param {Function} onProgress - Gets {done, total} in bytes and a text
+     */
+    async download(id, { signal, onProgress }) {
+        const layers = new Map();
+        let finished = false, problem = null, shown = 0;
+        check(await request(`${this.url}/api/pull`, {
+            method: 'POST', body: { model: id, stream: true }, signal,
+            onLine: line => {
+                const part = readJson(line);
+                if (!part) return;
+                if (part.error) { problem = part.error; return; }
+                if (part.digest && part.total) layers.set(part.digest, { done: part.completed || 0, total: part.total });
+                finished = part.status === 'success';
+                if (Date.now() - shown < PROGRESS_MS && !finished) return;
+                shown = Date.now();
+                const sum = key => [...layers.values()].reduce((all, layer) => all + layer[key], 0);
+                onProgress({ done: sum('done'), total: sum('total'), text: /verif|writing/.test(part.status) ? 'Checking the download' : 'Downloading' });
+            }
+        }));
+        if (problem) throw new EngineError(problem);
+        if (!finished) throw new EngineError('The download stopped. Try again, it goes on where it stopped.');
+    }
+
+    /** Add a model from .gguf files on this computer. Ollama keeps its own copy. */
+    async addFile(info, { signal, onProgress }) {
+        const total = info.sizeGB * 1e9 * 2;    // read once for the checksum, once for the copy
+        const files = {};
+        let done = 0, shown = 0;
+        const count = text => bytes => {
+            done += bytes.length;
+            if (Date.now() - shown < PROGRESS_MS) return;
+            shown = Date.now();
+            onProgress({ done, total, text });
+        };
+        for (const file of info.files) {
+            const hash = crypto.createHash('sha256');
+            const reading = fs.createReadStream(file, { highWaterMark: 1 << 20, signal });
+            const progress = count('Reading the file');
+            for await (const chunk of reading) { hash.update(chunk); progress(chunk); }
+            const digest = `sha256:${hash.digest('hex')}`;
+            const name = file.split(/[\\/]/).pop();
+            const there = await request(`${this.url}/api/blobs/${digest}`, { method: 'HEAD', signal });
+            if (there.status !== 200) {
+                const source = fs.createReadStream(file, { highWaterMark: 1 << 20 });
+                source.on('data', count('Copying it to Ollama'));
+                check(await request(`${this.url}/api/blobs/${digest}`, { method: 'POST', source, length: fs.statSync(file).size, signal }));
+            }
+            files[name] = digest;
+        }
+        let problem = null;
+        check(await request(`${this.url}/api/create`, {
+            method: 'POST', body: { model: info.id, files, stream: true }, signal,
+            onLine: line => {
+                const part = readJson(line);
+                if (part?.error) problem = part.error;
+                onProgress({ done: total, total, text: 'Finishing' });
+            }
+        }));
+        if (problem) throw new EngineError(problem);
+        return `${info.id}:latest`;
+    }
+
+    async remove(id) {
+        check(await request(`${this.url}/api/delete`, { method: 'DELETE', body: { model: id }, timeout: 20000 }));
+    }
+}
+
+class OpenAiServer {
+    constructor(url, name = 'Local server') {
+        this.url = url.replace(/\/+$/, '').replace(/\/v1$/, '');
+        this.name = name;
+    }
+
+    async models() {
+        const { status, text } = await request(`${this.url}/v1/models`, { timeout: LOOK_TIMEOUT });
+        const list = status === 200 ? readJson(text)?.data : null;
+        if (!Array.isArray(list)) return [];
+        return list.filter(model => !/embed/i.test(model.id)).map(model => ({
+            id: model.id, engine: this.url, name: model.id.split(/[\\/]/).pop().replace(/\.gguf$/i, ''),
+            sizeGB: null, size: '', quant: '', chat: !/complet|[-_.]base\b/i.test(model.id), suggest: false, thinks: false
+        }));
+    }
+
+    async loaded() { return {}; }
+
+    async chat({ model, messages, temperature, signal, onText, onThinking }) {
+        const speed = new Speed();
+        let usage = null, reason = null, problem = null;
+        check(await request(`${this.url}/v1/chat/completions`, {
+            method: 'POST', signal,
+            body: { model: model.id, messages, temperature, stream: true, stream_options: { include_usage: true } },
+            onLine: line => {
+                if (!line.startsWith('data:')) return;
+                const part = readJson(line.slice(5).trim());    // null for [DONE]
+                if (!part) return;
+                if (part.error) { problem = part.error.message || String(part.error); return; }
+                const choice = part.choices?.[0];
+                if (choice?.delta?.reasoning_content) onThinking?.(choice.delta.reasoning_content);
+                if (choice?.delta?.content) { speed.word(); onText(choice.delta.content); }
+                reason = choice?.finish_reason || reason;
+                usage = part.usage || usage;
+            }
+        }));
+        if (problem) throw new EngineError(problem);
+        const result = speed.result();
+        if (usage?.completion_tokens && result.perSecond) {
+            result.perSecond *= usage.completion_tokens / result.words;
+            result.words = usage.completion_tokens;
+        }
+        result.cut = reason === 'length';
+        return result;
+    }
+}
+
+/** The programs that are running now */
+async function findServers(extraUrl = '') {
+    const candidates = OTHER_SERVERS.map(({ url, name }) => new OpenAiServer(url, name));
+    if (extraUrl) candidates.unshift(new OpenAiServer(extraUrl, 'My server'));
+    const found = await Promise.all(candidates.map(server => server.models().then(models => ({ server, models })).catch(() => null)));
+    return found.filter(entry => entry?.models.length);
+}
+
+module.exports = { Ollama, OpenAiServer, findServers, request, EngineError, OLLAMA_URL };

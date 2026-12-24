@@ -2,7 +2,7 @@
   "name": "aiduino-local",
   "displayName": "AI.duino Local",
   "description": "Fork of AI.duino for Arduino IDE 2: ghost text from a local model, Claude Code chat with safer defaults, and extra themes.",
-  "version": "3.5.0",
+  "version": "4.0.0",
   "license": "Apache-2.0",
   "publisher": "aiduino-local",
   "icon": "icons/aiduino.png",
@@ -68,6 +68,13 @@
           "name": "Sessions",
           "when": "false"
         }
+      ],
+      "aiduino-local-ai": [
+        {
+          "type": "webview",
+          "id": "aiduino.localAiView",
+          "name": "Local AI"
+        }
       ]
     },
     "viewsContainers": {
@@ -83,6 +90,11 @@
           "id": "aiduino-claude",
           "title": "Claude Code",
           "icon": "$(comment-discussion)"
+        },
+        {
+          "id": "aiduino-local-ai",
+          "title": "Local AI",
+          "icon": "$(hubot)"
         }
       ]
     },
@@ -217,6 +229,36 @@
       {
         "command": "aiduino.openClaudeCode",
         "title": "AI.duino: Open Claude Code on the right"
+      },
+      {
+        "command": "aiduino.localAi.open",
+        "title": "Open Local AI",
+        "category": "AI.duino"
+      },
+      {
+        "command": "aiduino.localAi.openWindow",
+        "title": "Open Local AI in Its Own Window",
+        "category": "AI.duino"
+      },
+      {
+        "command": "aiduino.localAi.openTab",
+        "title": "Open Local AI as a Tab",
+        "category": "AI.duino"
+      },
+      {
+        "command": "aiduino.localAi.newChat",
+        "title": "New Chat with Local AI",
+        "category": "AI.duino"
+      },
+      {
+        "command": "aiduino.localAi.setup",
+        "title": "Set Up Local AI",
+        "category": "AI.duino"
+      },
+      {
+        "command": "aiduino.fixThis",
+        "title": "Fix the Last Compile Error",
+        "category": "AI.duino"
       }
     ],
     "keybindings": [
@@ -531,6 +573,21 @@
           "type": "boolean",
           "default": true,
           "description": "Show the official Claude Code extension on the right when Arduino IDE starts. It must be installed separately"
+        },
+        "aiduino.pinChecker": {
+          "type": "boolean",
+          "default": true,
+          "description": "Mark mistakes with pins: used twice, cannot dim, needed for Serial, I2C or SPI, does not exist. Works without AI"
+        },
+        "aiduino.fixThis": {
+          "type": "boolean",
+          "default": true,
+          "description": "Offer \"Fix this\" when a sketch does not compile"
+        },
+        "aiduino.localChatUrl": {
+          "type": "string",
+          "default": "",
+          "description": "Address of another server with an OpenAI-compatible interface, for example http://192.168.1.5:1234. Ollama, LM Studio and llama.cpp on this computer are found without it"
         }
       }
     },
