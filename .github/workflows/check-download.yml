@@ -3,8 +3,6 @@ name: Check downloads
 # The downloads of the extension with the real Hugging Face and the newest Ollama
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '41 5 * * 3'
 
 permissions:
   contents: read

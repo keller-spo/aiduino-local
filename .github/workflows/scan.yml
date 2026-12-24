@@ -1,10 +1,10 @@
 name: Scan Hugging Face
 
-# Once a week, and with the button "Run workflow"
+# With the button "Run workflow". Once a week by itself, as soon as the trial is approved:
+#   schedule:
+#     - cron: '23 3 * * 1'
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '23 3 * * 1'
 
 permissions:
   contents: write
