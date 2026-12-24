@@ -28,7 +28,7 @@ jobs:
     outputs:
       shares: ${{ steps.shares.outputs.shares }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -58,7 +58,7 @@ jobs:
       matrix:
         share: ${{ fromJson(needs.scan.outputs.shares) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -82,7 +82,7 @@ jobs:
     outputs:
       shares: ${{ steps.pick.outputs.shares }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
       - uses: actions/setup-node@v4
@@ -111,7 +111,7 @@ jobs:
       matrix:
         share: ${{ fromJson(needs.pick.outputs.shares) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
       - uses: actions/setup-node@v4
@@ -134,7 +134,7 @@ jobs:
     if: always() && needs.scan.result == 'success'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
       - uses: actions/setup-node@v4
