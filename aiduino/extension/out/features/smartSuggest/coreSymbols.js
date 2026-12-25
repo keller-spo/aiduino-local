@@ -127,7 +127,17 @@ const parse = (text, kind = 'function') => text.trim().split('\n').map((line, in
 });
 const words = (text, kind, weight) => text.trim().split(/\s+/).map(name => ({ name, kind, detail: '', weight }));
 
+// Usual values that sketches show too rarely, or in the wrong order. 9600 is what the monitor of the IDE starts with.
+const CHOICES = {
+    'Serial.begin#0': ['9600', '115200'], 'Serial1.begin#0': ['9600', '115200'],
+    'pinMode#1': ['OUTPUT', 'INPUT', 'INPUT_PULLUP'], 'digitalWrite#1': ['HIGH', 'LOW'],
+    'attachInterrupt#2': ['FALLING', 'RISING', 'CHANGE'], 'pulseIn#1': ['HIGH', 'LOW'],
+    'shiftOut#2': ['MSBFIRST', 'LSBFIRST'], 'shiftIn#2': ['MSBFIRST', 'LSBFIRST'],
+    'analogReference#0': ['DEFAULT', 'INTERNAL', 'EXTERNAL'], 'map#2': ['1023', '4095'], 'map#4': ['255', '180', '100'], 'delay#0': []
+};
+
 module.exports = {
+    CHOICES,
     GLOBALS: [
         ...parse(FUNCTIONS),
         ...words(CONSTANTS, 'constant', 0.5),

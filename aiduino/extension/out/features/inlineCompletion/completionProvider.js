@@ -6,11 +6,13 @@
  */
 
 const vscode = require('vscode');
+const path = require('path');
 const { shouldTriggerCompletion, extractContext } = require('./triggerDetector');
 const { getCachedCompletion, cacheCompletion } = require('./completionCache');
 const { buildCompletionPrompt } = require('./completionPrompts');
 const { LocalCompletion } = require('./localCompletion');
 const { SmartSuggest, offerQuickSuggestions } = require('../smartSuggest/suggestProvider');
+const { Memory } = require('../localAi/memory');
 
 // Value of aiduino.inlineCompletionProvider for a code model on this computer
 const LOCAL_PROVIDER = 'local';
@@ -24,7 +26,9 @@ class ArduinoCompletionProvider {
         this.context = context;
         this.isEnabled = false;
         this.local = new LocalCompletion();
-        this.suggest = new SmartSuggest(this.local);
+        // What the user takes from the suggestion list, only on this PC
+        const picked = context?.globalStorageUri ? new Memory(path.join(context.globalStorageUri.fsPath, 'suggestions.json')) : null;
+        this.suggest = new SmartSuggest(this.local, picked);
         this.disposables = [];
     }
 

@@ -325,9 +325,12 @@ async function complete(server, run) {
             raw: true,          // no chat template around the prompt
             stream: false,
             keep_alive: '10m',  // power.js says every few minutes that it is still needed
+            // The most likely words at every step sort the suggestion list, see smartSuggest/rank.js
+            ...(run.onSteps && { logprobs: true, top_logprobs: 20 }),
             options: { temperature: 0, num_predict: limit, stop: style.stop, ...loadOptions() }
         }, { timeout: 60000, onCancel });
         raw = answer.response;
+        run.onSteps?.((answer.logprobs || []).slice(0, 8).map(({ token, logprob, top_logprobs: top = [] }) => ({ token, logprob, top })));
     } else {
         // llama.cpp builds the prompt from the tokens in the model file
         const answer = await requestJson('POST', server.url, '/infill', {

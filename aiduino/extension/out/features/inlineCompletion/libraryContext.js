@@ -135,6 +135,22 @@ function freeFunctions(text) {
     return result;
 }
 
+/** Values of enums, macros that are no plain number, and types: only for the suggestion list */
+function otherNames(source, text, constants) {
+    const names = new Map(), known = new Set(constants);
+    const add = (name, kind) => { if (name && !name.startsWith('_') && !known.has(name) && !names.has(name)) names.set(name, kind); };
+    for (const match of text.matchAll(/\benum\s+(class\s+|struct\s+)?(\w+)?\s*(?::\s*\w+\s*)?\{([^{}]*)\}\s*(\w+)?/g)) {
+        const [, scoped, name, body, alias] = match;
+        add(name, 'class');
+        add(alias, 'class');
+        if (!scoped) for (const value of body.split(',')) add(value.trim().match(/^[A-Za-z]\w*/)?.[0], 'constant');
+    }
+    for (const match of text.matchAll(/\btypedef\s+[^;{}()]*?\b(\w+)\s*;|\}\s*(\w+)\s*;/g)) add(match[1] || match[2], 'class');
+    // Something must follow, or it only protects the header from being read twice
+    for (const match of source.matchAll(/^[ \t]*#[ \t]*define[ \t]+([A-Z][A-Z0-9_]{2,})(\([^)\n]*\))?[ \t]+[^\s/]/gm)) add(match[1], match[2] ? 'function' : 'constant');
+    return [...names].map(([name, kind]) => ({ name, kind }));
+}
+
 /** Remove comments and preprocessor lines, keep strings harmless */
 function stripCode(text) {
     return text
@@ -263,7 +279,9 @@ function parseHeader(source) {
 
     const instances = {};
     for (const match of text.matchAll(/\bextern\s+(\w+)\s+(\w+)\s*;/g)) instances[match[2]] = match[1];
-    return { classes, instances, constants, includes, macros, functions: freeFunctions(text) };
+    // EEPROM.h has a static one
+    for (const match of text.matchAll(/^[ \t]*static\s+(\w+)\s+(\w+)\s*;/gm)) if (classes.some(entry => entry.name === match[1])) instances[match[2]] = match[1];
+    return { classes, instances, constants, includes, macros, functions: freeFunctions(text), names: otherNames(source, text, constants) };
 }
 
 class LibraryContext {
@@ -355,6 +373,7 @@ class LibraryContext {
                     name: path.basename(file),
                     classes: parsed.classes.map(entry => entry.name),
                     constants: parsed.constants,
+                    names: parsed.names,
                     functions: parsed.functions
                 });
             }
