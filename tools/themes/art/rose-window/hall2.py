@@ -61,7 +61,7 @@ def heart(c,X,Z,s,m):
     for a,b in zip(P,P[1:]+P[:1]): q=unit(np.cross(b-a,top-a)); q=q if np.dot(q,n)>0 else -q; tri([a,b,top],np.tile(q,(3,1)),m)
 for X_ in (XL,XR):
     s=1 if X_<0 else -1; box((X_-s*.5,-14,14),(.5,0,0),(0,16,0),(0,0,14),STONE)
-    ys=[-1.1,-10.6,-20.1] if X_<0 else [-1.1,-8.6,-16.1]
+    ys=[-1.1,-14.6,-24.0] if X_<0 else [-1.1,-8.6,-16.1]
     for y in ys: bigcol(X_+s*.42,y,.50,Hc); box((X_+s*.3,y,Hc+.75),(.75,0,0),(0,.95,0),(0,0,.62),STONE)
     # ledge all along with rows of gold
     for z,d,h_,m in ((Hc+.10,.42,.07,GOLD),(Hc+1.40,.80,.10,STONE),(Hc+1.55,.95,.06,GOLD),(Hc+.62,.30,.42,STONE)): box((X_+s*d/2,-14,z),(d/2,0,0),(0,16,0),(0,0,h_),m)

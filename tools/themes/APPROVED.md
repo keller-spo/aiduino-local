@@ -3,3 +3,4 @@ Confirmed by the owner. Do not change the look of these themes.
 
 - Meadow: the version with the real photo (25 Dec 2026)
 - Long Range: the 3D dish in the last sun, amber and rust (25 Dec 2026)
+- Y2K Chrome (25 Dec 2026)

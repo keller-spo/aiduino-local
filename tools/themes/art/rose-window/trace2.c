@@ -43,7 +43,7 @@ static v3 base(int g,v3 p,v3 n,float*gl){*gl=0;if(g==5){/* polished slabs */floa
 static v3 cosd(v3 n){float a=6.2831853f*rn(),r=rn(),s=sqrtf(r);v3 u=nor(cross(n,fabsf(n.z)<.9f?V(0,0,1):V(1,0,0))),w=cross(n,u);return nor(add(add(mul(u,cosf(a)*s),mul(w,sinf(a)*s)),mul(n,sqrtf(1-r))));}
 #define SUNP 5.6f
 #define SKYP 1.05f
-static v3 light(v3 p,v3 n,v3 c){v3 L=V(0,0,0);float a,b,e;float nl=dot(n,SUN);if(nl>0){v3 s=sunat(p,.020f);L=add(L,mm(c,mul(s,nl*SUNP)));}
+static v3 light(v3 p,v3 n,v3 c){v3 L=V(0,0,0);float a,b,e;float nl=dot(n,SUN);if(nl>0){v3 s=sunat(p,.034f);L=add(L,mm(c,mul(s,nl*SUNP)));}
  /* the window as a soft lamp */{v3 q=V(WX+X0+rn()*12.f,-.30f,Z1-rn()*17.f),d=sub(q,p);float l2=dot(d,d),l=sqrtf(l2);d=mul(d,1/l);float x=dot(n,d),y=d.y;if(x>0&&y>0){int i=(int)((q.x-WX-X0)/12.f*LX),j=(int)((Z1-q.z)/17.f*LY);if(i>=LX)i=LX-1;if(j>=LY)j=LY-1;float*g=GL+3*(j*LX+i);if(hit(p,d,l-.05f,&a,&b,&e,1)<0)L=add(L,mm(c,mul(V(g[0],g[1],g[2]),x*y/l2*204.f/3.14159f*SKYP*WINP)));}}
  /* one candle */if(NC){int i=(int)(rn()*NC);if(i>=NC)i=NC-1;v3 q=V(CA[i][0]+.05f*(rn()-.5f),CA[i][1]-.10f,CA[i][2]+.14f),d=sub(q,p);float l2=dot(d,d)+.03f,l=sqrtf(l2);d=mul(d,1/l);float x=dot(n,d);if(x>0&&hit(p,d,l-.22f,&a,&b,&e,1)<0)L=add(L,mm(c,mul(V(1.f,.40f,.10f),x/l2*NC*.055f)));}
  return add(L,mul(mm(c,V(.55f,.68f,1.f)),.010f));}
@@ -61,4 +61,4 @@ int main(int c,char**a){W=atoi(a[2]);H=atoi(a[3]);SP=atoi(a[4]);FAST=c>5;FILE*f=
  G=malloc(16L*TW*TH);f=fopen("window.raw","rb");if(fread(G,16,(long)TW*TH,f)!=(size_t)TW*TH)return 1;fclose(f);GL=calloc(LX*LY*3,4);for(int j=0;j<TH;j++)for(int i=0;i<TW;i++){float*q=G+4*((long)j*TW+i);if(q[3]>.5f)for(int k=0;k<3;k++)GL[3*((j/50)*LX+i/50)+k]+=q[k]/2500;}
  f=fopen("candles.bin","rb");fseek(f,0,2);NC=ftell(f)/12;rewind(f);CA=malloc(12*NC);if(fread(CA,12,NC,f)!=(size_t)NC)return 1;fclose(f);
  t=malloc(sizeof(T)*n);ce=malloc(12L*n);id=malloc(4L*n);for(int i=0;i<n;i++){float*q=m+19*i;v3 A=V(q[0],q[1],q[2]),B=V(q[3],q[4],q[5]),C=V(q[6],q[7],q[8]);t[i]=(T){A,sub(B,A),sub(C,A),V(q[9],q[10],q[11]),V(q[12],q[13],q[14]),V(q[15],q[16],q[17]),q[18]};for(int j=0;j<3;j++)ce[i][j]=(q[j]+q[3+j]+q[6+j])/3;id[i]=i;}nd=malloc(sizeof(Nd)*2L*n+64);nn=1;sw_=malloc(4L*n+4);build(0,0,n);T*s=malloc(sizeof(T)*n);for(int i=0;i<n;i++)s[i]=t[id[i]];t=s;
- SUN=nor(V(12.2f,6.3f,3.3f));cam=V(1,-21,3.f);foc=1180;ox=1560;oy=846;cz=V(0,1,0);cx=V(1,0,0);cy=V(0,0,1);O=calloc((long)W*H*NO,4);pthread_t th[2];for(int i=0;i<2;i++)pthread_create(th+i,0,work,0);for(int i=0;i<2;i++)pthread_join(th[i],0);f=fopen(a[1],"wb");fwrite(O,4*NO,(long)W*H,f);fclose(f);return 0;}
+ SUN=nor(V(12.2f,9.3f,3.9f));cam=V(1,-21,3.f);foc=1180;ox=1560;oy=846;cz=V(0,1,0);cx=V(1,0,0);cy=V(0,0,1);O=calloc((long)W*H*NO,4);pthread_t th[2];for(int i=0;i<2;i++)pthread_create(th+i,0,work,0);for(int i=0;i<2;i++)pthread_join(th[i],0);f=fopen(a[1],"wb");fwrite(O,4*NO,(long)W*H,f);fclose(f);return 0;}
