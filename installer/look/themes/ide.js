@@ -92,7 +92,7 @@
         function turn(editor) {
             if (!inverse.has(editor)) { inverse.set(editor, editor.createDecorationsCollection()); editor.onDidChangeCursorSelection(() => turn(editor)); editor.onDidDispose(() => inverse.delete(editor)); }
             const text = wanted.selection && themes.theme(wanted.selection)?.selection?.text, marks = inverse.get(editor);
-            if (!text) { if (marks.length) marks.clear(); return; }
+            if (!text) { if (marks.length) marks.clear(); document.documentElement.style.removeProperty('--ai-selected'); return; }
             document.documentElement.style.setProperty('--ai-selected', text);
             marks.set((editor.getSelections() ?? []).filter(range => !range.isEmpty()).slice(0, 50).map(range => ({ range, options: { description: 'aiduino-selected', inlineClassName: 'ai-selected' } })));
         }

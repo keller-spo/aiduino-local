@@ -11,7 +11,7 @@
  *                              3. The cursor is a spike with a drop of candy on its tip, and it leaves a tiny heart when you save a line.
  */
 AIduinoThemes.define({
-    id: 'hard-candy', name: 'Hard Candy', type: 'dark', group: 'Street', words: 'pink candy heart spikes chain gangster soft cute puffer', mood: 'Bubblegum vinyl, steel spikes, no apologies', parts: true,
+    id: 'hard-candy', name: 'Hard Candy', type: 'dark', group: '2000s', words: 'pink candy heart spikes chain gangster soft cute puffer', mood: 'Bubblegum vinyl, steel spikes, no apologies', parts: true,
     art: { text: 66, dim: 0, ground: '#1c0813', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI M Plus 1 Code', size: 1, line: 1.5, weight: 500 }, ui: { family: 'AI Baloo 2' } },
     caret: { cursorStyle: 'line', cursorWidth: 4, cursorBlinking: 'solid' },

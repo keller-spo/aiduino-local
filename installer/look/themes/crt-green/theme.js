@@ -11,7 +11,7 @@
  *                              3. The tube remembers: the cursor leaves a trail, and errors glow orange, as on the rare tubes that could change colour with the strength of the beam.
  */
 AIduinoThemes.define({
-    id: 'crt-green', name: 'Phosphor', type: 'dark', group: 'Hardware', words: 'crt green monitor terminal retro scanlines', mood: 'An old green monitor that still smells of warm dust', parts: true,
+    id: 'crt-green', name: 'Phosphor', type: 'dark', group: 'Terminals and instruments', words: 'crt green monitor terminal retro scanlines', mood: 'An old green monitor that still smells of warm dust', parts: true,
     art: { text: 72, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI VT323', size: 1.3, line: 1.17 }, ui: { family: 'AI VT323' } },
     caret: { cursorStyle: 'block', cursorBlinking: 'solid', cursorSmoothCaretAnimation: 'off' }, selection: { roundedSelection: false, text: '#02120a' },

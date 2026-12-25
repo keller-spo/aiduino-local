@@ -138,11 +138,12 @@
     function settings() {
         const art = themes.get(active.get('art')?.theme)?.art ?? {}, own = mix?.art ?? {}, set = (name, value) => value === undefined ? root.style.removeProperty(name) : root.style.setProperty(name, value);
         const on = active.has('art') || (mix?.art.own && ownAddress), dim = own.dim ?? art.dim ?? 34;
+        // A picture leaves its own letters readable. Letters of another theme need a veil in their own colour.
+        const whole = !mix?.art.own && ['ui', 'syntax'].every(layer => active.get(layer)?.theme === active.get('art')?.theme);
         set('--ai-art-blur', on ? `${own.blur ?? art.blur ?? 0}px` : undefined);
         set('--ai-art-opacity', on ? (own.opacity ?? art.opacity ?? 100) / 100 : undefined);
-        set('--ai-veil', on ? `${dim}%` : undefined); set('--ai-veil-text', on ? `${Math.max(dim, art.text ?? 86)}%` : undefined);
-        // The veil may have the colour of the picture, as long as the letters belong to the same theme
-        set('--ai-ground', on && !mix?.art.own && active.get('ui')?.theme === active.get('art')?.theme && active.get('syntax')?.theme === active.get('art')?.theme ? art.ground : undefined);
+        set('--ai-veil', on ? `${dim}%` : undefined); set('--ai-veil-text', on ? `${Math.max(dim, whole ? art.text ?? 86 : Math.max(90, art.text ?? 86))}%` : undefined);
+        set('--ai-ground', on && whole ? art.ground : undefined);
         root.classList.toggle('ai-calm', active.size > 0 && (options.calm || matchMedia('(prefers-reduced-motion: reduce)').matches));
         root.classList.toggle('ai-light', active.size > 0 && options.light);
     }

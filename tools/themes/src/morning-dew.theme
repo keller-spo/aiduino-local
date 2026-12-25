@@ -20,7 +20,7 @@ AIduinoThemes.define({
         text: '#0d2f2c', dim: '#3f6a62', lines: '#5d877c', line: '#a5d3c0', editor: '#fbfffc', frame: '#dff4ec', panel: '#eefaf4', raised: '#a8e37a', popup: '#fbfffc', input: '#ffffff', terminal: '#fbfffc', terminalText: '#0d2f2c',
         accent: '#1a7f3c', accentHover: '#37a94f', onAccent: '#ffffff', link: '#0b6ea8', selected: '#08301a', selectedHint: '#0b5c2a', selection: '#9fe0f5', caret: '#0b86c4', error: '#c22e1c', warning: '#8a5a00', ok: '#1a7f3c', status: '#0d2f2c'
     },
-    syntax: { text: '#0d2f2c', comment: '#4f7a5c', keyword: '#0b5fa5', type: '#087a72', call: '#2f7a12', string: '#a8461a', number: '#7c3f9c', macro: '#6a6a08', name: '#0d2f2c', mark: '#36605a' }
+    syntax: { text: '#0d2f2c', comment: '#466b51', keyword: '#0b5fa5', type: '#087a72', call: '#2f7a12', string: '#a8461a', number: '#7c3f9c', macro: '#6a6a08', name: '#0d2f2c', mark: '#36605a' }
 });
 === vars.css
 @font outfit 400 600;
