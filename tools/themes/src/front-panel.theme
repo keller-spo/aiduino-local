@@ -17,7 +17,7 @@ AIduinoThemes.define({
     fonts: { code: { family: 'AI Overpass Mono', size: 1, line: 1.45 }, ui: { family: 'AI Ibm Plex Sans Condensed' } },
     caret: { cursorStyle: 'line', cursorWidth: 2, cursorBlinking: 'solid', cursorSmoothCaretAnimation: 'off' }, selection: { roundedSelection: false },
     colors: {
-        text: '#101820', dim: '#3d4c58', lines: '#5b6d7a', line: '#7a93a0', editor: '#fbf6e9', frame: '#aeb2c3', panel: '#a8b9c2', raised: '#49727a', popup: '#c6b2a8', input: '#fbf6e9', terminal: '#1d2a33', terminalText: '#e9e2cc',
+        text: '#101820', dim: '#34424d', lines: '#5b6d7a', line: '#7a93a0', editor: '#fbf6e9', frame: '#aeb2c3', panel: '#a8b9c2', raised: '#49727a', popup: '#c6b2a8', input: '#fbf6e9', terminal: '#1d2a33', terminalText: '#e9e2cc',
         accent: '#2f5f68', accentHover: '#49808a', onAccent: '#ffffff', link: '#1d5560', selected: '#ffffff', selectedHint: '#ffe9a8', selection: '#9fc4c8', caret: '#8a2f4a', error: '#a02525', warning: '#7a5200', ok: '#23663a', status: '#101820'
     },
     syntax: { text: '#101820', comment: '#5d6b52', keyword: '#7a2f52', type: '#1d5f68', call: '#2c4a94', string: '#8a4510', number: '#5a3d94', macro: '#6b5a10', name: '#101820', mark: '#39464f' }

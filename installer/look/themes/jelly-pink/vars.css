@@ -1,0 +1,3 @@
+@font-face { font-family: 'AI Fredoka'; src: url(../fonts/fredoka-400.woff2); font-weight: 400; font-display: block; }
+@font-face { font-family: 'AI Fredoka'; src: url(../fonts/fredoka-600.woff2); font-weight: 600 700; font-display: block; }
+:root { --jp-jelly: radial-gradient(70% 34% at 50% 16%, #ffffffd9, #ffffff20 85%, transparent), radial-gradient(76% 46% at 50% 100%, #ffe9f5, #ff8fc890 60%, transparent), linear-gradient(180deg, #ff9fd0, #f2559f 55%, #ff7fbd); --jp-edge: inset 0 0 0 1px #d4307f70, inset 0 -4px 8px #ffffff80, 0 5px 10px #c42a7e50; }

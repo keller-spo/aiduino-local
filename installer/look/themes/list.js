@@ -8,7 +8,9 @@ AIduinoThemes.register([
     {"id":"front-panel","name":"Front Panel","group":"Retro OS","type":"light","words":"unix cde workstation teal mauve bevel dock","mood":"An engineering workstation the size of a fridge"},
     {"id":"gel-drop","name":"Gel Drop","group":"Retro OS","type":"light","words":"aqua gel pill pinstripe water blue wet 2001","mood":"Wet blue pills on white pinstripes"},
     {"id":"gray-bevel","name":"Gray Bevel","group":"Retro OS","type":"light","words":"windows 95 98 grey classic bevel pixel office","mood":"Four lines of light and shadow, and everything is a button"},
+    {"id":"jelly-pink","name":"Jelly Pink","group":"2000s","type":"light","words":"bubble gel pink squishy jelly cute translucent","mood":"Set overnight, with the bubbles still inside"},
     {"id":"meadow","name":"Meadow","group":"Retro OS","type":"light","words":"xp 2001 blue green hill sky friendly glossy","mood":"Blue enamel, a green hill, and it is always the right time of day"},
+    {"id":"morning-dew","name":"Morning Dew","group":"2000s","type":"light","words":"frutiger aero grass water bubbles sky glossy nature","mood":"Grass after the rain, and the future was going to be lovely"},
     {"id":"setup-screen","name":"Setup Screen","group":"Retro OS","type":"dark","words":"bios blue dos text mode turbo setup","mood":"Double lines on blue. Press a key to go on"},
     {"id":"silver-ridge","name":"Silver Ridge","group":"Retro OS","type":"light","words":"classic mac platinum grey pinstripe ridges studio 1998","mood":"Fine grey ridges and a very calm afternoon"},
     {"id":"soft","name":"Soft Touch","group":"Small","type":"dark","words":"cursor block smooth rounded selection only","mood":"Only the cursor and the selection: soft, round, gliding","only":["caret","selection"]}

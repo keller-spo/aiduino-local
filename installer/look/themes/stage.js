@@ -138,6 +138,17 @@
                 },
                 /** The background picture: #ai-art with .ai-picture inside. Blur and strength come from the sliders. */
                 picture(html = '<div class="ai-picture"></div>') { return tools.layerNode('art', { under: true, html }); },
+                /** The background picture as a program for the graphics card, drawn once for every window size. fallback: what to show without a graphics card. */
+                scene(source, values = () => ({}), { sharp = 1, fallback = 'none' } = {}) {
+                    const art = tools.picture('<div class="ai-picture"><canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>'), canvas = art.querySelector('canvas'); let program = null;
+                    try { program = tools.shader(canvas, source); } catch (error) { console.error('[AI.duino] Themes:', error); } if (!program) { canvas.remove(); art.firstElementChild.style.background = fallback; }
+                    const draw = () => program?.draw({ ...values(), scale: Math.min(devicePixelRatio || 1, sharp) }); draw(); tools.onWake(draw); tools.on(window, 'resize', draw); return { art, canvas, draw };
+                },
+                /** The background picture drawn with paint(g, width, height), once for every window size */
+                drawing(paint) {
+                    const art = tools.picture('<div class="ai-picture"><canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>'), canvas = art.querySelector('canvas'), g = canvas.getContext('2d');
+                    const draw = () => { const s = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.round(innerWidth * s); canvas.height = Math.round(innerHeight * s); g.setTransform(s, 0, 0, s, 0, 0); g.save(); paint(g, innerWidth, innerHeight); g.restore(); }; draw(); tools.on(window, 'resize', draw); return { art, canvas, g, draw };
+                },
                 /** A canvas for lines and shapes, drawn again when the panels have moved. paint(g, places, width, height) gets points of the page. */
                 paint(name, how, paint) {
                     const canvas = tools.layerNode(name, { tag: 'canvas', ...how }), g = canvas.getContext('2d'); let places = {};

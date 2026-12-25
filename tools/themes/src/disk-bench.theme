@@ -17,10 +17,10 @@ AIduinoThemes.define({
     fonts: { code: { family: 'AI Share Tech Mono', size: 1.1, line: 1.36 }, ui: { family: 'AI Workbench' } },
     caret: { cursorStyle: 'block', cursorBlinking: 'solid', cursorSmoothCaretAnimation: 'off' }, selection: { roundedSelection: false, text: '#0050a8' },
     colors: {
-        text: '#ffffff', dim: '#a9cbf2', lines: '#86b3e8', line: '#ffffff', editor: '#0050a8', frame: '#0055aa', panel: '#0050a8', raised: '#ff8a1e', popup: '#ffffff', input: '#003a80', terminal: '#0050a8', terminalText: '#ffffff',
-        accent: '#ff8a1e', accentHover: '#ffb066', onAccent: '#000000', link: '#ffc48a', selected: '#000000', selectedHint: '#003a80', selection: '#ffffff', caret: '#ff8a1e', error: '#ffb38a', warning: '#ffd98a', ok: '#c8ffb0', status: '#0050a8'
+        text: '#ffffff', dim: '#b8d6f8', lines: '#86b3e8', line: '#ffffff', editor: '#0050a8', frame: '#0055aa', panel: '#0050a8', raised: '#ff8a1e', popup: '#003a80', input: '#003a80', terminal: '#0050a8', terminalText: '#ffffff',
+        accent: '#ff8a1e', accentHover: '#ffb066', onAccent: '#000000', link: '#ffc48a', selected: '#000000', selectedHint: '#003a80', selection: '#ffffff', caret: '#ff8a1e', error: '#ffbc98', warning: '#ffd98a', ok: '#c8ffb0', status: '#0050a8'
     },
-    syntax: { text: '#ffffff', comment: '#9cc4f0', keyword: '#ffb066', type: '#ffc48a', call: '#ffffff', string: '#ffe1b8', number: '#ffd98a', macro: '#ffb066', name: '#ffffff', mark: '#c4ddf8' }
+    syntax: { text: '#ffffff', comment: '#acd0f6', keyword: '#ffb874', type: '#ffc48a', call: '#ffffff', string: '#ffe1b8', number: '#ffd98a', macro: '#ffb874', name: '#ffffff', mark: '#c4ddf8' }
 });
 === vars.css
 @font workbench 400; @font pixelify-sans 400 600;

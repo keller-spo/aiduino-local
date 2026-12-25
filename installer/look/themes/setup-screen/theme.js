@@ -16,7 +16,7 @@ AIduinoThemes.define({
     fonts: { code: { family: 'AI Red Hat Mono', size: 1, line: 1.4 }, ui: { family: 'AI Dotgothic16' } },
     caret: { cursorStyle: 'underline', cursorBlinking: 'solid', cursorSmoothCaretAnimation: 'off' }, selection: { roundedSelection: false, text: '#0000a8' },
     colors: {
-        text: '#d8d8d8', dim: '#a8b4e8', lines: '#7f8ee0', line: '#8c9cf0', editor: '#0000a8', frame: '#0000a8', panel: '#0000a8', raised: '#00a8a8', popup: '#00a8a8', input: '#000060', terminal: '#000000', terminalText: '#d8d8d8',
+        text: '#d8d8d8', dim: '#a8b4e8', lines: '#7f8ee0', line: '#8c9cf0', editor: '#0000a8', frame: '#0000a8', panel: '#0000a8', raised: '#00a8a8', popup: '#0000a8', input: '#000060', terminal: '#000000', terminalText: '#d8d8d8',
         accent: '#fefe54', accentHover: '#ffffff', onAccent: '#0000a8', link: '#54fefe', selected: '#000000', selectedHint: '#7a0000', selection: '#d8d8d8', caret: '#fefe54', error: '#ff8a8a', warning: '#fefe54', ok: '#54fe54', status: '#000000'
     },
     syntax: { text: '#fefe54', comment: '#a8b4e8', keyword: '#ffffff', type: '#54fefe', call: '#fefe54', string: '#54fe54', number: '#ff9cff', macro: '#54fe54', name: '#fefe9c', mark: '#d8d8d8' }

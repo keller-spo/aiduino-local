@@ -1,0 +1,1 @@
+@keyframes md-float { from { transform: translateY(34px) scale(.94); opacity: 0; } to { transform: none; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: md-float .5s cubic-bezier(.1, .8, .2, 1); } .p-Menu, .monaco-editor .suggest-widget.visible { animation: md-float .2s cubic-bezier(.1, .8, .2, 1); }

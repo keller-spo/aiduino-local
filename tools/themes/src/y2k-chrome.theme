@@ -18,7 +18,7 @@ AIduinoThemes.define({
     caret: { cursorStyle: 'line', cursorWidth: 5, cursorBlinking: 'solid' },
     colors: {
         text: '#e6f1ff', dim: '#93b2e0', lines: '#5f83c4', line: '#1c3f8f', editor: '#040a22', frame: '#050c28', panel: '#050d2c', raised: '#12337f', popup: '#050c28', input: '#071238', terminal: '#030716', terminalText: '#cfe4ff',
-        accent: '#d6ff3b', accentHover: '#ecff9a', onAccent: '#0a1000', link: '#7fd0ff', selected: '#ffffff', selectedHint: '#0d3dff', selection: '#2f62ff70', caret: '#ffffff', error: '#ff5a4f', warning: '#ffb629', ok: '#7dffb2', status: '#c4dcff'
+        accent: '#d6ff3b', accentHover: '#ecff9a', onAccent: '#0a1000', link: '#7fd0ff', selected: '#ffffff', selectedHint: '#0d3dff', selection: '#2f62ff60', caret: '#ffffff', error: '#ff5a4f', warning: '#ffb629', ok: '#7dffb2', status: '#c4dcff'
     },
     syntax: { text: '#e6f1ff', comment: '#86a3d6', keyword: '#8fb8ff', type: '#7fe3ff', call: '#d6ff3b', string: '#ffb3dd', number: '#ffcf5c', macro: '#c3b1ff', name: '#f4f9ff', mark: '#a9c4f2' }
 });

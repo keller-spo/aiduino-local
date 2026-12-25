@@ -16,7 +16,7 @@ AIduinoThemes.define({
     fonts: { code: { family: 'AI Anonymous Pro', size: 1.08, line: 1.42 }, ui: { family: 'AI Quicksand' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'smooth' },
     colors: {
-        text: '#12222f', dim: '#546b7d', lines: '#768c9c', line: '#bccdd9', editor: '#ffffff', frame: '#eef2f5', panel: '#f3f6f8', raised: '#3d86e0', popup: '#fdfeff', input: '#ffffff', terminal: '#ffffff', terminalText: '#12222f',
+        text: '#12222f', dim: '#546b7d', lines: '#768c9c', line: '#bccdd9', editor: '#ffffff', frame: '#eef2f5', panel: '#f3f6f8', raised: '#2a70cc', popup: '#fdfeff', input: '#ffffff', terminal: '#ffffff', terminalText: '#12222f',
         accent: '#1a6fd4', accentHover: '#4a9cf5', onAccent: '#ffffff', link: '#0f5cb8', selected: '#ffffff', selectedHint: '#dcf0ff', selection: '#b5d8ff', caret: '#1a6fd4', error: '#c72c1c', warning: '#8c5600', ok: '#237a2c', status: '#33495a'
     },
     syntax: { text: '#12222f', comment: '#5a7a52', keyword: '#1b57c4', type: '#0b7285', call: '#a3336e', string: '#b5461a', number: '#6a3fbf', macro: '#75620a', name: '#12222f', mark: '#40586a' }
