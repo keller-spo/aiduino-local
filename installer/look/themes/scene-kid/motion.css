@@ -1,0 +1,1 @@
+@keyframes sk-slap { 0% { transform: rotate(-9deg) scale(1.35); opacity: 0; } 55% { transform: rotate(2.400deg) scale(.97); opacity: 1; } 100% { transform: rotate(-.6deg); } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: sk-slap .26s ease-out both; } .p-Menu { animation: sk-slap .13s ease-out; }

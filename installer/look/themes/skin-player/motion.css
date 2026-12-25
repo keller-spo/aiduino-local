@@ -1,0 +1,1 @@
+@keyframes sp-drawer { from { clip-path: inset(0 0 100% 0); transform: translateY(-22px); } to { clip-path: inset(-60px); transform: none; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: sp-drawer .34s cubic-bezier(.2, .9, .3, 1); } .p-Menu, .monaco-editor .suggest-widget.visible { animation: sp-drawer .16s cubic-bezier(.2, .9, .3, 1); }

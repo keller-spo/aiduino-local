@@ -1,0 +1,1 @@
+.monaco-editor .cursors-layer > .cursor { background: #ffd070 !important; color: #1a0d00 !important; box-shadow: 0 0 14px #ffb84a, 0 0 34px #ff8a1a70; } .monaco-editor.focused .cursors-layer > .cursor { animation: ns-slow 2.2s infinite !important; } @keyframes ns-slow { 0%, 45% { opacity: 1; } 46% { opacity: .8; } 95% { opacity: .12; } }

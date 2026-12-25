@@ -1,0 +1,1 @@
+@keyframes uc-load { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: uc-load .5s steps(7); } .p-Menu, .monaco-editor .suggest-widget.visible { animation: uc-load .14s steps(3); }

@@ -1,0 +1,1 @@
+@keyframes sc-sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -20px -20px -20px); } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: sc-sweep .32s linear; } .p-Menu, .monaco-editor .suggest-widget.visible { animation: sc-sweep .13s linear; }

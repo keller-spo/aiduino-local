@@ -1,0 +1,1 @@
+@keyframes ns-warm { from { opacity: 0; filter: brightness(3) blur(3px); } 40% { opacity: 1; } to { filter: none; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: ns-warm .7s ease-out; } .p-Menu, .monaco-editor .suggest-widget.visible { animation: ns-warm .22s ease-out; }

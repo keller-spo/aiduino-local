@@ -1,0 +1,1 @@
+@keyframes cd-switch { 0% { opacity: 0; } 20% { opacity: 1; } 40% { opacity: .2; } 60%, 100% { opacity: 1; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: cd-switch .22s steps(1); } .p-Menu, .monaco-editor .suggest-widget.visible { animation: cd-switch .1s steps(1); }

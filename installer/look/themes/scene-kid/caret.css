@@ -1,0 +1,2 @@
+/* A marker line with a little lightning on top. Three drawings take turns. */
+.monaco-editor .cursors-layer > .cursor { background: #ff3d9e !important; width: 4px !important; } .monaco-editor.focused .cursors-layer > .cursor { animation: sk-caret .54s steps(1) infinite !important; } @keyframes sk-caret { 0% { clip-path: polygon(0 0, 90% 4%, 100% 60%, 70% 100%, 10% 97%, 20% 50%); } 33% { clip-path: polygon(20% 3%, 100% 0, 80% 55%, 100% 98%, 0 100%, 10% 40%); } 66% { clip-path: polygon(0 5%, 70% 0, 100% 40%, 85% 96%, 20% 100%, 0 60%); } }

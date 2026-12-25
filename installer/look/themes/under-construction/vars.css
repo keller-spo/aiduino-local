@@ -1,0 +1,3 @@
+@font-face { font-family: 'AI Comic Neue'; src: url(../fonts/comic-neue-400.woff2); font-weight: 400; font-display: block; }
+@font-face { font-family: 'AI Comic Neue'; src: url(../fonts/comic-neue-700.woff2); font-weight: 700; font-display: block; }
+:root { --uc-ridge: 5px ridge #c0c0c0; --uc-rainbow: linear-gradient(90deg, #ff2020, #ff9a00, #ffff00, #20ff20, #20c0ff, #6040ff, #ff30ff); --uc-stripes: repeating-linear-gradient(135deg, #ffd000 0 16px, #111 16px 32px); }

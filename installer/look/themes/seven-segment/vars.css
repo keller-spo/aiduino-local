@@ -1,0 +1,4 @@
+@font-face { font-family: 'AI Dseg7 Classic'; src: url(../fonts/dseg7-classic-700.woff2); font-weight: 700; font-display: block; }
+@font-face { font-family: 'AI Rajdhani'; src: url(../fonts/rajdhani-500.woff2); font-weight: 500; font-display: block; }
+@font-face { font-family: 'AI Rajdhani'; src: url(../fonts/rajdhani-700.woff2); font-weight: 700; font-display: block; }
+:root { --cd-cut: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); }

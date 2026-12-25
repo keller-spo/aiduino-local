@@ -1,0 +1,5 @@
+@font-face { font-family: 'AI Audiowide'; src: url(../fonts/audiowide-400.woff2); font-weight: 400; font-display: block; }
+@font-face { font-family: 'AI Exo 2'; src: url(../fonts/exo-2-500.woff2); font-weight: 500; font-display: block; }
+@font-face { font-family: 'AI Exo 2'; src: url(../fonts/exo-2-700.woff2); font-weight: 700; font-display: block; }
+@font-face { font-family: 'AI Doto'; src: url(../fonts/doto-700.woff2); font-weight: 700; font-display: block; }
+:root { --sp-metal: linear-gradient(180deg, #e9f2f8, #9fb4c4 18%, #6c8598 48%, #4a6174 52%, #7f98ab 88%, #c3d3de); --sp-lcd: linear-gradient(180deg, #ffffff18, transparent 45%), #0a1407; }

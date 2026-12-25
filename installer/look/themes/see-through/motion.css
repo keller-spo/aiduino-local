@@ -1,0 +1,1 @@
+@keyframes st-click { 0% { transform: translateX(-26px); opacity: 0; } 70% { transform: translateX(3px); opacity: 1; } 100% { transform: none; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: st-click .26s ease-out; } .p-Menu, .monaco-editor .suggest-widget.visible { animation: st-click .13s ease-out; }

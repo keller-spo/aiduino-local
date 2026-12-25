@@ -1,0 +1,99 @@
+=== theme.js
+/*
+ * Slow Paper
+ * Era and references: electronic paper readers and shelf labels.
+ * Materials: matt grey-white film, black pigment that settles, light grey plastic.
+ * Shapes: hairlines, dots instead of grey, generous margins like a book.
+ * Frame: a flat reader with one thin inner edge. Panels are pages, separated by single lines.
+ * Letters: Special-purpose book face Libertinus Mono for code, Sora for the window.
+ * Movement: none. The page refreshes: black, white, there.
+ * Nobody else would think of:  1. What was on the page before stays as a faint ghost until the next full refresh.
+ *                              2. Syntax is told apart by weight, slant and underline, not by colour.
+ *                              3. The scrollbar is the thickness of the book: pages read and pages to go.
+ */
+AIduinoThemes.define({
+    id: 'e-ink', name: 'Slow Paper', type: 'light', group: 'Terminals and instruments', words: 'e-ink paper reader black white calm ghosting refresh book', mood: 'No glow. Just the page.', parts: true,
+    art: { text: 90, dim: 0, blur: 0, opacity: 100 },
+    fonts: { code: { family: 'AI Libertinus Mono', size: 1.06, line: 1.5 }, ui: { family: 'AI Sora' } },
+    caret: { cursorStyle: 'underline-thin', cursorBlinking: 'solid' }, selection: { text: '#e4e3dd' },
+    colors: {
+        text: '#1b1b1a', dim: '#4d4d4a', lines: '#7a7a75', line: '#a9a8a1', editor: '#e4e3dd', frame: '#dddcd5', panel: '#e0dfd8', raised: '#1b1b1a', popup: '#e4e3dd', input: '#e9e8e2', terminal: '#e4e3dd', terminalText: '#1b1b1a',
+        accent: '#1b1b1a', accentHover: '#3a3a38', onAccent: '#e4e3dd', link: '#1b1b1a', selected: '#ffffff', selectedHint: '#ffffff', selection: '#1b1b1a', caret: '#1b1b1a', error: '#1b1b1a', warning: '#3a3a38', ok: '#1b1b1a', status: '#1b1b1a'
+    },
+    syntax: { text: '#1b1b1a', comment: '#5a5a56 italic', keyword: '#000000 bold', type: '#2a2a28 bold italic', call: '#1b1b1a underline', string: '#4a4a46', number: '#1b1b1a bold', macro: '#2a2a28 italic', name: '#1b1b1a', mark: '#3a3a38' }
+});
+=== vars.css
+@font sora 400 600;
+:root { --sp-dots: radial-gradient(circle, #1b1b1a 0 .8px, transparent 1px) 0 0 / 3px 3px; --sp-half: repeating-conic-gradient(#1b1b1a 0 25%, transparent 0 50%) 0 0 / 2px 2px; }
+=== art.css
+#ai-art { background: #e4e3dd !important; }
+=== codeFont.css
+@font libertinus-mono 400;
+=== uiFont.css
+:root, body { --theia-ui-font-family: 'AI Sora', 'Segoe UI', sans-serif !important; --theia-ui-font-size1: 12.500px !important; }
+=== frame.css
+html.ai-frame { --aiduino-gap: 0px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 30px; --ai-out-right: 30px; --ai-out-bottom: 6px; } #ai-ei-case { z-index: 12 !important; }
+%toolbar { position: relative; z-index: 13; min-height: 72px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } %toolleft, %toolright { height: 46px !important; margin: 20px 46px 0 !important; background: transparent !important; } #theia-left-right-split-panel { padding: 0 30px 0 !important; border-top: none; }
+%statusbar { position: relative; z-index: 13; min-height: 52px !important; padding: 0 46px 20px !important; background: transparent !important; } #theia-left-content-panel { border-right: 1px solid #1b1b1a !important; } #theia-bottom-content-panel { border-top: 1px solid #1b1b1a !important; } #theia-right-content-panel { border-left: 1px solid #1b1b1a !important; }
+@media (max-height: 820px) { html.ai-frame { --ai-out-left: 20px; --ai-out-right: 20px; } %toolbar { min-height: 58px !important; } %toolleft, %toolright { height: 42px !important; margin: 13px 30px 0 !important; } #theia-left-right-split-panel { padding: 0 20px !important; } %statusbar { min-height: 40px !important; padding: 0 30px 12px !important; } }
+=== panel.css
+%strip { background: #dddcd5 !important; border-right: 1px solid #a9a8a1; } %sidebody, %right { background: #e4e3dd !important; } %dialog { border: 2px solid #1b1b1a !important; border-radius: 0 !important; background: #e4e3dd !important; box-shadow: none !important; } %dialogtitle { background: transparent !important; font: 600 16px 'AI Sora', sans-serif !important; border-bottom: 1px solid #1b1b1a; } %dialogbody, %dialogend { background: transparent !important; padding: 14px 20px !important; margin: 0 !important; } %behind { background: var(--sp-dots) !important; } %note { background: #e4e3dd !important; border: 2px solid #1b1b1a !important; border-radius: 0; margin: 8px; box-shadow: none !important; }
+=== tabs.css
+%bars { background: #e4e3dd !important; border-bottom: 1px solid #1b1b1a !important; border-top: 1px solid #1b1b1a !important; } %tab { height: 28px !important; min-height: 0 !important; margin: 0; padding: 0 18px !important; background: transparent !important; } %tabon { background: #1b1b1a !important; } %tabon * { color: #e4e3dd !important; font-weight: 600; } %tabon::after { content: none !important; } %taboff:hover * { text-decoration: underline; }
+%side { margin: 0; } %sideon { background: #1b1b1a !important; } %sideoff:hover { background: var(--sp-dots) !important; } %title { font: 600 13px 'AI Sora', sans-serif !important; text-transform: none !important; }
+%track { background: repeating-linear-gradient(90deg, #7a7a75 0 1px, transparent 1px 3px) !important; } %sliderv { width: 14px !important; left: 0 !important; } %slider, %thumb, *::-webkit-scrollbar-thumb { border-radius: 0 !important; background: #1b1b1a !important; } %minimap { background: #1b1b1a24 !important; }
+%stat { padding: 0 9px; } %stathot { background: transparent !important; text-decoration: underline; }
+=== buttons.css
+%tool { width: 48px !important; height: 44px !important; } %toolin { width: 40px !important; height: 40px !important; border-radius: 0 !important; background: transparent !important; box-shadow: inset 0 0 0 1.500px #1b1b1a !important; } %wverify, %wupload { background: #1b1b1a !important; } %icon { width: 22px !important; height: 22px !important; -webkit-mask-size: 26px !important; mask-size: 26px !important; background-color: #1b1b1a !important; } %verify, %upload { background-color: #e4e3dd !important; } %toolon:hover > div { box-shadow: inset 0 0 0 1.500px #1b1b1a, 0 0 0 3px #e4e3dd, 0 0 0 4.500px #1b1b1a !important; } %toolon:active > div { filter: invert(1); } %tooloff > div { background: var(--sp-half) !important; opacity: .4; }
+%button { min-height: 32px; padding: 0 22px !important; border: 1.500px solid #1b1b1a !important; border-radius: 0 !important; font: 600 12.500px 'AI Sora', sans-serif !important; text-transform: none !important; color: #1b1b1a !important; background: #e4e3dd !important; } %mainbutton { color: #e4e3dd !important; background: #1b1b1a !important; } %button:hover { box-shadow: 0 0 0 2px #e4e3dd, 0 0 0 3.500px #1b1b1a !important; } %button:active { filter: invert(1); } %button:disabled { background: var(--sp-dots), #e4e3dd !important; color: #4d4d4a !important; } %button:focus-visible, %tool:focus-visible { outline: 2px dotted #1b1b1a !important; outline-offset: 5px; }
+%board { height: 36px !important; margin-left: 14px; border: none !important; border-bottom: 1.500px solid #1b1b1a !important; border-radius: 0; background: transparent !important; padding: 0 10px 0 4px; } %input { border: none !important; border-bottom: 1.500px solid #1b1b1a !important; border-radius: 0 !important; background: transparent !important; padding: 3px 6px !important; }
+=== icons.css
+%sidesign { color: #1b1b1a !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon, .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon::before { color: #e4e3dd !important; } %sideplugin { background: #1b1b1a !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon[class*="plugin-view-container-icon"] { background: #e4e3dd !important; }
+=== caret.css
+/* The pen mark of a reader: a flat stroke under the place. It does not blink, the film is slow. */
+%caret { height: 3px !important; background: #1b1b1a !important; border: none !important; } .monaco-editor .cursors-layer > .cursor::before { content: ''; position: absolute; left: 0; bottom: 0; width: 1.500px; height: 17px; background: var(--sp-half); }
+=== selection.css
+%selection { border-radius: 0; background: #1b1b1a !important; } %line { border: none !important; border-top: 1px dotted #7a7a75 !important; border-bottom: 1px dotted #7a7a75 !important; background: transparent !important; } %lineleft { border: none !important; } %lineleft::before { content: ''; position: absolute; left: 4px; top: 50%; margin-top: -4px; border: 4px solid transparent; border-left: 7px solid #1b1b1a; } %number { color: #000 !important; font-weight: 700; } %bracket { border: 1px solid #1b1b1a !important; background: transparent !important; } .monaco-editor .squiggly-error { background: repeating-linear-gradient(90deg, #1b1b1a 0 4px, transparent 4px 7px) 0 100% / 100% 3px no-repeat !important; }
+=== suggest.css
+%list { border: 1.500px solid #1b1b1a !important; border-radius: 0 !important; background: #e4e3dd !important; box-shadow: none !important; } %row .codicon { filter: grayscale(1) contrast(1.6); } %row { border-radius: 0 !important; border-bottom: 1px dotted #a9a8a1; } %rowon { background: #1b1b1a !important; } %rowon :is(.label-name, .details-label, .codicon) { color: #e4e3dd !important; } %hit { color: #000 !important; text-decoration: underline; } %hiton { color: #fff !important; } %hint { border: 1.500px solid #1b1b1a !important; border-radius: 0 !important; background: #e4e3dd !important; box-shadow: none !important; }
+=== terminal.css
+%out { background: #e4e3dd !important; } %out .theia-output-error { font-weight: 700; } %monitor .head { border-bottom: 1px solid #1b1b1a; padding: 5px 9px; }
+=== plotter.css
+body, body.dark { background: #e4e3dd !important; filter: grayscale(1) contrast(1.2); } .chart-container { border: 1.500px solid #1b1b1a; } button:not(.scroll-button):not(.clear-button) { border-radius: 0 !important; background: #1b1b1a !important; color: #e4e3dd !important; }
+=== motion.css
+/* The film flips: black, then there */
+@keyframes ei-flip { 0% { filter: brightness(0); } 34% { filter: invert(1); } 67%, 100% { filter: none; } } %cards { animation: ei-flip .36s steps(1); } %menu, %list.visible { animation: ei-flip .15s steps(1); }
+=== upload.css
+#ai-ei-job { inset: auto auto 74px 50% !important; width: 440px; margin-left: -220px; padding: 14px 20px 16px; border: 1.500px solid #1b1b1a; background: #e4e3dd; color: #1b1b1a; font: 600 14px 'AI Sora', sans-serif; display: none; } #ai-ei-job.on { display: block; animation: ei-flip .3s steps(1); } #ai-ei-job i { float: right; font-style: normal; } #ai-ei-job p { height: 22px; margin: 10px 0 0; border: 1.500px solid #1b1b1a; background: linear-gradient(#1b1b1a, #1b1b1a) 0 0 / calc(var(--ai-step, 0) * 100%) 100% no-repeat, var(--sp-dots); } #ai-ei-job.good { background: #1b1b1a; color: #e4e3dd; } #ai-ei-job.good p, #ai-ei-job.bad p { display: none; } #ai-ei-job.bad { border-width: 5px; }
+=== ambient.css
+/* The ghost of the page before */
+#ai-ei-ghost { z-index: -1 !important; opacity: .07; font: 400 20px/30px 'AI Libertinus Mono', monospace; color: #1b1b1a; white-space: pre; overflow: hidden; } #ai-ei-ghost p { position: absolute; margin: 0; }
+=== extras.css
+body, .theia-ApplicationShell { cursor: url(svg:mouse) 2 2, default; } %empty::before { content: 'This page intentionally left blank.'; position: absolute; left: 0; right: 0; top: 44%; text-align: center; font: italic 400 24px 'AI Libertinus Mono', serif; color: #1b1b1a; }
+#ai-ei-hello { background: #1b1b1a; animation: ei-boot 1.1s steps(1) both; } @keyframes ei-boot { 0% { background: #1b1b1a; } 22% { background: #e4e3dd; } 40% { background: #1b1b1a; } 58% { background: #e4e3dd; } 76% { background: #1b1b1a80; } 90% { background: #e4e3dd90; } 100% { opacity: 0; } } #ai-ei-flash { z-index: 90000 !important; }
+=== mouse.svg
+<svg xmlns='http://www.w3.org/2000/svg' width='22' height='26'><path d='M2 2v18l5-4.500L10.500 23l3-1.500L10 14h7z' fill='#e4e3dd' stroke='#1b1b1a' stroke-width='1.600' stroke-linejoin='round'/></svg>
+=== parts.js
+(() => {
+    'use strict';
+    const part = (layer, build) => AIduinoThemes.part('e-ink', layer, build);
+    const random = seed => () => ((seed = Math.imul(seed ^ (seed >>> 15), 2246822519) + 0x9e3779b9 | 0, (seed ^ (seed >>> 13)) >>> 0) / 4294967296);
+    // An engraving made of dots: a pine wood, hills and a moon. Own drawing, ordered dither like the film does it.
+    const WOOD = lib => `${lib.noise}${lib.point} float bayer(vec2 p) { float v = 0., s = .5; for (int i = 0; i < 3; i++) { vec2 b = floor(mod(p, 2.)); v += s * (.25 * (b.x == b.y ? (b.x < .5 ? 0. : 1.) : (b.x > .5 ? 2. : 3.))) ; p = floor(p / 2.); s *= .25; } return v * 1.33; }
+        float tree(vec2 q, float x, float base, float tall) { vec2 p = vec2(q.x - x, base - q.y) / tall; if (p.y < 0. || p.y > 1.) return 0.; float layer = fract(p.y * 7.), w = .17 * (1. - p.y) * (.55 + .75 * (1. - layer)) + .004; w += .016 * (noise(q * 160.) - .5); return step(abs(p.x), max(w, .010 * step(p.y, .12))); }
+        void main() { vec2 cell = floor(at() / 1.5), p = cell * 1.5, q = p / uSize.y; float X = uSize.x / uSize.y, y = q.y; float g = .97 - .16 * smoothstep(.0, .55, y); float m = length(q - vec2(X * .74, .22)); g = mix(g, 1., smoothstep(.095, .092, m)); g -= .20 * smoothstep(.092, .1, m) * exp(-(m - .092) * 9.) * -.4; if (m < .092) g -= .22 * smoothstep(.45, .75, noise(q * 26. + 3.)); g -= .13 * smoothstep(.40, .75, fbm(q * vec2(2.2, 9.) + 7.)) * smoothstep(.42, .1, y);
+            for (int i = 0; i < 4; i++) { float k = float(i), top = .40 + k * .085 + .10 * (fbm(vec2(q.x * (1.4 + k * .7) + k * 9., k)) - .5); float hill = smoothstep(top, top + .002, y); g = mix(g, .82 - k * .15 + .20 * smoothstep(top, top + .16, y), hill); }
+            for (int i = 0; i < 46; i++) { float k = float(i), x = X * (.36 + .66 * hash(vec2(k, 1.))), base = .66 + .20 * hash(vec2(k, 2.)), tall = .12 + .26 * hash(vec2(k, 3.)) * smoothstep(.5, 1., base / .8); if (tree(q, x, base, tall) > .5) g = .20 + .25 * step(.0, q.x - x) * hash(cell * .1) - .1; } g = mix(g, .93, smoothstep(.80, .97, y)); g -= .05 * step(.5, fract(q.y * 40. + .3 * sin(q.x * 20.))) * smoothstep(.82, .9, y);
+            float ink = step(g, bayer(cell) * .94 + .03); vec3 paper = vec3(.894, .890, .867) + .012 * (noise(p * .7) - .5); result = vec4(mix(paper, vec3(.20, .20, .195), ink * .82), 1.); }`;
+    part('art', tools => { tools.scene(WOOD(tools.GLSL), undefined, { sharp: 1, fallback: '#e4e3dd' }); });
+    part('frame', tools => { tools.paint('ei-case', { z: 12 }, (g, places, w, h) => { const top = tools.rect('#theia-left-right-split-panel') ?? { y: 72, h: h - 124 }, small = h <= 820, b = small ? 10 : 15; const plate = g.createLinearGradient(0, 0, 0, h); plate.addColorStop(0, '#f4f4f1'); plate.addColorStop(1, '#e8e8e4'); g.fillStyle = plate; g.beginPath(); g.rect(0, 0, w, h); g.roundRect(b, b, w - 2 * b, h - 2 * b, 5); g.fill('evenodd'); g.strokeStyle = '#8f8f8a'; g.lineWidth = 1; g.beginPath(); g.roundRect(b - .5, b - .5, w - 2 * b + 1, h - 2 * b + 1, 5); g.stroke(); const shade = g.createLinearGradient(0, b, 0, b + 5); shade.addColorStop(0, '#0000002e'); shade.addColorStop(1, '#0000'); g.fillStyle = shade; g.fillRect(b, b, w - 2 * b, 5); g.strokeStyle = '#1b1b1a'; g.strokeRect(b + (small ? 9.5 : 15.5), top.y + .5 - 1, w - 2 * (b + (small ? 9.5 : 15.5)), top.h + 2); }); });
+    part('ambient', tools => {
+        // The film remembers: what scrolled away stays as a ghost, until a full refresh
+        const ghost = tools.layerNode('ei-ghost', { under: true, z: -1 }); let steps = 0, timer = 0; const flash = tools.layerNode('ei-flash', { z: 90000 }); const refresh = () => { ghost.textContent = ''; steps = 0; if (tools.calm) return; const frames = ['#1b1b1a', '#e4e3dd', '#1b1b1a66', 'transparent']; frames.forEach((c, i) => tools.after(i * 85, () => { flash.style.background = c; })); };
+        const keep = () => { const m = AIduinoStage.rects.main, editor = window.monaco?.editor?.getEditors?.().find(one => /ino$|cpp$|h$/.test(one.getModel()?.uri.path ?? '')); if (!m || !editor) return; const box = editor.getDomNode().getBoundingClientRect(), info = editor.getLayoutInfo(), font = editor.getOption(monaco.editor.EditorOption.fontInfo), range = editor.getVisibleRanges()[0]; if (!range) return; const text = document.createElement('p'); text.style.cssText = `left:${box.x + info.contentLeft}px;top:${box.y - (editor.getScrollTop() % font.lineHeight)}px;font-size:${font.fontSize}px;line-height:${font.lineHeight}px;max-height:${box.height}px;overflow:hidden`; text.textContent = editor.getModel().getValueInRange({ startLineNumber: range.startLineNumber, startColumn: 1, endLineNumber: range.endLineNumber, endColumn: 200 }); ghost.replaceChildren(text); };
+        let before = null; tools.on(window, 'wheel', event => { if (!event.target.closest?.('.monaco-editor')) return; if (!timer) before = keep(); clearTimeout(timer); timer = setTimeout(() => { timer = 0; if (++steps >= 14) refresh(); }, 420); }, { passive: true, capture: true }); void before; tools.onDispose(() => clearTimeout(timer)); tools.onBusy(busy => { if (busy.phase === 'success' && busy.kind === 'upload') refresh(); });
+    });
+    part('upload', tools => { tools.job('ei-job', { verify: 'Proofreading', upload: 'Printing to board', good: ['No errors found.', 'Printed.'], bad: 'There is an error. See the output.' }, '<b data-name></b><i></i><p></p>', ({ phase, progress }, box) => { const step = Math.floor((progress ?? 0) * 5) / 5; box.style.setProperty('--ai-step', step); box.querySelector('i').textContent = phase === 'running' ? `${step * 5} / 5` : ''; }); });
+    part('sounds', tools => { tools.on(document, 'pointerdown', event => { if (event.target.closest?.('.theia-button, .arduino-tool-item, .p-TabBar-tab')) tools.noise(.045, .07, 2000); }, true); tools.onBusy(busy => { if (busy.phase === 'success') tools.noise(.22, .1, 1500); if (busy.phase === 'failure') { tools.noise(.1, .14, 700); tools.noise(.1, .14, 600, .16); } }); });
+    part('extras', tools => { tools.splash('ei-hello', 1150); });
+})();

@@ -1,0 +1,1 @@
+@keyframes gg-place { from { transform: translateY(-40px) scale(1.04); opacity: 0; } 70% { transform: none; opacity: 1; } 82% { transform: translateY(-3px); } to { transform: none; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: gg-place .3s ease-in; } .p-Menu, .monaco-editor .suggest-widget.visible { animation: gg-place .14s ease-in; }

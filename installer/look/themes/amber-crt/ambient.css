@@ -1,0 +1,2 @@
+/* A slow bright band that never lines up with the camera */
+#ai-ns-band { z-index: 11 !important; background: linear-gradient(180deg, transparent, #ffb84a0d 45%, #ffb84a14 50%, transparent) 0 0 / 100% 260px no-repeat; animation: ns-band 11s linear infinite; } @keyframes ns-band { from { background-position: 0 -260px; } to { background-position: 0 110vh; } }

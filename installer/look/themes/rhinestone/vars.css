@@ -1,0 +1,4 @@
+@font-face { font-family: 'AI Yellowtail'; src: url(../fonts/yellowtail-400.woff2); font-weight: 400; font-display: block; }
+@font-face { font-family: 'AI Quicksand'; src: url(../fonts/quicksand-500.woff2); font-weight: 500; font-display: block; }
+@font-face { font-family: 'AI Quicksand'; src: url(../fonts/quicksand-700.woff2); font-weight: 700; font-display: block; }
+:root { --rh-metal: linear-gradient(180deg, #fff2f9, #f6a9cf 22%, #d86aa5 49%, #b04a85 51%, #f2a0c9 86%, #ffdcee); --rh-gem: radial-gradient(circle at 32% 26%, #fff 0 12%, transparent 26%), conic-gradient(from 20deg, #fff, #ffc9e4 12%, #e4f1ff 22%, #f59ac8 34%, #fff 45%, #d9c8ff 58%, #ffb3d8 70%, #fff 80%, #f7a3cd 92%, #fff); --rh-sweep: linear-gradient(105deg, transparent 40%, #ffffffb0 50%, transparent 60%); }
