@@ -5,7 +5,7 @@ AIduinoThemes.register([
     {"id":"glass","name":"Clearlight","group":"Retro OS","type":"light","words":"vista aero glass blur windows light","mood":"Glass, sky and a light that follows your mouse"},
     {"id":"candy-mold","name":"Candy Mold","group":"2000s","type":"light","words":"pink cute kawaii y2k candy plastic soft touch mould star heart flower butterfly cherry","mood":"Soft rubber tray, hard shiny candy"},
     {"id":"tokyo-night-rain","name":"Tokyo at Night","group":"Night","type":"dark","words":"tokyo japan rain neon signs lantern street city wet alley ramen","mood":"Last train gone. One more compile"},
-    {"id":"medieval-night","name":"Medieval Night","group":"Night","type":"dark","words":"knight armour campfire forest sword steel dark fantasy gothic middle ages photo","mood":"One knight, one fire, a long night"},
+    {"id":"medieval-night","name":"Medieval Night","group":"Night","type":"dark","words":"knight armour castle sunset red sword steel dark fantasy gothic middle ages painting","mood":"One last look at the castle"},
     {"id":"abyss","name":"Abyss","group":"Nature","type":"dark","words":"deep sea ocean jellyfish glow bioluminescence plankton water coral","mood":"Dark, but not empty"},
     {"id":"amber-crt","name":"Night Shift","group":"Terminals and instruments","type":"dark","words":"amber crt terminal industrial control room phosphor warm","mood":"Unit 4, all night, coffee is cold"},
     {"id":"blueprint","name":"Blueprint","group":"Terminals and instruments","type":"dark","words":"drafting technical drawing grid cyanotype engineering lines","mood":"Measure twice, upload once"},

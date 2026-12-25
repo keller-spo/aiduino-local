@@ -78,7 +78,7 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 3 2, default; } %empty::b
 (() => {
     'use strict';
     const part = (layer, build) => AIduinoThemes.part('rhinestone', layer, build);
-    part('art', tools => { tools.photo({ y: .30 }); });
+    part('art', tools => { tools.photo({ y: .12 }); });
     // The chains around the panels: real pictures of cut stones, one next to the other, evenly spaced so that every corner has its own stone
     part('frame', tools => {
         const picture = new Image(), small = () => innerHeight <= 820, size = () => small() ? 9 : 11, order = []; for (let i = 0; i < 997; i++) order.push(Math.floor(Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1 * 24)); let stones = [];
