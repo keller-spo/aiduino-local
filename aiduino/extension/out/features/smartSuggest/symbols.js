@@ -150,7 +150,7 @@ class SymbolIndex {
                 : type ? this.membersOfClass(type, find) : [];
             // What the sketch does with this object already, because the class can be unknown
             const own = new Set(symbols.map(symbol => symbol.name));
-            for (const match of stripCode(all).matchAll(new RegExp(`\\b${object}\\s*(?:\\.|->)\\s*(\\w+)(\\s*\\()?`, 'g'))) {
+            for (const match of stripCode(all).matchAll(new RegExp(`\\b${object}[ \\t]*(?:\\.|->)[ \\t]*(\\w+)([ \\t]*\\()?`, 'g'))) {
                 if (!own.has(match[1]) && own.add(match[1])) symbols.push({ name: match[1], kind: match[2] ? 'method' : 'variable', detail: 'Used in this sketch', parameters: '', weight: 0.6 });
             }
         } else {
@@ -201,7 +201,7 @@ class SymbolIndex {
             // Only the class (or object) with the name of the header. WiFi.h has the object WiFi.
             const parsed = this.libraries.read(files[0]);
             const found = parsed?.classes.some(entry => entry.name === base) ? 'class' : Object.hasOwn(parsed?.instances || {}, base) ? 'object' : null;
-            if (found) result.push({ name: base, kind: found, detail: `Adds #include <${header}>`, include: header, weight: 0.1 });
+            if (found) result.push({ name: base, kind: found, detail: `Adds #include <${header}>`, include: header, weight: 0.4 });
             if (result.length >= 4) break;
         }
         return result;

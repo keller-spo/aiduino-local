@@ -9,10 +9,6 @@ The menu only has Arduino Style and VS Code Style so far. It is unfinished on pu
 - **Many more themes**, and room to change a lot more than colours.
 - **A nicer cursor and selection**, like in VS Code: the cursor is a softly blinking block on the letter where the next text goes, it glides to the new place instead of jumping, and selected text gets a clean box with rounded corners. It should feel satisfying to click, move and select. (In the editor these are called cursor style, cursor blinking, smooth caret animation and rounded selection.)
 
-## Much better quick suggestions
-
-The list that opens while you type (editor quick suggest) is good, but it could be a lot better. A lot has happened there lately. Look for the best open project for code suggestions, check its licence, and see whether it can be tailored to Arduino: boards, pins, installed libraries, typos.
-
 ## Linux
 
 First everything gets finished on Windows, then the installer window comes to Linux. The extension itself already runs there. Mac is not planned.

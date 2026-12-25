@@ -233,7 +233,7 @@ class SmartSuggest {
         if (opened) {
             if (!OPENS.test(trigger.triggerCharacter) || !choices.length || isFallback && this.server.state !== 'silent') return undefined;
             this.shown = { uri: document.uri.toString(), version: document.version, offset };
-            const range = new vscode.Range(position, position), own = this.likely(found.ranked.filter(entry => entry.symbol.detail === 'from this sketch' || entry.symbol.kind === 'variable'), choices);
+            const range = new vscode.Range(position, position), own = !place || /^\d/.test(choices[0]) ? [] : this.likely(found.ranked.filter(entry => entry.symbol.detail === 'from this sketch' || entry.symbol.kind === 'variable'), choices);
             return new vscode.CompletionList([...choices.map((value, index) => this.choiceItem(value, range, `1${index}`)),
                 ...own.map((symbol, index) => this.symbolItem(symbol, range, nextChar, `2${index}`, null, { place: placeKey({ arg: place }, context) }))], true);
         }

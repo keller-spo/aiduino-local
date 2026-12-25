@@ -13,7 +13,7 @@
 "use strict";
 
 const FEATURES = ['habit', 'place', 'arg', 'operator', 'after', 'member', 'sameArg', 'samePlace', 'used', 'recent', 'pair', 'justUsed', 'declaredHere',
-    'case', 'prefix', 'hump', 'length', 'fresh', 'isConst', 'isCall', 'parameter', 'inCall', 'alike', 'assigned'];
+    'case', 'prefix', 'hump', 'length', 'fresh', 'isConst', 'isCall', 'parameter', 'inCall', 'alike', 'assigned', 'argAlone', 'afterAlone', 'memberAlone'];
 const RARE = -9;        // logarithm for "never seen"
 const NEAR = 6000;      // characters before the cursor that are looked at closely
 
@@ -66,9 +66,10 @@ function placeAt(before, context) {
         inCall: new Set(code.slice(end).match(/[A-Za-z_]\w*/g)),
         left: code.match(/([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)?[+*\/|&-]?=[^=;{}]*$/)?.[1] || null,
         operator: start ? null : compared ? `${last} ${compared[1] ? `${compared[1]}()` : '#name'}` : `op ${/^\w+$/.test(last) && !/^(?:return|case|new)$/.test(last) ? '#name' : last}`,
-        place: context.kind === 'member' ? 'member' : start ? `start ${!block || level <= 0 ? 'file' : block[1] || 'function'}` : call ? 'inside' : 'middle',
+        place: context.kind === 'member' ? `member ${!block || level <= 0 ? 'file' : block[1] || 'function'}` : start ? `start ${!block || level <= 0 ? 'file' : block[1] || 'function'}` : call ? 'inside' : 'middle',
         after: start || context.kind === 'member' ? previous && (previous[1] ? `.${previous[2]}` : previous[2]) : null,
-        same: previous && context.kind === 'member' ? calls.filter(match => match[1] === context.object).pop()?.[2] || '' : null
+        // The last thing that was done with this object, ^ for the first time: then it is mostly begin() or attach()
+        same: context.kind === 'member' ? calls.filter(match => match[1] === context.object).pop()?.[2] || '^' : null
     };
 }
 
@@ -135,13 +136,14 @@ class Ranker {
             const base = look('habit', context.kind) ?? RARE, used = memory.words.get(symbol.name);
             const or = value => value === null ? 0 : value - base;      // how much more often than usual
             const tail = symbol.name.slice(word.length), own = parts(symbol.name);
+            const inClass = object ? look('member', `${object} ${place.same}`) ?? look('member', object) : null;
             return [
                 base,
                 or(look('place', place.place)),
                 or(look('arg', place.arg)),
                 or(look('operator', place.operator)),
                 or(look('after', place.after)),
-                object ? or(look('member', place.same ? `${object} ${place.same}` : object) ?? look('member', object)) : 0,
+                or(inClass),
                 memory.args.has(symbol.name) ? 1 : 0,
                 nextTotal ? (memory.next.get(symbol.name) || 0) / (nextTotal + 1) : 0,
                 used ? Math.log1p(used.count) : 0,
@@ -159,7 +161,10 @@ class Ranker {
                 wanted.length ? common(wanted, own) : 0,
                 place.inCall.has(symbol.name) ? 1 : 0,
                 Math.max(0, ...neighbours.map(other => common(other, own))),
-                left.length && place.left !== symbol.name ? common(left, own) : 0
+                left.length && place.left !== symbol.name ? common(left, own) : 0,
+                look('arg', place.arg) ?? 0,
+                look('after', place.after) ?? 0,
+                inClass ?? 0
             ];
         });
     }

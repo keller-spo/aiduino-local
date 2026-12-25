@@ -20,7 +20,7 @@ const cachedCases=[]; for(const s of train){ const weight=1/Math.sqrt(per[s.repo
     const before=s.t.slice(0,p.at); const type=c.kind==='member'?objects[c.object]||types.get(c.object)?.detail:null; const context={...c,word:'',type}; const place=placeAt(before,context);
     const d=types.get(p.name); const n=own.has(p.name)&&!(d&&d.kind!=='function'&&!/^[A-Z][A-Z0-9_]+$/.test(p.name)&&where.get(p.name).size<8)?p.name:general({name:'\u0000',kind:d?d.kind:/^[A-Z][A-Z0-9_]+$/.test(p.name)?'constant':/^\s*\(/.test(s.t.slice(p.at+p.name.length))?(c.kind==='member'?'method':'function'):'variable'},own);
     add('habit',c.kind,n,weight);add('place',place.place,n,weight);add('arg',place.arg,n,weight);add('operator',place.operator,n,weight);add('after',place.after,n,weight);
-    if(c.kind==='member'){for(const key of new Set([type,c.object])) if(key){add('member',key,n,weight);if(place.same)add('member',`${key} ${place.same}`,n,weight)}}
+    if(c.kind==='member'){for(const key of new Set([type,c.object])) if(key){add('member',key,n,weight);add('member',`${key} ${place.same}`,n,weight)}}
     cachedCases.push({s,p,context,n}); } }
 // small tables: keep keys seen in more than one project's worth, best 24 names
 const small=(t,min)=>{for(const [k,row] of Object.entries(tables[t])){const total=Object.values(row).reduce((a,b)=>a+b,0);const own=/^\.?(\w+)/.exec(k);if(total<min){delete tables[t][k];continue}const top=Object.entries(row).sort((a,b)=>b[1]-a[1]).slice(0,t==='habit'?1500:t==='place'?300:24);tables[t][k]=Object.fromEntries(top.map(([n,c])=>[n,Math.round(c*100)/100]))}};
