@@ -63,7 +63,7 @@ async function clear(id) {
     await fetch(`${OLLAMA}/api/delete`, { method: 'DELETE', body: JSON.stringify({ model: id }) }).catch(() => {});
 }
 
-function memory() {
+function leftMemory() {
     try {
         const read = name => Number(fs.readFileSync('/proc/meminfo', 'utf8').match(new RegExp(`${name}:\\s+(\\d+)`))[1]) / 1024;
         return `${read('MemAvailable').toFixed(0)} MB left, ${(read('SwapTotal') - read('SwapFree')).toFixed(0)} MB on the disk`;
@@ -253,7 +253,7 @@ export async function exam(model, folder) {
         const words = new Set(info['tokenizer.ggml.tokens'] || []);
         // Does it load? With the same size of memory as the questions, or it would be loaded twice.
         await ollama('/api/generate', { model: id, prompt: '', keep_alive: '30m', options: { num_ctx: model.parts.includes('gaps') ? 4096 : 8192 } }, 15);
-        say(`Loaded, memory: ${memory()}`);
+        say(`Loaded, memory: ${leftMemory()}`);
         if (model.parts.includes('gaps')) await gaps(id, words, report, model.everything);
         if (model.parts.includes('jobs') || model.parts.includes('hard')) await jobs(id, report.thinks, report, model.everything, model.parts);
         const loaded = (await ollama('/api/ps')).models?.[0];
@@ -268,5 +268,5 @@ export async function exam(model, folder) {
 
 if (process.argv[1]?.endsWith('run.mjs')) {
     const report = await exam(JSON.parse(process.argv[2]), process.argv[3] || 'results');
-    say(`Memory: ${memory()}`); say(`Done: ${JSON.stringify({ gaps: report.gaps?.can && `${report.gaps.right}/${report.gaps.asked}`, hardGaps: report.gaps?.can && `${report.gaps.hardRight}/${report.gaps.hardAsked}`, jobs: report.jobs && `${report.jobs.right}/${report.jobs.asked}`, hard: report.jobs && `${report.jobs.hardRight}/${report.jobs.hardAsked}`, error: report.error })}`);
+    say(`Memory: ${leftMemory()}`); say(`Done: ${JSON.stringify({ gaps: report.gaps?.can && `${report.gaps.right}/${report.gaps.asked}`, hardGaps: report.gaps?.can && `${report.gaps.hardRight}/${report.gaps.hardAsked}`, jobs: report.jobs && `${report.jobs.right}/${report.jobs.asked}`, hard: report.jobs && `${report.jobs.hardRight}/${report.jobs.hardAsked}`, error: report.error })}`);
 }
