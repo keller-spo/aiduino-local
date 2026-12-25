@@ -1,4 +1,4 @@
 @font-face { font-family: 'AI Exo 2'; src: url(../fonts/exo-2-500.woff2); font-weight: 500; font-display: block; }
 @font-face { font-family: 'AI Exo 2'; src: url(../fonts/exo-2-700.woff2); font-weight: 700; font-display: block; }
 @font-face { font-family: 'AI Michroma'; src: url(../fonts/michroma-400.woff2); font-weight: 400; font-display: block; }
-:root { --lr-key: linear-gradient(180deg, #3e335e, #251c3e 60%, #1c152f); }
+:root { --lr-key: linear-gradient(180deg, #314854, #1f2c34 60%, #2e1b10); }

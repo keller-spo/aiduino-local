@@ -104,7 +104,7 @@ def stars(p,n,seed,where,col='#fff6e6',big=9):
     return im.astype(np.float32)/255
 AFTER={'longrange':dish_on}
 DARK={'longrange':.50,'polar':.34}
-ID={'longrange':'long-range','polar':'polar-night','tokyo':'tokyo-night-rain','neon':'neon-undercity','brass':'brass-works','rose':'rose-window','meadow':'meadow','coin':'insert-coin','blackgold':'green-gold','shell':'see-through','level':'level-one','wave':'woodblock'}
+ID={'longrange':'long-range','polar':'polar-night','tokyo':'tokyo-night-rain','neon':'neon-undercity','brass':'brass-works','rose':'rose-window','coin':'insert-coin','blackgold':'green-gold','shell':'see-through','level':'level-one','wave':'woodblock'}
 if __name__=='__main__':
     full='full' in sys.argv
     for n in [x for x in sys.argv[1:] if x!='full']:

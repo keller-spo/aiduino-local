@@ -13,12 +13,12 @@
  */
 AIduinoThemes.define({
     id: 'long-range', name: 'Long Range', type: 'dark', group: 'Sci-fi', words: 'radio telescope dish stars milky way night shift signal space antenna photo console', mood: 'Night shift. Somebody out there is sending', parts: true,
-    art: { text: 0, dim: 0, ground: '#0a0d1a', blur: 0, opacity: 100 },
+    art: { text: 0, dim: 0, ground: '#0c1215', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Red Hat Mono', size: 1, line: 1.52 }, ui: { family: 'AI Exo 2' } },
     caret: { cursorStyle: 'line', cursorWidth: 4, cursorBlinking: 'smooth' },
     colors: {
-        text: '#f0edf7', dim: '#a9a0c1', lines: '#6e648d', line: '#342a4f', editor: '#0c0818', frame: '#19122d', panel: '#130d23', raised: '#2f1f5c', popup: '#100b1f', input: '#090613', terminal: '#0a0715', terminalText: '#efebf8',
-        accent: '#8f72e0', accentHover: '#bca9f1', onAccent: '#0c0521', link: '#b095fc', selected: '#ffffff', selectedHint: '#ffd08a', selection: '#3b237d', caret: '#ffb454', error: '#ff8672', warning: '#ffb454', ok: '#8f72e0', status: '#f0edf7'
+        text: '#edd8c6', dim: '#c0b2a1', lines: '#917a60', line: '#293c46', editor: '#0b1013', frame: '#151f25', panel: '#10181c', raised: '#54311d', popup: '#0e1518', input: '#090c0e', terminal: '#0a0e10', terminalText: '#f2d7c1',
+        accent: '#f1913f', accentHover: '#fdb374', onAccent: '#0d1316', link: '#ffaf6a', selected: '#ffffff', selectedHint: '#7fe3ee', selection: '#6d4026', caret: '#7fe3ee', error: '#ff8672', warning: '#7fe3ee', ok: '#f1913f', status: '#edd8c6'
     },
-    syntax: { text: '#f4efff', comment: '#b3a6e0', keyword: '#ffb48a', type: '#8fdcff', call: '#d9c2ff', string: '#a8f0c8', number: '#ff9fb4', macro: '#f2b0f0', name: '#ffffff', mark: '#c8bcec' }
+    syntax: { text: '#f3ede2', comment: '#a5b3b5', keyword: '#ffab66', type: '#7fe3ee', call: '#ffd9a0', string: '#b9dba0', number: '#ff9d86', macro: '#e8b4d2', name: '#ffffff', mark: '#bcb4a6' }
 });
