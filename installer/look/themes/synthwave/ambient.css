@@ -1,0 +1,2 @@
+/* The road: parts.js, layer art */
+#ai-ed-road i { animation: ed-road var(--ed-speed, 2.400s) linear infinite; } @keyframes ed-road { to { transform: translateY(120px); } }

@@ -25,5 +25,7 @@ AIduinoThemes.register([
     {"id":"silver-ridge","name":"Silver Ridge","group":"Retro OS","type":"light","words":"classic mac platinum grey pinstripe ridges studio 1998","mood":"Fine grey ridges and a very calm afternoon"},
     {"id":"skin-player","name":"Skin Player","group":"2000s","type":"dark","words":"media player skin mp3 equalizer lcd molded metal","mood":"Now playing: your sketch"},
     {"id":"soft","name":"Soft Touch","group":"Small","type":"dark","words":"cursor block smooth rounded selection only","mood":"Only the cursor and the selection: soft, round, gliding","only":["caret","selection"]},
-    {"id":"under-construction","name":"Under Construction","group":"2000s","type":"dark","words":"geocities homepage 90s web html tables comic counter gif","mood":"Best viewed at 800 x 600. Sign my guestbook!"}
+    {"id":"synthwave","name":"Endless Drive","group":"Sci-fi","type":"dark","words":"synthwave retrowave 80s sunset grid chrome neon pink purple outrun","mood":"Next exit: 1986"},
+    {"id":"under-construction","name":"Under Construction","group":"2000s","type":"dark","words":"geocities homepage 90s web html tables comic counter gif","mood":"Best viewed at 800 x 600. Sign my guestbook!"},
+    {"id":"vaporwave","name":"Plaza at Dusk","group":"Sci-fi","type":"light","words":"vaporwave mall marble palms pastel windows aesthetic pink teal","mood":"The fountain is still running"}
 ]);

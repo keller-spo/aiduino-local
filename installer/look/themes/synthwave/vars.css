@@ -1,0 +1,5 @@
+@font-face { font-family: 'AI Exo 2'; src: url(../fonts/exo-2-500.woff2); font-weight: 500; font-display: block; }
+@font-face { font-family: 'AI Exo 2'; src: url(../fonts/exo-2-700.woff2); font-weight: 700; font-display: block; }
+@font-face { font-family: 'AI Audiowide'; src: url(../fonts/audiowide-400.woff2); font-weight: 400; font-display: block; }
+@font-face { font-family: 'AI Mr Dafoe'; src: url(../fonts/mr-dafoe-400.woff2); font-weight: 400; font-display: block; }
+:root { --ed-chrome: linear-gradient(180deg, #ffffff 0, #b9d8ff 14%, #6fa0e8 34%, #2b3a86 48%, #2a0b3a 50%, #8a2f7a 62%, #ff9ad0 80%, #ffe9c8 94%, #fff); --ed-chrome-side: linear-gradient(90deg, #fff, #9fc4f8 20%, #3b4c9c 48%, #2a0b3a 52%, #b04a94 78%, #ffe0d0); }
