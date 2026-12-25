@@ -40,6 +40,20 @@ window.AIduinoGallery = node => {
         back.disabled = !themes.before;
     }
 
+    // ----- Colours: ready sets first, then every single one -----
+    const paletteTitle = make('h2'), chipsOf = make('div', { className: 'aig-sets' }), single = make('div', { className: 'aig-two' }), undress = make('button', { className: 'b', textContent: 'Back to the colours of the theme', onclick: () => themes.colours.set(themes.source('syntax'), null) });
+    const pickers = themes.colours.NAMES.map(([id, label]) => { const input = make('input', { type: 'color', ariaLabel: label, oninput: () => { clearTimeout(input.timer); input.timer = setTimeout(() => edit(id, input.value), 60); } }), off = make('button', { className: 'aig-x', textContent: '×', title: 'Back to the set', ariaLabel: `Reset ${label}`, onclick: () => edit(id, null) }); single.append(make('div', { className: 'aig-row' }, make('span', { textContent: label }), off, input)); return { id, input, off }; });
+    const edit = (name, value) => { const id = themes.source('syntax'), pick = copy(themes.colours.get(id)); pick.own = { ...pick.own }; if (value) pick.own[name] = value; else delete pick.own[name]; return themes.colours.set(id, pick); };
+    const palette = make('div', {}, paletteTitle, chipsOf, single, make('div', { className: 'aig-bar' }, undress));
+    function colours() {
+        const id = themes.source('syntax'), theme = id && themes.theme(id); palette.style.display = theme?.syntax ? '' : 'none'; if (!theme?.syntax) return; const pick = themes.colours.get(id); paletteTitle.textContent = `Colours of ${nameOf(id)}`; chipsOf.innerHTML = '';
+        const chip = (name, dots, back, use, on) => { const row = make('span', { className: 'aig-dots' }, ...dots.map(color => { const dot = make('i'); dot.style.background = color; return dot; })); row.style.background = back; const one = make('button', { className: 'aig-set', onclick: use, ariaPressed: String(on) }, row, make('b', { textContent: name })); return one; };
+        const first = themes.original(id), back = first.colors.editor, dots = s => [s.syntax.keyword, s.syntax.type, s.syntax.call, s.syntax.string, s.syntax.number, s.colors.caret].map(color => String(color).split(' ')[0]);
+        chipsOf.append(chip(first.setName ?? 'Original', dots(first), back, () => themes.colours.set(id, null), !pick.set), ...themes.colours.sets(id).map(set => chip(set.name, dots({ syntax: { ...first.syntax, ...set.syntax }, colors: { ...first.colors, ...set.colors } }), set.colors?.editor ?? back, () => themes.colours.set(id, { set: set.name }), pick.set === set.name)));
+        for (const { id: name, input, off } of pickers) { if (document.activeElement !== input) input.value = themes.colours.of(id, name); off.style.visibility = pick.own?.[name] ? '' : 'hidden'; } undress.style.display = pick.set || Object.keys(pick.own ?? {}).length ? '' : 'none';
+    }
+    inside.append(palette);
+
     // ----- Make it your own -----
     const rows = new Map(), layers = make('div', { className: 'aig-two' }), note = make('p', { className: 'aig-note', style: 'margin:0 0 8px' }); note.style.margin = '0 0 8px';
     const change = edit => themes.change(edit), carriers = id => themes.list;
@@ -55,7 +69,7 @@ window.AIduinoGallery = node => {
     const name = make('input', { type: 'text', placeholder: 'Name of your mix', ariaLabel: 'Name of your mix' }), saved = make('div', { className: 'aig-saved' }), message = make('span', { className: 'aig-note' }), file = make('input', { type: 'file', accept: '.json,application/json', style: 'display:none' }); file.style.display = 'none';
     const tell = text => { message.textContent = text; clearTimeout(tell.timer); tell.timer = setTimeout(() => { message.textContent = ''; }, 5000); };
     file.addEventListener('change', async () => { const one = file.files[0]; file.value = ''; if (!one) return; try { const mix = themes.importMix(await one.text()); await themes.apply(mix); tell(`${mix.name || one.name} is in use.`); } catch (error) { tell(error instanceof SyntaxError ? 'This file is not a mix from the Themes tab.' : error.message); } });
-    const keep = () => { const title = name.value.trim() || `My mix ${themes.collection.get().length + 1}`; themes.collection.set([...themes.collection.get().filter(mix => mix.name !== title), { ...copy(themes.mix), name: title }]); name.value = ''; tell(`${title} is saved.`); };
+    const keep = () => { const title = name.value.trim() || `My mix ${themes.collection.get().length + 1}`; themes.collection.set([...themes.collection.get().filter(mix => mix.name !== title), { ...copy(themes.mix), name: title, colours: themes.colours.for(themes.mix) }]); name.value = ''; tell(`${title} is saved.`); };
     const give = () => { const link = make('a', { href: URL.createObjectURL(new Blob([themes.exportMix({ ...themes.mix, name: name.value.trim() || nameOf(themes.mix.base) })], { type: 'application/json' })), download: 'my-theme-mix.json' }); link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 2000); };
     inside.append(make('h2', { textContent: 'Make it your own' }), note, layers, make('h2', { textContent: 'Background picture' }), make('div', { className: 'aig-two' }, ...sliders.map(slider => slider.row)), make('div', { className: 'aig-bar' }, ownButton, ownAway, pick, make('span', { className: 'aig-note', textContent: 'It stays on this computer.' })), make('h2', { textContent: 'For all themes' }), make('div', { className: 'aig-two' }, ...options.map(option => option.row)),
         make('div', { className: 'aig-bar' }, make('button', { className: 'b', textContent: 'Show an upload', onclick: () => stage.busy.play(true) }), make('button', { className: 'b', textContent: 'Show an error', onclick: () => stage.busy.play(false, 'verify', 1600) })),
@@ -71,7 +85,7 @@ window.AIduinoGallery = node => {
         const own = themes.mix.art, art = themes.theme(themes.source('art'))?.art ?? {}; for (const { id, input, value, unit, row } of sliders) { input.disabled = !themes.source('art') && !own.own; row.style.opacity = input.disabled ? .5 : 1; input.value = own[id] ?? art[id] ?? { blur: 0, dim: 34, opacity: 100 }[id]; value.textContent = input.value + unit; }
         for (const { id, toggle } of options) toggle.setAttribute('aria-checked', String(!!themes.options[id]));
         saved.innerHTML = ''; for (const mix of themes.collection.get()) saved.append(make('span', {}, make('button', { textContent: mix.name, title: 'Use this mix', onclick: () => themes.apply(mix) }), make('button', { textContent: '×', title: `Delete ${mix.name}`, ariaLabel: `Delete ${mix.name}`, onclick: () => themes.collection.set(themes.collection.get().filter(other => other.name !== mix.name)) })));
-        cards();
+        colours(); cards();
     }
     undo.push(themes.on(state)); state();
     return { dispose() { while (undo.length) undo.pop()(); node.innerHTML = ''; } };

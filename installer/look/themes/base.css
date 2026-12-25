@@ -59,3 +59,7 @@ html.ai-own #ai-art > .ai-picture { background-image: var(--ai-own) !important; 
 
 /* In the output nobody writes, so there is no current line */
 html.ai-on #theia-bottom-content-panel .monaco-editor :is(.current-line, .current-line-margin) { background: none !important; border: none !important; box-shadow: none !important; } html.ai-on #theia-bottom-content-panel .monaco-editor .current-line-margin::before { content: none !important; }
+
+/* Colours of your own for the cursor and the selection (tint() in engine.js) */
+html.ai-tint-caret .monaco-editor :is(.cursors-layer > .cursor, .view-overlays .current-line, .margin-view-overlays .current-line-margin) { filter: url(#ai-tint-caret) !important; }
+html.ai-tint-selection .monaco-editor .selected-text { filter: url(#ai-tint-selection) !important; }

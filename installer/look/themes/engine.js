@@ -123,8 +123,7 @@
         for (const layer of ['art', 'frame', 'panel', 'terminal', 'tabs']) root.classList.toggle(`ai-${layer}`, active.has(layer) || (layer === 'art' && mineOwn));
         root.classList.toggle('ai-own', mineOwn); mineOwn ? root.style.setProperty('--ai-own', `url("${ownAddress}")`) : root.style.removeProperty('--ai-own');
         settings();
-        ide?.colours(active.get('ui')?.theme, active.get('syntax')?.theme);
-        await ide?.editor({ font: active.get('codeFont')?.theme, caret: active.get('caret')?.theme, selection: active.get('selection')?.theme });
+        await paintAgain();
         if (mine !== turn) return false;
         if (on) stage().start(); else stage().stop();
         for (const layer of IDS) startPart(layer);
@@ -148,6 +147,43 @@
         root.classList.toggle('ai-light', active.size > 0 && options.light);
     }
 
+    // ----- Colours of your own. Every theme remembers its set and the single colours that were changed. -----
+    //   { "tape-deck": { set: "Cherry", own: { comment: "#6a5a4a", caret: "#d03028" } } }
+    let sets = {}, picks = read('aiduino.themes.colours', {});
+    /** A theme as it looks with the chosen colours */
+    function dressed(id) {
+        const theme = themes.get(id), pick = picks[id]; if (!theme?.syntax || !pick) return theme;
+        const set = sets[id]?.find(one => one.name === pick.set) ?? {}, own = pick.own ?? {}, colors = { ...theme.colors, ...set.colors }, syntax = { ...theme.syntax, ...set.syntax };
+        for (const [name, color] of Object.entries(own)) if (name === 'caret' || name === 'selection') colors[name] = color; else { syntax[name] = color; if (name === 'text') { syntax.name = syntax.parameter = color; syntax.mark = color; } if (name === 'keyword' && !own.macro) syntax.macro = color; }
+        const result = { ...theme, type: set.type ?? theme.type, colors, syntax };
+        // Selected letters stay readable on another colour. Without a colour of their own every letter keeps its own.
+        if ((own.selection ?? set.colors?.selection) && result.type === theme.type) { const back = colors.selection.slice(0, 7), plain = theme.selection?.text ?? syntax.text; if (theme.selection?.text || contrast(rgb(syntax.text), rgb(back)) < 4.5) result.selection = { ...theme.selection, text: legible(plain.slice(0, 7), back) }; }
+        return result;
+    }
+    /** The cursor and the selection of a theme can be anything: a flame, a drop, chrome. A filter gives them another colour and keeps light and shadow. */
+    function tint(name, layer) {
+        const id = active.get(layer)?.theme, from = themes.get(id)?.colors?.[name], to = id && dressed(id).colors?.[name], on = !!(from && to && picks[id] && !themes.get(id).follows && from.slice(0, 7).toLowerCase() !== to.slice(0, 7).toLowerCase());
+        root.classList.toggle(`ai-tint-${name}`, on); let box = document.getElementById(`ai-tint-${name}`); if (!on) { box?.closest('svg').remove(); return; }
+        if (!box) { const holder = document.createElement('div'); holder.innerHTML = `<svg width="0" height="0" style="position:absolute"><filter id="ai-tint-${name}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix"/></filter></svg>`; document.body.append(holder.firstChild); box = document.getElementById(`ai-tint-${name}`); }
+        const goal = rgb(to.slice(0, 7)).map(v => v / 255), [r, g, b] = rgb(from.slice(0, 7)).map(v => v / 255), grey = .2126 * r + .7152 * g + .0722 * b;
+        const line = c => grey < .08 ? `0 0 0 0 ${c.toFixed(3)}` : `${[.2126, .7152, .0722].map(k => (k * c / grey).toFixed(3)).join(' ')} 0 0`;
+        box.firstElementChild.setAttribute('values', `${goal.map(line).join(' ')} 0 0 0 1 0`);
+    }
+    async function paintAgain() {
+        tint('caret', 'caret'); tint('selection', 'selection'); ide?.colours(active.get('ui')?.theme, active.get('syntax')?.theme);
+        await ide?.editor({ font: active.get('codeFont')?.theme, caret: active.get('caret')?.theme, selection: active.get('selection')?.theme }); settings();
+    }
+    const colours = {
+        /** Words for people who never wrote a theme */
+        NAMES: [['text', 'Text'], ['comment', 'Comments'], ['keyword', 'Words like if and return'], ['type', 'Types like int'], ['call', 'Functions'], ['string', 'Text in quotes'], ['number', 'Numbers'], ['caret', 'Cursor and its line'], ['selection', 'Selection']],
+        sets: id => sets[id] ?? [], get: id => picks[id] ?? {}, get key() { return JSON.stringify(picks); },
+        /** What is seen now, for example of('tape-deck', 'comment') */
+        of: (id, name) => { const theme = dressed(id); return String((name === 'caret' || name === 'selection' ? theme?.colors : theme?.syntax)?.[name] ?? '#888888').slice(0, 7); },
+        async set(id, pick) { const own = Object.fromEntries(Object.entries(pick?.own ?? {}).filter(([name, value]) => colours.NAMES.some(([known]) => known === name) && /^#[0-9a-f]{6}$/i.test(value))); if (pick?.set || Object.keys(own).length) picks[id] = { ...(typeof pick.set === 'string' && { set: pick.set.slice(0, 40) }), own }; else delete picks[id]; write('aiduino.themes.colours', picks); await paintAgain(); tell('colours'); },
+        /** The choices that belong to a mix, for a saved or exported one */
+        for: value => Object.fromEntries(['ui', 'syntax', 'caret', 'selection'].map(layer => source(value, layer)).filter(id => id && picks[id]).map(id => [id, picks[id]]))
+    };
+
     // ----- A picture of your own. It stays in this program: made smaller once, kept in its database, never in an exported mix. -----
     let ownAddress = null; const box = () => new Promise((resolve, reject) => { const ask = indexedDB.open('aiduino-themes', 1); ask.onupgradeneeded = () => ask.result.createObjectStore('pictures'); ask.onsuccess = () => resolve(ask.result); ask.onerror = () => reject(ask.error); });
     const store = async (how, action) => { const base = await box(); try { return await new Promise((resolve, reject) => { const ask = action(base.transaction('pictures', how).objectStore('pictures')); ask.onsuccess = () => resolve(ask.result); ask.onerror = () => reject(ask.error); }); } finally { base.close(); } };
@@ -169,12 +205,13 @@
         LAYERS, home: HOME, options, legible, contrast: (a, b) => contrast(rgb(a), rgb(b)),
         get list() { return list; }, get mix() { return mix ?? empty(); }, get active() { return active; }, get trying() { return !!trying || api.preview; }, preview: false, get before() { return before; },
         // Called by the files of the themes
-        register(entries) { list = entries; }, define(theme) { themes.set(theme.id, theme); }, part(id, layer, build) { parts.set(`${id}/${layer}`, build); },
-        own, load, show, source: layer => source(mix, layer), theme: id => themes.get(id),
+        register(entries, choices = {}) { list = entries; sets = choices; }, define(theme) { themes.set(theme.id, theme); }, part(id, layer, build) { parts.set(`${id}/${layer}`, build); },
+        own, load, show, source: layer => source(mix, layer), theme: dressed, original: id => themes.get(id), colours,
         /** For good: is kept and comes back at the next start */
         async apply(value) {
             const now = trying ?? api.mix; trying = null;
             before = JSON.parse(JSON.stringify(now));
+            for (const [id, pick] of Object.entries(value?.colours ?? {})) if (list.some(theme => theme.id === id)) await colours.set(id, pick);
             write('aiduino.themes.mix', clean(value)); await show(value); tell('applied');
         },
         /** Only for a look. leave() goes back. */
@@ -186,8 +223,8 @@
         option(name, value) { options[name] = value; write('aiduino.themes.options', options); settings(); stage().refresh(); tell('options'); },
         collection: { get: () => read('aiduino.themes.saved', []), set: value => { write('aiduino.themes.saved', value); tell('saved'); } },
         favourites: { get: () => read('aiduino.themes.favourites', []), set: value => { write('aiduino.themes.favourites', value); tell('favourites'); } },
-        exportMix(value) { const mix = clean(value); delete mix.art.own; return JSON.stringify({ app: 'AI.duino themes', version: 1, ...mix }, null, 2); },
-        importMix(text) { const value = JSON.parse(text); if (value?.app !== 'AI.duino themes') throw new Error('This is not a mix from the Themes tab.'); return clean(value); },
+        exportMix(value) { const mix = clean(value); delete mix.art.own; return JSON.stringify({ app: 'AI.duino themes', version: 1, ...mix, colours: colours.for(mix) }, null, 2); },
+        importMix(text) { const value = JSON.parse(text); if (value?.app !== 'AI.duino themes') throw new Error('This is not a mix from the Themes tab.'); return { ...clean(value), ...(value.colours && typeof value.colours === 'object' && { colours: value.colours }) }; },
         on(listener) { listeners.add(listener); return () => listeners.delete(listener); },
         /** Called by ide.js when Arduino IDE is ready */
         async connect(bridge) {

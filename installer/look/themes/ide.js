@@ -27,7 +27,7 @@
         }
         function colours(ui, syntax) {
             users = usersTheme();
-            const key = JSON.stringify([ui, syntax, ui && syntax ? '' : users.id]);
+            const key = JSON.stringify([ui, syntax, ui && syntax ? '' : users.id, themes.colours.key]);
             if (key === colourKey) return; colourKey = key;
             if (!ui && !syntax) { mine = null; service.setCurrentTheme(users.id, false); const old = drop; drop = null; old?.dispose(); return; }
             const stock = ui && syntax ? null : dataOf(users), look = ui ? themes.theme(ui) : null, code = syntax ? themes.theme(syntax) : null;
