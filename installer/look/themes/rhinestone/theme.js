@@ -2,8 +2,8 @@
  * Rhinestone
  * Era and references: 2002 to 2006. Flip phones with glued-on crystals, velour suits, satin, everything with a name on it.
  * Materials: pave crystals, pink metal, plum velour, satin ribbon.
- * Shapes: rows of stones, set by hand along the line of the drawing.
- * Frame: a chain of cut stones around every panel. Every stone is calculated like real cut glass: light goes in, is thrown back by the foil and comes out in colours.
+ * Shapes: rows of stones. Edges are straight, corners carry one big stone.
+ * Frame: two rows of cut stones set in a pink metal channel around every panel. They catch the light where your mouse is.
  * Letters: Yellowtail for names, Quicksand for the window, Fira Code for code.
  * Movement: a sweep of light runs through the stones.
  * Nobody else would think of:  1. The stones answer to the mouse like a lamp in a shop window.
@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'rhinestone', name: 'Rhinestone', type: 'dark', group: '2000s', words: 'mcbling bling crystals pink metal velour glitter sparkle', mood: 'That is hot. The soldering iron, too.', parts: true,
-    art: { text: 0, dim: 0, ground: '#2c0d24', blur: 0, opacity: 100 },
+    art: { text: 0, dim: 0, ground: '#2a0c22', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Fira Code', size: .98, line: 1.5 }, ui: { family: 'AI Quicksand' } },
     caret: { cursorStyle: 'line', cursorWidth: 2, cursorBlinking: 'smooth' }, selection: { text: '#3b0a29' },
     colors: {
