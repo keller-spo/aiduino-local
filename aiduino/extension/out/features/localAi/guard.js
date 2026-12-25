@@ -71,7 +71,9 @@ async function main([folder, url, program]) {
     if (!await ask(url, '/api/version')) {
         if (!program) { remove(note); return; }
         const log = fs.openSync(path.join(folder, 'ollama.log'), 'w');
-        server = spawn(program, ['serve'], { detached: process.platform !== 'win32', stdio: ['ignore', log, log], windowsHide: true });
+        // Without a limit, Ollama keeps old questions in up to 8 GB of the normal memory, for each model
+        const env = { LLAMA_ARG_CACHE_RAM: '512', ...process.env };
+        server = spawn(program, ['serve'], { detached: process.platform !== 'win32', stdio: ['ignore', log, log], windowsHide: true, env });
         server.on('error', () => { ended = true; });
         server.on('exit', () => { ended = true; });
         write();

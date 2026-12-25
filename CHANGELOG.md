@@ -12,6 +12,7 @@
 * Changed: models that are a bit too big for the graphics card may use some normal memory if they stay fast enough
 * Changed: Intel Arc cards count as graphics cards
 * Changed: no model gets a head start in the recommendations any more
+* Fixed: Ollama could fill up to 8 GB of the normal memory with old questions, now at most 0.5 GB for each model
 * Fixed: choices were lost when Arduino IDE was closed within a minute
 * Removed the installer for macOS
 
