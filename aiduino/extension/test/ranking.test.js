@@ -75,3 +75,12 @@ test('suggestions: every family gets the code in its own way', () => {
     for (const raw of ['5<fim_pad>', '5<file_sep>x', '5<｜fim▁end｜>', '5 <EOT>', '5</s>', '5[PREFIX]']) assert.equal(fim.cleanCompletion(raw, run), '5', raw);
     assert.equal(fim.cleanCompletion('a < b && c > d', { prefix: 'if (', suffix: ')' }), 'a < b && c > d');
 });
+
+test('models that were too big for the exam are estimated, marked and only shown to PCs that can run them', () => {
+    const list = require('../out/features/localAi/ranking.json');
+    assert.ok(list.big.length > 5); assert.ok(list.big.every(model => model.estimated && model.points <= 85 && model.sizeGB > 12.5));
+    const card = vramGB => ({ ramGB: 32, cores: 8, diskGB: 300, gpus: [{ name: 'NVIDIA GeForce RTX 4090', vramGB, usable: true }] });
+    const strong = ranking.match(list, card(24)).picks, weak = ranking.match(list, card(6)).picks;
+    assert.ok(strong.some(model => model.estimated)); assert.ok(strong.filter(model => model.estimated).every(model => /estimated from public tests/.test(model.proof)));
+    assert.ok(weak.length && weak.every(model => !model.estimated));
+});

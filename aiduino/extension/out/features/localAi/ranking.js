@@ -25,6 +25,7 @@
     const WAIT = 10;            // points that one second of waiting for a suggestion costs
     const QUICKER = 1.6;        // times quicker than the smartest one, to be shown as the quick one
     const TESTED_GB = 12.5;     // bigger files did not fit into the machines of the exam
+    const UNSURE = 3;           // points that an estimated model loses beside a tested one
     const CLOSE = 8;            // less than that between two models can be luck
 
     const valid = list => list?.version === 1 && Array.isArray(list.chat) && Array.isArray(list.suggestions) && list.chat.length > 0;
@@ -52,7 +53,8 @@
             mainstream: Boolean(entry.known), knownMaker: Boolean(entry.known), uncensored: Boolean(entry.uncensored),
             value: entry.value ?? entry.points, style: entry.style, chat: true, suggest: false,
             about: made === author ? `By ${author}.` : `By ${made}, packed by ${author}.`,
-            proof: `Our Arduino exam: ${entry.points} of 100 points`
+            estimated: Boolean(entry.estimated),
+            proof: entry.estimated ? `Too big for our exam, so estimated from public tests: ${entry.estimated}` : `Our Arduino exam: ${entry.points} of 100 points`
         };
     }
 
@@ -70,7 +72,7 @@
     function match(list, hardware, filters = {}) {
         const fills = new Map();
         for (const model of list.suggestions.map(read)) if (!fills.has(model.repo)) fills.set(model.repo, model);
-        const chat = list.chat.map(read).filter(model => allowed(model, filters) && (!filters.pictures || model.looks) && model.value >= GOOD)
+        const chat = [...list.chat, ...(list.big || [])].map(read).filter(model => allowed(model, filters) && (!filters.pictures || model.looks) && model.value >= GOOD)
             .map(model => ({ ...model, suggest: fills.has(model.repo), style: fills.get(model.repo)?.style }));
 
         // The second model: of two that are as big, only the better one is interesting
@@ -88,7 +90,7 @@
         for (const helper of advisor.canHoldTwo(hardware) ? [...small, null] : [null]) {
             const fitting = chat.map(model => ({ ...model, ...advisor.rateBoth(model, helper, hardware) })).filter(model => model.fits && model.speed !== 'slow' && !advisor.heavy(model, hardware)).map(model => {
                 const beside = helper ? given ? 0 : helperPoints(helper, advisor.helperSpeed(helper, model.helperOn, hardware)) : advisor.canSuggest(model) ? helperPoints(fills.get(model.repo), model.perSecond) : 0;
-                return { ...model, points: model.value - (model.speed === 'okay' ? 3 : 0) + SUGGESTIONS * beside };
+                return { ...model, points: model.value - (model.speed === 'okay' ? 3 : 0) - (model.estimated ? UNSURE : 0) + SUGGESTIONS * beside };
             }).sort((a, b) => b.points - a.points || a.sizeGB - b.sizeGB);
             if (fitting.length && (!best || !given && fitting[0].points > best.models[0].points)) best = { helper, models: fitting };
         }
@@ -142,7 +144,7 @@
                 break;
             }
             const names = new Set(gone.map(model => `${model.repo} ${model.path}`)), rest = part => part.filter(entry => !names.has(`${entry.repo} ${entry.file.path}`));
-            list = { ...list, chat: rest(list.chat), suggestions: rest(list.suggestions) };
+            list = { ...list, chat: rest(list.chat), big: rest(list.big || []), suggestions: rest(list.suggestions) };
         }
         const offline = found.picks.concat(found.helper || []).find(model => model.unseen)?.unseen || null;
         const exam = { tested: new Set([...list.chat, ...list.suggestions].map(entry => entry.repo)).size, date: list.date };
@@ -151,9 +153,9 @@
             try { const other = await live(); if (other.picks.length) return other; } catch (error) { if (!found.why) throw error; }
             return { ...found, exam, offline };
         }
-        // A PC with much memory can run models that were too big for the machines of the exam
+        // A PC with much memory can run models that were too big for the machines of the exam. An older list has no estimates for them.
         const room = advisor.budget(hardware);
-        if (found.picks.length && !offline && Math.max(room.gpu, room.gpu + room.cpu - 4) > TESTED_GB + 2) {
+        if (!list.big && found.picks.length && !offline && Math.max(room.gpu, room.gpu + room.cpu - 4) > TESTED_GB + 2) {
             try {
                 const other = await hub.recommend(hardware, getJson, { ...filters, helper: found.helper || false });
                 const bigger = other.picks.find(model => model.sizeGB > TESTED_GB && !found.picks.some(pick => pick.name === model.name));
