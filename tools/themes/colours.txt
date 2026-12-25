@@ -25,9 +25,6 @@ deep-field | Red Dwarf | #ff9a7a #ffc4a0 #ffe0b8 #ffb0a8 #ffd080 #ff8a68 #702a2c
 desk-lamp | Matcha | #b8d880 #d8e8a0 #f0f0b8 #e8c890 #a8e0c0 #c8e888 #46582c
 desk-lamp | Rainy Night | #8ac4f0 #b0d8f0 #d8ecff #a8d0c0 #d0b8f0 #98ccf8 #2c4870
 desk-lamp | Strawberry | #ff9ab0 #ffc0b8 #ffd8c8 #ffb890 #f0a8e0 #ff98a8 #783848
-disk-bench | Black | #ffffff #ffd0a0 #ffffff #c8e0ff #ffe0b0 #ffffff #000000
-disk-bench | Mint | #b0ffd8 #d8fff0 #ffffff #c8ffe0 #a8f8f0 #a0ffd0 #a0ffd0
-disk-bench | Pink | #ffc0e8 #ffe0f4 #ffffff #ffd0d8 #ffc8f8 #ff9ad8 #ffb0e0
 e-ink | Blue Pen | #14307a #28487a #1a3a8a #3a5a90 #1a3a8a #1f48b8 #14307a
 e-ink | Red Pen | #8a1a14 #7a3a28 #a02018 #8a4a38 #a02018 #c02a20 #8a1a14
 e-ink | Marker | #1a1a1a #3a3a30 #1a1a1a #5a5a10 #1a1a1a #c8a800 #e8d040
