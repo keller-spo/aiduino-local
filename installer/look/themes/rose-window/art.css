@@ -1,2 +1,1 @@
 #ai-art { background: #0c0704 !important; } #ai-art > .ai-picture { background-image: url(art.webp); }
-#ai-rw-cloud { position: absolute; left: 40%; right: 0; top: 0; bottom: 0; background: linear-gradient(100deg, transparent 30%, #0a0608a0 50%, transparent 70%) 0 0 / 300% 100%; animation: rw-cloud 46s ease-in-out infinite; } @keyframes rw-cloud { 0%, 30% { background-position: 100% 0; } 85%, 100% { background-position: 0 0; } }
