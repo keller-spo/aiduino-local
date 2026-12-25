@@ -514,7 +514,7 @@ function Save-Handover([hashtable]$values) {
     [IO.File]::WriteAllText((Join-All $Settings 'aiduino-setup.json'), ($script:Handover | ConvertTo-Json -Compress))
 }
 
-# ----- The File menu and the look: three small changes in the program folder of Arduino IDE, each with a backup -----
+# ----- The File menu, the look and the themes: four small changes in the program folder of Arduino IDE, each with a backup -----
 
 function Get-LookChanges($style = 'vscode') {
     $app = Join-All $IdeFolder 'resources' 'app'
@@ -530,7 +530,34 @@ function Get-LookChanges($style = 'vscode') {
         # A function of the browser engine that is finished but switched off
         @{ File = Join-All $app 'arduino-ide-electron-main.js'; Edits = @(
             , @("require('./lib/backend/electron-main');", "// $Mark`nrequire('electron').app.commandLine.appendSwitch('enable-blink-features', 'CSSSteppedValueFunctions');`nrequire('./lib/backend/electron-main');")) }
+        # The serial plotter wears the theme too. It is a page of its own, everything else works without it.
+        @{ File = Join-All (Get-PlotterFolder) 'index.html'; Optional = $true; Edits = @(
+            , @('</head>', "<!-- $Mark --><script src=`"/aiduino-themes/plotter.js`"></script></head>")) }
     )
+}
+
+function Get-PlotterFolder { Join-All $IdeFolder 'resources' 'app' 'lib' 'backend' 'resources' 'arduino-serial-plotter-webapp' }
+function Get-ThemeFolders { (Join-All $IdeFolder 'resources' 'app' 'lib' 'frontend' 'aiduino-themes'), (Join-All (Get-PlotterFolder) 'aiduino-themes') }
+
+# All themes for the window, and what the plotter needs of them: colours, pictures and fonts
+function Copy-Themes {
+    $from = Join-All $Source 'look' 'themes'
+    if (-not (Test-Path -LiteralPath $from)) { return }
+    $window, $plotter = Get-ThemeFolders
+    foreach ($folder in $window, $plotter) { Remove-Folder $folder }
+    Copy-Item -LiteralPath $from -Destination $window -Recurse -Force
+    if (-not (Test-Path -LiteralPath (Get-PlotterFolder))) { return }
+    [void][IO.Directory]::CreateDirectory($plotter)
+    Copy-Item -LiteralPath (Join-All $from 'plotter.js') -Destination $plotter -Force
+    Copy-Item -LiteralPath (Join-All $from 'fonts') -Destination $plotter -Recurse -Force
+    foreach ($theme in Get-ChildItem -LiteralPath $from -Directory) {
+        $style = Join-All $theme.FullName 'plotter.css'
+        if (-not (Test-Path -LiteralPath $style)) { continue }
+        $to = Join-All $plotter $theme.Name
+        [void][IO.Directory]::CreateDirectory($to)
+        Copy-Item -LiteralPath $style -Destination $to -Force
+        Get-ChildItem -LiteralPath $theme.FullName -Filter '*.webp' | Copy-Item -Destination $to -Force
+    }
 }
 
 # The text as Arduino delivered it: from the backup if the file is already changed
@@ -544,14 +571,22 @@ function Get-Original($file) {
 function Install-Look($style) {
     $results = @()
     foreach ($change in Get-LookChanges $style) {
-        if (-not (Test-Path -LiteralPath $change.File)) { throw 'It does not fit this version of Arduino IDE. Everything else works without it.' }
+        if (-not (Test-Path -LiteralPath $change.File)) {
+            if ($change.Optional) { continue }
+            throw 'It does not fit this version of Arduino IDE. Everything else works without it.'
+        }
         $original = Get-Original $change.File
         $text = $original
+        $fits = $true
         foreach ($edit in $change.Edits) {
             # Exactly once, otherwise this is another version of Arduino IDE
-            if (($text.Length - $text.Replace($edit[0], '').Length) -ne $edit[0].Length) { throw 'It does not fit this version of Arduino IDE. Everything else works without it.' }
+            if (($text.Length - $text.Replace($edit[0], '').Length) -ne $edit[0].Length) {
+                if ($change.Optional) { $fits = $false; break }
+                throw 'It does not fit this version of Arduino IDE. Everything else works without it.'
+            }
             $text = $text.Replace($edit[0], $edit[1])
         }
+        if (-not $fits) { continue }
         $results += @{ File = $change.File; Original = $original; Text = $text }
     }
     foreach ($result in $results) {
@@ -559,7 +594,8 @@ function Install-Look($style) {
         [IO.File]::WriteAllText($result.File, $result.Text)
     }
     foreach ($name in 'aiduino-look.css', 'aiduino-menu.js') { Copy-Item -LiteralPath (Join-All $Source 'look' $name) -Destination (Join-All $IdeFolder 'resources' 'app' 'lib' 'frontend') -Force }
-    return "$(if ($style -eq 'vscode') { 'VS Code style' } else { 'Arduino style' }). Change it in the File menu: Appearance."
+    Copy-Themes
+    return "$(if ($style -eq 'vscode') { 'VS Code style' } else { 'Arduino style' }). The themes are in the File menu: Appearance."
 }
 
 function Remove-Look {
@@ -574,6 +610,7 @@ function Remove-Look {
         $file = Join-All $IdeFolder 'resources' 'app' 'lib' 'frontend' $name
         if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file }
     }
+    foreach ($folder in Get-ThemeFolders) { Remove-Folder $folder }
 }
 
 # ----- Taking it away again. Sketches, Arduino IDE, Ollama and its models stay. -----
