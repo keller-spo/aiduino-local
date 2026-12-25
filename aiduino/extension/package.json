@@ -593,7 +593,7 @@
         "aiduino.smartSuggest": {
           "type": "boolean",
           "default": true,
-          "description": "Improve the suggestion list: find names despite typos, work without a selected board, and add a line from the local model (★)"
+          "description": "Improve the suggestion list: likely names on top (★), names despite typos, usual values, missing #include, and names without a selected board. Works without AI"
         },
         "aiduino.localCompletionArduinoOnly": {
           "type": "boolean",

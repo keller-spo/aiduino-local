@@ -3,15 +3,10 @@
  *
  * Licensed under the Apache License, Version 2.0
  *
- * No AI model is needed for this. habits.json holds how often names follow each other in real
+ * No AI is involved. habits.json holds how often names follow each other in real
  * sketches (counted by tools/suggest/train.mjs): what stands at the second place of
  * pinMode(, what follows lcd.setCursor(), what stands in setup(). Together with what this sketch
  * did before, that gives points to every name.
- *
- * If a local model is running, it helps to sort: the ghost text asks it for the next words anyway,
- * and with every word come the 20 most likely ones. The idea to sort a list of names like this in
- * one go is from the paper "TreeRanker" (Cipollone and others, JetBrains and TU Delft, 2025). This is
- * a program of our own, without their code.
  * No dependency on the vscode module.
  */
 
@@ -105,37 +100,6 @@ function memoryOf(before, place) {
     return { words, args, next: pairs.get(last) || new Map(), index };
 }
 
-/**
- * How likely does the model find a name?
- * @param {Array} steps - [{token, logprob, top: [{token, logprob}]}], the way the model went by itself
- * @param {string} name
- * @returns {number} Logarithm of the chance. A name that leaves the way gets its chance at the crossing.
- */
-function modelChance(steps, name) {
-    const open = rest => Math.min(3, rest * 0.25);      // others can begin like this too
-    let sum = 0, done = 0;
-    for (const { token, logprob, top } of steps) {
-        const rest = name.slice(done), fits = text => {
-            const word = (done ? text : text.trimStart()).match(/^\w*/)[0], ended = word.length < (done ? text : text.trimStart()).length;
-            if (!rest) return word ? -1 : ended ? 0 : -1;
-            return word && (ended ? word === rest : rest.startsWith(word)) ? word.length : -1;
-        };
-        const step = fits(token);
-        if (step >= 0) {
-            sum += logprob;
-            done += step;
-            if (!rest || /\w\W/.test(token.trimStart())) return sum;
-            continue;
-        }
-        const other = top.map(one => ({ chance: one.logprob, step: fits(one.token), token: one.token })).filter(one => one.step >= 0).sort((x, y) => y.chance - x.chance)[0];
-        if (other) return sum + other.chance - open(rest.length - other.step);
-        return sum + Math.min(...top.map(one => one.logprob), -5) - 1;
-    }
-    return sum - open(name.length - done);
-}
-
-const MODEL = 0.8;      // what the opinion of the model counts beside the habits
-
 class Ranker {
     /** @param {Object} habits - {words: [names], tables: {name: {key: {name: count}}}, weights: {feature: number}, values} */
     constructor(habits) {
@@ -211,11 +175,10 @@ class Ranker {
      * @returns {Array} [{symbol, points}]
      */
     rank(symbols, before, context) {
-        const rows = this.features(symbols, before, context), steps = context.steps?.length ? context.steps : null;
+        const rows = this.features(symbols, before, context);
         return symbols.map((symbol, index) => ({
             symbol,
             points: rows[index].reduce((sum, value, i) => sum + value * this.weights[i], 0)
-                + (steps ? (context.trust ?? MODEL) * Math.max(-14, modelChance(steps, symbol.name)) : 0)
         }))
             .sort((a, b) => b.points - a.points || a.symbol.name.length - b.symbol.name.length);
     }
@@ -237,4 +200,4 @@ const common = (a, b) => a.length && b.length ? (a.filter(part => b.includes(par
 /** digitalWrite -> dw, LED_BUILTIN -> lb */
 const humps = name => [...name.matchAll(/^[A-Za-z]|(?<=_)[A-Za-z\d]|(?<=[a-z\d])[A-Z]|(?<=[A-Za-z])\d/g)].map(match => match[0]).join('').toLowerCase();
 
-module.exports = { Ranker, modelChance, placeAt, FEATURES, general, blank, humps };
+module.exports = { Ranker, placeAt, FEATURES, general, blank, humps };

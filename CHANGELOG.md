@@ -3,6 +3,8 @@
 ## 4.2.0 (AI.duino Local)
 * Changed the setup window: white, step by step with Back and Next, three models to pick from, the search is behind "Choose another model"
 * Added the time you wait for an answer to every model. More than about 15 seconds is never recommended
+* Added a much better suggestion list: the likely names come first (counted from 9,600 real sketches, no AI), usual values like OUTPUT, 9600 or HIGH, a missing #include is added, and it learns what is taken
+* Removed the line of the local model from the suggestion list: it works completely without AI now
 * Added start and stop for Local AI: it starts and ends with Arduino IDE and frees the memory (localAi/power.js, localAi/guard.js)
 * Added File > AI.duino Local: start, stop, start together with Arduino IDE, use it at all, choose a model
 * Added File > Appearance: Arduino Style and VS Code Style. Unfinished, more styles are planned

@@ -71,6 +71,16 @@ function usedWords(source) {
         .map(([name]) => ({ name, kind: called.has(name) ? 'function' : 'variable', detail: 'Used in this sketch', parameters: '', weight: 0.3 }));
 }
 
+/** Is the cursor in a function? A class body does not count. */
+function insideFunction(before) {
+    const code = stripCode(before), open = [];
+    for (let i = 0; i < code.length; i++) {
+        if (code[i] === '{') open.push(/\b(?:class|struct|enum|union|namespace)\b[^;(){}]*$/.test(code.slice(Math.max(0, i - 120), i)));
+        else if (code[i] === '}') open.pop();
+    }
+    return open.length > 0 && !open[open.length - 1];
+}
+
 class SymbolIndex {
     /**
      * @param {LibraryContext} libraries - Reads the headers
@@ -121,7 +131,7 @@ class SymbolIndex {
      * @param {Array} tabs - Texts of the other sketch files
      * @returns {Array} [{name, kind, detail, parameters, doc, weight}]
      */
-    at(source, context, tabs = []) {
+    at(source, context, tabs = [], before = source) {
         const all = [source, ...tabs].join('\n');
         if (context.kind === 'include') {
             return [...this.libraries.getIndex().keys()].map(name => ({ name, kind: 'file', detail: 'Installed library', weight: 0.5 }));
@@ -163,7 +173,10 @@ class SymbolIndex {
             ];
         }
         const seen = new Set(['setup', 'loop']);       // nobody calls these two
-        return symbols.filter(symbol => !symbol.name.startsWith('_') && !seen.has(symbol.name) && seen.add(symbol.name));
+        // Words that only make sense in a class or outside of functions
+        if (context.kind === 'name' && insideFunction(before)) for (const word of ['public', 'private', 'protected', 'virtual', 'extern', 'inline', 'typedef']) seen.add(word);
+        // Serial_ and _delay are for the inside of the board
+        return symbols.filter(symbol => !symbol.name.startsWith('_') && !(symbol.name.endsWith('_') && symbol.kind === 'class') && !seen.has(symbol.name) && seen.add(symbol.name));
     }
 
     /** Class of an object in the sketch: lcd is a LiquidCrystal */

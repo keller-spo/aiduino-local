@@ -112,7 +112,7 @@ With llama.cpp instead: `llama-server -hf <maker>/<model>:Q4_K_M --port 8012`
 
 ### Suggestion list
 
-Choose "Turn on" when the IDE asks, or tick File > Preferences > Editor Quick Suggestions. Tab or Enter accepts an entry. The ★ line needs the local model; the typo correction works without it.
+Choose "Turn on" when the IDE asks, or tick File > Preferences > Editor Quick Suggestions. Tab or Enter accepts an entry. ★ marks what is likely at this place. No AI is involved here: the order comes from counting how real sketches are written, from your own sketch and from what you take often. All of it stays on your PC.
 
 ### Theme
 
@@ -139,7 +139,7 @@ Open the command palette (Ctrl+Shift+P), "Preferences: Open Settings (UI)", and 
 | `aiduino.localCompletionUrl` | empty | Server address, if not the default port |
 | `aiduino.localCompletionModel` | empty | Ollama model for the suggestions. Empty: the one from Local AI > Models |
 | `aiduino.localCompletionMaxLines` | 8 | Longest suggestion |
-| `aiduino.smartSuggest` | on | Typo correction and ★ line in the suggestion list |
+| `aiduino.smartSuggest` | on | Better suggestion list: likely names on top, typo correction, usual values, missing `#include` |
 | `aiduino.localCompletionArduinoOnly` | on | Example sketches for the model, no desktop C++ |
 | `aiduino.localCompletionUseLibraries` | on | Read the included libraries and remove invented functions |
 | `aiduino.inlineCompletionDelay` | 200 | Typing break in ms before asking the model |

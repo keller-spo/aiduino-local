@@ -6,11 +6,10 @@
  * Adds these things to the list of the IDE:
  *   - the names that are likely here, on top (★), sorted by rank.js
  *   - corrections: names that were meant when a letter is wrong
- *   - one line from the local model at the top (★), always built on a real name
  *   - the usual values where only a few make sense: OUTPUT for pinMode(), 9600 for Serial.begin()
  *   - classes of installed libraries that are not included yet
  *   - all names when the language server is silent (no board selected, sketch has errors)
- * The model is never waited for. Its line appears as soon as it is ready.
+ * No AI: everything here is counting and comparing, and works without any model.
  */
 
 "use strict";
@@ -19,19 +18,16 @@ const vscode = require('vscode');
 const path = require('path');
 const shared = require('../../shared');
 const fuzzy = require('./fuzzy');
-const fim = require('../inlineCompletion/localFim');
 const { contextAt } = require('./symbols');
 const { Ranker, placeAt } = require('./rank');
 const { CHOICES } = require('./coreSymbols');
 
 const SKETCH_FILE = /\.(ino|cpp|c|h|hpp)$/i;
-const TYPING_BREAK = 120;       // ms without a key before the model is asked
 const PROBE_WAIT = 600;         // ms until a language server without answer counts as busy
 // Check again whether the language server answers. While it is silent this shows words twice once, so rarely.
 const PROBE_AGE = { answers: 60000, silent: 300000 };
 const LOOK_AGAIN = 40;          // ms after a key: did the editor ask by itself?
 const REFRESH_LIMIT = 2500;     // ms after the last key in which the list may be refreshed
-const MAX_CACHE = 60;
 const SURE = 0.12;              // chance from which a name is worth a place at the top
 const TOP = 3;
 const OPENS = /[(, ]/;          // after these the list only opens if a few values are usual here
@@ -47,14 +43,12 @@ const KINDS = {
 };
 
 class SmartSuggest {
-    /** @param {LocalCompletion} local - Shares the model, the libraries and the checks */
+    /** @param {LocalCompletion} local - Shares what it knows about the libraries and the other tabs */
     constructor(local, picked = null) {
         this.local = local;
         this.picked = picked;       // Memory: what the user takes from the list
         this.habits = null;
         this.server = { state: 'unknown', time: 0, probe: 0 };  // state of the language server: unknown, answers, silent
-        this.lines = new Map();     // code before the word -> line of the model
-        this.pending = null;        // {key, abort}
         this.shown = null;          // {uri, version, offset}: last request of the editor
         this.lookTimer = null;
         this.typedAt = 0;
@@ -135,13 +129,19 @@ class SmartSuggest {
         const start = offset - word.length;
         // The word under the cursor may be a typo, so it must not become a suggestion itself
         const source = text.slice(0, start) + text.slice(offset);
-        const symbols = this.local.symbolsAt(document, source, context);
+        let symbols = this.local.symbolsAt(document, source, context, text.slice(0, start));
+        // Classes of installed libraries that are not included yet compete with the others
+        if (context.kind === 'name') {
+            const known = new Set(symbols.map(symbol => symbol.name));
+            symbols = symbols.concat(this.local.symbols.libraryClasses(source, word).filter(symbol => !known.has(symbol.name)));
+        }
         const hasPrefix = word ? fuzzy.hasPrefixMatch(word, symbols) : symbols.length > 0;
         const fits = word ? symbols.filter(symbol => fuzzy.isSubsequence(word, symbol.name)) : symbols;
         const found = { context, word, start, offset, source, hasPrefix, nextChar: text[offset] || '', before: text.slice(0, start) };
-        if (context.kind === 'include') return { ...found, natural: fuzzy.matches(word, symbols), ranked: [], fixes: hasPrefix ? [] : fuzzy.corrections(word, symbols).map(fix => fix.symbol), choices: [], libraries: [] };
+        if (context.kind === 'include') return { ...found, natural: fuzzy.matches(word, symbols), ranked: [], fixes: hasPrefix ? [] : fuzzy.corrections(word, symbols).map(fix => fix.symbol), choices: [] };
 
-        found.place = placeAt(found.before, context).arg;
+        const place = placeAt(found.before, context);
+        found.place = place.arg;
         found.ranked = this.rank(document, found, fits);
         found.natural = found.ranked.map(entry => entry.symbol);
         found.fixes = [];
@@ -150,9 +150,7 @@ class SmartSuggest {
             const near = fuzzy.corrections(word, symbols, 20), points = new Map(this.rank(document, { ...found, word: '' }, near.map(fix => fix.symbol)).map((entry, index, all) => [entry.symbol, all[0].points - entry.points]));
             found.fixes = near.sort((a, b) => a.distance + 0.05 * Math.min(8, points.get(a.symbol)) - b.distance - 0.05 * Math.min(8, points.get(b.symbol))).slice(0, 5).map(fix => fix.symbol);
         }
-        found.choices = context.kind === 'name' ? this.choicesAt(found.place, found.before) : [];
-        const known = new Set(symbols.map(symbol => symbol.name));
-        found.libraries = context.kind === 'name' ? this.local.symbols.libraryClasses(source, word).filter(symbol => !known.has(symbol.name)) : [];
+        found.choices = context.kind === 'name' ? this.choicesAt(place, found.before) : [];
         return found;
     }
 
@@ -161,14 +159,13 @@ class SmartSuggest {
         return this.habits;
     }
 
-    /** Most likely first: habits of many sketches, this sketch, the local model and what the user takes often */
-    rank(document, { context, word, before, source, start }, symbols) {
-        const tabs = this.local.otherTabs(document).map(tab => tab.text), { prefix, suffix } = fim.splitAtCursor(source, start);
+    /** Most likely first: habits of many sketches, this sketch and what the user takes often */
+    rank(document, { context, word, before, source }, symbols) {
+        const tabs = this.local.otherTabs(document).map(tab => tab.text);
         const list = this.ranker().rank(symbols, before, {
             ...context, word,
             type: context.kind === 'member' ? this.local.symbols.typeOf(source, context.object, tabs) : null,
-            parameter: place => this.local.symbols.parameterOf(source, place, tabs),
-            steps: this.local.stepsAt(prefix, suffix)
+            parameter: place => this.local.symbols.parameterOf(source, place, tabs)
         });
         const place = placeAt(before, context), often = this.picked?.get('suggest.picked', {}) || {}, here = placeKey(place, context);
         for (const entry of list) {
@@ -195,27 +192,29 @@ class SmartSuggest {
     }
 
     /** The usual values for this place in a call, empty if anything can stand there */
-    choicesAt(place, before) {
-        if (!place) return [];
-        const [name, number] = place.split('#');
+    choicesAt({ arg, operator }, before) {
+        // digitalRead(pin) == ?   And the same if the result was put into a variable before
+        if (/^[=!]= /.test(operator || '')) {
+            const name = before.match(/(\w+)\s*[=!]=\s*$/)?.[1];
+            const reads = operator.endsWith('digitalRead()') || name && new RegExp(`\\b${name}\\s*=\\s*!?\\s*digitalRead\\s*\\(`).test(before);
+            return reads ? ['HIGH', 'LOW'] : [];
+        }
+        if (!arg) return [];
+        const [name, number] = arg.split('#');
         const object = name[0] === '.' ? before.match(new RegExp(`(\\w+)\\s*(?:\\.|->)\\s*${name.slice(1)}\\s*\\([^()]*(?:\\([^()]*\\)[^()]*)*$`))?.[1] || '' : '';
         const values = choicesFor(this.ranker().choices, object, name, number);
         // Not in the middle of a calculation: map(x * 2
         return /[(,]\s*\w*$/.test(before) ? values : [];
     }
 
-    /** What the language server cannot offer: the line of the model and corrections */
+    /** What the language server cannot offer */
     additions(document, found) {
-        const { context, word, start, offset, source, natural, ranked, fixes, nextChar, choices, libraries, place } = found;
+        const { context, word, start, offset, ranked, fixes, nextChar, choices, place } = found;
         const range = new vscode.Range(document.positionAt(start), document.positionAt(offset));
-        const line = context.kind === 'include' ? null
-            : this.modelLine(document, source, start, word, fixes[0] || natural[0], offset);
         return [
-            ...(line ? [this.lineItem(line, word, range)] : []),
             ...fixes.map((symbol, index) => this.symbolItem(symbol, range, nextChar, `1${index}`, word)),
-            ...choices.filter(value => value.toLowerCase().startsWith(word.toLowerCase())).map((value, index) => this.choiceItem(value, range, `1c${index}`)),
-            ...(this.server.state === 'silent' ? [] : this.likely(ranked, choices).map((symbol, index) => this.symbolItem(symbol, range, nextChar, `1r${index}`, null, { star: true, place: placeKey({ arg: place }, context) }))),
-            ...libraries.map((symbol, index) => this.libraryItem(document, symbol, range, `3${index}`))
+            ...choices.filter(value => value.toLowerCase().startsWith(word.toLowerCase())).map((value, index) => this.choiceItem(value, range, `1c${index}`, word)),
+            ...(this.server.state === 'silent' ? [] : this.likely(ranked, choices).map((symbol, index) => this.symbolItem(symbol, range, nextChar, `1r${index}`, null, { star: true, word, document, place: placeKey({ arg: place }, context) })))
         ];
     }
 
@@ -248,7 +247,7 @@ class SmartSuggest {
             const range = new vscode.Range(document.positionAt(start), position);
             const known = new Set(fixes);
             natural.filter(symbol => !known.has(symbol) && !choices.includes(symbol.name)).slice(0, 80)
-                .forEach((symbol, index) => items.push(this.symbolItem(symbol, range, nextChar, `2${String(index).padStart(3, '0')}`, null, { place: placeKey({ arg: place }, context) })));
+                .forEach((symbol, index) => items.push(this.symbolItem(symbol, range, nextChar, `2${String(index).padStart(3, '0')}`, null, { word, document, place: placeKey({ arg: place }, context) })));
         }
         this.shown = { uri: document.uri.toString(), version: document.version, offset };
         // Incomplete: ask again with every letter, because corrections depend on all of them
@@ -272,29 +271,32 @@ class SmartSuggest {
     }
 
     /** A usual value: OUTPUT, 9600 */
-    choiceItem(value, range, sortText) {
+    choiceItem(value, range, sortText, word = '') {
         const item = new vscode.CompletionItem(value, /^\d/.test(value) ? vscode.CompletionItemKind.Value : vscode.CompletionItemKind.EnumMember);
         item.range = range;
         item.sortText = sortText;
         item.detail = 'Usual here';
+        if (word) item.filterText = word;
         return item;
     }
 
-    /** A class of an installed library, with its #include */
-    libraryItem(document, symbol, range, sortText) {
-        const item = this.symbolItem(symbol, range, '', sortText);
+    /** Line for the #include that a class of an installed library needs */
+    includeFor(document, header) {
         const text = document.getText(), last = [...text.matchAll(/^[ \t]*#[ \t]*include\b[^\n]*$/gm)].pop();
         const line = last ? document.positionAt(last.index).line + 1 : text.match(/^(?:\s*\/\*[\s\S]*?\*\/[ \t]*\n|\s*\/\/[^\n]*\n)*/)[0].split('\n').length - 1;
-        item.additionalTextEdits = [vscode.TextEdit.insert(new vscode.Position(line, 0), `#include <${symbol.include}>\n`)];
-        return item;
+        return vscode.TextEdit.insert(new vscode.Position(line, 0), `#include <${header}>\n`);
     }
 
-    symbolItem(symbol, range, nextChar, sortText, typed = null, { star = false, place = '' } = {}) {
+    symbolItem(symbol, range, nextChar, sortText, typed = null, { star = false, place = '', word = '', document = null } = {}) {
         const item = new vscode.CompletionItem(star ? `★ ${symbol.name}` : symbol.name, KINDS[symbol.kind] ?? vscode.CompletionItemKind.Text);
         if (star) {
             item.filterText = symbol.name;
             item.insertText = symbol.name;
         }
+        // The editor would sort by upper and lower case first: "ser" would find serialEventRun before Serial.
+        // With the typed letters as filter all are equal, and the order of the list counts.
+        if (word) item.filterText = word;
+        if (symbol.include && document) item.additionalTextEdits = [this.includeFor(document, symbol.include)];
         if (place) item.command = { command: 'aiduino.suggestPicked', title: '', arguments: [symbol.name, place] };
         item.range = range;
         item.sortText = sortText;
@@ -307,81 +309,6 @@ class SmartSuggest {
             item.insertText = new vscode.SnippetString(`${symbol.name}(${names.map((name, index) => field(index + 1, name, choicesFor(this.ranker().choices, '', symbol.name, index))).join(', ')})$0`);
         }
         return item;
-    }
-
-    lineItem(line, word, range) {
-        const item = new vscode.CompletionItem(`★ ${line}`, vscode.CompletionItemKind.Event);
-        item.insertText = line;
-        item.filterText = word || line;
-        item.sortText = '0';
-        item.range = range;
-        item.preselect = true;
-        item.detail = 'Local AI model';
-        return item;
-    }
-
-    /**
-     * Line of the model for this position, null if it is not ready yet.
-     * The model is asked from the start of the word, without the typed letters. So a typo
-     * cannot confuse it, and one answer is enough for the whole word.
-     */
-    modelLine(document, source, start, word, best, offset) {
-        const { prefix, suffix } = fim.splitAtCursor(source, start);
-        if (!this.local.isReady() || !fim.isGoodPosition(`${prefix}x`, suffix)) return null;
-        const before = prefix.slice(prefix.lastIndexOf('\n') + 1);
-        const fits = line => {
-            const name = line.match(/^[A-Za-z_]\w*/)?.[0];
-            if (!word) return Boolean(name);
-            return Boolean(name) && (name.toLowerCase().startsWith(word.toLowerCase())
-                || (word.length > 2 && fuzzy.typoDistance(word, name) < Infinity));
-        };
-
-        const free = this.lines.get(this.key(prefix, suffix));
-        if (free && fits(free)) return free === word ? null : free;
-        if (free === undefined) {
-            // On an empty line the ghost text already does this
-            if (word || before.trim()) this.ask(document, { prefix, suffix, source, offset, name: '' });
-            return null;
-        }
-        // The model had another idea. Give it the name that was meant and let it finish the line.
-        if (word.length < 3 || !best) return null;
-        const built = this.lines.get(this.key(prefix + best.name, suffix));
-        if (built === undefined) {
-            this.ask(document, { prefix, suffix, source, offset, name: best.name });
-            return null;
-        }
-        return built && built !== best.name ? built : null;
-    }
-
-    key(prefix, suffix) {
-        return `${prefix.slice(-600)}\u0000${suffix.slice(0, 200)}`;
-    }
-
-    /** Ask the model in the background and refresh the list when the answer fits */
-    ask(document, { prefix, suffix, source, offset, name }) {
-        const key = this.key(prefix + name, suffix);
-        if (this.pending?.key === key) return;
-        this.pending?.abort();
-        let cancel = null;
-        const pending = this.pending = {
-            key,
-            aborted: false,
-            abort() {
-                this.aborted = true;
-                clearTimeout(timer);
-                cancel?.();
-            }
-        };
-        const timer = setTimeout(async () => {
-            const answer = await this.local.predictLine(document, {
-                prefix: prefix + name, suffix, source, onCancel: abort => { cancel = abort; }
-            });
-            if (this.pending === pending) this.pending = null;
-            if (pending.aborted || answer === null) return;
-            if (this.lines.size >= MAX_CACHE) this.lines.delete(this.lines.keys().next().value);
-            this.lines.set(key, name ? (answer ? name + answer : '') : answer);
-            this.refresh(document);
-        }, TYPING_BREAK);
     }
 
     /** Show the list again, but only if the cursor has not moved since */
@@ -400,7 +327,6 @@ class SmartSuggest {
 
     dispose() {
         clearTimeout(this.lookTimer);
-        this.pending?.abort();
         this.disposables.forEach(disposable => disposable.dispose());
     }
 }

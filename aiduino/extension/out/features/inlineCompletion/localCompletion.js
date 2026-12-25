@@ -28,7 +28,6 @@ class LocalCompletion {
         this.searching = null;
         this.last = null;   // {uri, prefix, suffix, text}
         this.nothing = null; // same without text: the model had no usable idea there
-        this.steps = new Map(); // place -> the likely words there
         const places = () => ({ configFile: shared.findArduinoCliConfig(), fqbn: shared.detectArduinoBoard() });
         this.libraries = new LibraryContext(() => libraryFolders(places()));
         this.symbols = new SymbolIndex(this.libraries, () => {
@@ -64,7 +63,6 @@ class LocalCompletion {
         this.failedAt = 0;
         this.last = null;
         this.nothing = null;
-        this.steps.clear();
     }
 
     show(text, tooltip) {
@@ -143,20 +141,9 @@ class LocalCompletion {
         }
     }
 
-    /** What the model finds likely at this place, null if it was not asked here yet */
-    stepsAt(prefix, suffix) {
-        return this.steps.get(`${prefix}\u0000${suffix}`) || null;
-    }
-
-    keepSteps(prefix, suffix, steps) {
-        if (!steps.length) return;
-        if (this.steps.size >= 40) this.steps.delete(this.steps.keys().next().value);
-        this.steps.set(`${prefix}\u0000${suffix}`, steps);
-    }
-
     /** Names for the suggestion list */
-    symbolsAt(document, source, context) {
-        return this.symbols.at(source, context, this.otherTabs(document).map(tab => tab.text));
+    symbolsAt(document, source, context, before = source) {
+        return this.symbols.at(source, context, this.otherTabs(document).map(tab => tab.text), before);
     }
 
     /** Is a model available? Starts the search if nobody has looked yet. */
@@ -165,31 +152,6 @@ class LocalCompletion {
         if (!config.get('inlineCompletionEnabled', true) || config.get('inlineCompletionProvider', 'local') !== 'local') return false;
         if (!this.server || fim.isPaused()) this.getServer();
         return Boolean(this.server);
-    }
-
-    /**
-     * Rest of the current line for the suggestion list
-     * @returns {Promise<string|null>} Text, empty for no idea, null if cancelled or failed
-     */
-    async predictLine(document, { prefix, suffix, source, onCancel }) {
-        const server = await this.getServer();
-        if (!server) return null;
-        // The ghost text may have asked the same already
-        if (this.last?.uri === document.uri.toString() && this.last.prefix === prefix && this.last.suffix === suffix) {
-            return this.last.text.split('\n', 1)[0].trim();
-        }
-        if (this.hadNothing(document.uri.toString(), prefix, suffix)) return '';
-        try {
-            const text = await fim.complete(server, {
-                fileName: path.basename(document.uri.fsPath), prefix, suffix,
-                libraries: this.knowledge(document, source), extra: this.otherTabs(document),
-                maxLines: 1, maxTokens: 40, onCancel, onSteps: steps => this.keepSteps(prefix, suffix, steps)
-            });
-            const line = text.split('\n', 1)[0].replace(/\s+$/, '');
-            return this.checkSuggestion(document, source, prefix.slice(prefix.lastIndexOf('\n') + 1), line).text;
-        } catch {
-            return null;
-        }
     }
 
     /** Remove invented library functions and everything that is no Arduino code */
@@ -254,7 +216,6 @@ class LocalCompletion {
                 extra: this.otherTabs(document),
                 libraries: known,
                 maxLines,
-                onSteps: steps => this.keepSteps(prefix, suffix, steps),
                 onCancel: abort => subscriptions.push(token.onCancellationRequested(abort))
             });
             if (token.isCancellationRequested) return null;

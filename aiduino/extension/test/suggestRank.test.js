@@ -20,7 +20,7 @@ const load = Module._load;
 Module._load = function (name, ...rest) { return name === 'vscode' ? vscode : load.call(this, name, ...rest); };
 const { SmartSuggest } = require('../out/features/smartSuggest/suggestProvider');
 const { SymbolIndex, contextAt } = require('../out/features/smartSuggest/symbols');
-const { Ranker, modelChance, placeAt } = require('../out/features/smartSuggest/rank');
+const { Ranker, placeAt } = require('../out/features/smartSuggest/rank');
 const { LibraryContext } = require('../out/features/inlineCompletion/libraryContext');
 const { Memory } = require('../out/features/localAi/memory');
 Module._load = load;
@@ -31,7 +31,7 @@ write('libraries/Servo/src/Servo.h', 'class Servo { public: uint8_t attach(int p
 write('libraries/Radio/Radio.h', '#ifndef RADIO_H\n#define RADIO_H\ntypedef enum { RADIO_SLOW, RADIO_FAST } radio_speed;\n#define RADIO_PIPE F("a")\nclass RadioClass { public: void setSpeed(radio_speed speed); };\nstatic RadioClass Radio;\n#endif\n');
 const libraries = new LibraryContext(() => [path.join(root, 'libraries')]), symbols = new SymbolIndex(libraries, () => []);
 const picked = new Memory(path.join(root, 'suggestions.json'));
-const local = { symbols, otherTabs: () => [], symbolsAt: (_, source, context) => symbols.at(source, context), stepsAt: () => local.steps || null, isReady: () => false };
+const local = { symbols, otherTabs: () => [], symbolsAt: (_, source, context, before) => symbols.at(source, context, [], before) };
 const suggest = new SmartSuggest(local, picked);
 const documentOf = text => ({
     uri: { scheme: 'file', fsPath: '/x/a.ino', toString: () => 'a' }, version: 1, getText: () => text,
@@ -51,6 +51,10 @@ test('the place decides what comes first', () => {
     assert.deepEqual(labels(`${sketch}pinMode(buttonPin, `, { trigger: ' ' }).slice(0, 3), ['OUTPUT', 'INPUT', 'INPUT_PULLUP']);
     assert.deepEqual(labels(`${sketch}Serial.begin(`, { trigger: '(' }).slice(0, 2), ['9600', '115200']);
     assert.ok(!labels(`${sketch}s`).includes('setup'));
+    assert.ok(!labels(`${sketch}p`).includes('private') && labels('class A {\n  p').includes('private'));
+    const loop = `${sketch}}\nvoid loop() {\n  buttonState = digitalRead(buttonPin);\n  if (`;
+    assert.deepEqual(labels(`${loop}buttonState == `, { trigger: ' ' }).slice(0, 2), ['HIGH', 'LOW']);
+    assert.deepEqual(labels(`${loop}digitalRead(3) == `, { trigger: ' ' }).slice(0, 2), ['HIGH', 'LOW']);
 });
 test('small letters are enough', () => {
     assert.equal(labels(`${sketch}ser`)[0], 'Serial');
@@ -62,13 +66,14 @@ test('the list does not open by itself without a clear answer', () => {
 test('the language server answers: only the likely ones on top, marked', () => {
     const items = list(`${sketch}p`, { state: 'answers' });
     assert.equal(items[0].label, '★ pinMode');
-    assert.equal(items[0].filterText, 'pinMode');
+    assert.equal(items[0].filterText, 'p');
     assert.ok(items.length <= 4);
     assert.equal(items[0].insertText.value, 'pinMode(${1:pin}, ${2|OUTPUT,INPUT,INPUT_PULLUP|})$0');
 });
 test('an installed library brings its #include along', () => {
     const plain = '// My sketch\n\nvoid setup() {\n  serv';
-    const item = list(plain).find(one => one.label === 'Servo');
+    const item = list(plain)[0];
+    assert.equal(item.label, 'Servo');
     assert.deepEqual([item.additionalTextEdits[0].text, item.additionalTextEdits[0].position.line], ['#include <Servo.h>\n', 1]);
     assert.equal(list(`${sketch}serv`).filter(one => one.label === 'Servo')[0].additionalTextEdits, undefined);
 });
@@ -89,17 +94,6 @@ test('it remembers what the user takes', () => {
     for (let i = 0; i < 12; i++) suggest.learn(...command.arguments);
     assert.ok(labels(`${sketch}d`).indexOf('digitalRead') < before);
     assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'suggestions.json')))['suggest.picked'].digitalRead.all, 12);
-});
-test('the model sorts too', () => {
-    const top = list => list.map(([token, logprob]) => ({ token, logprob }));
-    const steps = [{ token: 'button', logprob: -0.2, top: top([['button', -0.2], ['led', -2], ['LED', -3]]) }, { token: 'State', logprob: -0.1, top: top([['State', -0.1], ['Pin', -2.5]]) }, { token: ')', logprob: 0, top: top([[')', 0]]) }];
-    const chance = name => Number(modelChance(steps, name).toFixed(2));
-    assert.deepEqual(['buttonState', 'buttonPin', 'ledPin'].map(chance), [-0.3, -2.7, -2.75]);
-    assert.ok(chance('Serial') < -5);
-    assert.notEqual(labels(`${sketch}arm.write(`)[0], 'buttonState');
-    local.steps = steps;
-    assert.equal(labels(`${sketch}arm.write(b`)[0], 'buttonState');
-    local.steps = null;
 });
 test('names like constructor or toString do no harm', () => {
     const ranker = new Ranker(require('../out/features/smartSuggest/habits.json'));
