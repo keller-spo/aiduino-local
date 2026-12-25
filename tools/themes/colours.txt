@@ -16,9 +16,6 @@ brass-works | Steel | #a8c8e8 #d8e8f8 #ffffff #c0d0c0 #e8d0a8 #c8dcf0 #3a4c60
 breadboard | Resistor | #a04a10 #7a5a08 #b02a20 #2a6a30 #6a3a90 #b05a18 #ffd8a8
 breadboard | Jumper | #1a5ac8 #0a7a6a #c0281c #a05a00 #6a3ac0 #1a6ae0 #b8d4ff
 breadboard | Graphite | #1a1c20 #4a505a #2a2e34 #5a6470 #3a4048 #2a2e34 #c8ccd4
-candy-mold | Exact | #A78BFA #A78BFA #FF9F43 #FF4D8D #22D3EE #FF4D8D #FFD0DC text=#3F2A32 comment=#B08A96 exact
-candy-mold | Grape Soda | #7a3fe0 #a02fb0 #5a4ae8 #c0308a #2a70c8 #8a4ff0 #e0d0ff
-candy-mold | Melon | #0e8a5a #c0365a #1a7a7a #d04a30 #7a6a00 #18a86a #c8f5d8
 crt-green | Amber | #ffe2ab #ffcf80 #fff0d0 #ffb060 #ffdc7a #ffc04a #a86a18 text=#ffc058 comment=#c08838
 crt-green | Ice | #e0f8ff #a8ecff #f0fcff #88dcff #c8f4ff #a0f0ff #2f88a0 text=#7ce0ff comment=#4aa8c8
 crt-green | Paper White | #ffffff #e4ece8 #ffffff #c4d4cc #dce8e0 #ffffff #7a8a84 text=#d4e0da comment=#8a9a92

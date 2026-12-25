@@ -1,4 +1,0 @@
-@font-face { font-family: 'AI M Plus Rounded 1c'; src: url(../fonts/m-plus-rounded-1c-500.woff2); font-weight: 500; font-display: block; }
-@font-face { font-family: 'AI M Plus Rounded 1c'; src: url(../fonts/m-plus-rounded-1c-800.woff2); font-weight: 800; font-display: block; }
-* { font-family: 'AI M Plus Rounded 1c', sans-serif !important; } body, body.dark { --bg-rga: 255, 250, 251; --chart-bg: transparent; --text-color: #3f2a32; --message-to-board-bg: #fff0f3; --axis-labels-color: #7d5665; --axis-grid-color: #f7bccd; --inputtext-bg-color: #ffffff; --inputtext-border-color: #d6246a; --inputtext-text-color: #3f2a32; --select-option-selected: #ffc2d2; --select-option-focused: #f7bccd; background: #fffafb !important; } .chart-container { box-sizing: border-box; } button:not(.scroll-button):not(.clear-button) { border-radius: 0 !important; border: none !important; color: #ffffff !important; background: #d6246a !important; }
-
