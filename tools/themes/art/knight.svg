@@ -1,0 +1,20 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='800' height='1440' viewBox='0 0 400 720'><defs>
+<linearGradient id='st' x1='0' x2='1'><stop offset='0' stop-color='#0c1018'/><stop offset='.45' stop-color='#39475c'/><stop offset='.72' stop-color='#8496b0'/><stop offset='.86' stop-color='#2a3444'/><stop offset='1' stop-color='#141b26'/></linearGradient>
+<linearGradient id='cp' x1='0' x2='1' y2='.25'><stop offset='0' stop-color='#1a0408'/><stop offset='.35' stop-color='#4c0d16'/><stop offset='.62' stop-color='#75161f'/><stop offset='.8' stop-color='#3c0a12'/><stop offset='1' stop-color='#8a1f26'/></linearGradient>
+<linearGradient id='bl' x1='0' x2='1'><stop offset='0' stop-color='#3a4658'/><stop offset='.48' stop-color='#aebdd2'/><stop offset='.5' stop-color='#56657c'/><stop offset='1' stop-color='#e6f0fc'/></linearGradient>
+<linearGradient id='pl' x1='1' x2='0' y2='1'><stop offset='0' stop-color='#a3252b'/><stop offset='1' stop-color='#3a0810'/></linearGradient></defs>
+<!-- legs -->
+<path d='M168 500l-8 92 4 62-14 22 46 4 8-28 4-70 8-82z' fill='url(#st)'/><path d='M226 500l10 88-2 66-4 24 50 2 2-14-18-18-2-60 4-88z' fill='url(#st)'/><path d='M158 598q24 9 46 0M234 598q14 8 30 2' stroke='#0a0e14' stroke-width='3' fill='none'/>
+<!-- sword arm, behind the cape edge -->
+<path d='M262 176q36 12 42 58l10 74-26 8-20-66-18-40z' fill='url(#st)'/><path d='M276 236q18 2 32-6M282 262q16 2 30-6' stroke='#0a0e14' stroke-width='3' fill='none'/>
+<!-- sword -->
+<path d='M298 336h18l-3 300-6 24-6-24z' fill='url(#bl)'/><path d='M260 326q48-10 94 0l-1 11q-46-7-92 0z' fill='#8d7440'/><path d='M260 326q48-10 94 0' stroke='#d8bd7a' stroke-width='1.500' fill='none'/><rect x='301' y='278' width='12' height='48' fill='#2a1a12'/><circle cx='307' cy='270' r='10' fill='#a98c4e'/><path d='M288 292q18-12 38 0l2 20q-20 10-42 2z' fill='url(#st)'/><path d='M290 300h36M290 308h36' stroke='#0a0e14' stroke-width='2'/>
+<!-- cape -->
+<path d='M140 164q62-22 124 2q18 60 14 130 2 90 14 176 6 40-2 68-22-12-40 4-24-14-44 8-26-10-46 12-24-6-44 16-30-4-60 12 18-44 28-92 20-92 28-176 6-90 28-160z' fill='url(#cp)'/>
+<g fill='none' stroke-linecap='round'><path d='M164 186q-14 130-34 236-14 80-40 140' stroke='#14030a' stroke-width='9' opacity='.75'/><path d='M192 178q2 140-14 250-8 70-24 118' stroke='#14030a' stroke-width='7' opacity='.7'/><path d='M222 180q8 130 2 236-2 70-12 116' stroke='#14030a' stroke-width='8' opacity='.7'/><path d='M250 190q14 120 14 220 2 60-4 112' stroke='#14030a' stroke-width='6' opacity='.6'/><path d='M178 190q-6 130-26 240-10 66-28 112' stroke='#b0323a' stroke-width='3.500' opacity='.55'/><path d='M208 186q6 130-6 240-4 60-16 104' stroke='#b0323a' stroke-width='3.500' opacity='.5'/><path d='M238 190q12 120 8 220 0 60-8 106' stroke='#c23c42' stroke-width='3.500' opacity='.55'/></g>
+<!-- shoulders -->
+<path d='M104 196q-4-46 42-48 34 2 40 34-22 26-46 24-22 0-36-10z' fill='url(#st)'/><path d='M222 180q8-34 44-32 44 4 40 50-16 12-40 8-26-2-44-26z' fill='url(#st)'/><path d='M106 184q36 14 76-8M224 176q40 26 80 10M112 170q30 10 66-10M230 164q34 20 72 8' stroke='#0a0e14' stroke-width='2.600' fill='none'/>
+<!-- neck and helmet -->
+<path d='M168 132h64l8 34q-40 14-80 0z' fill='#1b2330'/><path d='M164 128q-6-66 38-70 42 4 38 68l-6 18q-32 12-64 0z' fill='url(#st)'/><path d='M201 58v88' stroke='#c3a45c' stroke-width='4'/><path d='M165 112q36 10 74 0' stroke='#c3a45c' stroke-width='3.500' fill='none'/><path d='M166 128q36 10 72 0' stroke='#0a0e14' stroke-width='2.500' fill='none'/>
+<!-- plume -->
+<path d='M198 62q-6-34-40-38-36-2-52 26-18 34-8 76 6-22 20-34-4 26 6 46 4-30 20-46 2 18 10 28 2-32 24-46 10-6 20-12z' fill='url(#pl)'/><path d='M192 54q-30-22-60 0-24 20-26 54M188 60q-24-10-44 10-14 16-16 40' stroke='#d8484c' stroke-width='2' fill='none' opacity='.6'/></svg>

@@ -7,7 +7,13 @@
 * Removed the line of the local model from the suggestion list: it works completely without AI now
 * Added start and stop for Local AI: it starts and ends with Arduino IDE and frees the memory (localAi/power.js, localAi/guard.js)
 * Added File > AI.duino Local: start, stop, start together with Arduino IDE, use it at all, choose a model
-* Added File > Appearance: Arduino Style and VS Code Style. Unfinished, more styles are planned
+* Added File > Appearance > Themes: 54 themes, each with its own frame, buttons, cursor, selection, suggestion list, letters, upload animation and picture
+* Added live previews of all themes, trying one by resting the mouse on it, search, favourites, and one step back
+* Added mixing: 20 parts of a theme can be switched off or taken from another theme, saved, sent as a file and loaded
+* Added your own picture as the background of any theme
+* Added Reduce motion and Performance mode for themes
+* Added the theme for the serial plotter
+* Added two plain styles in File > Appearance: Arduino Style and VS Code Style
 * Added "No thanks" for people who do not want local AI, and a hint to an online AI for PCs that are too weak
 * Added "Remove AI.duino Local" to the setup. It replaces undo_look.bat
 * Changed the filter for uncensored models: it now shows only those

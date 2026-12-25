@@ -13,7 +13,9 @@ One theme is one file in `src/`. `node build.mjs` turns it into the files that A
 - `%tab`, `%button`, `%rowon` and so on stand for the long names of Arduino IDE. The list is at the top of `build.mjs`.
 - `@font chakra-petch 400 600;` takes a free font from Fontsource (`npm i @fontsource/chakra-petch` in this folder) and calls it `AI Chakra Petch`.
 - `tools` in parts.js: `layerNode`, `paint` (canvas that follows the panels), `metal` (program for the graphics card), `job` (box for verify and upload), `splash`, `onPlaces`, `onBusy`, `loop`, `every`, `tone`, `noise`. Whatever you make with them is gone when the layer is switched off.
-- `art.text` is how strong the veil behind the code is, `art.dim` beside it.
+- `art.text` is how strong the veil behind the code is, `art.dim` beside it, `art.ground` the colour of the veil if the editor colour does not suit the picture.
+- Pictures are composed around the code, not covered up. `tools.scene` gives your program `uEdge`, `tools.drawing` a fourth value: the place where code ends. Beside it the picture is loud. Under the code the same picture goes on, but only in tones close to the background. No line and no fog between them. With `art.text: 0` the picture does all of that by itself (Kapow!, Woodblock, Tape Deck).
+- The programs that rendered the `art.webp` files are in `art/`.
 
 ## What every theme has to keep
 

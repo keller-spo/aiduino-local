@@ -12,7 +12,7 @@ Works with Claude Code. Not made by Anthropic or Arduino.
 
 - **Suggestions that survive typos.** `digtalWr` still finds `digitalWrite`. Works without a selected board and with errors in the sketch.
 - **Pin checker.** Marks pins that are used twice, cannot dim, are needed for Serial, I2C or SPI, or do not exist. Knows Uno, Nano, Mega, Leonardo, Micro, ESP32 and ESP8266. On other boards it only looks for pins that are used twice.
-- **Two looks for the window**, Arduino Style and VS Code Style, switched in File > Appearance. This menu is unfinished: many more styles are planned. Five colour themes are included.
+- **54 themes for the whole window**, in File > Appearance > Themes. Each one has its own frame, buttons, cursor, selection, suggestion list, letters and upload animation, and a picture that is composed around your code. Mix them: every part can come from another theme. Two plain styles and five colour themes are there as well.
 
 **With a model on your PC** (free, private, works offline after the download)
 
@@ -116,7 +116,16 @@ Choose "Turn on" when the IDE asks, or tick File > Preferences > Editor Quick Su
 
 ### Theme
 
-The style of the window: File > Appearance. The colours: File > Preferences > Theme, then pick one that starts with "AI.duino".
+![Some of the themes](docs/themes.png)
+
+**File > Appearance > Themes.** Rest the mouse on a card to try a theme, click to keep it, "Go back one step" if you changed your mind.
+
+- **Mix:** 20 switches for frame, buttons, cursor, sounds and so on. Turn a part off, or take it from another theme. Save your mixes, or send them to a friend as a file.
+- **Your own picture** as the background of any theme. It stays on your PC and is never part of a mix you send.
+- **Reduce motion** and **Performance mode** for a calmer window or a slower PC.
+- The serial plotter wears the theme too.
+
+Want to make one? See [tools/themes](tools/themes/README.md). Only the colours: File > Preferences > Theme, then pick one that starts with "AI.duino".
 
 ### Claude Code
 

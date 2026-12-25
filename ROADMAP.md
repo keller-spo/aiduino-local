@@ -2,13 +2,6 @@
 
 Ideas for later. Nothing here has been started.
 
-## Appearance (File > Appearance)
-
-The menu only has Arduino Style and VS Code Style so far. It is unfinished on purpose: this becomes the place for a big theme part.
-
-- **Many more themes**, and room to change a lot more than colours.
-- **A nicer cursor and selection**, like in VS Code: the cursor is a softly blinking block on the letter where the next text goes, it glides to the new place instead of jumping, and selected text gets a clean box with rounded corners. It should feel satisfying to click, move and select. (In the editor these are called cursor style, cursor blinking, smooth caret animation and rounded selection.)
-
 ## Linux
 
 First everything gets finished on Windows, then the installer window comes to Linux. The extension itself already runs there. Mac is not planned.
