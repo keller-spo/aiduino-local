@@ -1,0 +1,10 @@
+/* The rims of glass are drawn by parts.js */
+html.ai-frame { --cl-rim: 6px; --aiduino-gap: 18px; --aiduino-radius: 3px; --aiduino-line: #1d4f77b0; --ai-out-left: 3px; --ai-out-right: 3px; --ai-out-bottom: 0px; } #ai-cl-rims { z-index: -1 !important; }
+#theia-top-panel { min-height: 52px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } #theia-left-right-split-panel { padding: 9px 9px 9px !important; }
+#theia-left-content-panel { border-radius: 3px; } #theia-main-content-panel { border-radius: 3px; }
+#theia-statusBar { min-height: 34px !important; padding: 0 10px !important; background: transparent !important; border: none !important; }
+#ai-cl-bars { z-index: -1 !important; } #ai-cl-bars i { position: absolute; left: 0; right: 0; } #ai-cl-bars i { background: linear-gradient(180deg, #ffffff70, #ffffff24 48%, #00000026 50%, #0a4a6a40 100%), linear-gradient(90deg, #04243cd9, #06405cd0 45%, #0a6b73c4); box-shadow: inset 0 1px 0 #ffffff90, 0 0 0 1px #02182ab0, 0 3px 14px #00101f80; }
+#ai-cl-bars i:first-child { top: 0; } #ai-cl-bars i:last-child { bottom: 0; box-shadow: inset 0 1px 0 #ffffff80, 0 -1px 0 #02182ab0, 0 -3px 14px #00101f60; }
+/* Fog: nobody is looking */
+#ai-cl-fog { z-index: -1 !important; background: #dfeaf1; opacity: 0; transition: opacity .5s; } html.ai-away #ai-cl-fog { opacity: .5; transition-duration: 1.6s; }
+@media (max-height: 820px) { html.ai-frame { --cl-rim: 4px; --aiduino-gap: 11px; } #theia-top-panel { min-height: 44px !important; } #theia-statusBar { min-height: 26px !important; } #theia-left-right-split-panel { padding: 6px !important; } }

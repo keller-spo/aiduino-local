@@ -1,0 +1,6 @@
+/* Output and serial monitor: a display of small lamps under dark glass */
+#theia-bottom-content-panel > .p-DockPanel-widget, #theia-bottom-content-panel .monaco-editor, #theia-bottom-content-panel .monaco-editor-background, #theia-bottom-content-panel .monaco-editor .margin { background-color: transparent !important; }
+#theia-bottom-content-panel > .p-DockPanel-widget { background: radial-gradient(ellipse 70% 120% at 100% 0, #0d3dff50, transparent 70%), radial-gradient(circle at 50% 50%, #3f7dff2b 0 .9px, transparent 1.2px) 0 0 / 5px 5px, linear-gradient(180deg, #02040f, #040b26) !important; }
+#theia-bottom-content-panel .monaco-editor .view-line, .serial-monitor .body { text-shadow: 0 0 8px #4f95ff80; }
+.serial-monitor .head { padding: 6px 10px; background: linear-gradient(180deg, #0a236fcc, transparent); } .serial-monitor .head input { font-family: 'AI Kode Mono', monospace; }
+.serial-monitor .body { color: #cfe4ff; padding-left: 6px; }

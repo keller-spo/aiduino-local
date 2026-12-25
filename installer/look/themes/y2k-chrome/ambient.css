@@ -1,0 +1,4 @@
+/* The picture drifts a little with the mouse (parts.js), and stars light up on it now and then */
+#ai-art > .ai-picture { transition: transform 1.1s cubic-bezier(.1, .7, .2, 1); will-change: transform; }
+#ai-y2k-stars { z-index: -2 !important; } #ai-y2k-stars i { position: absolute; width: 130px; height: 130px; margin: -65px 0 0 -65px; opacity: 0; background: radial-gradient(50% 1.4% at 50% 50%, #fff, transparent), radial-gradient(1.4% 50% at 50% 50%, #fff, transparent), radial-gradient(closest-side, #bfe0ff70, transparent 34%); }
+#ai-y2k-stars i.on { animation: y2k-star 1.5s ease-in-out; } @keyframes y2k-star { 0%, 100% { opacity: 0; transform: scale(.3) rotate(-14deg); } 45% { opacity: 1; transform: scale(1) rotate(0); } }

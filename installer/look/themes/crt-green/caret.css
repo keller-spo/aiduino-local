@@ -1,0 +1,4 @@
+/* A solid block that stays on for a moment before it goes out, and what is left of it when it moves on (parts.js) */
+.monaco-editor .cursors-layer > .cursor { background: #9dffbb !important; color: #02120a !important; border-radius: 0; box-shadow: 0 0 12px #5df08a; text-shadow: none; } .monaco-editor.focused .cursors-layer > .cursor { animation: crt-blink 1.1s linear infinite; }
+@keyframes crt-blink { 0%, 56% { opacity: 1; } 74%, 90% { opacity: .22; } 100% { opacity: 1; } }
+.crt-trail { position: absolute; background: #5df08a; pointer-events: none; animation: crt-trail .7s ease-out forwards; } @keyframes crt-trail { from { opacity: .55; } to { opacity: 0; } }

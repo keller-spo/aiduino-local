@@ -1,0 +1,160 @@
+/*
+ * AI.duino Local - The bridge between the themes and Arduino IDE (Apache License 2.0)
+ *
+ * Colour themes, editor options, verify and upload, the plotter window and the Themes tab.
+ * Everything goes through the services of the IDE itself. Nothing is written into the settings of the user.
+ */
+(() => {
+    'use strict';
+    const themes = window.AIduinoThemes, stage = window.AIduinoStage;
+
+    /** find and named: how aiduino-menu.js finds a service of the IDE. measure: lets the panels fit again. */
+    themes.attach = async ({ find, can, named, measure, commands }) => {
+        const service = find(can('setCurrentTheme', 'getThemes')), factory = find(can('registerParsedTheme')), registry = factory.monacoThemeRegistry;
+        const plain = value => JSON.parse(JSON.stringify(value));
+
+        // ----- Colours. A colour theme is put together from the window colours of one theme and the code colours of another. -----
+        const OURS = 'aiduino-mix', configured = service.getConfiguredTheme;
+        let number = 0, mine = null, drop = null, colourKey = '', users = null;
+        service.getConfiguredTheme = function () { const own = configured.call(service); return mine && service.tryGetTheme(mine) || own; };
+        const usersTheme = () => configured.call(service) ?? service.defaultTheme;
+        function dataOf(theme) {
+            // What the IDE has made of the theme of the user: rules like { token, foreground } and a list of colours
+            const data = registry.getThemeData?.(theme.id) ?? registry.getThemeData?.(factory.constructor.toCssSelector?.(theme.id) ?? theme.id) ?? {};
+            const colors = {}; for (const [name, value] of Object.entries(data.colors ?? {})) colors[name] = typeof value === 'string' ? value : value?.toString?.() ?? value;
+            const tokenColors = (data.rules ?? []).filter(rule => rule.token !== undefined).map(rule => ({ scope: rule.token || undefined, settings: { ...(rule.foreground && { foreground: `#${String(rule.foreground).replace('#', '')}` }), ...(rule.fontStyle !== undefined && { fontStyle: rule.fontStyle }) } }));
+            return { colors, tokenColors, type: theme.type === 'light' ? 'light' : 'dark' };
+        }
+        function colours(ui, syntax) {
+            users = usersTheme();
+            const key = JSON.stringify([ui, syntax, ui && syntax ? '' : users.id]);
+            if (key === colourKey) return; colourKey = key;
+            if (!ui && !syntax) { mine = null; service.setCurrentTheme(users.id, false); const old = drop; drop = null; old?.dispose(); return; }
+            const stock = ui && syntax ? null : dataOf(users), look = ui ? themes.theme(ui) : null, code = syntax ? themes.theme(syntax) : null;
+            const type = look ? look.type : stock.type, colors = { ...(look ? window.AIduinoColours.window(look) : stock.colors) };
+            let tokenColors = plain(code ? window.AIduinoColours.code(code) : stock.tokenColors);
+            if (ui !== syntax) {
+                const back = String(colors['editor.background'] ?? (type === 'light' ? '#ffffff' : '#1f272a')).slice(0, 7);
+                for (const rule of tokenColors) if (rule.settings?.foreground) rule.settings.foreground = themes.legible(rule.settings.foreground.slice(0, 7), back);
+                if (code) colors['editor.foreground'] = themes.legible(code.syntax.text, back);
+                else if (colors['editor.foreground']) colors['editor.foreground'] = themes.legible(String(colors['editor.foreground']).slice(0, 7), back);
+            }
+            const id = `${OURS}-${++number}`, old = drop;
+            // Not with registerParsedTheme: that would keep the theme in the database of the IDE, which then finds it at the next start and takes it for a lost one
+            const data = registry.register({ name: id, type, colors, tokenColors }, undefined, id, type === 'light' ? 'vs' : 'vs-dark');
+            drop = service.register({ id, label: 'AI.duino Themes', type: type === 'light' ? 'light' : 'dark', editorTheme: data.name });
+            mine = id; service.setCurrentTheme(id, false); old?.dispose();
+        }
+        // Somebody picks another colour theme in the preferences: then that one counts. Not in the first seconds, when the IDE is still reading its settings.
+        const preferences = find(named('PreferenceService')), started = performance.now(); let known;
+        preferences.onPreferenceChanged?.(event => {
+            if (event.preferenceName !== 'workbench.colorTheme') return;
+            const value = preferences.get('workbench.colorTheme'), other = known !== undefined && value !== known; known = value;
+            if (mine && other && performance.now() - started > 20000) themes.change(mix => { mix.layers.ui = false; mix.layers.syntax = false; });
+        });
+        known = preferences.get('workbench.colorTheme');
+
+        // ----- Editors: font, cursor, selection. Options of the user are kept and come back. -----
+        const editors = new Map(); let wanted = {};
+        const OPTIONS = {
+            font: theme => { const f = theme.fonts?.code; return f && { fontFamily: `"${f.family}", ${f.fallback ?? 'monospace'}`, fontLigatures: !!f.ligatures, letterSpacing: f.spacing ?? 0, fontWeight: String(f.weight ?? 'normal'), size: f.size ?? 1, lineHeight: f.line ?? 0 }; },
+            caret: theme => theme.caret && { cursorStyle: 'line', cursorBlinking: 'smooth', cursorSmoothCaretAnimation: 'on', cursorWidth: 2, ...theme.caret },
+            selection: theme => ({ roundedSelection: true, renderLineHighlight: 'all', ...theme.selection })
+        };
+        const isOutput = editor => !!editor.getContainerDomNode?.()?.closest?.('#theia-bottom-content-panel');
+        function dress(editor) {
+            let own = editors.get(editor);
+            if (!own) {
+                own = { before: {}, set: {}, busy: false }; editors.set(editor, own);
+                editor.onDidDispose(() => editors.delete(editor));
+                // The IDE sets its options again after a change in the preferences
+                editor.onDidChangeConfiguration(() => {
+                    if (own.busy) return; const raw = editor.getRawOptions(); let changed = false;
+                    for (const name of Object.keys(own.set)) if (raw[name] !== own.set[name]) { own.before[name] = raw[name]; changed = true; }
+                    if (changed) dress(editor);
+                });
+            }
+            const raw = editor.getRawOptions(), next = {};
+            const user = name => name in own.before ? own.before[name] : raw[name];
+            for (const [kind, id] of Object.entries(wanted)) {
+                const values = id && OPTIONS[kind](themes.theme(id)); if (!values || (kind !== 'font' && isOutput(editor))) continue;
+                for (const [name, value] of Object.entries(values)) if (name !== 'size' && !(name === 'lineHeight' && !value)) next[name] = value;
+                if (kind === 'font') { const size = user('fontSize') ?? 14; next.fontSize = Math.round(size * values.size * 2) / 2; if (values.lineHeight) next.lineHeight = Math.round(next.fontSize * values.lineHeight); }
+            }
+            const update = {};
+            for (const name of Object.keys(own.set)) if (!(name in next)) { update[name] = own.before[name]; delete own.before[name]; }
+            for (const [name, value] of Object.entries(next)) { if (!(name in own.before)) own.before[name] = raw[name]; if (raw[name] !== value) update[name] = value; }
+            own.set = next;
+            if (Object.keys(update).length) { own.busy = true; try { editor.updateOptions(update); } finally { own.busy = false; } }
+        }
+        // Where the code ends on the right. The background picture stays dark up to there (base.css).
+        const measured = new WeakMap();
+        function reach(editor) {
+            const host = editor.getContainerDomNode?.()?.closest?.('.theia-editor'); if (!host || !document.documentElement.classList.contains('ai-art')) return;
+            const model = editor.getModel(), info = editor.getLayoutInfo(); let end = 0; if (!model) return;
+            for (const range of editor.getVisibleRanges()) for (let line = range.startLineNumber; line <= Math.min(range.endLineNumber, range.startLineNumber + 120); line++) end = Math.max(end, editor.getOffsetForColumn(line, Math.min(model.getLineMaxColumn(line), 400)));
+            host.style.setProperty('--ai-code-end', `${Math.round(Math.min(info.width, Math.max(info.width * .22, info.contentLeft + end - editor.getScrollLeft())))}px`);
+        }
+        function follow(editor) {
+            if (measured.has(editor)) return; let timer = 0; const soon = () => { clearTimeout(timer); timer = setTimeout(() => reach(editor), 140); }; measured.set(editor, soon);
+            editor.onDidScrollChange(soon); editor.onDidChangeModelContent(soon); editor.onDidLayoutChange(soon); editor.onDidChangeModel(soon); soon();
+        }
+        async function editor(ids) {
+            wanted = ids;
+            const font = ids.font && themes.theme(ids.font)?.fonts?.code;
+            // The letters have to be there before the editor measures them, otherwise the cursor stands beside the text
+            if (font) { await Promise.all(['400', '700'].map(weight => document.fonts.load(`${weight} 16px "${font.family}"`).catch(() => { }))); window.monaco.editor.remeasureFonts(); }
+            for (const one of window.monaco.editor.getEditors()) { dress(one); follow(one); measured.get(one)(); }
+        }
+        window.monaco.editor.onDidCreateEditor(one => setTimeout(() => { follow(one); if (Object.values(wanted).some(Boolean)) dress(one); }));
+        document.fonts.addEventListener?.('loadingdone', () => { if (wanted.font) window.monaco.editor.remeasureFonts(); });
+
+        // ----- Verify and upload. The functions of the IDE run as always, we only listen. -----
+        const busy = stage.busy, verify = find(can('verifySketch')), upload = find(can('uploadSketch'));
+        let failed = false, uploading = false;
+        for (const one of new Set([verify, upload])) { const handle = one.handleError; one.handleError = function (...all) { failed = true; return handle.apply(this, all); }; }
+        const verifySketch = verify.verifySketch;
+        verify.verifySketch = async function (...all) {
+            if (uploading) return verifySketch.apply(this, all);
+            failed = false; busy.set('running', 'verify');
+            const result = await verifySketch.apply(this, all);
+            busy.set(result ? 'success' : failed ? 'failure' : 'idle'); return result;
+        };
+        const uploadSketch = upload.uploadSketch, doWithProgress = upload.doWithProgress; let sent = false;
+        upload.doWithProgress = async function (...all) { const result = await doWithProgress.apply(this, all); if (uploading && result) sent = true; return result; };
+        upload.uploadSketch = async function (...all) {
+            if (uploading) return uploadSketch.apply(this, all);
+            uploading = true; failed = sent = false; busy.set('running', 'upload');
+            try { return await uploadSketch.apply(this, all); } finally { uploading = false; busy.set(sent ? 'success' : failed ? 'failure' : 'idle'); }
+        };
+        try {
+            const messages = find(can('reportProgress', 'showProgress')), report = messages.reportProgress;
+            messages.reportProgress = function (id, update, ...more) { const work = update?.work; if (work?.total) busy.step(work.done / work.total); return report.call(this, id, update, ...more); };
+        } catch { /* then the bars run without a number */ }
+
+        // ----- The plotter is a window of its own. It gets the name of the theme with its address. -----
+        try {
+            const plotter = find(can('startPlotter'));
+            const address = url => { const id = themes.source('plotter'); return id ? `${url}&aiduino=${id}${themes.options.calm ? '&calm=1' : ''}` : url; };
+            Object.defineProperty(plotter, '_plotterUrl', { configurable: true, get() { return this.aiduinoUrl; }, set(url) { this.aiduinoUrl = url && address(url); } });
+        } catch { /* the plotter stays as it is */ }
+
+        // ----- The Themes tab -----
+        const shell = find(can('collapsePanel', 'expandPanel', 'revealWidget'));
+        let Widget = Object.getPrototypeOf(shell.mainPanel); while (!Object.getOwnPropertyNames(Widget).includes('isAttached')) Widget = Object.getPrototypeOf(Widget); Widget = Widget.constructor;
+        themes.openGallery = async () => {
+            const id = 'aiduino-themes'; let widget = [...shell.getWidgets('main')].find(one => one.id === id);
+            if (!widget) {
+                const node = document.createElement('div'); widget = new Widget({ node });
+                widget.id = id; widget.node.tabIndex = -1; widget.title.label = 'Themes'; widget.title.caption = 'Themes of AI.duino'; widget.title.closable = true; widget.title.iconClass = 'codicon codicon-symbol-color';
+                widget.onActivateRequest = () => widget.node.focus({ preventScroll: true });
+                const gallery = window.AIduinoGallery(widget.node); widget.disposed.connect(() => gallery.dispose());
+                await shell.addWidget(widget, { area: 'main' });
+            }
+            await shell.activateWidget(id);
+        };
+        commands.registerCommand({ id: 'aiduino.themes.open', label: 'AI.duino: Themes' }, { execute: () => themes.openGallery() });
+
+        await themes.connect({ colours, editor, measure, users: () => dataOf(usersTheme()) });
+    };
+})();

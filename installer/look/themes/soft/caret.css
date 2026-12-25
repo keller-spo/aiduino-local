@@ -1,0 +1,4 @@
+/* A block on the letter where the next text goes. It breathes instead of blinking. */
+.monaco-editor .cursors-layer > .cursor { border-radius: 3px; background: color-mix(in srgb, var(--theia-editorCursor-foreground, #888) 88%, transparent) !important; }
+.monaco-editor.focused .cursors-layer.cursor-smooth > .cursor { animation: ai-soft 1.15s ease-in-out infinite alternate !important; }
+@keyframes ai-soft { from, 22% { opacity: 1; } to { opacity: .22; } }

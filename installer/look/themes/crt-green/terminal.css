@@ -1,0 +1,4 @@
+/* Output: the same tube, only the beam is a little stronger. A prompt waits at the left. */
+#theia-bottom-content-panel > .p-DockPanel-widget, #theia-bottom-content-panel .monaco-editor, #theia-bottom-content-panel .monaco-editor-background, #theia-bottom-content-panel .monaco-editor .margin { background-color: transparent !important; } #theia-bottom-content-panel > .p-DockPanel-widget { background: #020b05b8 !important; }
+#theia-bottom-content-panel .monaco-editor .view-lines, .serial-monitor .body { text-shadow: 0 0 2px currentColor, 0 0 10px #22c55e90; font-family: var(--crt-font) !important; } #theia-bottom-content-panel .monaco-editor .view-lines .view-line { font-family: var(--crt-font) !important; font-size: 18px !important; }
+.serial-monitor .head { border-bottom: 1px dashed var(--crt-low); padding-bottom: 6px; } .serial-monitor .head input::before { content: '>'; } .serial-monitor .body { font-size: 18px !important; }

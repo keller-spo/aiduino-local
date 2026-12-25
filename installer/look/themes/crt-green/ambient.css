@@ -1,0 +1,2 @@
+/* The tube is never quite still: a slow band of light runs down, once in a while */
+#ai-crt-hum { z-index: 27 !important; background: linear-gradient(180deg, transparent, #5df08a0d 50%, transparent) 0 0 / 100% 34vh no-repeat; animation: crt-hum 11s linear infinite; } @keyframes crt-hum { from { transform: translateY(-40vh); } to { transform: translateY(110vh); } }

@@ -1,0 +1,3 @@
+/* Nothing slides. The beam draws a line, then opens it. */
+@keyframes crt-open { 0% { clip-path: inset(49.6% 0 49.6% 0); filter: brightness(3); } 35% { clip-path: inset(49.6% 0 49.6% 0); } 100% { clip-path: inset(-20px); filter: none; } }
+.dialogBlock { animation: crt-open .26s steps(7) both; } .p-Menu, .theia-notification-list-item-container { animation: crt-type .16s steps(6) both; } .monaco-editor .suggest-widget.visible .tree { animation: crt-type .12s steps(5) both; } @keyframes crt-type { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }

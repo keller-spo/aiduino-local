@@ -1,0 +1,7 @@
+/* The signs of the side bar are cut out of metal. The light on them rolls when the mouse comes. */
+.p-TabBar.theia-app-left .p-TabBar-tabIcon { filter: drop-shadow(0 1px 1px #000); transition: filter .15s; }
+.p-TabBar.theia-app-left .p-TabBar-tabIcon.fa::before, .p-TabBar.theia-app-left .p-TabBar-tabIcon.codicon::before, .arduino-toolbar .fa::before { background: linear-gradient(180deg, #f4faff 0 26%, #9cc6f8 38%, #2a5fd6 49%, #1337a5 51%, #6ea5f5 66%, #e6f3ff 80%) 0 0 / 100% 100%; -webkit-background-clip: text; color: transparent; transition: background-position .3s; }
+.p-TabBar.theia-app-left .p-TabBar-tabIcon[class*="plugin-view-container-icon"] { background: linear-gradient(180deg, #f4faff 0 26%, #9cc6f8 38%, #2a5fd6 49%, #1337a5 51%, #6ea5f5 66%, #e6f3ff 80%) !important; }
+.p-TabBar.theia-app-left .p-TabBar-tab:hover .p-TabBar-tabIcon { filter: drop-shadow(0 0 6px #6fb4ff) brightness(1.2); } .p-TabBar.theia-app-left .p-TabBar-tab:hover .p-TabBar-tabIcon::before { background-size: 100% 240%; background-position: 0 100%; }
+.p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon { filter: drop-shadow(0 0 7px #d6ff3b90); } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon::before { background-image: linear-gradient(180deg, #fbffe6, #d6ff3b 45%, #a5cf0a 52%, #eaff9a); } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon[class*="plugin-view-container-icon"] { background: #d6ff3b !important; }
+.codicon { text-shadow: 0 1px 0 #02040f; }

@@ -1,0 +1,2 @@
+/* The letters come from vars.css. They glow a little. */
+#theia-main-content-panel .monaco-editor .view-lines { text-shadow: 0 0 7px #3fe07770; -webkit-font-smoothing: none; }

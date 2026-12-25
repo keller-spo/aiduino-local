@@ -1,0 +1,4 @@
+/* Glowing dust, brighter in the middle, and what the arm (parts.js) and the last program have left behind */
+#ai-art { background: radial-gradient(ellipse 75% 80% at 50% 46%, #0b3a1a, #041a0b 58%, #010703 100%) !important; }
+#ai-art > .ai-picture { background: none; } #ai-crt-arm { position: absolute; right: 0; bottom: 0; }
+#ai-crt-burn { position: absolute; left: 34%; top: 8%; font: 22px/1.15 'AI VT323', monospace; white-space: pre; color: #5df08a; opacity: .075; filter: blur(.8px); }

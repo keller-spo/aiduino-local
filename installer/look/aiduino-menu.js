@@ -2,8 +2,7 @@
  * AI.duino Local - Two entries in the File menu of Arduino IDE (Apache License 2.0)
  * Added by the installer, before the program of Arduino IDE starts.
  *
- * File > Appearance        UNFINISHED: only the two styles for now. This is the place for the big
- *                          theme part that is planned, so add new styles to LOOKS.
+ * File > Appearance        the themes (folder aiduino-themes) and the two plain styles
  * File > AI.duino Local    the local AI: start, stop, start with Arduino IDE, model
  *
  * An extension cannot add anything to the menu bar. So this uses the services of Arduino IDE
@@ -21,8 +20,23 @@
     // What was picked in the setup counts until somebody picks something here
     if (read('aiduino.setup') !== script.dataset.setup) { write('aiduino.setup', script.dataset.setup); write('aiduino.look', script.dataset.look); }
     let look = LOOKS.some(([id]) => id === read('aiduino.look')) ? read('aiduino.look') : script.dataset.look;
-    const show = () => { if (sheet) sheet.disabled = look !== 'vscode'; document.documentElement.dataset.aiduinoLook = look; };
+    // A theme with a frame needs the panels with edges, whatever style is picked below it
+    const framed = () => document.documentElement.classList.contains('ai-frame');
+    const show = () => { if (sheet) sheet.disabled = look !== 'vscode' && !framed(); document.documentElement.dataset.aiduinoLook = look; };
     show();
+
+    // ----- The themes. If a file is missing, Arduino IDE looks as usual. -----
+    const themes = (async () => {
+        const base = document.createElement('link'); base.rel = 'stylesheet'; base.href = './aiduino-themes/base.css'; document.head.append(base);
+        await Promise.all(['stage.js', 'engine.js', 'colours.js', 'list.js', 'ide.js', 'gallery.js'].map(name => new Promise((resolve, reject) => {
+            const node = document.createElement('script'); node.src = `./aiduino-themes/${name}`; node.async = false; node.onload = resolve; node.onerror = () => reject(new Error(`${name} is missing`)); document.head.append(node);
+        })));
+        if (document.readyState === 'loading') await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
+        window.AIduinoThemes.on(what => { if (what === 'shown') show(); });
+        window.AIduinoThemes.begin();
+        return window.AIduinoThemes;
+    })();
+    themes.catch(error => console.error('[AI.duino] Themes:', error));
 
     // ----- The menu -----
     let container = null;
@@ -61,12 +75,21 @@
             try {
                 const shell = find(can('collapsePanel', 'expandPanel', 'revealWidget'));
                 for (const handler of [shell.rightPanelHandler, shell.leftPanelHandler]) for (let part = handler?.container; part; part = part.parent) part.fit();
+                for (const part of [shell.topPanel, shell.mainPanel, shell.bottomPanel, shell]) part?.fit?.();
             } catch { /* right after the next start */ }
             window.dispatchEvent(new Event('resize'));
         };
         const appearance = [...GROUP, '1_appearance'];
         menus.registerSubmenu(appearance, 'Appearance', { order: '1' });
-        LOOKS.forEach(([id, label], i) => add(appearance, `look.${id}`, label, String(i), () => { look = id; write('aiduino.look', id); show(); measure(); bar.update(); }, { isToggled: () => look === id }));
+        try {
+            const engine = await themes;
+            await engine.attach({ find, can, named, measure, commands });
+            add([...appearance, '1_themes'], 'themes', 'Themes...', '0', () => engine.openGallery());
+            engine.list.forEach(({ id, name }, i) => add([...appearance, '2_pick'], `theme.${id}`, name, String(i + 1).padStart(3, '0'), () => engine.apply({ base: engine.mix.base === id ? null : id, layers: {}, art: {} }), { isToggled: () => engine.mix.base === id }));
+            add([...appearance, '2_pick'], 'theme.none', 'No Theme', '000', () => engine.apply({ base: null, layers: {}, art: {} }), { isToggled: () => !engine.active.size });
+            engine.on(what => { if (what === 'applied') bar.update(); });
+        } catch (error) { console.error('[AI.duino] Themes:', error); }
+        LOOKS.forEach(([id, label], i) => add([...appearance, '3_style'], `look.${id}`, label, String(i), () => { look = id; write('aiduino.look', id); show(); measure(); bar.update(); }, { isToggled: () => look === id }));
 
         const local = [...GROUP, '2_local'];
         menus.registerSubmenu(local, 'AI.duino Local', { order: '2' });

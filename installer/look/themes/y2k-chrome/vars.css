@@ -1,0 +1,8 @@
+:root {
+    --y2k-ink: #030716; --y2k-night: #050c28; --y2k-cobalt: #0d3dff; --y2k-sky: #58a8ff; --y2k-ice: #e3f1ff; --y2k-acid: #d6ff3b; --y2k-hot: #ff5a4f;
+    /* What polished metal mirrors: sky, a hard black edge, ground */
+    --y2k-metal: linear-gradient(180deg, #fafdff 0%, #c3dcf9 16%, #4a7ede 37%, #0a1a55 48%, #02040f 52%, #1a45be 64%, #86bbf6 84%, #f4faff 100%);
+    --y2k-metal-flat: linear-gradient(100deg, #8fb7ee 0%, #f8fcff 14%, #5d8fe4 27%, #0c2069 34%, #d9ebff 47%, #7eaef0 62%, #142f8d 70%, #eaf5ff 84%, #6d9ce8 100%);
+    --y2k-cut: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+}
+@font-face { font-family: 'AI Michroma'; src: url(michroma.woff2); font-display: block; }

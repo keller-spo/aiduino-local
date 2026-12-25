@@ -1,0 +1,4 @@
+@font-face { font-family: 'AI Chakra Petch'; src: url(chakra-400.woff2); font-weight: 400; }
+@font-face { font-family: 'AI Chakra Petch'; src: url(chakra-600.woff2); font-weight: 600 700; }
+:root, body { --theia-ui-font-family: 'AI Chakra Petch', 'Open Sans', sans-serif !important; }
+.theia-sidepanel-title, .theia-view-container-part-title { font-family: 'AI Michroma', sans-serif !important; font-size: 10px !important; letter-spacing: .06em; }

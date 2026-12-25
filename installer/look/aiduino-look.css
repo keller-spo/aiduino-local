@@ -28,16 +28,17 @@
 #theia-left-content-panel.theia-mod-collapsed > .p-BoxPanel { border: none !important; }
 #theia-right-side-panel, #theia-right-content-panel .theia-sidepanel-toolbar { border: none !important; }
 
-/* Output and serial monitor: the edge is drawn a little lower to leave the space above it */
+/* Output and serial monitor. The space above is a border, because the IDE mixes up the padding at the top and at the left of this panel. */
 #theia-bottom-content-panel {
-    padding: calc(var(--aiduino-gap) + 1px) 1px 1px;
+    padding: 1px;
     border: none !important;
+    border-top: var(--aiduino-gap) solid var(--aiduino-frame) !important;
     background: var(--aiduino-frame) !important;
 }
 #theia-bottom-content-panel::after {
     content: '';
     position: absolute;
-    inset: var(--aiduino-gap) 0 0;
+    inset: 0;
     border: 1px solid var(--aiduino-line);
     border-radius: var(--aiduino-radius);
     pointer-events: none;

@@ -1,0 +1,165 @@
+/*
+ * AI.duino Local - Tools for the moving parts of a theme (Apache License 2.0)
+ *
+ * Every part gets its own set of tools. Whatever it makes with them (pictures, timers, listeners)
+ * is gone as soon as the layer is switched off, so a theme cannot leave anything behind.
+ */
+(() => {
+    'use strict';
+    const root = document.documentElement, $ = selector => document.querySelector(selector);
+    const PANELS = {
+        toolbar: '#theia-top-panel', side: '#theia-left-content-panel', main: '#theia-main-content-panel',
+        right: '#theia-right-content-panel > .p-BoxPanel', bottom: '#theia-bottom-content-panel', status: '#theia-statusBar'
+    };
+
+    // ----- Where the panels are -----
+    let rects = {}, width = 0, height = 0, on = false, queued = false, watched = new Set();
+    const placed = new Set();
+    const observer = new ResizeObserver(() => queue());
+    const queue = () => { if (!queued && on) { queued = true; requestAnimationFrame(() => { queued = false; look(); }); } };
+    function look(force) {
+        if (!on) return;
+        const next = {};
+        for (const [name, selector] of Object.entries(PANELS)) {
+            const node = $(selector); if (!node) continue;
+            if (!watched.has(node)) { watched.add(node); observer.observe(node); }
+            const box = node.getBoundingClientRect(), side = node.closest('#theia-right-content-panel');
+            if (box.width < 8 || box.height < 8 || node.classList.contains('p-mod-hidden') || side?.classList.contains('theia-mod-collapsed')) continue;
+            // The bottom panel keeps the space above it inside of itself, as a border
+            const top = name === 'bottom' ? parseFloat(getComputedStyle(node).borderTopWidth) || 0 : 0;
+            next[name] = { x: box.x, y: box.y + top, w: box.width, h: box.height - top };
+        }
+        const same = !force && width === innerWidth && height === innerHeight && JSON.stringify(next) === JSON.stringify(rects);
+        if (same) return;
+        rects = next; width = innerWidth; height = innerHeight;
+        for (const listener of [...placed]) try { listener(rects); } catch (error) { console.error('[AI.duino] Themes:', error); }
+    }
+    addEventListener('resize', queue);
+
+    // ----- What Arduino IDE is doing: verify, upload, success, failure -----
+    const busy = {
+        kind: null, phase: 'idle', progress: null, listeners: new Set(), timer: 0,
+        set(phase, kind = busy.kind) {
+            clearTimeout(busy.timer);
+            busy.phase = phase; busy.kind = kind;
+            if (phase === 'running') busy.progress = null;
+            for (const name of ['running', 'success', 'failure']) root.classList.toggle(`ai-${name}`, on && phase === name);
+            if (on && kind && phase !== 'idle') root.dataset.aiBusy = kind; else delete root.dataset.aiBusy;
+            if (phase === 'idle' || phase === 'running') root.style.removeProperty('--ai-progress');
+            for (const listener of [...busy.listeners]) try { listener(busy); } catch (error) { console.error('[AI.duino] Themes:', error); }
+            if (phase === 'success' || phase === 'failure') busy.timer = setTimeout(() => busy.set('idle', null), 4200);
+        },
+        step(progress) {
+            if (busy.phase !== 'running') return;
+            busy.progress = Math.max(busy.progress ?? 0, Math.min(1, progress)); if (on) root.style.setProperty('--ai-progress', busy.progress);
+            for (const listener of [...busy.listeners]) listener(busy);
+        },
+        /** For the button in the Themes tab: shows the effect without a board */
+        async play(good = true, kind = 'upload', time = 3200) {
+            if (busy.phase === 'running') return;
+            busy.set('running', kind);
+            for (let i = 1; i <= 24; i++) { await new Promise(resolve => setTimeout(resolve, time / 24)); busy.step(i / 24 * (good ? 1 : .62)); }
+            busy.set(good ? 'success' : 'failure');
+        }
+    };
+
+    // ----- Asleep while nobody looks: hidden windows cost nothing -----
+    const calm = () => root.classList.contains('ai-calm'), light = () => root.classList.contains('ai-light');
+    const wake = new Set();
+    const asleep = () => { root.classList.toggle('ai-asleep', on && document.hidden); root.classList.toggle('ai-away', on && !document.hasFocus()); for (const listener of [...wake]) listener(); };
+    document.addEventListener('visibilitychange', asleep); addEventListener('blur', () => setTimeout(asleep)); addEventListener('focus', asleep);
+
+    /**
+     * A picture that a small program on the graphics card draws. Null if there is no such card.
+     * The previews of the Themes tab only borrow the card for a moment, because a browser allows about 16 of these programs at once.
+     */
+    function shader(canvas, source) {
+        const borrowed = !!window.AIduinoThemes?.preview; let gl = null, program = null, places = null, target = canvas, timer = 0, last = null;
+        const make = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s)); return s; };
+        const place = name => { if (!places.has(name)) places.set(name, gl.getUniformLocation(program, name)); return places.get(name); };
+        function open() {
+            if (borrowed) target = document.createElement('canvas');
+            gl = target.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'low-power', preserveDrawingBuffer: borrowed }); if (!gl) return false;
+            program = gl.createProgram(); places = new Map();
+            gl.attachShader(program, make(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}'));
+            gl.attachShader(program, make(gl.FRAGMENT_SHADER, `#version 300 es\nprecision highp float;out vec4 result;uniform vec2 uSize;uniform float uScale,uTime;uniform vec4 uRects[8],uCuts[8];uniform int uCount;\n${source}`));
+            gl.linkProgram(program); if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(program));
+            gl.useProgram(program); gl.bindVertexArray(gl.createVertexArray()); return true;
+        }
+        const close = () => { clearTimeout(timer); gl?.getExtension('WEBGL_lose_context')?.loseContext(); gl = null; };
+        if (!open()) return null;
+        // After the computer has slept the card may have forgotten everything
+        const lost = event => event.preventDefault(), back = () => { if (open() && last) tool.draw(last); };
+        if (!borrowed) { canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', back); }
+        const tool = {
+            /** values: numbers or lists of 2 to 4 numbers; boxes: [{ x, y, w, h, cut: [4 corners] }] in points of the page */
+            draw(all) {
+                last = all; if (!gl && !open()) return; const { boxes = [], scale = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight, ...values } = all;
+                const W = Math.max(1, Math.round(w * scale)), H = Math.max(1, Math.round(h * scale));
+                if (target.width !== W || target.height !== H) { target.width = W; target.height = H; }
+                gl.viewport(0, 0, W, H); gl.uniform2f(place('uSize'), w, h); gl.uniform1f(place('uScale'), scale); gl.uniform1i(place('uCount'), Math.min(8, boxes.length));
+                if (boxes.length) { gl.uniform4fv(place('uRects[0]'), boxes.slice(0, 8).flatMap(b => [b.x, b.y, b.w, b.h])); gl.uniform4fv(place('uCuts[0]'), boxes.slice(0, 8).flatMap(b => b.cut ?? [0, 0, 0, 0])); }
+                for (const [name, value] of Object.entries(values)) typeof value === 'number' ? gl.uniform1f(place(name), value) : gl[`uniform${value.length}f`](place(name), ...value);
+                gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
+                if (borrowed) { if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } const g = canvas.getContext('2d'); g.clearRect(0, 0, W, H); g.drawImage(target, 0, 0); clearTimeout(timer); timer = setTimeout(close, 1200); }
+            },
+            free() { if (!borrowed) { canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', back); } close(); }
+        };
+        return tool;
+    }
+
+    const sound = { context: null, get() { return sound.context ??= new AudioContext(); } };
+
+    window.AIduinoStage = {
+        busy, get rects() { return rects; }, measure: () => { queued = false; on && requestAnimationFrame(() => look(true)); }, now: () => look(true),
+        start() { on = true; asleep(); look(); }, refresh() { look(true); for (const listener of [...wake]) listener(); },
+        stop() { on = false; rects = {}; watched.clear(); observer.disconnect(); root.classList.remove('ai-asleep', 'ai-away', 'ai-running', 'ai-success', 'ai-failure'); delete root.dataset.aiBusy; },
+        /** One set for one layer of one theme */
+        tools(layer) {
+            const undo = [], tools = {
+                layer, root, busy, get rects() { return rects; }, get calm() { return calm(); }, get light() { return light(); },
+                onDispose(end) { undo.push(end); },
+                dispose() { while (undo.length) try { undo.pop()(); } catch (error) { console.error('[AI.duino] Themes:', error); } },
+                /** An element over (or, with under, behind) the whole window. It never catches a click. */
+                layerNode(name, { under = false, tag = 'div', html = '', z = under ? -1 : 900 } = {}) {
+                    const node = document.createElement(tag);
+                    node.id = `ai-${name}`; node.className = 'ai-node'; node.style.zIndex = z; node.innerHTML = html; node.setAttribute('aria-hidden', 'true');
+                    document.body.append(node); undo.push(() => node.remove());
+                    return node;
+                },
+                /** The background picture: #ai-art with .ai-picture inside. Blur and strength come from the sliders. */
+                picture(html = '<div class="ai-picture"></div>') { return tools.layerNode('art', { under: true, html }); },
+                put(parent, node) { parent.append(node); undo.push(() => node.remove()); return node; },
+                shader(canvas, source) { const tool = shader(canvas, source); if (tool) undo.push(() => tool.free()); return tool; },
+                on(target, name, listener, how) { target.addEventListener(name, listener, how); undo.push(() => target.removeEventListener(name, listener, how)); },
+                onPlaces(listener) { placed.add(listener); undo.push(() => placed.delete(listener)); if (Object.keys(rects).length) listener(rects); },
+                onBusy(listener) { busy.listeners.add(listener); undo.push(() => busy.listeners.delete(listener)); },
+                onWake(listener) { wake.add(listener); undo.push(() => wake.delete(listener)); },
+                watch(target, how, listener) { const eye = new MutationObserver(listener); eye.observe(target, how); undo.push(() => eye.disconnect()); return eye; },
+                every(time, action) { const id = setInterval(() => { if (!document.hidden) action(); }, time); undo.push(() => clearInterval(id)); return id; },
+                after(time, action) { const id = setTimeout(action, time); undo.push(() => clearTimeout(id)); return id; },
+                /** Runs with every picture until the action returns false. Stands still in hidden windows. */
+                loop(action) {
+                    let id = 0, last = performance.now(), going = true;
+                    const step = now => { if (!going) return; const time = Math.min(.1, (now - last) / 1000); last = now; if (action(time, now / 1000) === false) { going = false; return; } id = requestAnimationFrame(step); };
+                    id = requestAnimationFrame(step); const end = () => { going = false; cancelAnimationFrame(id); }; undo.push(end);
+                    return { stop: end, get going() { return going; } };
+                },
+                /** A tone: frequency (or [from, to]), seconds, loudness, wave */
+                tone(pitch, time = .1, loud = .1, wave = 'sine', delay = 0) {
+                    const audio = sound.get(), start = audio.currentTime + delay, source = audio.createOscillator(), volume = audio.createGain(), [from, to] = [].concat(pitch, pitch);
+                    source.type = wave; source.frequency.setValueAtTime(from, start); source.frequency.exponentialRampToValueAtTime(Math.max(1, to), start + time);
+                    volume.gain.setValueAtTime(0, start); volume.gain.linearRampToValueAtTime(loud, start + .004); volume.gain.exponentialRampToValueAtTime(.0001, start + time);
+                    source.connect(volume).connect(audio.destination); source.start(start); source.stop(start + time + .02);
+                },
+                noise(time = .05, loud = .05, pitch = 3000, delay = 0) {
+                    const audio = sound.get(), start = audio.currentTime + delay, length = Math.ceil(audio.sampleRate * time), buffer = audio.createBuffer(1, length, audio.sampleRate), data = buffer.getChannelData(0);
+                    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 2;
+                    const source = audio.createBufferSource(), filter = audio.createBiquadFilter(), volume = audio.createGain(); source.buffer = buffer; filter.type = 'bandpass'; filter.frequency.value = pitch; volume.gain.value = loud;
+                    source.connect(filter).connect(volume).connect(audio.destination); source.start(start);
+                }
+            };
+            return tools;
+        }
+    };
+})();

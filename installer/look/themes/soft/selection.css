@@ -1,0 +1,3 @@
+/* A clean box with round corners that comes up softly */
+.monaco-editor .selected-text { border-radius: 4px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--theia-editorCursor-foreground, #888) 16%, transparent); animation: ai-soft-in .12s ease-out; }
+@keyframes ai-soft-in { from { opacity: .35; } }

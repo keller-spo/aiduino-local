@@ -1,0 +1,7 @@
+/* Metal snaps: quick, then dead still */
+@keyframes y2k-snap { from { transform: translate3d(-10px, 0, 0) skewX(-8deg); opacity: 0; } 60% { transform: translate3d(2px, 0, 0) skewX(1deg); opacity: 1; } to { transform: none; } }
+@keyframes y2k-drop { from { transform: translate3d(0, -14px, 0) scale(.985); opacity: 0; } 65% { transform: translate3d(0, 2px, 0); opacity: 1; } to { transform: none; } }
+.dialogBlock { animation: y2k-drop .22s cubic-bezier(.2, .9, .2, 1); } .theia-notification-list-item-container { animation: y2k-snap .24s cubic-bezier(.2, .9, .2, 1); }
+.monaco-editor .suggest-widget.visible .tree { animation: y2k-list .14s cubic-bezier(.2, .9, .2, 1); } @keyframes y2k-list { from { clip-path: polygon(0 0, 0 0, 0 0, 0 100%, 0 100%, 0 calc(100% - 15px)); } }
+#theia-main-content-panel .p-TabBar-tab, #theia-bottom-content-panel .p-TabBar-tab { transition: background .12s; } .p-TabBar-tab.p-mod-current::after { animation: y2k-line .2s cubic-bezier(.2, .9, .2, 1); } @keyframes y2k-line { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.p-Menu { animation: y2k-drop .12s cubic-bezier(.2, .9, .2, 1); }

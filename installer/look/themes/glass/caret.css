@@ -1,0 +1,2 @@
+/* A thread of light with a soft halo */
+.monaco-editor .cursors-layer > .cursor { overflow: visible !important; background: linear-gradient(180deg, #35b6ff, #0a5fae) !important; border-radius: 2px; box-shadow: 0 0 7px 1px #35b6ff90; }

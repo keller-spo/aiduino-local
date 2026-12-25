@@ -1,0 +1,21 @@
+/* Verify, Upload, Debug: rendered beads of liquid chrome. On hover the light runs around them once and they turn towards you. */
+.arduino-tool-item.item { width: 38px !important; height: 38px !important; margin: 0 3px !important; background: none !important; display: flex !important; align-items: center; justify-content: center; overflow: visible !important; }
+.arduino-tool-item.item > div { width: 38px !important; height: 38px !important; background: none !important; border-radius: 50% !important; }
+.arduino-tool-item .arduino-tool-icon { -webkit-mask: none !important; mask: none !important; width: 38px !important; height: 38px !important; margin: 0 !important; background: url(beads.webp) 0 0 / 456px 190px no-repeat !important; border-radius: 50%; filter: drop-shadow(0 2px 3px #000a); transition: filter .12s, transform .12s cubic-bezier(.2, 1.8, .4, 1); }
+#arduino-upload-sketch--toolbar { background-position-y: -38px !important; } #arduino-start-debug { background-position-y: -76px !important; } #toggle-serial-plotter { background-position-y: -114px !important; } #toggle-serial-monitor { background-position-y: -152px !important; }
+@keyframes y2k-roll { to { background-position-x: -456px; } }
+.arduino-tool-item.enabled:hover .arduino-tool-icon { animation: y2k-roll .72s steps(12) infinite; filter: drop-shadow(0 0 9px #4f9bff) brightness(1.12); transform: scale(1.07); }
+.arduino-tool-item.enabled:active .arduino-tool-icon { transform: scale(.9); filter: brightness(.72) contrast(1.25); animation: none; transition-duration: .03s; }
+.arduino-tool-item:not(.enabled) .arduino-tool-icon { filter: grayscale(.9) brightness(.5) contrast(.8); }
+.arduino-tool-item.toggled .arduino-tool-icon, .arduino-tool-item.active .arduino-tool-icon { filter: drop-shadow(0 0 8px var(--y2k-acid)); }
+/* All other buttons: a bar of metal with a cut corner */
+.theia-button { font-family: 'AI Michroma', sans-serif !important; font-size: 10px !important; letter-spacing: .03em; text-transform: none !important; border: none !important; border-radius: 0 !important; color: #030716 !important; clip-path: var(--y2k-cut); background: linear-gradient(180deg, #ffffff 0%, #d7e8fc 24%, #8bb4f0 46%, #dcecff 54%, #a5c8f6 80%, #f7fbff 100%) 0 0 / 100% 200% !important; padding: 0 18px !important; min-height: 28px; transition: background-position .16s cubic-bezier(.3, 0, .1, 1), filter .12s; }
+.theia-button:hover { background-position: 0 100% !important; filter: brightness(1.12); }
+.theia-button:active { filter: brightness(.76) contrast(1.2); transition-duration: .02s; }
+.theia-button.main, .theia-button:not(.secondary):not(.uninstall) { background-image: linear-gradient(180deg, #fbffe6 0%, #e4ff72 26%, #b5e000 48%, #e9ff9a 54%, #c8f026 82%, #f7ffd6 100%) !important; }
+.theia-button:disabled { background: repeating-linear-gradient(90deg, #33466f 0 1px, #2b3c63 1px 3px) !important; color: #a9bfe6 !important; filter: none; }
+.theia-button:focus-visible, .arduino-tool-item:focus-visible, .theia-input:focus { outline: none !important; box-shadow: inset 0 0 0 2px var(--y2k-ink), inset 0 0 0 3px var(--y2k-acid) !important; }
+/* Board: a small display between two bolts */
+.arduino-boards-toolbar-item-container { height: 32px !important; margin-left: 10px; border: none !important; background: linear-gradient(180deg, #000208, #0a236f) !important; box-shadow: inset 0 1px 3px #000, inset 0 0 0 1px #79b4ff70, inset 0 -8px 12px -8px #58a8ff80; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+.arduino-boards-toolbar-item-container:hover { box-shadow: inset 0 0 0 1px var(--y2k-acid), inset 0 -8px 14px -6px #d6ff3b70; }
+.arduino-boards-toolbar-item--label { font-weight: 600; color: #e6f1ff; } .theia-input, .theia-select { border-radius: 0 !important; }

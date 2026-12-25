@@ -1,0 +1,3 @@
+/* Like a file that is chosen: light blue lacquer with a rim */
+.monaco-editor .selected-text { background: linear-gradient(180deg, #cfeafb, #a9d9f6) !important; box-shadow: inset 0 0 0 1px #7dbfe8; border-radius: 3px; } .monaco-editor .current-line { border: none !important; border-radius: 3px; background: linear-gradient(180deg, #ffffff, #e5f3fc) !important; box-shadow: inset 0 0 0 1px #cde4f3; } .monaco-editor .margin-view-overlays .current-line-margin { border: none !important; }
+.monaco-editor .bracket-match { border: 1px solid #3c9bd0 !important; border-radius: 2px; background: #bfe6fb80 !important; } .monaco-editor .line-numbers.active-line-number { color: #0b5fae !important; font-weight: 700; }

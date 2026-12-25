@@ -1,0 +1,16 @@
+/* The metal itself is drawn by parts.js. Here is the room for it. */
+html.ai-frame { --aiduino-gap: 14px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-top: 0px; --ai-out-left: 8px; --ai-out-right: 8px; --ai-out-bottom: 12px; }
+#theia-top-panel { min-height: 62px !important; background: transparent !important; border: none !important; }
+#arduino-toolbar-container { background: transparent !important; align-items: center; }
+#left-arduino-toolbar, #right-arduino-toolbar { height: 42px !important; margin-top: 11px !important; padding: 0 16px 0 10px; background: linear-gradient(180deg, #02040f, #081b5c 90%); }
+#left-arduino-toolbar { margin-left: 6px; } #right-arduino-toolbar { margin-right: 6px; padding: 0 10px 0 16px; }
+#theia-left-right-split-panel { padding-bottom: 12px !important; }
+#theia-statusBar { min-height: 26px !important; padding: 0 22px !important; background: linear-gradient(180deg, #02040f, #071547) !important; }
+#ai-y2k-metal { z-index: 12 !important; }
+/* A window in the metal with the real data of the sketch */
+#ai-y2k-print { z-index: 13 !important; inset: 0 !important; height: 62px; }
+#ai-y2k-print .codes { position: absolute; top: 14px; height: 36px; box-sizing: border-box; padding: 0 22px; display: flex; align-items: center; gap: 20px; white-space: nowrap; overflow: hidden; background: linear-gradient(180deg, #01030c, #0a2272); font: 8.5px/1.55 'AI Michroma', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #dcebff; }
+#ai-y2k-print b { font-weight: 400; font-size: 15px; letter-spacing: .02em; color: #fff; text-transform: none; text-shadow: 0 0 9px #58a8ff; }
+#ai-y2k-print .codes span span { color: var(--y2k-acid); }
+#ai-y2k-print .bars { flex: none; width: 74px; height: 15px; background: repeating-linear-gradient(90deg, #9fc6ff 0 2px, transparent 2px 4px, #9fc6ff 4px 5px, transparent 5px 9px, #9fc6ff 9px 13px, transparent 13px 15px); opacity: .8; }
+@media (max-height: 820px) { html.ai-frame { --aiduino-gap: 9px; --ai-out-left: 5px; --ai-out-right: 5px; --ai-out-bottom: 8px; } #theia-top-panel { min-height: 52px !important; } #left-arduino-toolbar, #right-arduino-toolbar { height: 38px !important; margin-top: 7px !important; } #ai-y2k-print .codes { top: 10px; height: 31px; } #theia-left-right-split-panel { padding-bottom: 8px !important; } }

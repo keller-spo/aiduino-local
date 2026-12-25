@@ -1,0 +1,38 @@
+/*
+ * AI.duino Local - What all themes need, without any look of its own (Apache License 2.0)
+ */
+
+/* Nodes of a theme never catch a click. Parts that can be used (like a knob) switch it on for themselves. */
+.ai-node { position: fixed; inset: 0; pointer-events: none; }
+canvas.ai-node { width: 100%; height: 100%; }
+
+/* The background picture. A veil in the colour of the editor lies over it, so that code stays readable. */
+html.ai-art body { background: transparent !important; }
+#ai-art { z-index: -3 !important; background-size: cover; background-position: center; overflow: hidden; }
+#ai-art, #ai-art > .ai-picture { background-size: cover; background-position: center right; }
+#ai-art > .ai-picture { position: absolute; inset: calc(var(--ai-art-blur, 0px) * -2); filter: blur(var(--ai-art-blur, 0px)); opacity: var(--ai-art-opacity, 1); }
+html.ai-art :is(#theia-app-shell, #theia-left-right-split-panel, #theia-bottom-split-panel, #theia-right-content-panel) { background: transparent !important; }
+html.ai-art #theia-main-content-panel { background: transparent !important; }
+/* The picture makes room for the code: dark behind the text, open beside it. ide.js measures where the text ends. */
+@property --ai-code-end { syntax: '<length>'; inherits: true; initial-value: 900px; }
+html.ai-art #theia-main-content-panel > .p-DockPanel-widget { --ai-text: color-mix(in srgb, var(--theia-editor-background) var(--ai-veil-text, 86%), transparent); background: color-mix(in srgb, var(--theia-editor-background) 92%, transparent) !important; }
+html.ai-art #theia-main-content-panel > .theia-editor { transition: --ai-code-end .35s ease-out; background: linear-gradient(90deg, var(--ai-text) 0, var(--ai-text) calc(var(--ai-code-end) + 30px), color-mix(in srgb, var(--theia-editor-background) var(--ai-veil, 34%), transparent) calc(var(--ai-code-end) + 340px)) !important; }
+html.ai-art #theia-main-content-panel :is(.monaco-editor, .monaco-editor-background, .monaco-editor .margin, .theia-editor, .minimap-decorations-layer, .ai-clear) { background-color: transparent !important; }
+html.ai-art #theia-main-content-panel .monaco-editor .sticky-widget { background: color-mix(in srgb, var(--theia-editor-background) 94%, transparent) !important; }
+
+html.ai-frame #theia-bottom-content-panel { border-top-color: transparent !important; background: transparent !important; background-clip: padding-box !important; }
+
+/* Room for a frame. A theme says how much with these values. */
+html.ai-frame #theia-app-shell { padding: var(--ai-out-top, 0) var(--ai-out-right, 0) var(--ai-out-bottom, 0) var(--ai-out-left, 0); }
+
+/* Without a connection the IDE paints the status bar on its own */
+html.ai-frame body.theia-mod-offline #theia-statusBar, html.ai-tabs body.theia-mod-offline #theia-statusBar { background-color: transparent !important; }
+
+/* Suggestions and hints have to lie above a frame, so the panels may not lock them in */
+html.ai-frame #theia-bottom-split-panel { z-index: auto !important; }
+
+/* Reduce motion and sleeping windows. The small wheels that say "please wait" keep turning. */
+html.ai-calm *:not(.codicon-modifier-spin, .codicon-loading, .fa-spin), html.ai-calm *::before, html.ai-calm *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+html.ai-asleep *, html.ai-asleep *::before, html.ai-asleep *::after { animation-play-state: paused !important; }
+/* Performance mode */
+html.ai-light * { backdrop-filter: none !important; text-shadow: none !important; }

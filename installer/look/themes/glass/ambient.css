@@ -1,0 +1,2 @@
+/* Light wanders through the picture, very slowly */
+#ai-cl-drift { z-index: -2 !important; overflow: hidden; } #ai-cl-drift::before { content: ''; position: absolute; inset: -20% -60%; background: linear-gradient(112deg, transparent 38%, #d6fff526 46%, #ffffff33 50%, #d6fff51f 55%, transparent 63%); animation: cl-drift 26s ease-in-out infinite alternate; will-change: transform; } @keyframes cl-drift { from { transform: translateX(-28%); } to { transform: translateX(30%); } }

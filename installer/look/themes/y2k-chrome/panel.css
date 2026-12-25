@@ -1,0 +1,11 @@
+/* Cobalt glass: a printed dot pattern that fades out, and a hard line of light where the glass is cut */
+#theia-left-content-panel, #theia-right-content-panel > .p-BoxPanel, #theia-main-content-panel { position: relative; }
+#theia-left-content-panel > .p-Panel, #theia-left-content-panel > .p-BoxPanel, #theia-right-content-panel > .p-BoxPanel {
+    background: radial-gradient(circle at 50% 50%, #4f8dff2e 0 1px, transparent 1.4px) 0 0 / 7px 7px, linear-gradient(168deg, #0c2a86f2, #050d30f5 46%, #030716fa) !important;
+}
+#theia-left-content-panel :is(.p-TabBar, .theia-view-container, .theia-sidebar-menu, .p-Widget.theia-TreeWidget, .theia-sidepanel-toolbar), #theia-right-content-panel .theia-sidepanel-toolbar { background: transparent !important; }
+#theia-main-content-panel::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 6; box-shadow: inset 0 0 0 1px #6fb0ff33, inset 0 26px 40px -34px #9fd0ff66; }
+.dialogBlock { clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px); border: none !important; background: var(--y2k-metal) !important; padding: 2px !important; min-width: 420px; }
+.dialogBlock > * { background: #050c28 !important; padding: 10px 24px !important; margin: 0 !important; } .dialogBlock > .dialogControl { padding-bottom: 20px !important; } .dialogBlock > .dialogTitle { background: linear-gradient(180deg, #1d4ddf, #081b5c) !important; padding-left: 24px !important; font-family: 'AI Michroma', sans-serif; font-size: 11px; letter-spacing: .04em; }
+.theia-notification-list-item { background: linear-gradient(170deg, #0f3199f7, #050c28fb 60%) !important; clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); box-shadow: inset 2px 0 0 var(--y2k-acid); }
+.theia-notifications-container { box-shadow: none !important; background: none !important; } .theia-notification-list { box-shadow: none !important; border: none !important; }

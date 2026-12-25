@@ -1,0 +1,25 @@
+/* Tabs like blades: cut at the end, with metal under the open one */
+#theia-main-content-panel .p-TabBar, #theia-bottom-content-panel .p-TabBar { background: linear-gradient(180deg, #02040fe8, #06144af0) !important; }
+#theia-main-content-panel .p-TabBar .p-TabBar-tab, #theia-bottom-content-panel .p-TabBar .p-TabBar-tab { border: none !important; padding: 0 24px 0 18px !important; margin-right: -8px; background: linear-gradient(180deg, #0c2370, #071238) !important; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 100%, 12px 100%); box-shadow: none !important; }
+#theia-main-content-panel .p-TabBar .p-TabBar-tab:first-child, #theia-bottom-content-panel .p-TabBar .p-TabBar-tab:first-child { clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 100%, 0 100%); padding-left: 24px !important; }
+#theia-main-content-panel .p-TabBar .p-TabBar-tab.p-mod-current, #theia-bottom-content-panel .p-TabBar .p-TabBar-tab.p-mod-current { background: linear-gradient(180deg, #2f6bff, #0b2a93 78%) !important; z-index: 2; }
+.p-TabBar .p-TabBar-tab.p-mod-current::after { content: '' !important; position: absolute !important; left: 0; right: 0; bottom: 0; top: auto !important; height: 3px !important; background: var(--y2k-metal-flat) !important; border: none !important; }
+#theia-main-content-panel .p-TabBar-tabLabel, #theia-bottom-content-panel .p-TabBar-tabLabel { font-weight: 600; letter-spacing: .02em; }
+.p-TabBar-tab.p-mod-current .p-TabBar-tabLabel { color: #fff !important; text-shadow: 0 0 10px #8fc6ff; }
+.p-TabBar-tab:not(.p-mod-current):hover { background: linear-gradient(180deg, #1743b8, #0a1f66) !important; }
+/* Side bar: the open one is held by a needle of light */
+.p-TabBar.theia-app-left .p-TabBar-tab { box-shadow: none !important; border: none !important; }
+.p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current { background: linear-gradient(90deg, #d6ff3b2e, transparent 70%) !important; }
+.p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 6px; background: var(--y2k-acid); clip-path: polygon(0 0, 28% 34%, 100% 50%, 28% 66%, 0 100%); }
+/* Scroll bars: a chrome capsule with grips */
+.monaco-scrollable-element > .scrollbar > .slider, .ps__thumb-y, .ps__thumb-x { border-radius: 9px !important; background: linear-gradient(90deg, #dff0ff, #6d9ff0 34%, #0b2067 50%, #3d74e0 66%, #cfe6ff) !important; opacity: .82; }
+.monaco-scrollable-element > .scrollbar.vertical > .slider { width: 8px !important; left: 3px !important; } .monaco-scrollable-element > .scrollbar.horizontal > .slider { background: linear-gradient(180deg, #dff0ff, #6d9ff0 34%, #0b2067 50%, #3d74e0 66%, #cfe6ff) !important; height: 8px !important; top: 2px !important; }
+.monaco-scrollable-element > .scrollbar > .slider:hover, .ps__thumb-y:hover { opacity: 1; box-shadow: 0 0 10px #5aa2ff; }
+.monaco-scrollable-element > .scrollbar.vertical > .slider::after { content: ''; position: absolute; left: 1px; right: 1px; top: 50%; height: 9px; margin-top: -4px; background: repeating-linear-gradient(180deg, #02040f 0 1px, transparent 1px 3px); opacity: .7; }
+*::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #cfe6ff, #3d74e0 45%, #0b2067) !important; border-radius: 9px; }
+.minimap { opacity: .9; border-left: 1px solid #58a8ff40; } .minimap-slider .minimap-slider-horizontal { background: linear-gradient(90deg, #58a8ff30, #58a8ff12) !important; box-shadow: inset 0 1px 0 #cfe6ff80, inset 0 -1px 0 #cfe6ff40; }
+/* Status bar */
+#theia-statusBar { font-size: 11.5px; letter-spacing: .02em; } #theia-statusBar .area .element { padding: 0 9px; } #theia-statusBar .area.right .element + .element { box-shadow: inset 1px 0 0 #58a8ff40; }
+#theia-statusBar .element.hasCommand:hover { background: linear-gradient(180deg, #2f6bff, #0b2a93) !important; color: #fff !important; }
+.theia-sidepanel-title { background: linear-gradient(180deg, #2f6bff, #0b2a93) !important; color: #fff !important; border-radius: 0 !important; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 100%, 0 100%); padding-right: 18px !important; }
+#theia-left-content-panel .theia-sidepanel-title { background: none !important; clip-path: none; }
