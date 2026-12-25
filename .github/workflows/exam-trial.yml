@@ -50,7 +50,7 @@ jobs:
           MODEL: ${{ matrix.model }}
           EXAM_MINUTES: ${{ inputs.minutes || '75' }}
         run: node scan/exam/run.mjs "$MODEL" results
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: result-${{ strategy.job-index }}
@@ -66,7 +66,7 @@ jobs:
         with:
           node-version: 22
       - run: node scan/scan.mjs --sample 9000 --originals 300 --files 150 --out scan-result
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: scan

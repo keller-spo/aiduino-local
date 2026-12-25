@@ -43,7 +43,7 @@ jobs:
         run: git clone -q --depth 1 -b exam-list "https://github.com/${{ github.repository }}.git" scan-result && rm -rf scan-result/.git
       - id: shares
         run: echo "shares=$(node -e 'console.log(JSON.stringify([...Array(Math.min(${{ inputs.machines }}, require("./scan-result/plan.json").length)).keys()]))')" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: scan
@@ -78,13 +78,13 @@ jobs:
       - name: Ollama
         run: bash scan/exam/ollama.sh
       - run: node scan/exam/shard.mjs scan-result/plan.json ${{ matrix.share }} ${{ strategy.job-total }} small small
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: first-${{ matrix.share }}-small
           path: small
       - run: node scan/exam/shard.mjs scan-result/plan.json ${{ matrix.share }} ${{ strategy.job-total }} big big
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: first-${{ matrix.share }}-big
@@ -115,7 +115,7 @@ jobs:
         run: |
           node scan/exam/pick.mjs all plan2.json scan-result/plan.json
           echo "shares=$(node -e 'console.log(JSON.stringify([...Array(Math.min(60, require("./plan2.json").length)).keys()]))')" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: plan2
           path: plan2.json
@@ -142,13 +142,13 @@ jobs:
       - name: Ollama
         run: bash scan/exam/ollama.sh
       - run: node scan/exam/shard.mjs plan2.json ${{ matrix.share }} ${{ strategy.job-total }} small small
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: second-${{ matrix.share }}-small
           path: small
       - run: node scan/exam/shard.mjs plan2.json ${{ matrix.share }} ${{ strategy.job-total }} big big
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: second-${{ matrix.share }}-big
