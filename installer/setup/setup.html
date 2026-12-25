@@ -110,7 +110,7 @@ const NAME = 'AI.duino Local';
 let facts, pc, picks, why, helper = null, offer = null, live = { looking: false }, search = null, asking = 0;
 let steps = [], at = 0, touched = false, more = false;
 const filters = { known: false, pictures: false, uncensored: false };
-const want = { mode: 'install', ide: false, boards: false, claude: false, look: 'vscode', model: null, file: null, helper: true, open: true, start: true, none: '' };
+const want = { mode: 'install', ide: false, boards: false, claude: false, look: 'vscode', model: null, file: null, helper: true, open: true, start: true, none: false };
 
 /** Hugging Face directly, or through the setup if this browser cannot reach it */
 let direct = true;
@@ -261,11 +261,9 @@ function filter(name, value) {
     if (name === 'helper') want.helper = value; else { filters[name] = value; if (want.model && filters.uncensored !== Boolean(want.model.uncensored)) { want.model = null; touched = false; } }
     findPicks().then(() => search?.again());
 }
-/** Back to a model: Claude Code is only installed if it was ticked before */
-const accept = () => { if (want.none === 'claude') want.claude = want.claudeBefore; want.none = ''; };
-const choose = (model, file = null) => { accept(); want.model = model; want.file = file; touched = true; localAi(); };
+const choose = (model, file = null) => { want.none = false; want.model = model; want.file = file; touched = true; localAi(); };
 /** No thanks: nothing about local AI is installed, and the tab does not show up either */
-const decline = how => { accept(); want.claudeBefore = want.claude; want.none = how; want.model = want.file = null; touched = true; if (how === 'claude' && !facts.claude.installed) want.claude = true; localAi(); };
+const decline = () => { want.none = true; want.model = want.file = null; touched = true; localAi(); };
 
 /** The small model for suggestions comes along with a model for the chat, or alone on a weak PC */
 const second = () => Boolean(!want.none && want.helper && helper && !want.file && helper.id !== want.model?.id && (want.model || why === 'weak'));
@@ -315,14 +313,13 @@ function localAi() {
         more ? [searchPart(), el('p', { style: 'margin-top:16px' }, el('button.button', { type: 'button', onclick: pickFile }, icon('folder'), 'My own .gguf file'))]
             : none ? '' : el('p', { style: 'margin:12px 0 0' }, el('button.link', { type: 'button', onclick: () => { more = true; localAi(); $('search').scrollIntoView({ block: 'start' }); $('search').querySelector('input').focus({ preventScroll: true }); } }, 'Choose another model')),
         el('div.list.quiet', { role: 'radiogroup', 'aria-label': 'Without local AI', style: 'margin-top:18px' },
-            noThanks('claude', 'No thanks, I\'ll use Claude Code', facts.claude.installed ? 'It is installed already.' : 'It gets installed instead. You sign in with your own account, which needs a paid plan.'),
-            noThanks('plain', 'No thanks', 'You can turn it on later in Arduino IDE: File, AI.duino Local.')));
+            noThanks('You can turn it on later in Arduino IDE: File, AI.duino Local.')));
     if (search?.node.contains(typing)) typing.focus({ preventScroll: true });
     page.scrollTop = y;
     walk('Next');
 }
 
-const noThanks = (how, title, text) => el('label.item', null, el('input', { type: 'radio', name: 'model', checked: want.none === how, onchange: () => decline(how) }), el('div', null, el('b', null, title), el('small', null, text)));
+const noThanks = text => el('label.item', null, el('input', { type: 'radio', name: 'model', checked: want.none, onchange: decline }), el('div', null, el('b', null, 'No thanks'), el('small', null, text)));
 
 /** A weak PC: only the small one, and it is the first choice */
 const modelLess = () => el('label.item', null, el('input', { type: 'radio', name: 'model', checked: !want.none && !want.model, onchange: () => { want.helper = true; choose(null); } }),
@@ -378,7 +375,7 @@ function ready() {
     if (want.model) line(`Local AI: ${want.model.name}`, second() || !advisor.canSuggest(want.model) ? 'For the chat' : 'For the chat and for suggestions while you type', want.model.sizeGB);
     if (want.file) line(`Local AI: ${want.file.name}`, 'Your own file. Ollama makes a copy of it.');
     if (second()) line(`Local AI: ${helper.name}`, 'For suggestions while you type', helper.sizeGB);
-    if (want.none) line('No local AI', want.none === 'claude' ? 'You use Claude Code' : 'You can turn it on later');
+    if (want.none) line('No local AI', 'You can turn it on later');
     else if (want.model || want.file || second()) line('Local AI starts', want.start ? 'Together with Arduino IDE, and ends with it' : 'Only when you start it');
     if (needsOllama()) line('Ollama', 'The free program that runs the models. Needs about 4 GB on the disk.', 1.2);
     const sum = (want.ide ? 0.153 : 0) + (want.boards ? 0.05 : 0) + (want.model?.sizeGB || 0) + (second() ? helper.sizeGB : 0) + (needsOllama() ? 1.2 : 0), extra = want.claude && !claude.code;
@@ -476,8 +473,8 @@ async function begin() {
     pc = { ramGB: raw.ramGB, cores: raw.cores, cpu: advisor.shortCpu(raw.cpu), gpus: nvidia.length ? nvidia : [].concat(raw.cards || []).map(advisor.rateCard), unified: false, diskGB: raw.diskGB, ollama: facts.ollama };
     ({ picks, helper, why } = advisor.recommend(pc, MODELS));
     offer = helper;
-    Object.assign(want, { none: '', start: true, mode: 'install', ide: !facts.ide.found, claude: Boolean(facts.claude.code && !facts.claude.installed), look: facts.look || 'vscode', boards: !facts.boards && !facts.admin, model: picks[0] || null, file: null, helper: true });
-    if (why && why !== 'weak') want.none = 'plain';      // nothing runs here
+    Object.assign(want, { none: false, start: true, mode: 'install', ide: !facts.ide.found, claude: Boolean(facts.claude.code && !facts.claude.installed), look: facts.look || 'vscode', boards: !facts.boards && !facts.admin, model: picks[0] || null, file: null, helper: true });
+    if (why && why !== 'weak') want.none = true;      // nothing runs here
     search = null; more = touched = false; at = 0;
     plan();
     welcome();
