@@ -2,7 +2,7 @@
 from fontTools.ttLib import TTFont
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 import random,os,math
-S='../node_modules/@fontsource/'
+S='/home/claude/fonts/node_modules/@fontsource/'
 def font(n,px):
     p=f'tex/{n}.ttf'
     if not os.path.exists(p):

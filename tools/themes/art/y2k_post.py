@@ -8,7 +8,7 @@ g=(1.6,1.35,1.1)  # bgr of the glints
 for x,y,r,k in [(1745,190,330,1.5),(2128,412,170,1.1),(1270,565,120,1.0),(1105,520,90,.8),(980,870,120,1.),(2200,985,190,1.2),(1610,1290,130,.9),(690,790,60,.7),(560,570,40,.6)]: star(a,x,y,r,g,k)
 a=srgb(aces(a*.92))
 im=Image.fromarray((np.clip(a,0,1)*255+.5).astype(np.uint8)[...,::-1]).convert('RGB')
-o=Image.new('L',(W*2,H*2),0); d=ImageDraw.Draw(o); F=lambda s:ImageFont.truetype('../fonts/michroma.ttf',s*2)
+o=Image.new('L',(W*2,H*2),0); d=ImageDraw.Draw(o); F=lambda s:ImageFont.truetype('/home/claude/fonts/michroma.ttf',s*2)
 def t(x,y,s,txt,v=200): d.text((x*2,y*2),txt,fill=v,font=F(s))
 def cross(x,y,s=16,v=190): d.line([(x-s)*2,y*2,(x+s)*2,y*2],fill=v,width=3); d.line([x*2,(y-s)*2,x*2,(y+s)*2],fill=v,width=3)
 for x,y in [(1290,150),(2430,150),(1290,1290),(2430,1290),(1010,720)]: cross(x,y)

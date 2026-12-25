@@ -7,10 +7,10 @@ def out(b,theme,cuts={},q=86,preview=None):
         c=cv2.resize(b[y0:y1,x0:x1],None,fx=s,fy=s,interpolation=cv2.INTER_AREA); f=T+f'/tools/themes/src/{theme}/{n}.webp'; save(c,f,82); print(' ',n,os.path.getsize(f)//1024,'KB x: %.4f, y: %.4f, w: %.4f, h: %.4f'%(x0/W,y0/H,(x1-x0)/W,(y1-y0)/H))
     see(b,f'/tmp/w/p-{theme}.png')
 def polar():
-    a=place(load('aurora'),.8,0,-90); b=lin(a); sm=cv2.medianBlur(cv2.resize(a,(W//2,H//2),interpolation=cv2.INTER_AREA),7); sm=lin(cv2.resize(cv2.GaussianBlur(sm,(0,0),3),(W,H))); st=(1-ramp(850,1350)*1.)[...,None]*np.clip((950-np.mgrid[0:H,0:W][0])/120,0,1)[...,None].astype(np.float32); b=b*(1-st*.93)+sm*st*.93; k=ramp(650,1550)[...,None]; b*=(.17+.83*k); g=b.mean(2,keepdims=True); b=np.maximum(g+(b-g)*1.22,0); b*=1.25
+    a=place(load('aurora'),.8,0,-90); b=lin(a); sm=cv2.medianBlur(cv2.resize(a,(W//2,H//2),interpolation=cv2.INTER_AREA),7); sm=lin(cv2.resize(cv2.GaussianBlur(sm,(0,0),3),(W,H))); st=(1-ramp(850,1350)*1.)[...,None]*np.clip((950-np.mgrid[0:H,0:W][0])/120,0,1)[...,None].astype(np.float32); b=b*(1-st*.93)+sm*st*.93; k=ramp(700,1600)[...,None]; b*=(.10+.90*k); g=b.mean(2,keepdims=True); b=np.maximum(g+(b-g)*1.22,0); b*=1.25
     b[:]=b*.94; e=grain(enc(b),.004); out(e,'polar-night'); c=(np.clip(e[40:1080,760:2560],0,1)*255).astype(np.uint8); c=cv2.resize(c,None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA); c=cv2.medianBlur(c,9); c=cv2.GaussianBlur(c,(0,0),3); f=T+'/tools/themes/src/polar-night/sky.webp'; os.makedirs(os.path.dirname(f),exist_ok=True); cv2.imwrite(f,c,[cv2.IMWRITE_WEBP_QUALITY,80]); print(os.path.getsize(f))
 def dish():
-    a=load('dish')[:,::-1]; a=place(a,.80,0,-262); b=lin(a); g=b.mean(2,keepdims=True); b=np.maximum(g+(b-g)*1.18,0); k=ramp(620,1330)[...,None]; b*=(.045+1.03*k); b*=np.array([1.02,.95,.86],np.float32)[None,None]; b=np.clip(b*1.27-.010,0,None)
+    a=load('dish')[:,::-1]; a=place(a,.80,0,-262); b=lin(a); g=b.mean(2,keepdims=True); b=np.maximum(g+(b-g)*1.18,0); k=ramp(800,1480)[...,None]; b*=(.040+1.03*k); b*=np.array([1.02,.95,.86],np.float32)[None,None]; b=np.clip(b*1.27-.010,0,None)
     out(enc(b),'long-range',q=76)
 def tokyo():
     s=.58; X=W-int(3200*s); a=place(load('alley'),s,X,-590,soft=40); b=lin(a); k=ramp(X-10,X+330)[...,None]; b*=k

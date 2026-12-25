@@ -1,23 +1,24 @@
 /*
  * Insert Coin
- * Era and references: arcades between 1979 and 1987. Dark room, carpet with planets, noise from everywhere.
- * Materials: painted wood with stickers, chrome edging, lit plastic, a curved screen behind glass.
- * Shapes: a tall box. Stripes run from the side over the front.
- * Frame: the cabinet around you: lit marquee on top, side art left and right, control panel below.
- * Letters: Bungee for the marquee, Orbitron for the window, Fira Code for code.
- * Movement: vector lines, quick zooms, blinking lamps.
- * Nobody else would think of:  1. The marquee shows the name of your sketch as the title of the game.
- *                              2. Behind your code a real little game plays itself, and speeds up when you type.
- *                              3. No sketch open means: insert coin. The coin slot opens a new one.
+ * Era and references: game halls at night. Not the toys, but the machines: heavy boxes that somebody built to be hit with the palm of the hand.
+ * Materials: black laminate, printed glass, clear plastic buttons with a lamp inside, a ball top that thousands of hands have polished.
+ * Shapes: rings of light around everything that you can press.
+ * Frame: the control panel of a machine, black, with a thin band of light at the edge.
+ * Letters: Audiowide for the marquee, Tomorrow for the window, Fira Code for code.
+ * Movement: lamps. On at once, off slowly.
+ * Nobody else would think of:  1. The buttons in the photo light up when you type. Every key hits one of them.
+ *                              2. The marquee shows the name of your sketch as the title of the game.
+ *                              3. The rings around the stick turn while the board is busy.
+ * Photo: the stick of an arcade machine, from Unsplash, see CREDITS.md.
  */
 AIduinoThemes.define({
-    id: 'insert-coin', name: 'Insert Coin', type: 'dark', group: 'Games', words: 'arcade cabinet marquee neon coin 80s vector space shooter buttons', mood: '1 credit, 3 lives, 0 warnings', parts: true,
-    art: { text: 70, dim: 0, blur: 0, opacity: 100 },
-    fonts: { code: { family: 'AI Fira Code', size: .98, line: 1.5 }, ui: { family: 'AI Orbitron' } },
-    caret: { cursorStyle: 'block', cursorBlinking: 'solid' }, selection: { text: '#08040f' },
+    id: 'insert-coin', name: 'Insert Coin', type: 'dark', group: 'Games', words: 'arcade machine cabinet joystick buttons lamps night game hall photo', mood: 'Ten more minutes', parts: true,
+    art: { text: 0, dim: 0, ground: '#060b16', blur: 0, opacity: 100 },
+    fonts: { code: { family: 'AI Fira Code', size: .98, line: 1.5 }, ui: { family: 'AI Tomorrow' } },
+    caret: { cursorStyle: 'block', cursorBlinking: 'solid' }, selection: { text: '#231200' },
     colors: {
-        text: '#f4f2ff', dim: '#a8a2d0', lines: '#6a63a0', line: '#342e60', editor: '#07050f', frame: '#0d0a1a', panel: '#0c0918', raised: '#d21826', popup: '#0a0716', input: '#04030a', terminal: '#06040c', terminalText: '#f4f2ff',
-        accent: '#ffcb1f', accentHover: '#ffe070', onAccent: '#1a1000', link: '#35d6ff', selected: '#ffffff', selectedHint: '#ffcb1f', selection: '#35d6ff', caret: '#ffcb1f', error: '#ff5f66', warning: '#ffa21f', ok: '#5df06a', status: '#f4f2ff'
+        text: '#eef3fa', dim: '#9db0c8', lines: '#64789a', line: '#22334e', editor: '#070c18', frame: '#0a101d', panel: '#0a111f', raised: '#1d4a7c', popup: '#0a1120', input: '#040810', terminal: '#070c17', terminalText: '#eef3fa',
+        accent: '#ffb347', accentHover: '#ffd08a', onAccent: '#231200', link: '#5cc0ff', selected: '#ffffff', selectedHint: '#ffd08a', selection: '#ffb347', caret: '#ffb347', error: '#ff7d70', warning: '#ffd05c', ok: '#6fe0b0', status: '#dce6f2'
     },
-    syntax: { text: '#f4f2ff', comment: '#8a83bd', keyword: '#ff5f8a', type: '#35d6ff', call: '#ffcb1f', string: '#5df06a', number: '#ff9a3c', macro: '#c58cff', name: '#ffffff', mark: '#a8a2d0' }
+    syntax: { text: '#eef3fa', comment: '#7f93b0', keyword: '#ff9a6a', type: '#5cc0ff', call: '#ffcf70', string: '#6fe0b0', number: '#ff9ab0', macro: '#c0a8ff', name: '#f8fbff', mark: '#9db0c8' }
 });

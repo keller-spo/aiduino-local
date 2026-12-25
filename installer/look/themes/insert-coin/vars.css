@@ -1,4 +1,4 @@
-@font-face { font-family: 'AI Bungee'; src: url(../fonts/bungee-400.woff2); font-weight: 400; font-display: block; }
-@font-face { font-family: 'AI Orbitron'; src: url(../fonts/orbitron-500.woff2); font-weight: 500; font-display: block; }
-@font-face { font-family: 'AI Orbitron'; src: url(../fonts/orbitron-700.woff2); font-weight: 700; font-display: block; }
-:root { --ic-red: radial-gradient(circle at 38% 30%, #ffc4b8, #ff4a3c 26%, #d81a1a 60%, #7a0808); --ic-yel: radial-gradient(circle at 38% 30%, #fff8d8, #ffd84a 26%, #f0a810 60%, #8a5400); --ic-blu: radial-gradient(circle at 38% 30%, #d8f4ff, #4ac0ff 26%, #1a78e8 60%, #0a3a7a); }
+@font-face { font-family: 'AI Audiowide'; src: url(../fonts/audiowide-400.woff2); font-weight: 400; font-display: block; }
+@font-face { font-family: 'AI Tomorrow'; src: url(../fonts/tomorrow-500.woff2); font-weight: 500; font-display: block; }
+@font-face { font-family: 'AI Tomorrow'; src: url(../fonts/tomorrow-700.woff2); font-weight: 700; font-display: block; }
+:root { --ic-amb: 255, 179, 71; --ic-blu: 60, 160, 235; }

@@ -163,7 +163,13 @@
                         const m = rects.main ?? { x: 0, y: 0, w: innerWidth, h: innerHeight }; Object.assign(picture.style, { inset: 'auto', left: `${m.x}px`, top: `${m.y}px`, width: `${m.w}px`, height: `${m.h}px` });
                         const w = Math.max(m.w, m.h * ratio), h = w / ratio; size = { x: (m.w - w) * x, y: (m.h - h) * y, w, h }; for (const { node, draw } of layers) { Object.assign(node.style, { left: `${size.x}px`, top: `${size.y}px`, width: `${w}px`, height: `${h}px` }); draw?.(size); }
                     }; tools.onPlaces(fit); fit(); tools.on(window, 'resize', fit);
-                    return { art, picture, get size() { return size; }, over(html = '', draw = null) { const node = document.createElement('div'); node.className = 'ai-over-picture'; node.style.position = 'absolute'; node.innerHTML = html; picture.append(node); layers.add({ node, draw }); fit(); return node; } };
+                    return { art, picture, get size() { return size; }, /** Lays a node of w x h points onto a slanted surface of the picture, like a screen. at: its four corners (0 to 1 of the picture), from the top left clockwise. */
+                        screen(node, w, h, at) {
+                            Object.assign(node.style, { position: 'absolute', left: 0, top: 0, width: `${w}px`, height: `${h}px`, transformOrigin: '0 0' });
+                            const put = size => { const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = at.map(([x, y]) => [x * size.w, y * size.h]), a = x1 - x2, b = x3 - x2, c = x0 - x1 + x2 - x3, d = y1 - y2, e = y3 - y2, f = y0 - y1 + y2 - y3, n = a * e - b * d, g = (c * e - b * f) / n, k = (a * f - c * d) / n; node.style.transform = `matrix3d(${[(x1 - x0 + g * x1) / w, (y1 - y0 + g * y1) / w, 0, g / w, (x3 - x0 + k * x3) / h, (y3 - y0 + k * y3) / h, 0, k / h, 0, 0, 1, 0, x0, y0, 0, 1].join(',')})`; };
+                            this.over('', put).append(node); put(size); return node;
+                        },
+                        over(html = '', draw = null) { const node = document.createElement('div'); node.className = 'ai-over-picture'; node.style.position = 'absolute'; node.innerHTML = html; picture.append(node); layers.add({ node, draw }); fit(); return node; } };
                 },
                 /**
                  * Makes one part of a photo move: fire, water, northern lights. data: that part as a data address, x y w h: where it lies in the picture (0 to 1).

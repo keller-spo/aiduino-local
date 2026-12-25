@@ -4,16 +4,17 @@
  * Era and references: 1998 to 2002, when telephones, handhelds and whole computers came in clear coloured plastic.
  * Materials: tinted polycarbonate, green circuit boards, brass screws, rubber keys.
  * Shapes: moulded shell with thick rounded lips, ribs and screw posts on the inside.
- * Frame: a clear shell. Behind it you see the real board: traces, chips, a ribbon cable, a coil. Smoked screens are set into it.
+ * Frame: a clear shell with thick lips. Behind it lies a real circuit board.
  * Letters: Exo 2 for the window, Reddit Mono for code.
  * Movement: things click in, like a battery cover.
  * Nobody else would think of:  1. Five shell colours to swap, on little screws in the lower corner.
  *                              2. Lamps on the board behind the plastic blink while you compile.
- *                              3. The pads under the rubber keys touch when you press them.
+ *                              3. The picture is made like the real thing: a photo of a board, and in front of it the inside of a shell with ribs and screw posts that bend the light.
+ * Photo: a circuit board, from Unsplash, see CREDITS.md. The shell is own work.
  */
 AIduinoThemes.define({
     id: 'see-through', name: 'See-Through', type: 'dark', group: '2000s', words: 'clear translucent plastic gadget handheld circuit atomic purple shell', mood: 'You can see what is inside, and that is the best part', parts: true,
-    art: { text: 84, dim: 30, blur: 0, opacity: 100 },
+    art: { text: 0, dim: 0, ground: '#120a1e', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Reddit Mono', size: 1, line: 1.5 }, ui: { family: 'AI Exo 2' } },
     caret: { cursorStyle: 'block', cursorBlinking: 'solid' }, selection: { text: '#160a26' },
     colors: {
@@ -27,7 +28,10 @@ AIduinoThemes.define({
 :root { --st-shell: 126, 86, 214; --st-deep: 58, 30, 120; --st-dome: radial-gradient(70% 40% at 50% 18%, #ffffff99, transparent), radial-gradient(60% 46% at 50% 104%, rgba(255,255,255,.45), transparent), rgba(var(--st-shell), .72); }
 :root[data-st="1"] { --st-shell: 40, 150, 170; --st-deep: 8, 66, 84; } :root[data-st="2"] { --st-shell: 226, 96, 34; --st-deep: 120, 40, 8; } :root[data-st="3"] { --st-shell: 96, 168, 40; --st-deep: 34, 78, 10; } :root[data-st="4"] { --st-shell: 214, 50, 96; --st-deep: 104, 12, 42; }
 === art.css
-#ai-art { background: #0c3b27 !important; }
+#ai-art { background: #1a0f2e url(case.webp) 50% 50% / cover !important; } #ai-art > .ai-picture { background-image: url(art.webp); }
+:root[data-st="1"] #ai-art { filter: hue-rotate(-82deg); } :root[data-st="2"] #ai-art { filter: hue-rotate(118deg) brightness(1.1); } :root[data-st="3"] #ai-art { filter: hue-rotate(-166deg); } :root[data-st="4"] #ai-art { filter: hue-rotate(66deg); }
+#ai-st-glare { position: absolute; inset: 0; background: linear-gradient(112deg, transparent 44%, #ffffff18 47%, #ffffff10 52%, transparent 53%, transparent 55%, #ffffff12 56%, transparent 58%); animation: st-glare 32s ease-in-out infinite; } @keyframes st-glare { 0%, 40% { transform: translateX(-45%); } 100% { transform: translateX(60%); } }
+#ai-st-led { position: absolute; left: 46.200%; top: 62.800%; width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: radial-gradient(closest-side, #f4fff8, #7dffb0 24%, #3affa040 56%, transparent); opacity: .8; } html.ai-running #ai-st-led { animation: st-led .22s steps(1) infinite; } html.ai-failure #ai-st-led { filter: hue-rotate(210deg) saturate(2); } @keyframes st-led { 50% { opacity: .1; } }
 === codeFont.css
 @font reddit-mono 400 700;
 === uiFont.css
@@ -46,7 +50,7 @@ html.ai-frame { --aiduino-gap: 26px; --aiduino-radius: 14px; --aiduino-line: tra
 %track { background: #00000060 !important; border-radius: 7px; } %sliderv { width: 12px !important; left: 1px !important; } %slider, %thumb { border-radius: 6px !important; background: repeating-linear-gradient(180deg, transparent 0 4px, #ffffff60 4px 5px, #0006 5px 7px) center / 8px 21px no-repeat, linear-gradient(90deg, #ffffff70, transparent 40%), rgba(var(--st-shell), .9) !important; box-shadow: inset 0 0 0 1px #ffffff50; } *::-webkit-scrollbar-thumb { background: rgba(var(--st-shell), .9) !important; border-radius: 6px; } %minimap { background: rgba(var(--st-shell), .3) !important; }
 %stat { padding: 0 11px; height: 24px; border-radius: 12px; } %stathot { background: rgba(var(--st-shell), .8) !important; }
 === buttons.css
-%tool { width: 48px !important; height: 46px !important; } %toolin { width: 42px !important; height: 42px !important; border-radius: 50% !important; background: radial-gradient(circle at 50% 50%, #2a2a2ac0 0 5px, #c9a24a90 5px 9px, transparent 10px), var(--st-dome) !important; box-shadow: inset 0 0 0 1px #ffffffa0, inset 0 -5px 9px rgba(var(--st-deep), .9), 0 0 0 4px #0000004d, 0 5px 8px #0009 !important; transition: transform .1s; } %icon { width: 24px !important; height: 24px !important; background-color: #fff !important; -webkit-mask-size: 28px !important; mask-size: 28px !important; filter: drop-shadow(0 1px 2px #000c); } %toolon:hover > div { filter: brightness(1.25); } %toolon:active > div { transform: translateY(3px) scale(.95); background: radial-gradient(circle at 50% 50%, #7dffb0 0 9px, transparent 13px), var(--st-dome) !important; } %tooloff > div { filter: grayscale(.9) opacity(.55); } %wserial, %wplot { border-radius: 13px !important; width: 44px !important; height: 36px !important; }
+%tool { width: 48px !important; height: 46px !important; } %toolin { width: 42px !important; height: 42px !important; border-radius: 50% !important; background: var(--st-dome) !important; box-shadow: inset 0 0 0 1px #ffffffa0, inset 0 -5px 9px rgba(var(--st-deep), .9), 0 0 0 4px #0000004d, 0 5px 8px #0009 !important; transition: transform .1s; } %icon { width: 24px !important; height: 24px !important; background-color: #fff !important; -webkit-mask-size: 28px !important; mask-size: 28px !important; filter: drop-shadow(0 1px 2px #000c); } %toolon:hover > div { filter: brightness(1.25); } %toolon:active > div { transform: translateY(3px) scale(.95); filter: brightness(1.35); } %tooloff > div { filter: grayscale(.9) opacity(.55); } %wserial, %wplot { border-radius: 13px !important; width: 44px !important; height: 36px !important; }
 %button { min-height: 32px; padding: 0 22px !important; border: none !important; border-radius: 16px !important; font: 700 13px 'AI Exo 2', sans-serif !important; text-transform: none !important; letter-spacing: .02em; color: #fff !important; text-shadow: 0 1px 2px #000a; background: var(--st-dome) !important; box-shadow: inset 0 0 0 1px #ffffff80, inset 0 -5px 9px rgba(var(--st-deep), .9), 0 0 0 3px #0000004d, 0 4px 7px #0008 !important; } %mainbutton { color: #04200f !important; text-shadow: none; background: radial-gradient(70% 40% at 50% 18%, #ffffffc0, transparent), #5fe89a !important; } %button:hover { filter: brightness(1.18); } %button:active { transform: translateY(2px); filter: brightness(.9); } %button:disabled { filter: grayscale(1) opacity(.55); } %button:focus-visible, %tool:focus-visible { outline: 2px dashed #7dffb0 !important; outline-offset: 4px; }
 %board { height: 36px !important; margin-left: 14px; border: none !important; border-radius: 9px; background: #0d0718e6 !important; box-shadow: inset 0 2px 6px #000, 0 0 0 1px #ffffff70, 0 0 0 5px rgba(var(--st-deep), .5); padding: 0 12px 0 15px; } %board:hover { box-shadow: inset 0 2px 6px #000, 0 0 0 1px #7dffb0; } %input { border-radius: 8px !important; border: 1px solid #5a4690 !important; padding: 4px 10px !important; }
 === icons.css
@@ -79,33 +83,18 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 3 2, default; } %empty::b
 (() => {
     'use strict';
     const part = (layer, build) => AIduinoThemes.part('see-through', layer, build);
-    const random = seed => () => ((seed = Math.imul(seed ^ (seed >>> 15), 2246822519) + 0x9e3779b9 | 0, (seed ^ (seed >>> 13)) >>> 0) / 4294967296);
-    // The board behind the shell: traces that turn by 45 degrees, chips, resistors, a coil, a ribbon cable
-    const board = (g, w, h) => {
-        const r = random(77); const base = g.createLinearGradient(0, 0, w, h); base.addColorStop(0, '#12603f'); base.addColorStop(1, '#0a4029'); g.fillStyle = base; g.fillRect(0, 0, w, h); g.lineJoin = 'round';
-        for (let i = 0; i < 150; i++) { let x = Math.round(r() * w / 12) * 12, y = Math.round(r() * h / 12) * 12, a = Math.floor(r() * 4) * 2; g.beginPath(); g.moveTo(x, y); const start = [x, y]; for (let k = 0; k < 5; k++) { const long = 24 + Math.floor(r() * 9) * 12, t = a * Math.PI / 4; x += Math.cos(t) * long; y += Math.sin(t) * long; g.lineTo(x, y); a += r() < .5 ? 1 : -1; } g.strokeStyle = i % 9 ? '#2b8f5f' : '#48b583'; g.lineWidth = i % 9 ? 2 : 5; g.stroke(); for (const [X, Y] of [start, [x, y]]) { g.beginPath(); g.arc(X, Y, 5, 0, 7); g.fillStyle = '#d8b45a'; g.fill(); g.beginPath(); g.arc(X, Y, 2, 0, 7); g.fillStyle = '#08301f'; g.fill(); } }
-        const chip = (x, y, W, H, label) => { g.fillStyle = '#c9ccd2'; for (let i = 6; i < W - 6; i += 10) { g.fillRect(x + i, y - 6, 5, H + 12); } for (let i = 6; i < H - 6; i += 10) g.fillRect(x - 6, y + i, W + 12, 5); g.fillStyle = '#15171b'; g.fillRect(x, y, W, H); g.fillStyle = '#ffffff16'; g.fillRect(x, y, W, 3); g.beginPath(); g.arc(x + 11, y + 11, 4, 0, 7); g.fillStyle = '#2c3037'; g.fill(); g.fillStyle = '#9aa0aa'; g.font = '700 11px "AI Exo 2", sans-serif'; g.fillText(label, x + 9, y + H - 12); };
-        for (let i = 0; i < 46; i++) { const x = r() * w, y = r() * h, up = r() < .5; g.save(); g.translate(x, y); if (up) g.rotate(Math.PI / 2); g.fillStyle = '#c9ccd2'; g.fillRect(-9, -4, 18, 8); g.fillStyle = ['#1a1c20', '#a5743a', '#7a5a34'][i % 3]; g.fillRect(-5, -4, 10, 8); g.restore(); }
-        chip(w * .62, h * .16, 150, 120, 'CPU 4194304'); chip(w * .83, h * .46, 120, 74, 'RAM 64K'); chip(w * .5, h * .55, 96, 60, 'SND'); chip(w * .06, 12, 120, 40, 'KEYS'); chip(w * .04, h * .74, 110, 66, 'POWER'); chip(w * .72, h * .8, 160, 56, 'LCD DRV');
-        const X = w * .93, Y = h * .2; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(X, Y, 42 - i * 3.4, 0, 7); g.strokeStyle = i % 2 ? '#a8501e' : '#e08a4a'; g.lineWidth = 3; g.stroke(); }
-        const cable = g.createLinearGradient(w * .42, 0, w * .42 + 78, 0); for (let i = 0; i <= 13; i++) { cable.addColorStop(i / 13, i % 2 ? '#e8a05a' : '#b8682a'); } g.fillStyle = cable; g.fillRect(w * .42, h * .62, 78, h);
-        g.fillStyle = '#e8fff2'; g.font = '700 13px "AI Exo 2", sans-serif'; for (const [t, x, y] of [['REV C  1999', .3, .04], ['DO NOT DROP', .55, .97], ['C12', .7, .42], ['R7', .9, .75], ['SW1', .22, .035]]) g.fillText(t, w * x, h * y);
-    };
-    part('art', tools => {
-        const art = tools.drawing(board); document.fonts.load('700 13px "AI Exo 2"').then(() => art.draw()).catch(() => { }); });
+    let photo = null; part('art', tools => { photo = tools.photo({ y: .46 }); photo.over('<i id="ai-st-led"></i>' + (tools.calm ? '' : '<div id="ai-st-glare"></div>')); tools.onDispose(() => { photo = null; }); });
     part('frame', tools => {
         let color = 0; try { color = Math.min(4, Math.max(0, +localStorage.getItem('aiduino.themes.shell') || 0)); } catch { /* fine */ }
         const COLORS = [['126,86,214', 'Grape'], ['40,150,170', 'Lagoon'], ['226,96,34', 'Tangerine'], ['96,168,40', 'Lime'], ['214,50,96', 'Cherry']], round = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); };
         const screw = (g, x, y, a) => { g.save(); g.translate(x, y); g.beginPath(); g.arc(0, 0, 13, 0, 7); g.fillStyle = 'rgba(0,0,0,.28)'; g.fill(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; g.stroke(); const metal = g.createRadialGradient(-2, -3, 1, 0, 0, 8); metal.addColorStop(0, '#fff'); metal.addColorStop(.5, '#b9b6c4'); metal.addColorStop(1, '#6b6778'); g.beginPath(); g.arc(0, 0, 7.5, 0, 7); g.fillStyle = metal; g.fill(); g.rotate(a); g.fillStyle = '#2a2633'; g.fillRect(-5.5, -1.1, 11, 2.2); g.fillRect(-1.1, -5.5, 2.2, 11); g.restore(); };
         const shell = tools.paint('st-shell', { under: true }, (g, places, w, h) => {
-            const c = COLORS[color][0], small = h <= 820, lip = small ? 5 : 8; const tint = g.createLinearGradient(0, 0, w, h); tint.addColorStop(0, `rgba(${c},.54)`); tint.addColorStop(.5, `rgba(${c},.64)`); tint.addColorStop(1, `rgba(${c},.52)`); g.fillStyle = tint; g.fillRect(0, 0, w, h);
-            // Thick places in the plastic are darker and catch light at one side
-            g.fillStyle = 'rgba(0,0,0,.13)'; for (let x = 60; x < w; x += 190) { g.fillRect(x, 0, 5, h); g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(x + 5, 0, 1.5, h); g.fillStyle = 'rgba(0,0,0,.13)'; }
-            const sheen = g.createLinearGradient(0, 0, w * .5, h * .5); sheen.addColorStop(0, 'rgba(255,255,255,.36)'); sheen.addColorStop(.22, 'rgba(255,255,255,.05)'); sheen.addColorStop(.3, 'rgba(255,255,255,.20)'); sheen.addColorStop(.42, 'rgba(255,255,255,0)'); g.fillStyle = sheen; g.fillRect(0, 0, w, h);
+            const c = COLORS[color][0], small = h <= 820, lip = small ? 5 : 8; const tint = g.createLinearGradient(0, 0, w, h); tint.addColorStop(0, `rgba(${c},.36)`); tint.addColorStop(.5, `rgba(${c},.46)`); tint.addColorStop(1, `rgba(${c},.34)`); g.fillStyle = tint; g.fillRect(0, 0, w, h);
+            const sheen = g.createLinearGradient(0, 0, w * .5, h * .5); sheen.addColorStop(0, 'rgba(255,255,255,.26)'); sheen.addColorStop(.22, 'rgba(255,255,255,.04)'); sheen.addColorStop(.3, 'rgba(255,255,255,.12)'); sheen.addColorStop(.42, 'rgba(255,255,255,0)'); g.fillStyle = sheen; g.fillRect(0, 0, w, h);
             const lips = [...['side', 'main', 'right', 'bottom'].map(name => places[name]), tools.rect('#left-arduino-toolbar .p-Widget, #left-arduino-toolbar')].filter(Boolean);
             lips.slice(0, places.right ? 4 : 3).forEach(p => { g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 16; g.shadowOffsetY = 5; round(g, p.x - lip, p.y - lip, p.w + 2 * lip, p.h + 2 * lip, 14 + lip); g.fillStyle = `rgba(${c},.62)`; g.fill(); g.restore(); const edge = g.createLinearGradient(p.x, p.y - lip, p.x + 40, p.y + p.h + lip); edge.addColorStop(0, 'rgba(255,255,255,.95)'); edge.addColorStop(.3, 'rgba(255,255,255,.25)'); edge.addColorStop(.75, 'rgba(255,255,255,.12)'); edge.addColorStop(1, 'rgba(255,255,255,.75)'); round(g, p.x - lip + .7, p.y - lip + .7, p.w + 2 * lip - 1.4, p.h + 2 * lip - 1.4, 13 + lip); g.strokeStyle = edge; g.lineWidth = 1.5; g.stroke(); round(g, p.x - 1.5, p.y - 1.5, p.w + 3, p.h + 3, 15); g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 2; g.stroke(); });
             // The screens are holes: the board shows through, smoked by the panels themselves
-            if (places.main) { const p = places.main; round(g, p.x, p.y, p.w, p.h, 14); g.save(); g.clip(); g.clearRect(p.x, p.y, p.w, p.h); g.fillStyle = `rgba(${c},.30)`; g.fillRect(p.x, p.y, p.w, p.h); g.restore(); }
+            if (places.main) { const p = places.main; round(g, p.x, p.y, p.w, p.h, 14); g.save(); g.clip(); g.clearRect(p.x, p.y, p.w, p.h); g.restore(); }
             round(g, 3, 3, w - 6, h - 6, 16); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.stroke(); g.fillStyle = 'rgba(0,0,0,.42)'; for (let i = 0; i < 5; i++) for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(w * .5 + i * 13, 24 + k * 12, 3.4, 0, 7); g.fill(); }
             const y = (tools.rect('#theia-statusBar')?.y ?? h - 34) + 15; for (const [X, Y, a] of [[18, 18, .4], [w - 18, 18, 1.2], [18, y, .9], [w - 18, y, .2]]) screw(g, X, Y, a);
         });
@@ -114,8 +103,7 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 3 2, default; } %empty::b
     });
     part('upload', tools => { tools.job('st-job', { verify: 'Checking contacts', upload: 'Charging the board', good: ['Contacts fine', 'Fully charged'], bad: 'Loose contact' }, `<b data-name></b><i data-state></i><u>${'<s></s>'.repeat(12)}</u>`, (busy, box) => box.querySelectorAll('s').forEach((one, i) => one.classList.toggle('in', busy.phase === 'success' || i < (busy.progress ?? 0) * 12))); });
     part('ambient', tools => {
-        const box = tools.layerNode('st-lamps', { under: true, z: -1, html: '<i></i>'.repeat(11) }), all = [...box.children]; const put = () => { const m = AIduinoStage.rects.main, b = AIduinoStage.rects.bottom; all.forEach((one, i) => { const x = i < 6 ? innerWidth * (.36 + i * .09) : (m ? m.x + m.w * (.2 + (i - 6) * .16) : 0), y = i < 6 ? 46 : (b ? b.y - 13 : innerHeight - 60); one.style.cssText = `left:${x}px;top:${y}px`; }); }; tools.onPlaces(put); all[0].className = 'in power';
-        tools.onBusy(({ phase, progress }) => all.forEach((one, i) => { if (!i) return; one.className = phase === 'running' ? (i <= (progress ?? 0) * 10 ? 'in' : '') : phase === 'success' ? 'in' : phase === 'failure' ? 'red' : ''; }));
+        void tools;
     });
     part('sounds', tools => { const click = () => { tools.noise(.012, .22, 3200); tools.tone([260, 190], .03, .08, 'square'); }; tools.on(document, 'pointerdown', event => { if (event.target.closest?.('.theia-button, .arduino-tool-item, .p-TabBar-tab, #ai-st-swap button')) click(); }, true); tools.onBusy(busy => { if (busy.phase === 'success') [1047, 2093].forEach((p, i) => tools.tone(p, i ? .5 : .09, .06, 'square', i * .1)); if (busy.phase === 'failure') tools.tone([220, 110], .3, .09, 'square'); }); });
     part('extras', tools => { tools.splash('st-hello', 1600, '<i></i><i></i>'); });

@@ -1,1 +1,1 @@
-@keyframes ic-zoom { from { transform: scale(.05); } to { transform: none; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: ic-zoom .24s linear; } .p-Menu, .monaco-editor .suggest-widget.visible { animation: ic-zoom .1s linear; }
+@keyframes ic-on { 0% { opacity: 0; filter: brightness(2.2); } 30% { opacity: 1; } 100% { filter: none; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: ic-on .3s ease-out; } .p-Menu, .monaco-editor .suggest-widget.visible { animation: ic-on .14s ease-out; }

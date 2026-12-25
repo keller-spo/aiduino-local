@@ -3,16 +3,17 @@
  * Era and references: 1998 to 2002, when telephones, handhelds and whole computers came in clear coloured plastic.
  * Materials: tinted polycarbonate, green circuit boards, brass screws, rubber keys.
  * Shapes: moulded shell with thick rounded lips, ribs and screw posts on the inside.
- * Frame: a clear shell. Behind it you see the real board: traces, chips, a ribbon cable, a coil. Smoked screens are set into it.
+ * Frame: a clear shell with thick lips. Behind it lies a real circuit board.
  * Letters: Exo 2 for the window, Reddit Mono for code.
  * Movement: things click in, like a battery cover.
  * Nobody else would think of:  1. Five shell colours to swap, on little screws in the lower corner.
  *                              2. Lamps on the board behind the plastic blink while you compile.
- *                              3. The pads under the rubber keys touch when you press them.
+ *                              3. The picture is made like the real thing: a photo of a board, and in front of it the inside of a shell with ribs and screw posts that bend the light.
+ * Photo: a circuit board, from Unsplash, see CREDITS.md. The shell is own work.
  */
 AIduinoThemes.define({
     id: 'see-through', name: 'See-Through', type: 'dark', group: '2000s', words: 'clear translucent plastic gadget handheld circuit atomic purple shell', mood: 'You can see what is inside, and that is the best part', parts: true,
-    art: { text: 84, dim: 30, blur: 0, opacity: 100 },
+    art: { text: 0, dim: 0, ground: '#120a1e', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Reddit Mono', size: 1, line: 1.5 }, ui: { family: 'AI Exo 2' } },
     caret: { cursorStyle: 'block', cursorBlinking: 'solid' }, selection: { text: '#160a26' },
     colors: {
