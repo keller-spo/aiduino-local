@@ -17,8 +17,8 @@ AIduinoThemes.define({
     fonts: { code: { family: 'AI Red Hat Mono', size: 1, line: 1.52 }, ui: { family: 'AI Exo 2' } },
     caret: { cursorStyle: 'line', cursorWidth: 4, cursorBlinking: 'smooth' },
     colors: {
-        text: '#e4f1f4', dim: '#93b0ba', lines: '#5d7a86', line: '#27404b', editor: '#071117', frame: '#10212b', panel: '#0c1a22', raised: '#1c4a58', popup: '#0a171e', input: '#050d12', terminal: '#060f14', terminalText: '#d6eef2',
-        accent: '#5fe0d0', accentHover: '#93f0e4', onAccent: '#04201c', link: '#7cc4ff', selected: '#ffffff', selectedHint: '#ffd08a', selection: '#1f5f78', caret: '#ffb454', error: '#ff8672', warning: '#ffb454', ok: '#5fe0d0', status: '#e4f1f4'
+        text: '#f0edf7', dim: '#a9a0c1', lines: '#6e648d', line: '#342a4f', editor: '#0c0818', frame: '#19122d', panel: '#130d23', raised: '#2f1f5c', popup: '#100b1f', input: '#090613', terminal: '#0a0715', terminalText: '#efebf8',
+        accent: '#8f72e0', accentHover: '#bca9f1', onAccent: '#0c0521', link: '#b095fc', selected: '#ffffff', selectedHint: '#ffd08a', selection: '#3b237d', caret: '#ffb454', error: '#ff8672', warning: '#ffb454', ok: '#8f72e0', status: '#f0edf7'
     },
-    syntax: { text: '#e4f1f4', comment: '#76929d', keyword: '#ffb454', type: '#7cc4ff', call: '#5fe0d0', string: '#b8e48a', number: '#ff9e86', macro: '#c0b0ff', name: '#f2fafb', mark: '#93b0ba' }
+    syntax: { text: '#f4efff', comment: '#b3a6e0', keyword: '#ffb48a', type: '#8fdcff', call: '#d9c2ff', string: '#a8f0c8', number: '#ff9fb4', macro: '#f2b0f0', name: '#ffffff', mark: '#c8bcec' }
 });

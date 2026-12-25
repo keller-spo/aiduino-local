@@ -21,7 +21,7 @@ AIduinoThemes.define({
         text: '#e6f6f8', dim: '#94b8c0', lines: '#587c88', line: '#1e404c', editor: '#07131c', frame: '#0a1a24', panel: '#091822', raised: '#1a4a56', popup: '#0b1e2a', input: '#050e15', terminal: '#06111a', terminalText: '#e6f6f8',
         accent: '#5cecb0', accentHover: '#94fad0', onAccent: '#03201a', link: '#86d2ff', selected: '#ffffff', selectedHint: '#94fad0', selection: '#1c5a68', caret: '#94fad0', error: '#ff8c98', warning: '#ffce80', ok: '#5cecb0', status: '#e6f6f8'
     },
-    syntax: { text: '#e6f6f8', comment: '#94b0bd', keyword: '#d8a0ff', type: '#86d2ff', call: '#6cf0c0', string: '#ffe0a0', number: '#ff9ec4', macro: '#a8e8f4', name: '#f4fcfc', mark: '#94b8c0' }
+    syntax: { text: '#e6f6f8', comment: '#a9c8d8', keyword: '#d8a0ff', type: '#86d2ff', call: '#6cf0c0', string: '#ffe0a0', number: '#ff9ec4', macro: '#a8e8f4', name: '#f4fcfc', mark: '#94b8c0' }
 });
 === vars.css
 @font jost 400 600;
@@ -81,7 +81,7 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 2 2, default; } %empty::b
 (() => {
     'use strict';
     const part = (layer, build) => AIduinoThemes.part('polar-night', layer, build);
-    let photo = null; part('art', tools => { photo = tools.photo({ y: .62 }); tools.onDispose(() => { photo = null; }); });
+    let photo = null; part('art', tools => { photo = tools.photo({ y: .45 }); tools.onDispose(() => { photo = null; }); });
     const ICE = lib => `${lib.noise}${lib.box}${lib.point} float hole(vec2 p) { float d = 1e5; for (int i = 0; i < uCount; i++) d = min(d, box(p, uRects[i], uCuts[i].x)); return d; } float cell(vec2 p) { vec2 i = floor(p), f = fract(p); float a = 9., b = 9.; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(x, y); vec2 o = vec2(hash(i + g), hash(i + g + 7.)); float d = length(g + o - f); if (d < a) { b = a; a = d; } else b = min(b, d); } return b - a; }
         void main() { vec2 p = at(); float d = hole(p); if (d < 0.) { float s = smoothstep(-10., 0., d); result = vec4(0., .02, .04, .42 * s * s); return; } float R = uCuts[0].y; float v = fbm(p * .008), crack = smoothstep(.05, .0, cell(p * .011 + v)) * .8 + smoothstep(.04, .0, cell(p * .031 + 3.)) * .30; vec3 c = mix(vec3(.030, .095, .130), vec3(.110, .300, .360), v * .9 + .15 * noise(p * .07)); vec3 sky = mix(vec3(.10, .75, .52), vec3(.42, .22, .66), smoothstep(.25, .85, p.x / uSize.x + .2 * v)); c += sky * .22 * smoothstep(uSize.y * .7, 0., p.y); c = mix(c, vec3(.75, .97, 1.), crack * .42); c += .30 * pow(noise(p * vec2(.022, .05) + 9.), 6.); float a = .93; c *= mix(.50, 1., smoothstep(R, R + 9., d));
         if (d < R) { float n = d / R; vec2 g = normalize(vec2(hole(p + vec2(1, 0)) - hole(p - vec2(1, 0)), hole(p + vec2(0, 1)) - hole(p - vec2(0, 1))) + 1e-5); float lit = dot(g, normalize(vec2(-.35, -.94))); c = mix(vec3(.10, .32, .40), vec3(.55, .88, .94), .5 + .5 * lit) * (.72 + .4 * noise(p * vec2(.09, .09))); c += .75 * smoothstep(.16, .02, abs(n - .24)) * (.55 + .45 * lit); c += .30 * smoothstep(.13, .0, abs(n - .88)); c = mix(c, vec3(.9, 1., 1.), .45 * smoothstep(.06, .0, cell(p * .05))); a = .97; } result = vec4(clamp(c, 0., 1.) * a, a); }`;
