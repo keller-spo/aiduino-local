@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'scope', name: 'Trigger', type: 'dark', group: 'Terminals and instruments', words: 'oscilloscope graticule waveform knobs lab instrument measurement', mood: 'Stable trigger, clean edges', parts: true,
-    art: { text: 90, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 72, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Sometype Mono', size: 1, line: 1.5 }, ui: { family: 'AI Barlow Condensed' } },
     caret: { cursorStyle: 'line-thin', cursorBlinking: 'solid' },
     colors: {

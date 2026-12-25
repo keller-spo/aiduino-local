@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'insert-coin', name: 'Insert Coin', type: 'dark', group: 'Games', words: 'arcade cabinet marquee neon coin 80s vector space shooter buttons', mood: '1 credit, 3 lives, 0 warnings', parts: true,
-    art: { text: 94, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 70, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Fira Code', size: .98, line: 1.5 }, ui: { family: 'AI Orbitron' } },
     caret: { cursorStyle: 'block', cursorBlinking: 'solid' }, selection: { text: '#08040f' },
     colors: {

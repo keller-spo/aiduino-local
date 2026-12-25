@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'rose-window', name: 'Rose Window', type: 'dark', group: 'Art', words: 'stained glass cathedral gothic colorful light lead rose church', mood: 'Light through old glass', parts: true,
-    art: { text: 96, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 82, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Inconsolata', size: 1.08, line: 1.46 }, ui: { family: 'AI Almendra' } },
     caret: { cursorStyle: 'line', cursorWidth: 4, cursorBlinking: 'smooth' },
     colors: {

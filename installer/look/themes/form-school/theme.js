@@ -19,5 +19,5 @@ AIduinoThemes.define({
         text: '#1a1814', dim: '#5a554a', lines: '#87806f', line: '#d0c7b0', editor: '#f6f0e1', frame: '#ece4d0', panel: '#f1ead8', raised: '#f3bd1d', popup: '#f9f4e8', input: '#fffcf4', terminal: '#f6f0e1', terminalText: '#1a1814',
         accent: '#1f4a9e', accentHover: '#3565c4', onAccent: '#ffffff', link: '#1f4a9e', selected: '#1a1814', selectedHint: '#a61c12', selection: '#f8d670', caret: '#d3291c', error: '#c0231a', warning: '#855400', ok: '#2a6a3a', status: '#1a1814'
     },
-    syntax: { text: '#1a1814', comment: '#6d6655', keyword: '#c0231a bold', type: '#1f4a9e bold', call: '#1a1814 bold', string: '#8a5200', number: '#1f4a9e', macro: '#a02a60', name: '#1a1814', mark: '#4a463c' }
+    syntax: { text: '#1a1814', comment: '#665f4e', keyword: '#c0231a bold', type: '#1f4a9e bold', call: '#1a1814 bold', string: '#8a5200', number: '#1f4a9e', macro: '#a02a60', name: '#1a1814', mark: '#4a463c' }
 });

@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'desk-lamp', name: 'Desk Lamp', type: 'dark', group: 'Nature', words: 'cozy desk lamp warm wood night coffee calm study lofi', mood: 'One more try, then bed', parts: true,
-    art: { text: 97, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 85, dim: 0, ground: '#1b1218', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Fira Code', size: .97, line: 1.55 }, ui: { family: 'AI Outfit' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'smooth' },
     colors: {

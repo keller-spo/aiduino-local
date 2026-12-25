@@ -13,7 +13,7 @@
  */
 AIduinoThemes.define({
     id: 'hard-candy', name: 'Hard Candy', type: 'dark', group: 'Street', words: 'pink candy heart spikes chain gangster soft cute puffer', mood: 'Bubblegum vinyl, steel spikes, no apologies', parts: true,
-    art: { text: 95, dim: 8, blur: 0, opacity: 100 },
+    art: { text: 66, dim: 0, ground: '#1c0813', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI M Plus 1 Code', size: 1, line: 1.5, weight: 500 }, ui: { family: 'AI Baloo 2' } },
     caret: { cursorStyle: 'line', cursorWidth: 4, cursorBlinking: 'solid' },
     colors: {
@@ -94,8 +94,6 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 3 2, default; } %empty::b
     'use strict';
     const part = (layer, build) => AIduinoThemes.part('hard-candy', layer, build);
     part('art', tools => {
-        // Where the code stands
-        tools.page((g, m) => { const f = y => 14 + 15 * Math.sin(y / m.h * 5.2 + .4) + 15, zip = y => f(y) + 12, page = m.shape(zip); g.save(); g.shadowColor = '#000c'; g.shadowBlur = 20; g.shadowOffsetX = 8; g.shadowOffsetY = 5; g.fillStyle = '#140309'; g.fill(page); g.restore(); m.trace(m.line(zip), [[2, '#5a1c3a']]); m.fill(m.shape(y => f(y) - 9)); g.save(); g.setLineDash([7, 5]); m.trace(m.line(y => f(y) - 5), [[1.800, '#ff8ac4']]); g.restore(); const slope = y => Math.atan((f(y + 2) - f(y - 2)) / 4), step = m.small ? 9 : 11, at = Math.round(m.h * .74 / step) * step; for (let y = 3; y < m.h + 8; y += step) { g.save(); g.translate(m.e + f(y) + 9, m.y + y); g.rotate(-slope(y)); const steel = g.createLinearGradient(0, -step * .3, 0, step * .32); steel.addColorStop(0, '#ffffff'); steel.addColorStop(.35, '#d8a8c0'); steel.addColorStop(.6, '#6a3a52'); steel.addColorStop(1, '#f8d8e8'); g.fillStyle = steel; g.strokeStyle = '#2a0818'; g.lineWidth = 1; g.beginPath(); g.roundRect(-3, -step * .29, 17, step * .58, [1, 3, 3, 1]); g.fill(); g.stroke(); g.restore(); } g.save(); g.translate(m.e + f(at) + 10, m.y + at); g.rotate(-slope(at)); g.shadowColor = '#000c'; g.shadowBlur = 9; g.shadowOffsetY = 5; const chrome = g.createLinearGradient(-14, 0, 16, 0); chrome.addColorStop(0, '#fff'); chrome.addColorStop(.3, '#b88aa0'); chrome.addColorStop(.5, '#fff'); chrome.addColorStop(1, '#5a2c44'); g.fillStyle = chrome; g.beginPath(); g.moveTo(-14, -17); g.lineTo(16, -17); g.quadraticCurveTo(18, 6, 9, 15); g.lineTo(-7, 15); g.quadraticCurveTo(-16, 6, -14, -17); g.fill(); g.lineWidth = 1.200; g.strokeStyle = '#2a0818'; g.stroke(); g.beginPath(); g.ellipse(1, 15, 5, 8, 0, 0, 7); g.lineWidth = 3; g.strokeStyle = '#f4dce8'; g.stroke(); g.translate(1, 46); const pink = g.createLinearGradient(0, -24, 0, 24); pink.addColorStop(0, '#ffc4e0'); pink.addColorStop(.5, '#ff4fa0'); pink.addColorStop(1, '#b0185c'); g.fillStyle = pink; g.beginPath(); g.moveTo(0, 26); g.bezierCurveTo(-34, 2, -20, -26, 0, -12); g.bezierCurveTo(20, -26, 34, 2, 0, 26); g.fill(); g.strokeStyle = '#fff0f8'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#ffffffd0'; g.beginPath(); g.ellipse(-9, -7, 5, 3, -.7, 0, 7); g.fill(); g.restore(); });
         tools.picture(); });
 
     // Blown-up vinyl between the panels, pinched by straps with a stud

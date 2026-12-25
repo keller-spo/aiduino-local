@@ -12,12 +12,12 @@
  */
 AIduinoThemes.define({
     id: 'woodblock', name: 'Woodblock', type: 'light', group: 'Art', words: 'ukiyo-e japanese print wave mountain indigo paper seal waves', mood: 'Thirty-six views of one LED', parts: true,
-    art: { text: 97, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 0, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI M Plus 1 Code', size: 1, line: 1.52 }, ui: { family: 'AI Shippori Mincho' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'phase' },
     colors: {
         text: '#1c2233', dim: '#545a68', lines: '#7c7f80', line: '#cfc5a9', editor: '#f4ebd4', frame: '#ebdfc2', panel: '#f0e5cb', raised: '#1f3a63', popup: '#f7efdb', input: '#fbf5e6', terminal: '#f4ebd4', terminalText: '#1c2233',
         accent: '#1f3a63', accentHover: '#35588e', onAccent: '#f7efdb', link: '#1f4f86', selected: '#f7efdb', selectedHint: '#ffc9a8', selection: '#b9cfda', caret: '#b8321e', error: '#a82a18', warning: '#7a5200', ok: '#2f6040', status: '#1c2233'
     },
-    syntax: { text: '#1c2233', comment: '#66695f italic', keyword: '#a82a18', type: '#1f4f86', call: '#14365f bold', string: '#6b5410', number: '#6a3560', macro: '#2f6040', name: '#1c2233', mark: '#474d5a' }
+    syntax: { text: '#1c2233', comment: '#5a5d54 italic', keyword: '#a82a18', type: '#1f4f86', call: '#14365f bold', string: '#6b5410', number: '#6a3560', macro: '#2f6040', name: '#1c2233', mark: '#474d5a' }
 });

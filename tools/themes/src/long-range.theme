@@ -13,7 +13,7 @@
  */
 AIduinoThemes.define({
     id: 'long-range', name: 'Long Range', type: 'dark', group: 'Sci-fi', words: 'starship console bridge space panels lit segments readouts ship', mood: 'Day 4015. Coffee machine still working', parts: true,
-    art: { text: 96, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 78, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Red Hat Mono', size: 1, line: 1.52 }, ui: { family: 'AI Exo 2' } },
     caret: { cursorStyle: 'line', cursorWidth: 4, cursorBlinking: 'smooth' },
     colors: {
@@ -82,8 +82,6 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 3 3, default; } %empty::b
         if (r < R) { float z = sqrt(R * R - r * r) / R; vec3 n = vec3(q / R, z); vec2 g = vec2(atan(n.x, n.z) * 2.6 + 2., n.y * 3.4); float land = fbm(g * 1.5 + 5.), cloud = fbm(g * vec2(1.5, 3.2) + .9 * fbm(g * 3.) + 9.); vec3 sea = mix(vec3(.02, .13, .24), vec3(.04, .30, .40), fbm(g * 4.)); vec3 G = mix(sea, mix(vec3(.13, .24, .15), vec3(.36, .30, .20), fbm(g * 5.)), smoothstep(.50, .56, land)); G = mix(G, vec3(.88, .94, .97), smoothstep(.48, .74, cloud) * .9); float d = dot(n, L), day = smoothstep(-.12, .35, d); vec3 lit = G * (.04 + 1.15 * day); float town = smoothstep(.62, .74, noise(g * 34.)) * smoothstep(.50, .56, land) * (1. - smoothstep(.45, .6, cloud)); lit += vec3(1., .66, .28) * town * (1. - smoothstep(-.15, .05, d)) * .8; lit += vec3(.25, .72, .92) * pow(1. - z, 3.2) * (.12 + 1.0 * day); c = mix(c, lit, smoothstep(R, R - .0018, r)); }
         else { float a = exp(-(r - R) * 26.); vec3 n = vec3(q / r, 0.); c += vec3(.20, .66, .88) * a * (.10 + .8 * smoothstep(-.3, .6, dot(n, L))); } float strut = abs(p.x + (p.y - uSize.y * .5) * .16 - uSize.x * .97); result = vec4(c, 1.); }`;
     part('art', tools => {
-        // Where the code stands
-        tools.page((g, m) => { const a = m.h * .20, b = m.h * .74, k = 40, f = y => y < a ? 4 : y < a + k ? 4 + y - a : y < b ? 4 + k : y < b + k ? 4 + k - (y - b) : 4, page = m.shape(f, 1), edge = m.line(f, 1); g.save(); g.shadowColor = '#000d'; g.shadowBlur = 22; g.shadowOffsetX = 8; g.fillStyle = m.across(-40, 70, '#0a171c', '#2c464e', '#0c1a20'); g.fill(m.shape(y => f(y) + 15, 1)); g.restore(); m.trace(m.line(y => f(y) + 15, 1), [[2, '#8fd8dc'], [1, '#04090c', 2]]); m.fill(page); g.save(); g.shadowColor = '#4fe0d8'; g.shadowBlur = 12; m.trace(edge, [[2, '#6ff0e4']]); g.restore(); for (let y = a + k + 12; y < b - 8; y += 15) { const on = m.at(y, 5) > .30; g.save(); if (on) { g.shadowColor = '#6ff0e4'; g.shadowBlur = 9; } g.fillStyle = on ? (m.at(y, 8) > .84 ? '#ffb45c' : '#9ffaf0') : '#1c3a40'; g.fillRect(m.e + 4 + k + 5, m.y + y, 5, 9); g.restore(); } g.fillStyle = '#6ff0e4'; for (let y = 8; y < m.h; y += 9) { const long = Math.round(y / 9) % 5 === 0; if (y > a - 6 && y < b + k + 6) continue; g.globalAlpha = long ? .9 : .4; g.fillRect(m.e + 4 - (long ? 13 : 7), m.y + y, long ? 9 : 4, 1); } g.globalAlpha = 1; });
         const scene = tools.scene(VIEW(tools.GLSL), () => ({ uTurn: (new Date().getHours() + new Date().getMinutes() / 60) / 24 * 6.2832 + 2.2 }), { sharp: 1.5, fallback: 'radial-gradient(circle at 80% 100%, #2c7a9a 0 50%, #040a10 52%)' }); tools.every(300000, () => scene.draw()); });
     const HULL = lib => `${lib.noise}${lib.box}${lib.point}
         float hole(vec2 p) { float d = 1e5; for (int i = 0; i < uCount; i++) d = min(d, box(p, uRects[i], uCuts[i].x)); return d; }

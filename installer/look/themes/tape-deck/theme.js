@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'tape-deck', name: 'Tape Deck', type: 'light', group: 'Sci-fi', words: 'cassette futurism beige retro 70s tape reels chunky keys orange brown', mood: 'Side B: the good one', parts: true,
-    art: { text: 97, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 0, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Space Mono', size: .95, line: 1.55 }, ui: { family: 'AI Righteous' } },
     caret: { cursorStyle: 'block', cursorBlinking: 'solid' }, selection: { text: '#2b1a10' },
     colors: {

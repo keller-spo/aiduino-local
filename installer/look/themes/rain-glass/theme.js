@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'rain-glass', name: 'Rain on Glass', type: 'dark', group: 'Nature', words: 'rain window drops bokeh night city cozy wet lofi', mood: 'Stay in and compile', parts: true,
-    art: { text: 90, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 82, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Red Hat Mono', size: 1, line: 1.54 }, ui: { family: 'AI Sora', size: .95 } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'smooth', cursorSmoothCaretAnimation: 'on' },
     colors: {

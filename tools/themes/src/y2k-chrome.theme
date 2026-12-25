@@ -13,7 +13,7 @@
  */
 AIduinoThemes.define({
     id: 'y2k-chrome', name: 'Y2K Chrome', type: 'dark', group: '2000s', words: 'chrome liquid metal star blue sleek techno', mood: 'Liquid metal poured between the panels', parts: true,
-    art: { text: 94, dim: 4, blur: 0, opacity: 100 },
+    art: { text: 84, dim: 8, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Kode Mono', size: 1, line: 1.5, spacing: 0 }, ui: { family: 'AI Chakra Petch' } },
     caret: { cursorStyle: 'line', cursorWidth: 5, cursorBlinking: 'solid' },
     colors: {
@@ -208,8 +208,6 @@ body, .theia-ApplicationShell { cursor: url("data:image/svg+xml,%3Csvg xmlns='ht
     const part = (layer, build) => AIduinoThemes.part('y2k-chrome', layer, build);
 
     part('art', tools => {
-        // Where the code stands
-        tools.page((g, m) => { const f = y => 40 + 34 * Math.sin(y / m.h * 4.600 + 3.700), page = m.shape(f); g.save(); g.shadowColor = '#000c'; g.shadowBlur = 26; g.shadowOffsetX = 10; g.shadowOffsetY = 8; g.fillStyle = '#0a1230'; g.fill(m.shape(y => f(y) + 8)); g.restore(); m.fill(page); const thorn = (t, long, bend) => { const y = m.h * t, X = m.e + f(y), Y = m.y + y, up = 26, blade = new Path2D(); blade.moveTo(X - 5, Y - up); blade.quadraticCurveTo(X + 10, Y - 5, X + long, Y + bend); blade.quadraticCurveTo(X + 16, Y + 11, X - 3, Y + up * 1.500); blade.closePath(); const chrome = g.createLinearGradient(X, Y - up, X + 14, Y + up); [[0, '#eaf4ff'], [.30, '#7ea4dc'], [.46, '#0c1c4c'], [.52, '#dff0ff'], [.78, '#5c86c8'], [1, '#122456']].forEach(([at, c]) => chrome.addColorStop(at, c)); g.save(); g.shadowColor = '#000a'; g.shadowBlur = 12; g.shadowOffsetY = 6; g.fillStyle = chrome; g.fill(blade); g.restore(); g.lineWidth = 1.100; g.strokeStyle = '#f4faff'; g.stroke(blade); }; thorn(.16, 92, -34); thorn(.45, 66, 24); thorn(.78, 104, 40); m.trace(m.line(f), [[17, '#060c24'], [14.500, '#3c5c9c'], [12, '#9cc0f0'], [9, '#eef6ff', -1], [6, '#14265c', 1], [4, '#5c88d0', 2.500], [1.800, '#ffffff', -4]]); });
         tools.picture(); });
 
     // ----- The liquid metal. Everything that is not a panel is metal, so all seams are one piece. -----

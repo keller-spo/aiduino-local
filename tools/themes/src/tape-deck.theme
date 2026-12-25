@@ -13,7 +13,7 @@
  */
 AIduinoThemes.define({
     id: 'tape-deck', name: 'Tape Deck', type: 'light', group: 'Sci-fi', words: 'cassette futurism beige retro 70s tape reels chunky keys orange brown', mood: 'Side B: the good one', parts: true,
-    art: { text: 97, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 0, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Space Mono', size: .95, line: 1.55 }, ui: { family: 'AI Righteous' } },
     caret: { cursorStyle: 'block', cursorBlinking: 'solid' }, selection: { text: '#2b1a10' },
     colors: {
@@ -78,11 +78,11 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 2 2, default; } %empty::b
     'use strict';
     const part = (layer, build) => AIduinoThemes.part('tape-deck', layer, build);
     part('art', tools => {
-        // Where the code stands
-        tools.page((g, m) => { const f = y => 14 + 34 * (1 + Math.tanh((y - m.h * .58) / (m.h * .12))) , C = ['#5c2410', '#a83a14', '#e06a1c', '#f49a34', '#fbc868'], w = m.small ? 10 : 13; g.save(); g.shadowColor = '#3a140870'; g.shadowBlur = 18; g.shadowOffsetX = 9; g.shadowOffsetY = 6; g.fillStyle = C[0]; g.fill(m.shape(y => f(y) + w * 5)); g.restore(); for (let i = 4; i >= 0; i--) { g.fillStyle = C[4 - i]; g.fill(m.shape(y => f(y) + w * (i + 1))); m.trace(m.line(y => f(y) + w * (i + 1)), [[1, '#fff0d040', -1]]); } m.fill(m.shape(f)); m.trace(m.line(f), [[2.500, '#fff6e0']]); });
         // Wallpaper of the seventies: arcs in three browns, a sun, a road that turns
-        tools.drawing((g, w, h) => { g.fillStyle = '#ead9b4'; g.fillRect(0, 0, w, h); const C = ['#f2b45c', '#e8842c', '#c4581c', '#8a3a16', '#5a2f1a'], S = h * .062; g.lineCap = 'butt'; const X = w * .70, Y = h * .40; g.save(); g.fillStyle = '#f6cf86'; g.beginPath(); g.arc(X, Y, S * 1.6, 0, 7); g.fill(); g.restore(); C.forEach((c, i) => { const R = S * (2.5 + i); g.strokeStyle = c; g.lineWidth = S * .9; g.beginPath(); g.moveTo(-20, Y + R + S * 6.2); g.lineTo(X - S * 9 - 0, Y + R + S * 6.2); g.stroke(); void R; });
-            g.fillStyle = '#ead9b4'; g.fillRect(0, 0, w, h); g.fillStyle = '#f6cf86'; g.beginPath(); g.arc(X, Y, S * 1.7, 0, 7); g.fill(); C.forEach((c, i) => { const R = S * (2.35 + i * 1.0); g.strokeStyle = c; g.lineWidth = S * 1.01; g.beginPath(); g.moveTo(w + 30, Y - R); g.lineTo(X, Y - R); g.arc(X, Y, R, -Math.PI / 2, Math.PI / 2, true); g.lineTo(X + S * 1.2, Y + R); g.stroke(); g.beginPath(); const X2 = X + S * 1.15, R2 = S * (7.6 - i * 1.0), Y2 = Y + S * 9.95; g.moveTo(X + S * 1.15, Y + R); g.arc(X2, Y2, R2, -Math.PI / 2, 0); g.lineTo(X2 + R2, h + 30); g.stroke(); }); g.globalAlpha = .05; g.fillStyle = '#5a2f1a'; for (let i = 0; i < 5000; i++) g.fillRect((i * 7919 % 10007) / 10007 * w, (i * 6271 % 9973) / 9973 * h, 2, 2); });
+        tools.drawing((g, w, h, edge) => { const C = ['#f2b45c', '#e8842c', '#c4581c', '#8a3a16', '#5a2f1a'], S = h * .062, X = Math.max(w * .70, edge + 26 + S * 6.9), Y = h * .40; g.fillStyle = '#f4ead6'; g.fillRect(0, 0, w, h); ['#f7efdf', '#efe2c8', '#f7efdf', '#efe2c8', '#f7efdf', '#efe2c8', '#f6eddb'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(edge * .52, h * .80, S * (11.6 - i * 1.55), 0, 7); g.fill(); });
+            // The road covers the circles where it passes
+            g.save(); g.beginPath(); g.moveTo(w + 30, Y - S * 6.85); g.lineTo(X, Y - S * 6.85); g.arc(X, Y, S * 6.85, -Math.PI / 2, Math.PI / 2, true); g.lineTo(w + 30, Y + S * 6.85); g.closePath(); g.fillStyle = '#f4ead6'; g.fill(); g.restore();
+            g.fillStyle = '#f6cf86'; g.beginPath(); g.arc(X, Y, S * 1.7, 0, 7); g.fill(); C.forEach((c, i) => { const R = S * (2.35 + i * 1.0); g.strokeStyle = c; g.lineWidth = S * 1.01; g.beginPath(); g.moveTo(w + 30, Y - R); g.lineTo(X, Y - R); g.arc(X, Y, R, -Math.PI / 2, Math.PI / 2, true); g.lineTo(X + S * 1.2, Y + R); g.stroke(); g.beginPath(); const X2 = X + S * 1.15, R2 = S * (7.6 - i * 1.0), Y2 = Y + S * 9.95; g.moveTo(X + S * 1.15, Y + R); g.arc(X2, Y2, R2, -Math.PI / 2, 0); g.lineTo(X2 + R2, h + 30); g.stroke(); }); g.globalAlpha = .035; g.fillStyle = '#5a2f1a'; for (let i = 0; i < 5000; i++) g.fillRect((i * 7919 % 10007) / 10007 * w, (i * 6271 % 9973) / 9973 * h, 2, 2); });
     });
     const CASE = lib => `${lib.noise}${lib.box}${lib.point}
         float hole(vec2 p) { float d = 1e5; for (int i = 0; i < uCount; i++) d = min(d, box(p, uRects[i], uCuts[i].x)); return d; }

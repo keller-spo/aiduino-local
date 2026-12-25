@@ -13,7 +13,7 @@
  */
 AIduinoThemes.define({
     id: 'insert-coin', name: 'Insert Coin', type: 'dark', group: 'Games', words: 'arcade cabinet marquee neon coin 80s vector space shooter buttons', mood: '1 credit, 3 lives, 0 warnings', parts: true,
-    art: { text: 94, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 70, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Fira Code', size: .98, line: 1.5 }, ui: { family: 'AI Orbitron' } },
     caret: { cursorStyle: 'block', cursorBlinking: 'solid' }, selection: { text: '#08040f' },
     colors: {
@@ -79,8 +79,6 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 2 2, default; } %empty::b
     // Own ships as vector lines
     const SHIPS = [[[0, -10, 7, 8, 0, 4, -7, 8, 0, -10]], [[-10, 0, -5, -6, 5, -6, 10, 0, 5, 5, -5, 5, -10, 0], [-5, -6, -8, -11], [5, -6, 8, -11], [-3, 0, -1, 0], [1, 0, 3, 0]], [[-9, -4, 0, -9, 9, -4, 6, 6, 0, 2, -6, 6, -9, -4], [-3, -3, 3, -3]], [[0, -8, 8, 0, 0, 8, -8, 0, 0, -8], [0, -4, 4, 0, 0, 4, -4, 0, 0, -4]]], COLORS = ['#ffcb1f', '#ff5f8a', '#35d6ff', '#5df06a'];
     part('art', tools => {
-        // Where the code stands
-        tools.page((g, m) => { const w = 20, x = m.e + 6; m.fill(m.shape(() => 6)); const post = g.createLinearGradient(x, 0, x + w, 0); [[0, '#2c0a10'], [.2, '#ff5a48'], [.4, '#c81c24'], [.75, '#7a0c18'], [1, '#2c0408']].forEach(([at, c]) => post.addColorStop(at, c)); g.save(); g.shadowColor = '#000d'; g.shadowBlur = 18; g.shadowOffsetX = 8; g.fillStyle = post; g.fillRect(x, m.y - 4, w, m.h + 8); g.restore(); for (let y = 12, i = 0; y < m.h; y += 24, i++) { const on = i % 3, X = x + w / 2, Y = m.y + y, bulb = g.createRadialGradient(X - 1.500, Y - 2, .5, X, Y, 6); bulb.addColorStop(0, '#fff'); bulb.addColorStop(.4, on ? '#fff0a0' : '#c89a50'); bulb.addColorStop(1, on ? '#ffb01a' : '#6a4014'); g.save(); if (on) { g.shadowColor = '#ffc83c'; g.shadowBlur = 16; } g.fillStyle = bulb; g.beginPath(); g.arc(X, Y, 5, 0, 7); g.fill(); g.restore(); } });
         // A little game that plays itself, right of the code
         const art = tools.picture('<div class="ai-picture"><canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>'), canvas = art.querySelector('canvas'), g = canvas.getContext('2d'); let W = 0, H = 0, area = { x: 300, y: 80, w: 1000, h: 600 }, time = 0, ship = .5, aim = .5, shots = [], bangs = [], foes = [], speed = 1, wait = 0; const size = () => { W = canvas.width = innerWidth; H = canvas.height = innerHeight; }; size();
         const wave = () => { foes = []; for (let y = 0; y < 4; y++) for (let x = 0; x < 9; x++) foes.push({ x, y, kind: 1 + y % 3 }); }; wave(); const S = () => Math.min(2, area.h / 420), L = () => area.x + area.w * .44, R = () => area.w * .52; const line = (kind, x, y, s, a = 0) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); g.beginPath(); for (const path of SHIPS[kind]) path.forEach((v, i) => { if (i % 2) return; i ? g.lineTo(v, path[i + 1]) : g.moveTo(v, path[i + 1]); }); g.restore(); g.strokeStyle = COLORS[kind]; g.globalAlpha = .28; g.lineWidth = 7; g.stroke(); g.globalAlpha = 1; g.lineWidth = 2; g.stroke(); };

@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'blueprint', name: 'Blueprint', type: 'dark', group: 'Terminals and instruments', words: 'drafting technical drawing grid cyanotype engineering lines', mood: 'Measure twice, upload once', parts: true,
-    art: { text: 92, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 60, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Share Tech Mono', size: 1.04, line: 1.48 }, ui: { family: 'AI Rajdhani' } },
     caret: { cursorStyle: 'line-thin', cursorBlinking: 'solid' }, selection: { text: '#0a2c5e' },
     colors: {

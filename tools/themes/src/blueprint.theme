@@ -13,7 +13,7 @@
  */
 AIduinoThemes.define({
     id: 'blueprint', name: 'Blueprint', type: 'dark', group: 'Terminals and instruments', words: 'drafting technical drawing grid cyanotype engineering lines', mood: 'Measure twice, upload once', parts: true,
-    art: { text: 92, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 60, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Share Tech Mono', size: 1.04, line: 1.48 }, ui: { family: 'AI Rajdhani' } },
     caret: { cursorStyle: 'line-thin', cursorBlinking: 'solid' }, selection: { text: '#0a2c5e' },
     colors: {
@@ -80,8 +80,6 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 12 12, crosshair; } .mona
     const arrow = (g, x, y, a) => { g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.cos(a - .3) * 9, y - Math.sin(a - .3) * 9); g.lineTo(x - Math.cos(a + .3) * 9, y - Math.sin(a + .3) * 9); g.closePath(); g.fill(); };
     const measure = (g, x1, y1, x2, y2, words) => { const a = Math.atan2(y2 - y1, x2 - x1), up = Math.abs(a) > .8; g.save(); g.lineWidth = 1; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); arrow(g, x2, y2, a); arrow(g, x1, y1, a + Math.PI); g.translate((x1 + x2) / 2, (y1 + y2) / 2); if (up) g.rotate(-Math.PI / 2); g.font = '700 13px "AI Rajdhani", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(words).width + 14; g.save(); g.fillStyle = '#0e3a78'; g.fillRect(-w / 2, -8, w, 16); g.restore(); g.fillText(words, 0, 0); g.restore(); };
     part('art', tools => {
-        // Where the code stands
-        tools.page((g, m) => { const mid = m.h * .46, zig = y => { const d = y - mid; return Math.abs(d) > 24 ? 10 : d < -8 ? 10 + (d + 24) * 2.200 : d < 8 ? 45 - (d + 8) * 4.400 : -25 + (d - 8) * 2.200; }, f = y => Math.max(-13, zig(y)), page = m.shape(f, 1); m.fill(page); g.save(); g.beginPath(); g.rect(m.e - 12, m.y, 130, m.h); g.clip(); g.strokeStyle = '#d8ecff2c'; g.lineWidth = 1; for (let y = -140; y < m.h + 20; y += 11) { g.beginPath(); for (let k = 0; k < 2; k++) { const Y = y + k * 34; g[k ? 'lineTo' : 'moveTo'](m.e + f(Y) + 6 + k * 34, m.y + Y - k * 68 + 34); } g.stroke(); } g.restore(); m.trace(m.line(f, 1), [[2, '#e8f4ff']]); g.save(); g.setLineDash([18, 5, 3, 5]); m.trace(m.line(y => f(y) + 46, 1), [[1, '#e8f4ff90']]); g.restore(); g.fillStyle = '#e8f4ff'; g.font = '600 13px "AI Share Tech Mono", monospace'; for (const [t, dir] of [[18, 1], [m.h - 18, -1]]) { g.beginPath(); g.moveTo(m.e + 56, m.y + t); g.lineTo(m.e + 76, m.y + t); g.lineTo(m.e + 70, m.y + t - 4); g.moveTo(m.e + 76, m.y + t); g.lineTo(m.e + 70, m.y + t + 4); g.strokeStyle = '#e8f4ff'; g.lineWidth = 1.300; g.stroke(); g.fillText('A', m.e + 82, m.y + t + 4); void dir; } });
         // Side view of a robot arm with a servo, with centre lines, arcs and part letters
         const art = tools.drawing((g, w, h) => {
             const r = random(5), paper = g.createRadialGradient(w * .5, h * .5, h * .2, w * .5, h * .5, w * .7); paper.addColorStop(0, '#11438a'); paper.addColorStop(1, '#0a2f66'); g.fillStyle = paper; g.fillRect(0, 0, w, h); g.globalAlpha = .05; for (let i = 0; i < 2200; i++) { g.fillStyle = r() < .5 ? '#fff' : '#001'; g.fillRect(r() * w, r() * h, 1 + r() * 26, 1); } g.globalAlpha = 1;

@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'pocket-green', name: 'Pocket Green', type: 'light', group: 'Games', words: 'handheld lcd pea green four shades 90s portable console pixel', mood: 'Four AA batteries, one long drive', parts: true,
-    art: { text: 96, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 0, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Ubuntu Mono', size: 1.1, line: 1.42 }, ui: { family: 'AI Pixelify Sans' } },
     caret: { cursorStyle: 'block', cursorBlinking: 'solid' }, selection: { text: '#c2cc78' },
     colors: {

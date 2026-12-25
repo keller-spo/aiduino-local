@@ -2,8 +2,6 @@
     'use strict';
     const part = (layer, build) => AIduinoThemes.part('under-construction', layer, build);
     part('art', tools => {
-        // Where the code stands
-        tools.page((g, m) => { m.fill(m.shape(() => 6)); const x = m.e + 6, w = 9; g.fillStyle = '#c0c0c0'; g.fillRect(x, m.y, w, m.h); g.fillStyle = '#ffffff'; g.fillRect(x, m.y, 2, m.h); g.fillStyle = '#606060'; g.fillRect(x + w - 2, m.y, 2, m.h); const C = ['#ff2020', '#ff9a1a', '#ffee20', '#28d838', '#28b0ff', '#5a4cff', '#d03cff']; const n = Math.ceil(m.h / 6); for (let i = 0; i < n; i++) { g.fillStyle = C[Math.floor(i / n * 7 * 2) % 7]; g.fillRect(x + w + 5, m.y + i * 6, 6, 6.500); g.fillStyle = '#ffffff90'; g.fillRect(x + w + 5, m.y + i * 6, 2, 6.500); g.fillStyle = '#00000060'; g.fillRect(x + w + 9, m.y + i * 6, 2, 6.500); } });
         tools.picture(); });
     part('frame', tools => {
         tools.paint('uc-tables', { under: true }, (g, places) => {

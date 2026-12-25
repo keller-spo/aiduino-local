@@ -12,12 +12,12 @@
  */
 AIduinoThemes.define({
     id: 'level-one', name: 'Level One', type: 'dark', group: 'Games', words: '8-bit pixel game platformer retro tiles robot sprites', mood: 'Player one, ready', parts: true,
-    art: { text: 97, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 87, dim: 0, ground: '#161c56', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Kode Mono', size: 1, line: 1.5 }, ui: { family: 'AI Pixelify Sans' } },
     caret: { cursorStyle: 'block', cursorBlinking: 'solid' }, selection: { text: '#1a1030' },
     colors: {
         text: '#fcfcfc', dim: '#a8b0e8', lines: '#6a72b8', line: '#343a78', editor: '#141432', frame: '#1c1c44', panel: '#1a1a3e', raised: '#c84c0c', popup: '#101028', input: '#0a0a1e', terminal: '#0c0c22', terminalText: '#fcfcfc',
         accent: '#fcd000', accentHover: '#fce870', onAccent: '#1a1030', link: '#3cbcfc', selected: '#ffffff', selectedHint: '#fcd000', selection: '#fcd000', caret: '#fcfcfc', error: '#fc7460', warning: '#fc9838', ok: '#58d854', status: '#fcfcfc'
     },
-    syntax: { text: '#fcfcfc', comment: '#8890d0', keyword: '#fc8c5c', type: '#3cbcfc', call: '#fcd000', string: '#58d854', number: '#f8a0f8', macro: '#b8b8f8', name: '#fcfcfc', mark: '#a8b0e8' }
+    syntax: { text: '#fcfcfc', comment: '#a2a8da', keyword: '#fc8c5c', type: '#3cbcfc', call: '#fcd000', string: '#58d854', number: '#f8a0f8', macro: '#b8b8f8', name: '#fcfcfc', mark: '#a8b0e8' }
 });

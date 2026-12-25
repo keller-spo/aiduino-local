@@ -13,7 +13,7 @@
  */
 AIduinoThemes.define({
     id: 'raw-concrete', name: 'Raw Concrete', type: 'light', group: 'Art', words: 'brutalist concrete architecture grey heavy block shadow orange', mood: '40 tons of setup()', parts: true,
-    art: { text: 97, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 84, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Ibm Plex Mono', size: .98, line: 1.52 }, ui: { family: 'AI Archivo' } },
     caret: { cursorStyle: 'block', cursorBlinking: 'solid' }, selection: { text: '#ffffff' },
     colors: {
@@ -78,8 +78,6 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 2 2, default; } %empty::b
     'use strict';
     const part = (layer, build) => AIduinoThemes.part('raw-concrete', layer, build);
     part('art', tools => {
-        // Where the code stands
-        tools.page((g, m) => { const a = m.h * .30, b = m.h * .80, f = y => y < a ? 76 : y < b ? 4 : 40, face = 15, page = m.shape(f, 1); g.save(); g.shadowColor = '#1c1b1999'; g.shadowBlur = 5; g.shadowOffsetX = 34; g.shadowOffsetY = 26; g.fillStyle = '#8a867c'; g.fill(page); g.restore(); const slab = (x, y0, y1, dy) => { const side = g.createLinearGradient(m.e + x, 0, m.e + x + face, 0); side.addColorStop(0, '#a5a197'); side.addColorStop(1, '#7c786f'); g.fillStyle = side; g.beginPath(); g.moveTo(m.e + x, m.y + y0); g.lineTo(m.e + x + face, m.y + y0 + 10); g.lineTo(m.e + x + face, m.y + y1 + dy); g.lineTo(m.e + x, m.y + y1); g.fill(); }; slab(76, -12, a, 10); slab(4, a, b, 0); slab(40, b, m.h + 20, 10); g.fillStyle = '#5e5b54'; g.beginPath(); g.moveTo(m.e + 4, m.y + a); g.lineTo(m.e + 76, m.y + a); g.lineTo(m.e + 76 + face, m.y + a + 10); g.lineTo(m.e + 4 + face, m.y + a + 10); g.fill(); g.save(); g.clip(page); g.fillStyle = '#d6d2c8'; g.fill(page); for (let y = 0; y < m.h; y += 25) { g.fillStyle = m.at(y, 3) > .5 ? '#0000000a' : '#ffffff12'; g.fillRect(m.e - 16, m.y + y, 110, 25); g.fillStyle = '#00000024'; g.fillRect(m.e - 16, m.y + y, 110, 1.200); } for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(60,56,48,${.10 + m.at(i, 8) * .3})`; const s = .8 + m.at(i, 9) * 2; g.fillRect(m.e - 12 + m.at(i, 6) * 100, m.y + m.at(i, 7) * m.h, s, s); } const soft = g.createLinearGradient(m.e - 20, 0, m.e, 0); soft.addColorStop(0, m.paper); soft.addColorStop(1, '#dedbd300'); g.fillStyle = m.paper; g.fillRect(m.x, m.y, m.e - m.x - 16, m.h); g.fillStyle = soft; g.fillRect(m.e - 20, m.y, 22, m.h); g.restore(); m.trace(m.line(f, 1), [[2, '#f6f3ec', -1]]); for (const [x, y] of [[46, .06], [46, .24], [20, .86], [20, .97]]) { const X = m.e + x, Y = m.y + m.h * y; g.fillStyle = '#f6f3ec'; g.beginPath(); g.arc(X + 1, Y + 1.500, 7, 0, 7); g.fill(); g.fillStyle = '#3a3833'; g.beginPath(); g.arc(X, Y, 6.500, 0, 7); g.fill(); } g.save(); g.translate(m.e + 30, m.y + m.h * .15); g.fillStyle = '#d8480c'; g.fillRect(-4, -9, 32, 4); g.fillRect(-4, 4, 32, 4); g.restore(); });
         tools.picture(); });
     const SLAB = lib => `${lib.noise}${lib.box}${lib.point} uniform vec2 uSun; uniform vec4 uCast; float hole(vec2 p) { float d = 1e5; for (int i = 0; i < uCount; i++) d = min(d, box(p, uRects[i], 0.)); return d; }
         void main() { vec2 p = at(); float d = hole(p); if (d < 0.) { vec2 s = -uSun; float shade = 0.; for (int k = 1; k <= 12; k++) { float t = float(k) / 12.; shade += step(0., hole(p + s * 46. * t)) ; } shade /= 12.; float deep = smoothstep(0., .75, shade); float edge = smoothstep(-9., 0., d); result = vec4(vec3(.05, .048, .045), clamp(.52 * deep + .30 * edge * edge, 0., .8)); return; }

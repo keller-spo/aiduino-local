@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'synthwave', name: 'Endless Drive', type: 'dark', group: 'Sci-fi', words: 'synthwave retrowave 80s sunset grid chrome neon pink purple outrun', mood: 'Next exit: 1986', parts: true,
-    art: { text: 95, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 72, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Fira Code', size: .98, line: 1.5 }, ui: { family: 'AI Exo 2' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'phase' }, selection: { text: '#ffffff' },
     colors: {

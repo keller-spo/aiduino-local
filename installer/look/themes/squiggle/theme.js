@@ -12,12 +12,12 @@
  */
 AIduinoThemes.define({
     id: 'squiggle', name: 'Squiggle', type: 'light', group: 'Art', words: 'memphis 80s pattern squiggle confetti pastel colorful fun postmodern', mood: 'Taste is a compile option', parts: true,
-    art: { text: 97, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 0, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Geist Mono', size: 1, line: 1.5 }, ui: { family: 'AI Baloo 2' } },
     caret: { cursorStyle: 'line', cursorWidth: 6, cursorBlinking: 'solid' },
     colors: {
-        text: '#1c1826', dim: '#5c5570', lines: '#8a83a0', line: '#d6cfe4', editor: '#fffdf8', frame: '#ffe3ec', panel: '#fff3f7', raised: '#ffd23f', popup: '#fffdf8', input: '#ffffff', terminal: '#fffdf8', terminalText: '#1c1826',
+        text: '#1c1826', dim: '#5c5570', lines: '#8a83a0', line: '#d6cfe4', editor: '#ffeff4', frame: '#ffe3ec', panel: '#fff3f7', raised: '#ffd23f', popup: '#fffdf8', input: '#ffffff', terminal: '#fffdf8', terminalText: '#1c1826',
         accent: '#c22a6e', accentHover: '#e0458a', onAccent: '#ffffff', link: '#0d6f8c', selected: '#1c1826', selectedHint: '#a01450', selection: '#a8ecdf', caret: '#e8397f', error: '#c4262e', warning: '#8a5200', ok: '#12734e', status: '#1c1826'
     },
-    syntax: { text: '#1c1826', comment: '#716a86', keyword: '#c22a6e', type: '#0d6f8c', call: '#5a3ec8', string: '#a84a08', number: '#12734e', macro: '#8a5a00', name: '#1c1826', mark: '#4c465e' }
+    syntax: { text: '#1c1826', comment: '#655e7a', keyword: '#c22a6e', type: '#0d6f8c', call: '#5a3ec8', string: '#a84a08', number: '#12734e', macro: '#8a5a00', name: '#1c1826', mark: '#4c465e' }
 });

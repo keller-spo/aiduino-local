@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'meadow', name: 'Meadow', type: 'light', group: 'Retro OS', words: 'xp 2001 blue green hill sky friendly glossy', mood: 'Blue enamel, a green hill, and it is always the right time of day', parts: true,
-    art: { text: 97, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 0, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Source Code Pro', size: 1, line: 1.45 }, ui: { family: 'AI Varela Round' } },
     caret: { cursorStyle: 'line', cursorWidth: 2, cursorBlinking: 'phase' },
     colors: {

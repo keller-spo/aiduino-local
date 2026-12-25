@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'hive-mind', name: 'Hive Mind', type: 'dark', group: 'Sci-fi', words: 'alien biotech organic veins membrane slime green creature living', mood: 'It likes your code. It is warm', parts: true,
-    art: { text: 95, dim: 6, blur: 0, opacity: 100 },
+    art: { text: 80, dim: 6, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Sometype Mono', size: 1.02, line: 1.5 }, ui: { family: 'AI Exo 2' } },
     caret: { cursorStyle: 'line', cursorWidth: 5, cursorBlinking: 'solid' },
     colors: {

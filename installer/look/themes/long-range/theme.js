@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'long-range', name: 'Long Range', type: 'dark', group: 'Sci-fi', words: 'starship console bridge space panels lit segments readouts ship', mood: 'Day 4015. Coffee machine still working', parts: true,
-    art: { text: 96, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 78, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Red Hat Mono', size: 1, line: 1.52 }, ui: { family: 'AI Exo 2' } },
     caret: { cursorStyle: 'line', cursorWidth: 4, cursorBlinking: 'smooth' },
     colors: {

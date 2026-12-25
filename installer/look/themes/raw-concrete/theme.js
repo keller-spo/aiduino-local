@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'raw-concrete', name: 'Raw Concrete', type: 'light', group: 'Art', words: 'brutalist concrete architecture grey heavy block shadow orange', mood: '40 tons of setup()', parts: true,
-    art: { text: 97, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 84, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Ibm Plex Mono', size: .98, line: 1.52 }, ui: { family: 'AI Archivo' } },
     caret: { cursorStyle: 'block', cursorBlinking: 'solid' }, selection: { text: '#ffffff' },
     colors: {

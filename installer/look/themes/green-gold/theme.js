@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'green-gold', name: 'Green and Gold', type: 'dark', group: 'Terminals and instruments', words: 'pcb circuit board traces copper vias solder green gold', mood: 'Every line goes somewhere', parts: true,
-    art: { text: 95, dim: 6, blur: 0, opacity: 100 },
+    art: { text: 80, dim: 8, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Chivo Mono', size: .98, line: 1.5 }, ui: { family: 'AI Barlow Condensed' } },
     caret: { cursorStyle: 'line', cursorWidth: 5, cursorBlinking: 'solid' }, selection: { text: '#062012' },
     colors: {

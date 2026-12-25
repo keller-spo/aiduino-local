@@ -9,7 +9,7 @@ const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => 
 for (const theme of all) test(theme.name, () => {
     const c = theme.colors, bad = [], need = (what, a, b, least = 4.5) => { if (!/^#[0-9a-f]{6}/i.test(a || '') || !/^#[0-9a-f]{6}/i.test(b || '')) return; const k = contrast(a, b); if (k < least) bad.push(`${what} ${a} on ${b}: ${k.toFixed(2)}`); };
     if (theme.colors) {
-        for (const [name, color] of Object.entries(theme.syntax)) { const plain = typeof color === 'string' ? color.match(/#[0-9a-f]{6}/i)?.[0] : color?.color; need(name, plain, c.editor); }
+        for (const [name, color] of Object.entries(theme.syntax)) { const plain = typeof color === 'string' ? color.match(/#[0-9a-f]{6}/i)?.[0] : color?.color; need(name, plain, c.editor); if (theme.art?.ground) need(`${name} on the picture`, plain, theme.art.ground); }
         for (const name of ['text', 'dim', 'error', 'warning', 'ok', 'link']) need(name, c[name], c.editor); for (const under of ['panel', 'frame', 'popup', 'input']) { need(`text on ${under}`, c.text, c[under]); need(`dim on ${under}`, c.dim, c[under]); }
         need('line numbers', c.lines, c.editor, 3); need('terminal', c.terminalText, c.terminal); need('button', c.onAccent, c.accent); need('selected', c.selected, c.raised); need('letters in a selection', theme.selection?.text || c.text, over(c.selection, c.editor)); need('cursor', c.caret, c.editor, 3);
         const css = LAYERS.filter(name => fs.existsSync(path.join(home, theme.id, `${name}.css`))); assert.deepEqual(LAYERS.filter(name => !css.includes(name)), [], 'layers without a style');

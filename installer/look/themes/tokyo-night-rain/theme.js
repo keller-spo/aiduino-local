@@ -12,12 +12,12 @@
  */
 AIduinoThemes.define({
     id: 'tokyo-night-rain', name: 'Tokyo at Night', type: 'dark', group: 'Night', words: 'tokyo japan rain neon signs lantern street city wet alley ramen', mood: 'Last train gone. One more compile', parts: true,
-    art: { text: 96, dim: 2, blur: 0, opacity: 100 },
+    art: { text: 88, dim: 0, ground: '#0d0a1c', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI M Plus 1 Code', size: 1, line: 1.52 }, ui: { family: 'AI M Plus 1 Code' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'solid' },
     colors: {
         text: '#f6eef4', dim: '#b49fb8', lines: '#7a6685', line: '#3d2c48', editor: '#0e0913', frame: '#130c19', panel: '#120b18', raised: '#4a1830', popup: '#110a16', input: '#08050b', terminal: '#0b0710', terminalText: '#ffe9d2',
         accent: '#ff4b52', accentHover: '#ff7a78', onAccent: '#1a0306', link: '#4fd6ff', selected: '#ffffff', selectedHint: '#ffd24a', selection: '#7a2348', caret: '#ff5a96', error: '#ff7a6a', warning: '#ffd24a', ok: '#45eb9c', status: '#ffb84a'
     },
-    syntax: { text: '#f6eef4', comment: '#92809c', keyword: '#ff6a9e', type: '#4fd6ff', call: '#ffd24a', string: '#45eb9c', number: '#ff9a5c', macro: '#c39bff', name: '#fdf6fb', mark: '#b49fb8' }
+    syntax: { text: '#f6eef4', comment: '#9c8ba5', keyword: '#ff6a9e', type: '#4fd6ff', call: '#ffd24a', string: '#45eb9c', number: '#ff9a5c', macro: '#c39bff', name: '#fdf6fb', mark: '#b49fb8' }
 });

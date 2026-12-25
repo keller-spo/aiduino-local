@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'abyss', name: 'Abyss', type: 'dark', group: 'Nature', words: 'deep sea ocean jellyfish glow bioluminescence plankton water coral', mood: 'Dark, but not empty', parts: true,
-    art: { text: 96, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 62, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Martian Mono', size: .88, line: 1.7 }, ui: { family: 'AI Quicksand' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'smooth', cursorSmoothCaretAnimation: 'on' },
     colors: {

@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'medieval-night', name: 'Medieval Night', type: 'dark', group: 'Night', words: 'knight castle moon torch iron gothic fantasy sword middle ages', mood: 'The watch is yours until dawn', parts: true,
-    art: { text: 96, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 83, dim: 0, ground: '#0c1530', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Ibm Plex Mono', size: .98, line: 1.52 }, ui: { family: 'AI Almendra' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'solid' },
     colors: {

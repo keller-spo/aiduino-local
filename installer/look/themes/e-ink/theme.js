@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'e-ink', name: 'Slow Paper', type: 'light', group: 'Terminals and instruments', words: 'e-ink paper reader black white calm ghosting refresh book', mood: 'No glow. Just the page.', parts: true,
-    art: { text: 100, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 0, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Libertinus Mono', size: 1.06, line: 1.5 }, ui: { family: 'AI Sora' } },
     caret: { cursorStyle: 'underline-thin', cursorBlinking: 'solid' }, selection: { text: '#e4e3dd' },
     colors: {

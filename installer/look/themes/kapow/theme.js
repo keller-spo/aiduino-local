@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'kapow', name: 'Kapow!', type: 'light', group: 'Art', words: 'comic halftone pop art speech bubble dots ink explosion superhero', mood: 'Meanwhile, in loop()...', parts: true,
-    art: { text: 97, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 0, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Commit Mono', size: 1, line: 1.5 }, ui: { family: 'AI Kalam' } },
     caret: { cursorStyle: 'line', cursorWidth: 5, cursorBlinking: 'solid' },
     colors: {

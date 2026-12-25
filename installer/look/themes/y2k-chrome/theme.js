@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'y2k-chrome', name: 'Y2K Chrome', type: 'dark', group: '2000s', words: 'chrome liquid metal star blue sleek techno', mood: 'Liquid metal poured between the panels', parts: true,
-    art: { text: 94, dim: 4, blur: 0, opacity: 100 },
+    art: { text: 84, dim: 8, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Kode Mono', size: 1, line: 1.5, spacing: 0 }, ui: { family: 'AI Chakra Petch' } },
     caret: { cursorStyle: 'line', cursorWidth: 5, cursorBlinking: 'solid' },
     colors: {

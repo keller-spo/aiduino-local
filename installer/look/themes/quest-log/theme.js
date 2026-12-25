@@ -12,12 +12,12 @@
  */
 AIduinoThemes.define({
     id: 'quest-log', name: 'Quest Log', type: 'dark', group: 'Games', words: 'fantasy rpg menu ornate gold blue floating island magic adventure', mood: 'A wild semicolon appears', parts: true,
-    art: { text: 95, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 87, dim: 0, ground: '#211a4a', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Inconsolata', size: 1.08, line: 1.45 }, ui: { family: 'AI Kaisei Tokumin' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'smooth' },
     colors: {
         text: '#f5f1ff', dim: '#b9b6e4', lines: '#7672b4', line: '#3c3c84', editor: '#0f1236', frame: '#12164a', panel: '#111545', raised: '#3a3fa8', popup: '#101442', input: '#0a0c2c', terminal: '#0c0e30', terminalText: '#f5f1ff',
         accent: '#ffd56a', accentHover: '#ffe7a6', onAccent: '#2a1a02', link: '#8fd0ff', selected: '#ffffff', selectedHint: '#ffe7a6', selection: '#4a44b0', caret: '#8ff4ff', error: '#ff8f9a', warning: '#ffc860', ok: '#8cf0b0', status: '#f5f1ff'
     },
-    syntax: { text: '#f5f1ff', comment: '#9591cc', keyword: '#ff9fd0', type: '#8fd0ff', call: '#ffd56a', string: '#8cf0b0', number: '#ffb083', macro: '#c6a8ff', name: '#fbf8ff', mark: '#b9b6e4' }
+    syntax: { text: '#f5f1ff', comment: '#9f9bd1', keyword: '#ff9fd0', type: '#8fd0ff', call: '#ffd56a', string: '#8cf0b0', number: '#ffb083', macro: '#c6a8ff', name: '#fbf8ff', mark: '#b9b6e4' }
 });

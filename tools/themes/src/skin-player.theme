@@ -13,7 +13,7 @@
  */
 AIduinoThemes.define({
     id: 'skin-player', name: 'Skin Player', type: 'dark', group: '2000s', words: 'media player skin mp3 equalizer lcd molded metal', mood: 'Now playing: your sketch', parts: true,
-    art: { text: 95, dim: 14, blur: 0, opacity: 100 },
+    art: { text: 84, dim: 18, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Overpass Mono', size: 1, line: 1.5 }, ui: { family: 'AI Exo 2' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'solid' }, selection: { text: '#101806' },
     colors: {
@@ -93,8 +93,6 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 3 2, default; } %empty::b
             float rubber = smoothstep(.0, 3., 15. - i) * 0. + smoothstep(1.2, 0., abs(i - 5.) - 3.4); vec3 metal = mix(vec3(.13, .19, .25), vec3(.46, .58, .68), smoothstep(-.1, .95, dot(n, L))); float sky = smoothstep(-.1, .5, -r.y); metal = mix(metal, vec3(.86, .93, .98), .55 * sky * smoothstep(.0, .3, -n.y)); metal *= .92 + .10 * noise(vec2(p.x * .02, p.y * 1.3)); metal += pow(max(0., dot(r, L)), 34.) * 1.1; metal *= mix(1., .52, smoothstep(.25, .9, n.y));
             vec3 black = vec3(.045, .06, .075) + .22 * pow(max(0., dot(r, L)), 12.) + .05 * max(0., dot(n, L)); vec3 c = mix(metal, black, rubber); c *= mix(.35, 1., smoothstep(0., 3., i)); c *= smoothstep(-1., 3., -o) * .6 + .4; float a = smoothstep(-.5, .5, i); result = vec4(clamp(c, 0., 1.) * a, a); }`;
     part('art', tools => {
-        // Where the code stands
-        tools.page((g, m) => { const f = y => 24 + 12 * Math.tanh((y - m.h * .24) / 20) - 12 * Math.tanh((y - m.h * .78) / 20), w = 30, page = m.shape(f, 2); g.save(); g.shadowColor = '#000d'; g.shadowBlur = 24; g.shadowOffsetX = 11; g.shadowOffsetY = 7; g.fillStyle = '#4c6076'; g.fill(m.shape(y => f(y) + w, 2)); g.restore(); m.trace(m.line(y => f(y) + w / 2, 2), [[w, '#8ea4b8'], [w - 7, '#a9bccc', -2], [w - 14, '#7d93a8', 2], [2.500, '#f0f8ff', -w / 2 + 4], [2.500, '#2c3c4c', w / 2 - 1]]); m.fill(page); m.trace(m.line(f, 2), [[4, '#0a121a'], [1, '#c8dcec', 2.500]]); const a = m.h * .36, b = m.h * .66; for (let y = a; y < b; y += 11) { const x = m.e + f(y) + w / 2 + 1; g.fillStyle = '#dcecf8'; g.beginPath(); g.roundRect(x - 7, m.y + y + 1, 14, 5, 2.500); g.fill(); g.fillStyle = '#16222e'; g.beginPath(); g.roundRect(x - 7, m.y + y, 14, 5, 2.500); g.fill(); } for (const y of [m.h * .30, m.h * .72]) { const x = m.e + f(y) + w / 2 + 1, light = g.createRadialGradient(x - 1, m.y + y - 1, .5, x, m.y + y, 5); light.addColorStop(0, '#f4ffc0'); light.addColorStop(1, '#6cb81c'); g.save(); g.shadowColor = '#a8f03c'; g.shadowBlur = 10; g.fillStyle = light; g.beginPath(); g.arc(x, m.y + y, 4, 0, 7); g.fill(); g.restore(); } });
         tools.scene(ROOM(tools.GLSL), undefined, { sharp: 1, fallback: '#0a1016' }); });
     part('frame', tools => { tools.metal('sp-shell', { under: true }, SHELL(tools.GLSL), { boxes: places => ['side', 'main', 'right', 'bottom'].map(name => places[name] && { ...places[name], cut: [12, 0, 0, 0] }) }); });
     part('ambient', tools => {

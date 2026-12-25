@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'see-through', name: 'See-Through', type: 'dark', group: '2000s', words: 'clear translucent plastic gadget handheld circuit atomic purple shell', mood: 'You can see what is inside, and that is the best part', parts: true,
-    art: { text: 94, dim: 30, blur: 0, opacity: 100 },
+    art: { text: 84, dim: 30, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Reddit Mono', size: 1, line: 1.5 }, ui: { family: 'AI Exo 2' } },
     caret: { cursorStyle: 'block', cursorBlinking: 'solid' }, selection: { text: '#160a26' },
     colors: {

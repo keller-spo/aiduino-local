@@ -13,14 +13,14 @@
  */
 AIduinoThemes.define({
     id: 'neon-undercity', name: 'Neon Undercity', type: 'dark', group: 'Sci-fi', words: 'cyberpunk neon city yellow glitch warning labels rain futuristic', mood: 'Do not lean on the ghost code', parts: true,
-    art: { text: 95, dim: 4, blur: 0, opacity: 100 },
+    art: { text: 88, dim: 4, ground: '#0d0820', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Jetbrains Mono', size: .98, line: 1.52 }, ui: { family: 'AI Chakra Petch' } },
     caret: { cursorStyle: 'block', cursorBlinking: 'solid' }, selection: { text: '#0a0a0c' },
     colors: {
         text: '#e8f1f5', dim: '#97a7b3', lines: '#5f717e', line: '#2b3842', editor: '#0a0c10', frame: '#0e1116', panel: '#0d1015', raised: '#fcee21', popup: '#0b0e12', input: '#05070a', terminal: '#07090c', terminalText: '#c8f7ff',
         accent: '#fcee21', accentHover: '#fff56a', onAccent: '#0a0a0c', link: '#21e6ff', selected: '#0a0a0c', selectedHint: '#a30046', selection: '#fcee21', caret: '#21e6ff', error: '#ff4d6a', warning: '#ff9f2e', ok: '#38f5a0', status: '#e8f1f5'
     },
-    syntax: { text: '#e8f1f5', comment: '#7a8c99', keyword: '#ff4fa0', type: '#21e6ff', call: '#fcee21', string: '#38f5a0', number: '#ff9f2e', macro: '#b18cff', name: '#f4fafd', mark: '#97a7b3' }
+    syntax: { text: '#e8f1f5', comment: '#8696a2', keyword: '#ff4fa0', type: '#21e6ff', call: '#fcee21', string: '#38f5a0', number: '#ff9f2e', macro: '#b18cff', name: '#f4fafd', mark: '#97a7b3' }
 });
 === vars.css
 @font chakra-petch 400 700;
@@ -79,8 +79,6 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 2 2, default; } %empty::b
     const CODE39 = { ...Object.fromEntries('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. *'.split('').map((c, i) => [c, '000110100 100100001 001100001 101100000 000110001 100110000 001110000 000100101 100100100 001100100 100001001 001001001 101001000 000011001 100011000 001011000 000001101 100001100 001001100 000011100 100000011 001000011 101000010 000010011 100010010 001010010 000000111 100000110 001000110 000010110 110000001 011000001 111000000 010010001 110010000 011010000 010000101 110000100 011000100 010010100'.split(' ')[i]])) };
     const barcode = words => { let x = 0, bars = ''; for (const c of `*${words.toUpperCase().replace(/[^0-9A-Z.-]/g, '-').slice(0, 14)}*`) { [...(CODE39[c] ?? CODE39['-'])].forEach((wide, i) => { const w = wide === '1' ? 2.6 : 1; if (i % 2 === 0) bars += `M${x} 0h${w}v24h-${w}z`; x += w; }); x += 1; } return `<svg viewBox="0 0 ${x} 24" preserveAspectRatio="none" style="width:${Math.min(210, x * 1.05)}px"><path d="${bars}"/></svg>`; };
     part('art', tools => {
-        // Where the code stands
-        tools.page((g, m) => { const f = y => { const t = y / m.h; return t < .16 ? 34 : t < .16 + 34 / m.h ? 34 - (y - .16 * m.h) : t < .62 ? 0 : t < .62 + 46 / m.h ? y - .62 * m.h : 46; }, page = m.shape(f, 1), edge = m.line(f, 1); g.save(); g.shadowColor = '#000d'; g.shadowBlur = 18; g.shadowOffsetX = 10; g.fillStyle = '#08070f'; g.fill(m.shape(y => f(y) + 9, 1)); g.restore(); g.save(); const a = m.h * .16 + 40, b = m.h * .62 - 6; g.beginPath(); g.rect(m.e + 1, m.y + a, 8, b - a); g.clip(); g.fillStyle = '#ffe81a'; g.fillRect(m.e, m.y, 20, m.h); g.fillStyle = '#0a0a10'; for (let y = 0; y < m.h; y += 16) { g.beginPath(); g.moveTo(m.e, m.y + y); g.lineTo(m.e + 9, m.y + y - 9); g.lineTo(m.e + 9, m.y + y - 1); g.lineTo(m.e, m.y + y + 8); g.fill(); } g.restore(); m.fill(page); m.trace(edge, [[2, '#ff2a6dc0', 3], [2, '#05d9e8c0', -2], [1.600, '#ffe81a']]); for (const [t, h, w, c] of [[.07, 5, 58, '#05d9e8'], [.085, 2, 90, '#ff2a6d'], [.52, 3, 44, '#ffe81a'], [.80, 7, 70, '#ff2a6d'], [.815, 3, 112, '#05d9e8'], [.90, 2, 40, '#ffe81a']]) { const y = m.h * t; g.fillStyle = c; g.globalAlpha = .9; g.fillRect(m.e + f(y) + 10, m.y + y, w, h); g.fillStyle = '#08070f'; g.fillRect(m.e + f(y) + 10 + w * .55, m.y + y, 4, h); } g.globalAlpha = 1; g.save(); g.translate(m.e + 52, m.y + m.h * .62 + 62); g.rotate(Math.PI / 2); g.font = '600 9px "AI Chakra Petch", sans-serif'; g.fillStyle = '#05d9e8'; g.letterSpacing = '2px'; g.fillText('SKETCH // LIVE', 0, 0); g.restore(); });
         tools.picture(); });
     part('frame', tools => {
         const KIND = { side: ['PARTS / SCRAP', 'NU-04'], main: ['LIVE CODE  HIGH VOLTAGE', 'NU-01'], right: ['SYNTHETIC MIND', 'NU-02'], bottom: ['EXHAUST', 'NU-03'] };

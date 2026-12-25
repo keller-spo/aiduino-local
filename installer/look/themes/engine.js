@@ -141,6 +141,8 @@
         set('--ai-art-blur', on ? `${own.blur ?? art.blur ?? 0}px` : undefined);
         set('--ai-art-opacity', on ? (own.opacity ?? art.opacity ?? 100) / 100 : undefined);
         set('--ai-veil', on ? `${dim}%` : undefined); set('--ai-veil-text', on ? `${Math.max(dim, art.text ?? 86)}%` : undefined);
+        // The veil may have the colour of the picture, as long as the letters belong to the same theme
+        set('--ai-ground', on && !mix?.art.own && active.get('ui')?.theme === active.get('art')?.theme && active.get('syntax')?.theme === active.get('art')?.theme ? art.ground : undefined);
         root.classList.toggle('ai-calm', active.size > 0 && (options.calm || matchMedia('(prefers-reduced-motion: reduce)').matches));
         root.classList.toggle('ai-light', active.size > 0 && options.light);
     }

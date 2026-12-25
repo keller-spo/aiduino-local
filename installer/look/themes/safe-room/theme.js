@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'safe-room', name: 'Safe Room', type: 'dark', group: 'Games', words: 'survival horror inventory grimy heartbeat dark corridor typewriter', mood: 'The music is calm here. Save now.', parts: true,
-    art: { text: 96, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 78, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Courier Prime', size: 1.04, line: 1.46 }, ui: { family: 'AI Special Elite' } },
     caret: { cursorStyle: 'block', cursorBlinking: 'solid' },
     colors: {

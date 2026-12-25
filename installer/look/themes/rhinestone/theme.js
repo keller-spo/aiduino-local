@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'rhinestone', name: 'Rhinestone', type: 'dark', group: '2000s', words: 'mcbling bling crystals pink metal velour glitter sparkle', mood: 'That is hot. The soldering iron, too.', parts: true,
-    art: { text: 95, dim: 6, blur: 0, opacity: 100 },
+    art: { text: 72, dim: 10, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Fira Code', size: .98, line: 1.5 }, ui: { family: 'AI Quicksand' } },
     caret: { cursorStyle: 'line', cursorWidth: 2, cursorBlinking: 'smooth' }, selection: { text: '#3b0a29' },
     colors: {

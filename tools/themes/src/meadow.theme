@@ -13,7 +13,7 @@
  */
 AIduinoThemes.define({
     id: 'meadow', name: 'Meadow', type: 'light', group: 'Retro OS', words: 'xp 2001 blue green hill sky friendly glossy', mood: 'Blue enamel, a green hill, and it is always the right time of day', parts: true,
-    art: { text: 97, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 0, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Source Code Pro', size: 1, line: 1.45 }, ui: { family: 'AI Varela Round' } },
     caret: { cursorStyle: 'line', cursorWidth: 2, cursorBlinking: 'phase' },
     colors: {
@@ -81,7 +81,7 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 2 1, default; } %empty::b
     'use strict';
     const part = (layer, build) => AIduinoThemes.part('meadow', layer, build), NAMES = { side: 'Files', main: 'Sketch', right: 'Assistant', bottom: 'Output' };
     // The hill, for the hour of the day and the length of the sketch
-    const HILL = lib => `${lib.noise}${lib.point} uniform float uHour, uClouds;
+    const HILL = lib => `${lib.noise}${lib.point} uniform float uHour, uClouds, uEdge;
         void main() { vec2 p = at() / uSize; float asp = uSize.x / uSize.y; vec2 q = vec2(p.x * asp, 1. - p.y); float day = smoothstep(5.5, 8., uHour) * smoothstep(21., 18.5, uHour), warm = smoothstep(16.5, 19., uHour) * smoothstep(21.5, 19., uHour) + smoothstep(5., 6.5, uHour) * smoothstep(8.5, 7., uHour);
             vec3 top = mix(vec3(.01, .02, .09), vec3(.05, .24, .72), day), low = mix(vec3(.05, .09, .24), vec3(.62, .84, 1.), day); low = mix(low, vec3(1., .62, .34), warm * .8); top = mix(top, vec3(.24, .22, .55), warm * .6); vec3 c = mix(low, top, smoothstep(.28, 1.05, q.y));
             float n = fbm(vec2(q.x * 1.5 + 2., q.y * 4.2)) * .65 + fbm(vec2(q.x * 4., q.y * 10.) + 5.) * .35; float cl = smoothstep(.62 - uClouds * .22, .78 - uClouds * .16, n + .10 * sin(q.x * 1.7)) * smoothstep(.34, .55, q.y) * smoothstep(1.1, .8, q.y); vec3 white = mix(vec3(.12, .15, .28), vec3(1.), day); white = mix(white, vec3(1., .74, .62), warm * .7); c = mix(c, mix(white * .86, white, fbm(vec2(q.x * 3., q.y * 8.) + 9.)), cl * .92);
@@ -89,12 +89,11 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 2 1, default; } %empty::b
             float back = .335 + .028 * sin(q.x * 1.3 + 2.2), hill = .26 + .11 * sin(q.x * .92 - .55) + .012 * sin(q.x * 3.1); vec3 green = mix(vec3(.02, .07, .05), vec3(.26, .56, .10), day); green = mix(green, vec3(.52, .47, .10), warm * .5);
             if (q.y < back) { float t = (back - q.y) * 9.; c = mix(mix(green * .72, low, .45), green * .7, clamp(t, 0., 1.)); }
             if (q.y < hill) { float t = hill - q.y, g = noise(vec2(q.x * 260., q.y * 90.)) * .5 + noise(vec2(q.x * 60., q.y * 60.)) * .5; float slope = .5 + .5 * cos(q.x * .92 - .55); vec3 k = mix(green * vec3(1.55, 1.42, 1.1), green * .72, smoothstep(0., .34, t)); k *= .80 + .34 * g; k *= .82 + .38 * slope; k += vec3(.20, .22, .04) * day * smoothstep(.018, 0., t); c = k; if (hash(floor(q * vec2(220., 220.) / (1. + t * 2.))) > .9985 && t > .02) c = mix(c, vec3(1., .98, .85), .8 * day + .1); }
-            result = vec4(pow(clamp(c, 0., 1.), vec3(.88)), 1.); }`;
+            // The sun stands over the code: everything near it drowns in light, in rings that belong to the sky and not to a border
+            float E = uEdge / uSize.y; vec2 s = (q - vec2(E * .52, .80)) / vec2(E * .98, 1.02); float r = length(s), ang = atan(s.y, s.x); float ray = noise(vec2(ang * 7., 2.)) * .6 + noise(vec2(ang * 17., 5.)) * .4; float glare = 1. - smoothstep(.40, 1.06 + .16 * (ray - .5), r + .05 * (fbm(q * 3.) - .5)); vec3 day1 = pow(clamp(c, 0., 1.), vec3(.88)); float keep = mix(.055, .10, smoothstep(.36, .30, q.y)) + .030 * ray * smoothstep(.1, .8, r); vec3 light = mix(vec3(1.), day1, keep); result = vec4(mix(day1, light, glare), 1.); }`;
     part('art', tools => {
-        // Where the code stands
-        tools.page((g, m) => { const puffs = []; for (let y = -20, i = 0; y < m.h + 30; i++) { const r = 20 + m.at(i, 3) * 30; puffs.push([m.e + 4 + m.at(i, 5) * 46, m.y + y, r]); y += r * .95; } for (let i = 0; i < 7; i++) puffs.push([m.e + 62 + m.at(i, 8) * 50, m.y + (i + m.at(i, 9)) * m.h / 7, 9 + m.at(i, 10) * 15]); const lay = (dx, dy, grow, colour) => { g.fillStyle = colour; for (const [x, y, r] of puffs) { g.beginPath(); g.arc(x + dx, y + dy, r + grow, 0, 7); g.fill(); } }; g.save(); g.shadowColor = '#1c5ab860'; g.shadowBlur = 24; g.shadowOffsetX = 12; g.shadowOffsetY = 12; lay(0, 0, 0, '#b4d2f4'); g.restore(); lay(0, 0, 0, '#a9cbf2'); lay(-2, -4, -1, '#cfe3fa'); lay(-4, -8, -3, '#eaf4ff'); lay(-7, -12, -6, '#ffffff'); m.fill(m.shape(() => 2)); lay(-26, -6, -8, m.paper); });
         const art = tools.picture('<div class="ai-picture"><canvas></canvas></div>'); let clouds = .5; const program = tools.shader(art.querySelector('canvas'), HILL(tools.GLSL)); if (!program) { art.firstElementChild.style.background = 'linear-gradient(180deg,#2f74dc,#a9d6ff 62%,#58a52c 62.500%,#3f8f1d)'; return; }
-        const draw = () => { const now = new Date(); program.draw({ uHour: now.getHours() + now.getMinutes() / 60, uClouds: clouds, scale: Math.min(devicePixelRatio || 1, 1.25) }); }; draw(); tools.onWake(draw); tools.on(window, 'resize', draw);
+        const draw = () => { const now = new Date(); program.draw({ uHour: now.getHours() + now.getMinutes() / 60, uClouds: clouds, uEdge: tools.edge, scale: Math.min(devicePixelRatio || 1, 1.25) }); }; draw(); tools.onWake(draw); tools.on(window, 'resize', draw); tools.onEdge(draw);
         const look = () => { const editor = window.monaco?.editor.getEditors().find(one => one.getContainerDomNode?.()?.closest?.('.theia-editor')), next = editor ? Math.min(1, (editor.getModel()?.getLineCount() ?? 60) / 260) : .5; if (Math.abs(next - clouds) > .04) { clouds = next; } draw(); }; look(); tools.every(60000, look);
     });
     part('frame', tools => {
