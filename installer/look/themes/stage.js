@@ -34,7 +34,8 @@
         rects = next; width = innerWidth; height = innerHeight;
         for (const listener of [...placed]) try { listener(rects); } catch (error) { console.error('[AI.duino] Themes:', error); }
     }
-    addEventListener('resize', queue);
+    // The panels take a moment to follow the window, so there is a second look when it is quiet again
+    let settled = 0; addEventListener('resize', () => { queue(); clearTimeout(settled); settled = setTimeout(queue, 350); });
 
     // ----- Where code stands. A picture is composed around it: quiet under the code, loud beside it. -----
     const pages = new Map(), turned = new Set(), sizes = new ResizeObserver(() => turned.forEach(listener => listener()));

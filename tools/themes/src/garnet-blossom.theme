@@ -1,0 +1,145 @@
+=== theme.js
+/*
+ * Garnet Blossom
+ * Era and references: leaded windows and jewellery around 1900, almond blossom.
+ * Materials: garnet glass, green glass, lead, aged brass wire, green-black lacquer, enamel.
+ * Shapes: thin wires that bend like twigs, corners that step in, one small garnet in each.
+ * Frame: brass wire. The top one rises into an arch and carries the name of the sketch and the board.
+ * Letters: Federo for titles, Marcellus for the window, IBM Plex Mono for code.
+ * Movement: clouds that pass the sun, one petal now and then.
+ * Nobody else would think of:  1. The picture does not stop at the frame. The same branch runs on through the whole window, in green glass.
+ *                              2. Twigs and blossoms grow over the brass, wherever you move the panels.
+ *                              3. Five buds open with the true progress, and the brass is polished from left to right.
+ * Picture: made by the owner of this project. Parts of the interface: own drawing. See CREDITS.md.
+ */
+AIduinoThemes.define({
+    id: 'garnet-blossom', name: 'Garnet Blossom', type: 'dark', group: 'Art', words: 'stained glass flowers almond blossom red garnet green brass art nouveau jewel lacquer branch spring elegant', mood: 'Almond blossom in garnet glass', parts: true,
+    art: { text: 0, dim: 0, ground: '#1c0507', blur: 0, opacity: 100 },
+    fonts: { code: { family: 'AI Ibm Plex Mono', size: 1.07, line: 1.47 }, ui: { family: 'AI Marcellus' } },
+    caret: { cursorStyle: 'line', cursorWidth: 2, cursorBlinking: 'blink' },
+    colors: {
+        text: '#efe5cf', dim: '#b0a792', lines: '#a59884', line: '#3a3320', editor: '#1c0507', frame: '#0d1411', panel: '#0a0f0c', raised: '#701823', popup: '#0b110e', input: '#0b110e', terminal: '#0a0f0c', terminalText: '#e3d9c2',
+        accent: '#b99a60', accentHover: '#e6ca8e', onAccent: '#141007', link: '#e6ca8e', selected: '#fbf3e0', selectedHint: '#f0d79c', selection: '#701823', caret: '#ffc95c', error: '#ff9480', warning: '#f2b84f', ok: '#a9cf8f', status: '#d9ceb5'
+    },
+    syntax: { text: '#f8eedb', comment: '#c9b0a6', keyword: '#ffb3a7', type: '#a9d6bf', call: '#f6cf7c', string: '#c9dc97', number: '#ffa56b', macro: '#eeb4d0', name: '#fff7e8', mark: '#e0d2ba' }
+});
+=== vars.css
+@font marcellus 400;
+@font federo 400;
+:root { --gb-wire: linear-gradient(#c2a265, #5c4822); --gb-pop: 0 0 0 1px #4d4229, 0 16px 34px #000c; }
+=== art.css
+#ai-art { background: transparent !important; } #ai-art > .ai-picture { background-image: url(art.webp); clip-path: inset(var(--gb-tabs, 0px) 0 0 0); } #ai-art > .ai-picture.arch { mask: url(mask-top.webp) 100% var(--gb-tabs, 0px) / 236px 190px no-repeat, url(mask-bottom.webp) 100% 100% / 236px 190px no-repeat, linear-gradient(#000 0 0); mask-composite: exclude; }
+%code { text-shadow: 0 0 3px #14050799, 0 1px 2px #000a; }
+=== codeFont.css
+@font ibm-plex-mono 400 500;
+=== uiFont.css
+:root, body { --theia-ui-font-family: 'AI Marcellus', 'Georgia', serif !important; --theia-ui-font-size1: 15.5px !important; --theia-ui-font-size0: 13.5px !important; }
+=== frame.css
+html.ai-frame { --aiduino-gap: 28px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 14px; --ai-out-right: 14px; --ai-out-bottom: 9px; --ai-out-ground: linear-gradient(90deg, #0a0f0ce0 0 38%, #0a0f0c78 78%, #0a0f0c60); }
+html.ai-frame body { background: transparent !important; } html.ai-frame :is(#theia-app-shell, #theia-left-right-split-panel, #theia-bottom-split-panel, #theia-right-content-panel) { background: transparent !important; }
+#ai-gb-world { overflow: hidden; background: linear-gradient(#111a16, #0b110e 40%, #0b110e); transition: filter 1.6s; } #ai-gb-world i { position: absolute; background: url(world.webp) 0 0 / 100% 100%; } html.ai-failure :is(#ai-gb-world, #ai-gb-over) { filter: brightness(.66); }
+#ai-gb-over { overflow: hidden; transition: filter 1.6s; } #ai-gb-over > div { position: absolute; overflow: hidden; } #ai-gb-over i { position: absolute; background: url(over.webp) 0 0 / 100% 100%; } #ai-gb-over > .twig { width: 280px; height: 450px; background: url(sidebar.webp) 0 0 / 100% 100%; }
+#ai-gb-wire > div { position: absolute; box-sizing: border-box; } #ai-gb-wire > .rim { inset: 7px; border: 12px solid transparent; border-image: url(hairline.webp) 24; } #ai-gb-wire > :is(.side, .right, .main, .bottom, .lit) { border: 24px solid transparent; border-image: url(frame.webp) 48; filter: drop-shadow(0 2px 2px #0009); }
+#ai-gb-wire > .ct { width: 236px; height: 190px; background: url(corner-top.webp) 0 0 / 100% 100%; } #ai-gb-wire > .cb { width: 236px; height: 190px; background: url(corner-bottom.webp) 0 0 / 100% 100%; } #ai-gb-wire > .divider { width: 260px; height: 22px; background: url(divider.webp) 0 0 / 100% 100%; }
+#ai-gb-wire > .crest { width: 660px; height: 104px; background: url(crest.webp) 0 0 / 100% 100%; } #ai-gb-wire .crest > * { position: absolute; left: 115px; width: 430px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #ai-gb-wire .crest b { top: 33px; font: 400 26px/1.3 'AI Federo', serif; letter-spacing: .045em; color: #f3e8cd; } #ai-gb-wire .crest span { top: 68px; font: 400 13px/1.3 'AI Marcellus', serif; letter-spacing: .06em; color: #c5a66b; }
+#ai-gb-wire > :is(.lit, .litcrest) { filter: brightness(1.9) saturate(1.25) drop-shadow(0 0 5px #f0c87a99); opacity: 0; transition: opacity .9s, clip-path .5s ease-out; clip-path: inset(-20px calc(100% - var(--p, 0) * 100%) -20px -20px); } #ai-gb-wire > .litcrest { width: 660px; height: 104px; background: url(crest-wire.webp) 0 0 / 100% 100%; } html:is(.ai-running, .ai-success, .ai-failure) #ai-gb-wire > :is(.lit, .litcrest) { opacity: 1; }
+%toolbar { position: relative; z-index: 13; min-height: 84px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } %toolleft, %toolright { height: 60px !important; margin: 20px 22px 0 !important; background: transparent !important; } #theia-left-right-split-panel { padding: 13px 12px 15px !important; }
+%statusbar { position: relative; z-index: 13; min-height: 38px !important; padding: 0 16px 0 !important; background: transparent !important; text-shadow: 0 1px 3px #000; }
+@media (max-height: 820px) { %toolbar { min-height: 66px !important; } %toolleft, %toolright { height: 50px !important; margin-top: 9px !important; } #theia-left-right-split-panel { padding: 12px 10px 11px !important; } %statusbar { min-height: 32px !important; } html.ai-frame { --aiduino-gap: 24px; } }
+=== panel.css
+#theia-left-content-panel { background: url(sidebar.webp) 36px calc(100% + 52px) / 280px 450px no-repeat, linear-gradient(#0a0f0ce0, #0a0f0cc4 55%, #0a0f0c73) !important; } #theia-left-content-panel:has(:is(.component-list-item, .theia-TreeNode, .t-match):not(.p-mod-hidden *)) { background: linear-gradient(#0a0f0cc8 0 0), url(sidebar.webp) 36px calc(100% + 52px) / 280px 450px no-repeat, linear-gradient(#0a0f0ce0, #0a0f0cc4 55%, #0a0f0c73) !important; }
+%strip { background: #080c0a99 !important; box-shadow: 1px 0 0 #2b281c; } .theia-sidebar-menu .codicon { background: transparent !important; } %sidebody { background: transparent !important; } %sidebody :is(#theia-left-side-panel, .p-TabBar, .theia-view-container, .theia-debug-container) { background: transparent !important; } %right { background: linear-gradient(#0a0f0cf4, #0a0f0cd8) !important; }
+%dialog { border: none !important; border-radius: 0 !important; background: #0b110ef8 !important; box-shadow: var(--gb-pop) !important; padding: 18px 22px !important; } %dialog::after { content: ''; position: absolute; inset: 0; border: 24px solid transparent; border-image: url(frame.webp) 48; pointer-events: none; } %dialogtitle { background: transparent !important; color: #e6ca8e !important; font: 400 23px 'AI Federo', serif !important; letter-spacing: .03em; text-transform: none !important; } %dialogbody, %dialogend { background: transparent !important; padding: 10px 16px !important; margin: 0 !important; } %behind { background: #060a08c0 !important; }
+%note { background: #0b110ef8 !important; border: none !important; border-radius: 0; box-shadow: var(--gb-pop), inset 2px 0 0 #b99a60; margin: 10px; } %menu { border: 1px solid #4d4229 !important; border-radius: 0 !important; background: #0b110ef8 !important; box-shadow: 0 14px 30px #000c !important; }
+=== tabs.css
+/* The wire under the tabs lifts over the open file */
+%bars { border: none !important; background: linear-gradient(#c2a265, #5c4822) 0 calc(100% - 1px) / 100% 1.600px no-repeat, linear-gradient(90deg, #0b110edb 0 40%, #0b110e59 75%) !important; } %tabrow { padding: 0 24px 0 10px; box-sizing: border-box; }
+%tab { height: 34px !important; min-height: 0 !important; margin: 0 -10px 0 0; padding: 4px 2px 0 !important; background: none !important; box-shadow: none !important; border-style: solid !important; border-color: transparent !important; border-width: 0 30px !important; border-image: none !important; } %tabname { font-size: 15.5px !important; letter-spacing: .02em; } %taboff { color: #b0a792 !important; } %taboff:hover * { color: #f3e8cd !important; } %tabon { border-image: url(tab.webp) 0 68 0 68 fill / 0 34px !important; } %tabon * { color: #f3e8cd !important; } %tabon::after { content: none !important; }
+%side { height: 54px !important; margin: 1px 0; background: none !important; } %sideon { background: url(active.webp) -3px center / 46px no-repeat !important; box-shadow: none !important; } %sideoff:hover { filter: brightness(1.45); }
+%title { font: 400 19px/1.25 'AI Federo', serif !important; text-transform: none !important; letter-spacing: .03em; color: #e6ca8e !important; overflow: visible !important; } #theia-left-content-panel .arduino-list-widget > .filterable-list-container { box-sizing: border-box; padding-top: 20px; background: url(flourish.webp) 10px -4px / 196px 20px no-repeat !important; }
+%track { background: transparent !important; } %sliderv { width: 6px !important; left: 4px !important; } %slider, %thumb, *::-webkit-scrollbar-thumb { border-radius: 3px !important; background: #4d4229 !important; } %slider:hover, *::-webkit-scrollbar-thumb:hover { background: #b99a60 !important; } %minimap { background: #b99a6022 !important; }
+%stat, %stat span:not(.codicon, .fa) { font-family: 'AI Marcellus', serif !important; font-size: 15px; } %stat { padding: 0 11px; position: relative; } %stathot { background: #701823a0 !important; } #theia-statusBar .area.right .element + .element::before { content: ''; position: absolute; left: -3px; top: 50%; width: 5px; height: 5px; margin-top: -2.500px; transform: rotate(45deg); background: #b99a60; }
+=== buttons.css
+/* Engine-turned metal under enamel */
+%tool { width: 60px !important; height: 60px !important; margin: 0 1px !important; } %toolin { width: 56px !important; height: 56px !important; background: url(button-ebony.webp) center / 56px no-repeat !important; transition: filter .3s; } %wverify { background-image: url(button-sage.webp) !important; } %wupload { background-image: url(button-garnet.webp) !important; } %icon { width: 22px !important; height: 22px !important; -webkit-mask-size: 25px !important; mask-size: 25px !important; background-color: #f6ecd4 !important; filter: drop-shadow(0 1px 1px #000a); } %tooloff > div > div { background-color: #6f6a58 !important; } %toolon:hover > div { filter: brightness(1.35) drop-shadow(0 0 7px #e6ca8e55); } %toolon:active > div { filter: brightness(.85); } %toolset > div { filter: brightness(1.45) drop-shadow(0 0 8px #e6ca8e90); }
+%button { position: relative; min-height: 34px; padding: 0 24px !important; border: 1px solid #6b5a36 !important; border-radius: 0 !important; font: 400 16px 'AI Marcellus', serif !important; text-transform: none !important; color: #efe5cf !important; background: #101813 !important; box-shadow: inset 0 0 0 3px #101813, inset 0 0 0 4px #3a3320 !important; } %mainbutton { color: #fbf3e0 !important; border-color: #b99a60 !important; background: radial-gradient(120% 160% at 50% 0, #9c2433, #6a1520 70%) !important; box-shadow: inset 0 0 0 3px #5a111b, inset 0 0 0 4px #b99a6070 !important; } %button:hover { filter: brightness(1.25); } %button:active { filter: brightness(.88); } %button:disabled { filter: grayscale(.7) brightness(.6); } %button:focus-visible, %tool:focus-visible { outline: 1.500px solid #e6ca8e !important; outline-offset: 2px; }
+%board { position: relative; height: 38px !important; margin-left: 14px; border: 1px solid transparent !important; background: #0b110ecc !important; padding: 0 14px !important; box-sizing: border-box; } %board::after { content: ''; position: absolute; inset: -2px; border: 12px solid transparent; border-image: url(hairline.webp) 24; pointer-events: none; } %boardname { font-size: 16px; } %board:hover { background: #17211b !important; } %board .caret { color: #b99a60 !important; } %input { border: none !important; border-bottom: 1px solid #6b5a36 !important; border-radius: 0 !important; background-color: transparent !important; padding: 3px 4px !important; min-height: 30px; outline: none !important; } %input:focus { border-color: #e6ca8e !important; } select.theia-select { font: 400 15.5px 'AI Marcellus', serif !important; appearance: none; background: url(svg:chevron) right 3px center / 13px no-repeat !important; } .theia-select option { background: #0b110e; }
+=== chevron.svg
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path d='M2 4.500l5 5 5-5' fill='none' stroke='#b99a60' stroke-width='1.600'/></svg>
+=== icons.css
+%sidesign { color: #9d9480 !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon { color: #f6ecd4 !important; } %sideplugin { background: #9d9480 !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon[class*="plugin-view-container-icon"] { background: #f6ecd4 !important; }
+=== caret.css
+/* A stamen: gold wire with a drop of amber */
+%caret { width: 2px !important; overflow: visible !important; background: linear-gradient(#ffd884, #d08f28) !important; } .monaco-editor .cursors-layer > .cursor::before { content: ''; position: absolute; left: -2px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe9ae, #f08a1c 70%); }
+=== selection.css
+%selection { border-radius: 0; background: #701823c0 !important; box-shadow: inset 0 1px 0 #e6ca8e30; } %line { border: none !important; background: linear-gradient(90deg, #e6ca8e1f, transparent 70%) !important; } %lineleft { border: none !important; } %lineleft::before { content: ''; position: absolute; left: 3px; top: 50%; width: 20px; height: 19px; margin-top: -9.500px; background: url(blossom.webp) center / contain no-repeat; } %number { color: #e6ca8e !important; } %bracket { border: none !important; background: #b99a6028 !important; box-shadow: inset 0 0 0 1px #b99a60a0; }
+=== suggest.css
+%list { border: none !important; border-radius: 0 !important; background: #0b110ef8 !important; box-shadow: 0 16px 34px #000c !important; padding: 7px; } %list::after { content: ''; position: absolute; inset: 0; border: 12px solid transparent; border-image: url(hairline.webp) 24; pointer-events: none; } %listin { background: transparent !important; } %row { border-radius: 0 !important; } %rowon { background: linear-gradient(90deg, #701823, #4a121a 70%, #4a121a88) !important; box-shadow: inset 2px 0 0 #e6ca8e; } %rowon :is(.label-name, .details-label, .codicon) { color: #fbf3e0 !important; } %hit { color: #e6ca8e !important; } %hiton { color: #f0d79c !important; } %hint { border: 1px solid #4d4229 !important; border-radius: 0 !important; background: #0b110efa !important; box-shadow: 0 12px 26px #000b !important; }
+=== terminal.css
+%out, %bottom .editor-container { background: transparent !important; } %outtext { text-shadow: 0 0 3px #0a0f0c, 0 0 6px #0a0f0c; } %monitor { background: #0a0f0cc0; } %monitor .head { background: #0b110ee0; padding: 6px 10px; border-bottom: 1px solid #3a3320; }
+=== plotter.css
+body, body.dark { background: linear-gradient(#0a0f0cb8, #0a0f0cb8), url(world.webp) 100% 100% / cover !important; } .chart-container { border: 1.500px solid #b99a60; outline: 1px solid #4d4229; outline-offset: -6px; background: #0a0f0ce8; } button:not(.scroll-button):not(.clear-button) { border: 1px solid #b99a60 !important; background: #7d1a26 !important; color: #fbf3e0 !important; }
+=== motion.css
+@keyframes gb-in { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } } %cards { animation: gb-in .4s ease-out; } %menu, %list.visible { animation: gb-in .16s ease-out; }
+=== upload.css
+/* Five buds of the picture open one after the other. Each one is a fifth of the true progress. */
+#ai-gb-job { inset: auto 44px 72px auto !important; width: 640px; height: 156px; background: #0b110ef6; box-shadow: 0 16px 34px #000c; opacity: 0; transform: translateY(6px); transition: .5s; } #ai-gb-job.on { opacity: 1; transform: none; } #ai-gb-job::after { content: ''; position: absolute; inset: 0; border: 12px solid transparent; border-image: url(hairline.webp) 24; }
+#ai-gb-job b { position: absolute; left: 28px; top: 46px; font: 400 23px/1.2 'AI Federo', serif; letter-spacing: .03em; color: #f3e8cd; } #ai-gb-job.bad b { color: #ff9480; } #ai-gb-job i { position: absolute; left: 28px; top: 84px; font: 400 17px/1.2 'AI Marcellus', serif; color: #c5a66b; } #ai-gb-job div { position: absolute; left: 176px; right: 22px; bottom: 25px; height: 100px; display: flex; justify-content: space-between; } #ai-gb-job s { position: relative; width: 86px; height: 100px; } #ai-gb-job s span { position: absolute; left: -3px; top: 4px; width: 92px; height: 92px; background: url(bud-stages.webp) 0 0 / 400% 100%; opacity: 0; transition: opacity .7s; } #ai-gb-job s span.in { opacity: 1; }
+=== ambient.css
+#ai-gb-light { position: absolute; inset: 0; background: url(light.webp) 0 0 / 100% 100%; mix-blend-mode: screen; opacity: .10; animation: gb-cloud 26s ease-in-out infinite; } @keyframes gb-cloud { 0%, 100% { opacity: .05; } 38% { opacity: .34; } 55% { opacity: .30; } 80% { opacity: .10; } } html.ai-success #ai-gb-light { animation: gb-sun 4.200s ease-out; } @keyframes gb-sun { 0% { opacity: .2; } 22% { opacity: .95; } 100% { opacity: .05; } } html.ai-failure #ai-gb-light { animation: none; opacity: 0; transition: opacity 1.5s; }
+#ai-art > .ai-picture { transition: filter 1.6s; } html.ai-failure #ai-art > .ai-picture { filter: brightness(.68); } .gb-petal { position: absolute; left: 0; top: 0; background: center / contain no-repeat; filter: drop-shadow(0 6px 7px #0008); will-change: transform; } .gb-petal.a { background-image: url(petal-1.webp); } .gb-petal.b { background-image: url(petal-2.webp); } .gb-petal.c { background-image: url(petal-3.webp); } .gb-petal.d { background-image: url(petal-4.webp); }
+=== extras.css
+body, .theia-ApplicationShell { cursor: url(svg:mouse) 2 2, default; } %empty::before { content: 'Nothing in bloom yet'; position: absolute; left: 7%; top: 40%; font: 400 42px 'AI Federo', serif; color: #f3e8cd; text-shadow: 0 2px 10px #000; }
+#ai-gb-hello { background: #1c0507 url(art.webp) 70% 46% / cover; animation: gb-off .7s 1.3s ease-in forwards; } #ai-gb-hello::before { content: ''; position: absolute; inset: 0; background: #080c0a; animation: gb-off 1.1s ease-out forwards; } #ai-gb-hello b { position: absolute; left: 6%; top: 43%; font: 400 clamp(38px, 4.2vw, 74px)/1.1 'AI Federo', serif; letter-spacing: .04em; color: #f3e8cd; text-shadow: 0 3px 16px #000; animation: gb-on 1s .2s both; } @keyframes gb-off { to { opacity: 0; } } @keyframes gb-on { from { opacity: 0; letter-spacing: .12em; } }
+=== mouse.svg
+<svg xmlns='http://www.w3.org/2000/svg' width='26' height='28'><path d='M2 2l1.500 20 5-4.600 3.800 8 3.800-1.800-3.800-7.800 7-.8z' fill='#8a1c2a' stroke='#0b110e' stroke-width='2.600' stroke-linejoin='round'/><path d='M2 2l1.500 20 5-4.600 3.800 8 3.800-1.800-3.800-7.800 7-.8z' fill='none' stroke='#e6ca8e' stroke-width='1.100' stroke-linejoin='round'/></svg>
+=== parts.js
+(() => {
+    'use strict';
+    const part = (layer, build) => AIduinoThemes.part('garnet-blossom', layer, build); let photo = null, moved = new Set();
+    const put = (node, box) => { node.style.display = box ? '' : 'none'; if (box) { const [x, y, w, h] = box; node.style.left = `${x}px`; node.style.top = `${y}px`; if (w !== undefined) { node.style.width = `${w}px`; node.style.height = `${h}px`; } } };
+    const tabs = () => document.querySelector('#theia-main-content-panel > .p-TabBar')?.getBoundingClientRect();
+    /** Where the whole picture lies in the window. Everything outside the editor hangs on it, so that the branches stay joined. */
+    const picture = m => { const w = Math.max(m.w, m.h * 16 / 9), h = w * 9 / 16; return { x: m.x + m.w - w, y: m.y + (m.h - h) * .43, w, h }; };
+
+    part('art', tools => {
+        photo = tools.photo({ x: 1, y: .43 }); tools.onDispose(() => { photo = null; });
+        tools.onPlaces(({ main: m }) => { if (!m) return; photo.picture.style.setProperty('--gb-tabs', `${Math.round(tabs()?.height || 0)}px`); photo.picture.classList.toggle('arch', m.w > 760 && m.h > 440); });
+    });
+
+    part('frame', tools => {
+        const world = tools.layerNode('gb-world', { under: true, z: -4, html: '<i></i>'.repeat(9) }), over = tools.layerNode('gb-over', { z: 12, html: '<div class="up"><i></i></div><div class="down"><i></i></div><div class="twig"></div>' });
+        const wire = tools.layerNode('gb-wire', { z: 12, html: '<div class="rim"></div><div class="side"></div><div class="right"></div><div class="bottom"></div><div class="main"></div><div class="ct"></div><div class="cb"></div><div class="divider"></div><div class="crest"><b></b><span></span></div><div class="lit"></div><div class="litcrest"></div>' }), $ = name => wire.querySelector(`.${name}`);
+        const names = () => { const [name, board] = [wire.querySelector('b'), wire.querySelector('span')], label = document.querySelector('.arduino-boards-toolbar-item--label')?.textContent.trim(); const a = document.title.split(' | ')[0].trim(), b = !label || /^select/i.test(label) ? 'No board selected' : label; if (name.textContent !== a) name.textContent = a; if (board.textContent !== b) board.textContent = b; };
+        let last = null; const place = places => {
+            last = places; const m = places.main, at = r => r && [r.x - 7, r.y - 7, r.w + 14, r.h + 14]; for (const name of ['side', 'right', 'bottom', 'main']) put($(name), at(places[name])); put($('lit'), at(m)); names(); if (!m) { for (const name of ['ct', 'cb', 'divider', 'crest', 'litcrest']) put($(name), null); return; }
+            const bar = Math.round(tabs()?.height || 34), wide = m.w > 760 && m.h > 440, end = m.x + m.w; put($('ct'), wide && [end - 235, m.y + bar - 1]); put($('cb'), wide && [end - 235, m.y + m.h - 189]); put($('divider'), places.bottom && m.w > 700 && [m.x + 222, m.y + m.h + (places.bottom.y - m.y - m.h) / 2 - 11]);
+            // The arch needs room between the board and the buttons on the right
+            const x = m.x + m.w / 2 - 330, board = document.querySelector('.arduino-boards-toolbar-item-container')?.getBoundingClientRect(), right = document.querySelector('#right-arduino-toolbar')?.getBoundingClientRect(), arch = m.y > 90 && x + 60 > (board?.right ?? 0) && x + 600 < (right?.x ?? innerWidth); put($('crest'), arch && [x, m.y - 97]); put($('litcrest'), arch && [x, m.y - 97]);
+            // Green glass: the same picture, mirrored where it ends
+            const p = picture(m), w = p.w * 1.2347, h = w * 1005 / 1920, X = p.x - .2170 * p.w, Y = p.y + .0028 * p.w; world.querySelectorAll('i').forEach((node, i) => { const c = i % 3 - 1, r = (i / 3 | 0) - 1; put(node, [X + c * w, Y + r * h, w + .5, h + .5]); node.style.transform = `scale(${c ? -1 : 1}, ${r ? -1 : 1})`; });
+            // What grows over the brass above and below the editor. It keeps clear of the tabs and of the small buttons on the right.
+            const tab = [...document.querySelectorAll('#theia-main-content-panel > .p-TabBar .p-TabBar-tab')].reduce((x, one) => Math.max(x, one.getBoundingClientRect().right), m.x), up = over.querySelector('.up'), down = over.querySelector('.down'), start = Math.max(m.x, Math.min(tab + 24, end)); const low = m.y + m.h;
+            put(up, [start, m.y - 40, end - start, bar + 40]); put(up.firstElementChild, [p.x - start, p.y - m.y + 40, p.w, p.h]); up.style.mask = `linear-gradient(transparent, #000 ${36}px), linear-gradient(90deg, transparent, #000 60px calc(100% - 96px), transparent calc(100% - 52px))`; up.style.maskComposite = 'intersect';
+            put(down, [m.x, low - 3, m.w, 78]); put(down.firstElementChild, [p.x - m.x, p.y - low + 3, p.w, p.h]); down.style.mask = `linear-gradient(#000 14px, transparent), radial-gradient(74px 24px at calc(100% - 62px) ${places.bottom ? places.bottom.y - low + 19 : 200}px, transparent 70%, #000)`; down.style.maskComposite = 'intersect';
+            const s = places.side, twig = over.querySelector('.twig'); put(twig, s && s.w > 200 && [s.x + 36, s.y + s.h - 398]); if (s) twig.style.clipPath = `polygon(${s.w - 36}px 0, 100% 0, 100% 100%, 0 100%, 0 398px, ${s.w - 36}px 398px)`;
+        };
+        tools.onPlaces(place); tools.every(1200, () => last && place(last)); const title = document.querySelector('title'); if (title) tools.watch(title, { childList: true, characterData: true, subtree: true }, names);
+        tools.onBusy(({ phase, progress }) => { if (phase === 'running') wire.style.setProperty('--p', progress ?? 0); if (phase === 'success') wire.style.setProperty('--p', 1); });
+    });
+
+    part('ambient', tools => {
+        if (!photo) return; photo.over('<div id="ai-gb-light"></div>'); if (tools.calm || tools.light) return;
+        // A loose petal now and then, always beside the code
+        const falling = new Set(); let turn = null; const fall = (delay = 0) => { const node = document.createElement('div'), size = 26 + Math.random() * 18; node.className = `gb-petal ${'abcd'[Math.random() * 4 | 0]}`; Object.assign(node.style, { width: `${size}px`, height: `${size}px`, transform: 'translateY(-99px)' }); photo.picture.append(node); falling.add({ node, x: .58 + Math.random() * .36, time: 15 + Math.random() * 7, way: Math.random() * 6, t: -delay });
+            if (!turn?.going) turn = tools.loop(step => { const W = photo.picture.clientWidth, H = photo.picture.clientHeight; for (const p of falling) { p.t += step; const q = p.t / p.time; if (q >= 1) { p.node.remove(); falling.delete(p); continue; } if (q < 0) continue; const sway = Math.sin(q * 9 + p.way); p.node.style.transform = `translate(${(p.x - q * .10) * W + sway * 46}px, ${-50 + q * (H + 90) + Math.cos(q * 18 + p.way) * 8}px) rotate(${p.way * 57 + q * 200 + sway * 34}deg) scaleX(${.45 + .55 * Math.abs(Math.cos(q * 7 + p.way))})`; } return falling.size > 0; }); };
+        tools.onDispose(() => { for (const p of falling) p.node.remove(); falling.clear(); }); tools.after(5000, () => fall()); tools.every(38000, () => { if (!tools.root.classList.contains('ai-away')) fall(); }); tools.onBusy(({ phase }) => { if (phase === 'success') for (let i = 0; i < 7; i++) fall(i * .42); });
+    });
+
+    part('upload', tools => {
+        const bud = `<s>${[0, 1, 2, 3].map(k => `<span style="background-position: ${k * 33.3333}% 0"></span>`).join('')}</s>`; let much = 0;
+        tools.job('gb-job', { verify: 'Compiling', upload: 'Uploading', good: ['In full bloom', 'In full bloom'], bad: 'Stopped' }, `<b data-name></b><i data-state></i><div>${bud.repeat(5)}</div>`, ({ phase, progress }, box) => { much = phase === 'success' ? 1 : phase === 'running' ? progress ?? 0 : much; box.querySelectorAll('s').forEach((one, i) => { const k = Math.max(0, Math.min(3, Math.floor((much * 5 - i) * 3.999))); [...one.children].forEach((stage, j) => stage.classList.toggle('in', j === k)); }); });
+    });
+    part('sounds', tools => { const glass = (p, v, d = 0) => { tools.tone(p, 1.2, v, 'sine', d); tools.tone(p * 2.76, .4, v * .3, 'sine', d); }; tools.on(document, 'pointerdown', event => { if (event.target.closest?.('.theia-button, .arduino-tool-item, .p-TabBar-tab')) glass(2093, .012); }, true); tools.onBusy(busy => { if (busy.phase === 'success') glass(1318, .035); if (busy.phase === 'failure') { tools.tone(140, .25, .05, 'triangle'); tools.noise(.05, .1, 300); } }); });
+    part('extras', tools => { tools.splash('gb-hello', 2000, '<b>Garnet Blossom</b>'); });
+})();

@@ -76,6 +76,9 @@ meadow | Poppy | #b8281c #a04a08 #8a2050 #3a6a1a #7a3a9a #e04830 #ffcfc4
 medieval-night | Royal Blue | #8ab0ff #b8d0ff #e8f0ff #f0d080 #c0b0ff #90b8ff #28407e
 medieval-night | Forest | #a0d080 #c8e0a0 #f0f0c8 #e8c078 #90d0b0 #b0e080 #33502a
 medieval-night | Silver | #d0d4e0 #e4e8f0 #ffffff #c8c0a8 #c0c8e0 #e8ecf8 #454c60
+garnet-blossom | Green Glass | #9fe0b8 #f6cf7c #e8f0c8 #ffb3a7 #ffd08a #a9d6bf #1f5a40
+garnet-blossom | Honey | #ffcf7a #ffe6b0 #fff3d6 #e8b48a #ffb060 #ffc95c #6a4a14
+garnet-blossom | Rose | #ff9eb4 #ffc8d0 #fff0ec #e8c8a0 #ffb08a #ffb3c0 #7a1a3a
 morning-dew | Sky | #0a5ab0 #0a6a8a #3a4ac0 #8a5a00 #7a3a9a #1a88e0 #b8dcff
 morning-dew | Sunrise | #b0480a #8a5a00 #b02a4a #4a6a00 #7a3a8a #f08a30 #ffdcb0
 morning-dew | Violet | #6a34b0 #8a2a8a #4a4ac0 #a0405a #2a6a8a #9058e0 #e0d0ff

@@ -1,2 +1,0 @@
-/* A small ember that breathes */
-.monaco-editor .cursors-layer > .cursor { width: 3px !important; border-radius: 2px; background: linear-gradient(180deg, #ffe9b0, #ff9a3a 45%, #d9461a) !important; box-shadow: 0 0 9px #ff7a2ac0; } .monaco-editor.focused .cursors-layer > .cursor { animation: me-ember 1.5s ease-in-out infinite !important; } @keyframes me-ember { 0%, 45%, 100% { opacity: 1; } 70% { opacity: .45; box-shadow: 0 0 3px #ff7a2a60; } }

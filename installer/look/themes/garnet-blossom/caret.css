@@ -1,0 +1,2 @@
+/* A stamen: gold wire with a drop of amber */
+.monaco-editor .cursors-layer > .cursor { width: 2px !important; overflow: visible !important; background: linear-gradient(#ffd884, #d08f28) !important; } .monaco-editor .cursors-layer > .cursor::before { content: ''; position: absolute; left: -2px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe9ae, #f08a1c 70%); }

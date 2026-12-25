@@ -1,0 +1,1 @@
+@keyframes gb-in { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: gb-in .4s ease-out; } .p-Menu, .monaco-editor .suggest-widget.visible { animation: gb-in .16s ease-out; }

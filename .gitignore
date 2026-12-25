@@ -1,2 +1,6 @@
 
 scan-result/
+
+# Medieval Night: the origin of its picture is not cleared yet (see installer/look/themes/CREDITS.md)
+installer/look/themes/medieval-night/
+tools/themes/src/medieval-night/

@@ -22,6 +22,8 @@ html.ai-art #theia-main-content-panel .monaco-editor .view-overlays .current-lin
 /* The few lines that reach into the loud part of the picture get a strip in the colour of the editor */
 html.ai-art .monaco-editor .ai-over { padding: 1px 0; background: color-mix(in srgb, var(--ai-ground, var(--theia-editor-background)) 93%, transparent); box-shadow: 5px 0 0 color-mix(in srgb, var(--ai-ground, var(--theia-editor-background)) 93%, transparent); border-radius: 3px; }
 html.ai-art #theia-main-content-panel :is(.monaco-editor, .monaco-editor-background, .monaco-editor .margin, .theia-editor, .minimap-decorations-layer, .ai-clear) { background-color: transparent !important; }
+/* Arduino IDE draws a line between the numbers and the code. It would cut the picture in two. */
+html.ai-art #theia-main-content-panel .monaco-editor .margin { border-right-color: transparent !important; }
 html.ai-art #theia-main-content-panel .monaco-editor .sticky-widget { background: color-mix(in srgb, var(--theia-editor-background) 94%, transparent) !important; }
 
 html.ai-frame #theia-bottom-content-panel { border-top-color: transparent !important; background: var(--ai-out-ground, var(--theia-terminal-background, transparent)) !important; background-clip: padding-box !important; }

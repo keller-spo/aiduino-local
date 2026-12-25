@@ -1,0 +1,2 @@
+#ai-art { background: transparent !important; } #ai-art > .ai-picture { background-image: url(art.webp); clip-path: inset(var(--gb-tabs, 0px) 0 0 0); } #ai-art > .ai-picture.arch { mask: url(mask-top.webp) 100% var(--gb-tabs, 0px) / 236px 190px no-repeat, url(mask-bottom.webp) 100% 100% / 236px 190px no-repeat, linear-gradient(#000 0 0); mask-composite: exclude; }
+#theia-main-content-panel .monaco-editor .view-lines { text-shadow: 0 0 3px #14050799, 0 1px 2px #000a; }

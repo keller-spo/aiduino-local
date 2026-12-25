@@ -1,1 +1,0 @@
-@keyframes me-rise { from { transform: translateY(12px); opacity: 0; filter: brightness(1.8); } to { transform: none; opacity: 1; filter: none; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: me-rise .34s cubic-bezier(.2, .7, .3, 1); } .p-Menu, .monaco-editor .suggest-widget.visible { animation: me-rise .16s cubic-bezier(.2, .7, .3, 1); }
