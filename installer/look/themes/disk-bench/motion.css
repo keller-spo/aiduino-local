@@ -1,0 +1,2 @@
+/* Grid jumps */
+:is(.theia-notification-list-item-container, .dialogBlock) { animation: db-jump .2s steps(3) both; } @keyframes db-jump { from { transform: translate(-24px, -16px); } to { transform: none; } } .p-Menu { animation: db-jump .1s steps(2) both; }

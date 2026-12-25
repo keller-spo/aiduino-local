@@ -1,0 +1,1 @@
+.monaco-editor .cursors-layer > .cursor { height: auto; background: linear-gradient(0deg, #fefe54 0 3px, transparent 3px) !important; border: none !important; animation: ss-blink .9s steps(1) infinite; } @keyframes ss-blink { 55% { opacity: 0; } }

@@ -1,0 +1,2 @@
+/* The drive clicks its light now and then, because it checks whether somebody has changed the disk */
+html[data-ai-ambient="disk-bench"] #ai-db-drive i { animation: db-check 4s steps(1) infinite; } @keyframes db-check { 0%, 4% { background: #ff8a1e; } 5% { background: #000; } }

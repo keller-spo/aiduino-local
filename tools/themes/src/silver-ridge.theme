@@ -1,0 +1,113 @@
+=== theme.js
+/*
+ * Silver Ridge
+ * Era and references: computers of layout studios around 1998. Calm light grey, everything has ridges like a thumb wheel.
+ * Materials: matte silver plastic with six fine grooves in every title bar.
+ * Shapes: small square boxes, hairlines, a lozenge for the scroll thumb.
+ * Frame: windows with ridged title bars. The name sits in a gap in the ridges.
+ * Letters: Rubik-like calm is wrong here, so Chicago-style weight comes from Tomorrow; code in Courier Prime.
+ * Movement: a window can be rolled up like a shade, dialogs zoom out of the place that was clicked.
+ * Nobody else would think of:  1. Double click the ridges of the output window and it rolls up like a shade. Again, and it comes down.
+ *                              2. The ridges disappear when you work in another program, so the front window is always clear.
+ *                              3. While a sketch is sent, a small runner runs along the menu line. He trips when there is an error.
+ */
+AIduinoThemes.define({
+    id: 'silver-ridge', name: 'Silver Ridge', type: 'light', group: 'Retro OS', words: 'classic mac platinum grey pinstripe ridges studio 1998', mood: 'Fine grey ridges and a very calm afternoon', parts: true,
+    art: { text: 100, dim: 100, blur: 0, opacity: 100 },
+    fonts: { code: { family: 'AI Courier Prime', size: 1.08, line: 1.35 }, ui: { family: 'AI Tomorrow' } },
+    caret: { cursorStyle: 'line', cursorWidth: 1, cursorBlinking: 'blink', cursorSmoothCaretAnimation: 'off' }, selection: { roundedSelection: false },
+    colors: {
+        text: '#000000', dim: '#505050', lines: '#707070', line: '#9a9a9a', editor: '#ffffff', frame: '#dddddd', panel: '#dddddd', raised: '#333399', popup: '#eeeeee', input: '#ffffff', terminal: '#ffffff', terminalText: '#000000',
+        accent: '#333399', accentHover: '#6666cc', onAccent: '#ffffff', link: '#333399', selected: '#ffffff', selectedHint: '#ffffcc', selection: '#ccccff', caret: '#000000', error: '#bb0000', warning: '#7a5200', ok: '#1f6b1f', status: '#000000'
+    },
+    syntax: { text: '#000000', comment: '#8c2f2f', keyword: '#1a1ab0', type: '#1f6b1f', call: '#5a1f8c', string: '#8a4a00', number: '#006a80', macro: '#6b5a00', name: '#000000', mark: '#333333' }
+});
+=== vars.css
+@font tomorrow 400 600;
+:root { --sr-face: linear-gradient(135deg, #ffffff 0, #e4e4e4 30%, #cfcfcf); --sr-edge: inset 1px 1px 0 #fff, inset -1px -1px 0 #888, 0 0 0 1px #000; --sr-well: inset 1px 1px 0 #888, inset -1px -1px 0 #fff, 0 0 0 1px #000; --sr-ridge: repeating-linear-gradient(180deg, #fff 0 1px, #dddddd 1px 2px, #777 2px 3px, #dddddd 3px 4px); }
+=== art.css
+#ai-art { background: repeating-conic-gradient(#8d8db8 0 25%, #7c7ca9 0 50%) 0 0 / 4px 4px !important; } #ai-art > .ai-picture { background: none; }
+=== codeFont.css
+@font courier-prime 400 700;
+=== uiFont.css
+:root, body { --theia-ui-font-family: Charcoal, 'Chicago', 'AI Tomorrow', Geneva, sans-serif !important; --theia-ui-font-size1: 12.5px !important; }
+=== frame.css
+html.ai-frame { --aiduino-gap: 14px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 6px; --ai-out-right: 6px; } #ai-sr-windows { z-index: -1 !important; }
+%toolbar { min-height: 42px !important; border: none !important; background: linear-gradient(180deg, #fff, #e6e6e6 12%, #d8d8d8 88%, #aaa) !important; box-shadow: 0 1px 0 #000; } #arduino-toolbar-container { background: transparent !important; } #theia-left-right-split-panel { padding: 30px 6px 12px !important; } %bottom { border-top-width: 37px !important; }
+%statusbar { min-height: 24px !important; padding: 0 10px !important; background: linear-gradient(180deg, #fff, #dddddd 20%, #ccc) !important; box-shadow: 0 -1px 0 #000; }
+#ai-sr-shade { inset: auto !important; z-index: 14 !important; pointer-events: auto; background: transparent; border: none; padding: 0; }
+@media (max-height: 820px) { html.ai-frame { --aiduino-gap: 10px; } #theia-left-right-split-panel { padding: 25px 4px 7px !important; } %bottom { border-top-width: 30px !important; } }
+=== panel.css
+%strip, %sidebody, %right { background: #dddddd !important; } %strip { box-shadow: inset -1px 0 0 #888, inset 1px 0 0 #fff; } %dialog { border: none !important; border-radius: 0 !important; padding: 5px !important; background: #dddddd !important; box-shadow: var(--sr-edge), 3px 3px 0 1px #0006 !important; } %dialogtitle { background: var(--sr-ridge) 0 5px / 100% 12px no-repeat !important; min-height: 22px; justify-content: center !important; font: 600 13px 'AI Tomorrow', sans-serif !important; } %dialogtitle > :first-child { background: #dddddd; padding: 0 12px; flex: 0 0 auto !important; margin: 0 auto; } %dialogbody, %dialogend { background: transparent !important; } %behind { background: transparent !important; }
+%note { background: #eeeeee !important; border: 1px solid #000; box-shadow: inset 1px 1px 0 #fff, 3px 3px 0 #0006; margin: 4px; }
+=== tabs.css
+%bars { background: #dddddd !important; } %tabrow { box-shadow: inset 0 -1px 0 #000; } %tab { margin: 5px -4px 0 8px; height: 26px !important; min-height: 0 !important; padding: 0 16px !important; background: linear-gradient(180deg, #d0d0d0, #bbb) !important; clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 100%, 0 100%); } %tabon { background: linear-gradient(180deg, #fff, #eee) !important; height: 27px !important; } %tabon::after { content: none !important; } %tab:active { background: #888 !important; }
+%side { margin: 2px 3px; } %sideon { background: #bbb !important; box-shadow: inset 1px 1px 0 #666, inset -1px -1px 0 #fff, 0 0 0 1px #555 !important; } %sideoff:hover { background: #e8e8e8 !important; box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #aaa, 0 0 0 1px #777 !important; } %title { font: 600 13px 'AI Tomorrow', sans-serif !important; text-transform: none !important; }
+%track { background: repeating-linear-gradient(90deg, #bbb 0 1px, #d2d2d2 1px 2px) !important; box-shadow: inset 1px 0 0 #000; } %sliderv { width: 13px !important; left: 1px !important; } %slider, %thumb { border-radius: 0 !important; background: repeating-linear-gradient(180deg, #333399 0 1px, #fff 1px 2px, transparent 2px 4px) 50% / 7px 12px no-repeat, linear-gradient(90deg, #fff, #ccccff 25%, #9999ff 75%, #6666cc) !important; box-shadow: 0 0 0 1px #000; } %slider:hover { filter: brightness(.92); } *::-webkit-scrollbar-thumb { background: #9999ff !important; border-radius: 0 !important; box-shadow: 0 0 0 1px #000; } %minimap { background: #9999ff30 !important; outline: 1px solid #333399; }
+%stat { padding: 0 9px; box-shadow: inset 1px 0 0 #999, inset 2px 0 0 #fff; } %stathot { background: #333399 !important; } %stathot * { color: #fff !important; }
+=== buttons.css
+%tool { width: 34px !important; height: 28px !important; margin: 0 4px !important; } %toolin { width: 34px !important; height: 28px !important; border-radius: 4px !important; background: var(--sr-face) !important; box-shadow: var(--sr-edge) !important; } %icon { width: 20px !important; height: 20px !important; background-color: #111 !important; } %verify { background-color: #1f6b1f !important; } %upload { background-color: #333399 !important; } %toolon:hover > div { background: linear-gradient(135deg, #fff, #f1f1ff 40%, #ccccff) !important; } %toolon:active > div, %toolset > div { background: linear-gradient(135deg, #666, #999) !important; box-shadow: inset 1px 1px 0 #333, inset -1px -1px 0 #bbb, 0 0 0 1px #000 !important; } .arduino-tool-item.enabled:active .arduino-tool-icon { background-color: #fff !important; } %tooloff > div { box-shadow: 0 0 0 1px #999 !important; background: #dddddd !important; } .arduino-tool-item:not(.enabled) .arduino-tool-icon { background-color: #999 !important; }
+%button { min-width: 72px; min-height: 22px; padding: 0 16px !important; border: none !important; border-radius: 4px !important; font: 600 12.5px 'AI Tomorrow', sans-serif !important; text-transform: none !important; color: #000 !important; background: var(--sr-face) !important; box-shadow: var(--sr-edge) !important; margin: 5px; } %mainbutton { box-shadow: var(--sr-edge), 0 0 0 3px #bbb, 0 0 0 4px #000 !important; } %button:hover { filter: brightness(1.04); } %button:active { color: #fff !important; background: linear-gradient(135deg, #555, #888) !important; box-shadow: inset 1px 1px 0 #333, inset -1px -1px 0 #aaa, 0 0 0 1px #000 !important; } %button:disabled { color: #888 !important; box-shadow: 0 0 0 1px #999 !important; } %button:focus-visible, %tool:focus-visible { outline: 2px solid #9999ff !important; outline-offset: 5px; }
+%board { height: 24px !important; margin-left: 14px; border: none !important; border-radius: 4px; background: var(--sr-face) !important; box-shadow: var(--sr-edge); } .arduino-boards-toolbar-item-container .caret { width: 22px; height: 24px; margin-right: -10px; display: grid; place-items: center; border-left: 1px solid #888; box-shadow: inset 1px 0 0 #fff; } %input { border: 1px solid #000 !important; border-radius: 0 !important; box-shadow: inset 1px 1px 0 #aaa !important; }
+=== icons.css
+%sidesign { color: #333399; } %sideplugin { background: #333399 !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon { filter: brightness(.55); }
+=== caret.css
+%caret { background: #000 !important; width: 1px !important; box-shadow: 1px 0 0 #000; }
+=== selection.css
+%selection { background: #ccccff !important; border-radius: 0 !important; } %line { border: none !important; background: repeating-linear-gradient(90deg, #9a9a9a 0 1px, transparent 1px 3px) 0 100% / 100% 1px no-repeat !important; } %lineleft { border: none !important; } %lineleft::before { content: ''; position: absolute; left: 6px; top: 50%; border: 5px solid transparent; border-left: 8px solid #333399; margin-top: -5px; } %number { color: #000 !important; font-weight: 700; } %bracket { border: 1px solid #333399 !important; background: #ffffcc !important; }
+=== suggest.css
+%list { border: none !important; border-radius: 0 !important; background: #eee !important; box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #aaa, 0 0 0 1px #000, 3px 3px 0 1px #0007 !important; padding: 2px; } %listin { background: transparent !important; } %row { border-radius: 0 !important; } %rowon { background: #333399 !important; } %rowon :is(.label-name, .details-label, .codicon) { color: #fff !important; } %hit { color: #333399 !important; } %hiton { color: #ffffcc !important; } %hint { border: 1px solid #000 !important; border-radius: 6px !important; background: #ffffcc !important; color: #000 !important; }
+=== terminal.css
+%out { background: #fff !important; box-shadow: inset 0 1px 0 #888; } html.ai-shade %out { display: none !important; } %monitor .head { background: #ddd; padding: 5px; border-bottom: 1px solid #000; }
+=== plotter.css
+.chart-container { background: #ddd; border: 6px solid #ddd; box-shadow: inset 0 0 0 1px #000; } .chart-container .canvas-container { background: #fff; box-shadow: 0 0 0 1px #000; margin: 0 6px; } button:not(.scroll-button):not(.clear-button) { border-radius: 4px !important; }
+=== motion.css
+/* Zoom out of a thin outline, in few steps */
+%dialog { animation: sr-zoom .2s steps(6) both; } @keyframes sr-zoom { from { clip-path: inset(48% 46%); } to { clip-path: inset(-8px); } } %menu { animation: sr-blink .12s steps(2); } @keyframes sr-blink { from { filter: invert(.2); } }
+=== upload.css
+#ai-sr-job { inset: 74px auto auto 50% !important; width: 380px; margin-left: -190px; padding: 26px 18px 16px; color: #000; font: 13px 'AI Tomorrow', sans-serif; background: var(--sr-ridge) 0 6px / 100% 12px no-repeat, #dddddd; box-shadow: var(--sr-edge), 3px 3px 0 1px #0006; display: none; } #ai-sr-job.on { display: block; animation: sr-zoom .2s steps(6) both; } #ai-sr-job b { position: absolute; left: 50%; top: 3px; transform: translateX(-50%); padding: 0 12px; background: #ddd; font-weight: 600; white-space: nowrap; } #ai-sr-job u { display: block; height: 14px; margin-top: 10px; background: #fff; box-shadow: 0 0 0 1px #000, inset 1px 1px 0 #aaa; } #ai-sr-job u::before { content: ''; display: block; height: 100%; width: calc(var(--ai-progress, 0) * 100%); background: linear-gradient(180deg, #ccccff, #fff 25%, #9999ff 50%, #6666cc 80%, #333399); box-shadow: 1px 0 0 #000; } #ai-sr-job.run:not([data-known]) u::before { width: 100%; background: repeating-linear-gradient(-45deg, #6666cc 0 9px, #ccccff 9px 18px); background-size: 200% 100%; animation: sr-pole .6s linear infinite; } @keyframes sr-pole { from { background-position: 0 0; } to { background-position: 25.400px 0; } } #ai-sr-job.good u::before { width: 100%; } #ai-sr-job.bad u { display: none; } #ai-sr-job i { font-style: normal; }
+#ai-sr-runner { inset: 0 auto auto 0 !important; z-index: 61 !important; width: 20px; height: 22px; background: url(svg:run) 0 0 / 40px 22px; display: none; } #ai-sr-runner.on { display: block; animation: sr-legs .24s steps(2) infinite; } #ai-sr-runner.fell { animation: none; transform: rotate(84deg) translate(2px, -8px); } @keyframes sr-legs { to { background-position-x: -40px; } }
+=== ambient.css
+/* Nothing blinks and nothing drifts. That is the ambience. */
+html[data-ai-ambient="silver-ridge"] #ai-art { background-size: 4px 4px; }
+=== extras.css
+body, .theia-ApplicationShell { cursor: url(svg:mouse) 1 1, default; } html.ai-running body { cursor: url(svg:watch) 8 8, wait !important; } %empty { background: #fff !important; } %empty::before { content: 'No sketch is open.'; position: absolute; inset: 0; display: grid; place-items: center; font: 600 24px 'AI Tomorrow', sans-serif; color: #666; }
+#ai-sr-hello { background: #bbb; animation: sr-gone .2s 1.35s forwards; } #ai-sr-hello b { position: absolute; left: 50%; top: 42%; width: 420px; margin-left: -210px; padding: 54px 0 60px; text-align: center; font: 600 34px 'AI Tomorrow', sans-serif; color: #333399; background: #fff; box-shadow: var(--sr-edge), inset 0 0 0 6px #fff, inset 0 0 0 7px #ccc; } #ai-sr-hello b::after { content: ''; position: absolute; left: 90px; right: 90px; bottom: 28px; height: 10px; box-shadow: 0 0 0 1px #000; background: linear-gradient(180deg, #ccccff, #6666cc) 0 0 / 0 100% no-repeat; animation: sr-fill 1.1s steps(9) forwards; } @keyframes sr-fill { to { background-size: 100% 100%; } } @keyframes sr-gone { to { opacity: 0; } }
+=== mouse.svg
+<svg xmlns='http://www.w3.org/2000/svg' width='13' height='19' shape-rendering='crispEdges'><path d='M1 1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H8v2h1v2h1v2H8v-2H7v-2H6v-1H5v1H4v1H3v1H1z' fill='#000' stroke='#fff' stroke-width='.6'/></svg>
+=== watch.svg
+<svg xmlns='http://www.w3.org/2000/svg' width='16' height='22' shape-rendering='crispEdges'><path d='M4 0h8v4h2v2h1v3h1v3h-1v3h-1v2h-2v4H4v-4H2v-2H1V6h1V4h2z' fill='#000'/><path d='M4 5h8v1h1v8h-1v1H4v-1H3V6h1z' fill='#fff'/><path d='M7 6h1v5h3v1H7z' fill='#000'/></svg>
+=== run.svg
+<svg xmlns='http://www.w3.org/2000/svg' width='40' height='22' viewBox='0 0 40 22' shape-rendering='crispEdges'><g fill='#333399'><path d='M11 0h4v4h-4zM8 5h6v2h4v2h-5v3H8zM4 7h4v2H4zM8 12h2v2H6v3H3v-2h2v-3zM11 12h2v3h3v5h-2v-3h-3z'/><path d='M31 0h4v4h-4zM28 5h6v2h2v3h-2V9h-1v3h-5zM25 6h3v4h-2V8h-1zM28 12h2v3h1v5h2v2h-4v-7h-1zM31 12h2v2h2v3h-2v-2h-2z'/></g></svg>
+=== parts.js
+(() => {
+    'use strict';
+    const part = (layer, build) => AIduinoThemes.part('silver-ridge', layer, build), NAMES = { side: 'Files', main: 'Sketch', right: 'Assistant', bottom: 'Output' };
+    part('art', tools => { tools.picture(); });
+    part('frame', tools => {
+        const small = () => innerHeight <= 820, shade = tools.layerNode('sr-shade', { z: 14, tag: 'button' }); shade.title = 'Double click: roll up or down'; shade.removeAttribute('aria-hidden');
+        const windows = tools.paint('sr-windows', { under: true }, (g, places) => {
+            const away = document.documentElement.classList.contains('ai-away'), b = 5, t = small() ? 21 : 25;
+            for (const [name, label] of Object.entries(NAMES)) {
+                const p = places[name]; if (!p) continue; const x = Math.round(p.x) - b, y = Math.round(p.y) - t, w = Math.round(p.w) + 2 * b, h = Math.round(p.h) + t + b, fill = (c, ...r) => { g.fillStyle = c; g.fillRect(...r); };
+                fill('rgba(0,0,0,.4)', x + 3, y + 3, w, h); fill('#000', x - 1, y - 1, w + 2, h + 2); fill('#dddddd', x, y, w, h); fill('#fff', x, y, w - 1, 1); fill('#fff', x, y, 1, h - 1); fill('#888', x + 1, y + h - 1, w - 1, 1); fill('#888', x + w - 1, y + 1, 1, h - 1); fill('#000', x + b - 1, y + t - 1, w - 2 * b + 2, h - t - b + 2);
+                const mid = y + Math.round(t / 2), text = name === 'main' ? document.querySelector('#theia-main-content-panel .p-TabBar-tab.p-mod-current .p-TabBar-tabLabel')?.textContent || label : label; g.font = '600 13px "AI Tomorrow"'; g.textBaseline = 'middle'; g.textAlign = 'center'; const wide = g.measureText(text).width + 22, center = x + w / 2;
+                if (!away) for (let i = 0; i < 6; i++) for (const [from, to] of w > 90 ? [[x + 24, center - wide / 2], [center + wide / 2, x + w - 42]] : [[x + 8, x + w - 8]]) if (to > from) { fill('#fff', from, mid - 6 + i * 2, to - from, 1); fill('#777', from + 1, mid - 5 + i * 2, to - from, 1); }
+                if (w > 90) { for (const X of [x + 7, x + w - 18, x + w - 34]) { fill('#fff', X + 1, mid - 5, 12, 12); fill('#000', X, mid - 6, 12, 12); const c = g.createLinearGradient(X, mid - 6, X + 11, mid + 5); c.addColorStop(0, '#fff'); c.addColorStop(1, '#9a9a9a'); g.fillStyle = c; g.fillRect(X + 1, mid - 5, 10, 10); } fill('#555', x + w - 18 + 1, mid - 1, 10, 1); fill('#555', x + w - 18 + 1, mid + 1, 10, 1); fill('#555', x + w - 34 + 1, mid - 5, 6, 6); fill('#ddd', x + w - 34 + 1, mid - 5, 5, 5); g.fillStyle = away ? '#777' : '#000'; g.fillText(text, center, mid + 1); }
+                if (name === 'bottom') Object.assign(shade.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${t}px`, display: 'block' });
+            }
+            if (!places.bottom) shade.style.display = 'none';
+        }); document.fonts.load('600 13px "AI Tomorrow"').then(() => windows.draw()).catch(() => { }); tools.every(3000, () => windows.draw());
+        tools.on(shade, 'dblclick', () => { tools.root.classList.toggle('ai-shade'); }); tools.onDispose(() => tools.root.classList.remove('ai-shade'));
+    });
+    part('upload', tools => {
+        const runner = tools.layerNode('sr-runner', { z: 61 }); let going = null, x = 0;
+        tools.job('sr-job', { verify: 'Checking', upload: 'Sending', good: ['No mistakes found.', 'The board is running.'], bad: 'There is a mistake' }, '<b data-name></b><i></i><u></u>', (busy, box) => {
+            box.toggleAttribute('data-known', busy.progress !== null); box.querySelector('i').textContent = busy.phase === 'running' ? 'One moment, please.' : busy.phase === 'failure' ? 'The output window has the details.' : 'Thank you for waiting.';
+            if (busy.phase === 'running' && !going && !tools.calm) { x = 0; runner.className = 'ai-node on'; going = tools.loop(step => { if (tools.busy.phase !== 'running' && tools.busy.phase !== 'success') { going = null; runner.classList.toggle('fell', tools.busy.phase === 'failure'); runner.classList.toggle('on', tools.busy.phase === 'failure'); return false; } x = (x + step * (tools.busy.phase === 'success' ? 700 : 210)) % (innerWidth + 40); runner.style.transform = `translate(${Math.round(x / 4) * 4 - 20}px, 22px)`; return true; }); }
+            if (busy.phase === 'idle') { runner.className = 'ai-node'; }
+        });
+    });
+    part('sounds', tools => { tools.onBusy(busy => { if (busy.phase === 'success') [262, 330, 392, 523, 659].forEach(p => tools.tone(p, 1.1, .03, 'triangle')); if (busy.phase === 'failure') tools.tone(196, .35, .1, 'square'); }); tools.on(document, 'pointerdown', event => { if (event.target.closest?.('.theia-button, .arduino-tool-item, .p-TabBar-tab')) tools.tone(1900, .012, .06, 'square'); }, true); });
+    part('extras', tools => { tools.splash('sr-hello', 1600, '<b>AI.duino</b>'); });
+})();

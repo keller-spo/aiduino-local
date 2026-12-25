@@ -1,0 +1,108 @@
+=== theme.js
+/*
+ * Front Panel
+ * Era and references: engineering workstations of the early nineties. Heavy machines in air conditioned rooms.
+ * Materials: thick mauve and teal bars with a wide soft bevel, brass coloured letters, a dock of black glass and metal.
+ * Shapes: everything is six pixels thick. Corners are separate pieces, with a cut line where they meet the sides.
+ * Frame: windows with resize corners like the real thing, and a dock at the bottom that grows out of the status bar.
+ * Letters: IBM Plex Sans Condensed for the window, Overpass Mono for code.
+ * Movement: slow and heavy, like a drawer in a steel cabinet.
+ * Nobody else would think of:  1. The dock has a working clock with hands and a load meter that shows how fast you type.
+ *                              2. The four room buttons in the dock change the colour of the window bars. It keeps the last one.
+ *                              3. The corner pieces light up when the mouse is near them, as if you could take them off.
+ */
+AIduinoThemes.define({
+    id: 'front-panel', name: 'Front Panel', type: 'light', group: 'Retro OS', words: 'unix cde workstation teal mauve bevel dock', mood: 'An engineering workstation the size of a fridge', parts: true,
+    art: { text: 100, dim: 100, blur: 0, opacity: 100 },
+    fonts: { code: { family: 'AI Overpass Mono', size: 1, line: 1.45 }, ui: { family: 'AI Ibm Plex Sans Condensed' } },
+    caret: { cursorStyle: 'line', cursorWidth: 2, cursorBlinking: 'solid', cursorSmoothCaretAnimation: 'off' }, selection: { roundedSelection: false },
+    colors: {
+        text: '#101820', dim: '#3d4c58', lines: '#5b6d7a', line: '#7a93a0', editor: '#fbf6e9', frame: '#aeb2c3', panel: '#a8b9c2', raised: '#49727a', popup: '#c6b2a8', input: '#fbf6e9', terminal: '#1d2a33', terminalText: '#e9e2cc',
+        accent: '#2f5f68', accentHover: '#49808a', onAccent: '#ffffff', link: '#1d5560', selected: '#ffffff', selectedHint: '#ffe9a8', selection: '#9fc4c8', caret: '#8a2f4a', error: '#a02525', warning: '#7a5200', ok: '#23663a', status: '#101820'
+    },
+    syntax: { text: '#101820', comment: '#5d6b52', keyword: '#7a2f52', type: '#1d5f68', call: '#2c4a94', string: '#8a4510', number: '#5a3d94', macro: '#6b5a10', name: '#101820', mark: '#39464f' }
+});
+=== vars.css
+@font ibm-plex-sans-condensed 400 600;
+:root { --fp-bar: #b24d7a; --fp-up: inset 2px 2px 0 #ffffff80, inset -2px -2px 0 #00000059; --fp-down: inset 2px 2px 0 #00000059, inset -2px -2px 0 #ffffff80; --fp-teal: linear-gradient(180deg, #84a9b0, #6f959d); }
+=== art.css
+#ai-art { background: #5f7f86 url(svg:weave) 0 0 / 24px 24px !important; } #ai-art > .ai-picture { background: none; }
+=== codeFont.css
+@font overpass-mono 400 700;
+=== uiFont.css
+:root, body { --theia-ui-font-family: 'AI Ibm Plex Sans Condensed', 'Helvetica Neue', sans-serif !important; --theia-ui-font-size1: 14px !important; }
+=== frame.css
+html.ai-frame { --aiduino-gap: 22px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 6px; --ai-out-right: 6px; } #ai-fp-windows { z-index: -1 !important; }
+%toolbar { min-height: 50px !important; border: none !important; background: #aeb2c3 !important; box-shadow: var(--fp-up), 0 2px 5px #0006; } #arduino-toolbar-container { background: transparent !important; } #theia-left-right-split-panel { padding: 38px 10px 16px !important; } %bottom { border-top-width: 48px !important; }
+%statusbar { min-height: 58px !important; padding: 0 16px !important; background: #aeb2c3 !important; box-shadow: var(--fp-up), 0 -2px 6px #0006; } #ai-fp-dock { inset: auto auto 5px 50% !important; margin-left: -150px; z-index: 14 !important; width: 300px; height: 48px; display: flex; gap: 6px; align-items: center; justify-content: center; } #ai-fp-dock canvas { width: 46px; height: 46px; box-shadow: var(--fp-down); background: #20303a; } #ai-fp-dock div { display: grid; grid-template-columns: 84px 84px; gap: 4px; pointer-events: auto; } #ai-fp-dock button { height: 21px; border: none; cursor: pointer; color: #fff; font: 600 12px 'AI Ibm Plex Sans Condensed', sans-serif; box-shadow: var(--fp-up); } #ai-fp-dock button:active, #ai-fp-dock button.on { box-shadow: var(--fp-down); }
+@media (max-height: 820px) { html.ai-frame { --aiduino-gap: 15px; } #theia-left-right-split-panel { padding: 30px 6px 10px !important; } %bottom { border-top-width: 36px !important; } %statusbar { min-height: 28px !important; } #ai-fp-dock { display: none; } }
+=== panel.css
+%strip { background: #aeb2c3 !important; } %sidebody, %right { background: #a8b9c2 !important; } %dialog { border: none !important; border-radius: 0 !important; padding: 7px !important; background: #c6b2a8 !important; box-shadow: var(--fp-up), 0 0 0 7px var(--fp-bar), inset 0 0 0 1px #0004, 0 0 0 8px #0009, 10px 14px 24px 8px #0007 !important; } %dialogtitle { background: var(--fp-bar) !important; color: #fff !important; box-shadow: var(--fp-up); font-weight: 600 !important; justify-content: center !important; min-height: 26px; } %dialogtitle * { color: #fff !important; } %dialogbody, %dialogend { background: transparent !important; } %behind { background: #1d2a3366 !important; }
+%note { background: #c6b2a8 !important; box-shadow: var(--fp-up), 0 4px 12px #0006; border: 1px solid #0006; margin: 5px; }
+=== tabs.css
+%bars { background: #aeb2c3 !important; box-shadow: var(--fp-up); } %tab { height: 26px !important; min-height: 0 !important; margin: 4px 0 0 5px; padding: 0 16px !important; background: #aeb2c3 !important; box-shadow: var(--fp-up) !important; } %tabon { background: var(--fp-teal) !important; box-shadow: var(--fp-down) !important; } %tabon * { color: #fff !important; } %tabon::after { content: none !important; } %taboff:hover { background: #c2c5d3 !important; }
+%side { margin: 3px 2px; box-shadow: var(--fp-up) !important; background: #aeb2c3 !important; } %sideon { background: var(--fp-teal) !important; box-shadow: var(--fp-down) !important; } %sideoff:hover { background: #c2c5d3 !important; } %title { font-weight: 600; text-transform: none !important; font-size: 15px !important; }
+%track { background: #8d99a4 !important; box-shadow: inset 2px 2px 0 #0004; } %sliderv { width: 14px !important; left: 0 !important; } %slider, %thumb { border-radius: 0 !important; background: #aeb2c3 !important; box-shadow: var(--fp-up); } %slider:hover { background: #c2c5d3 !important; } *::-webkit-scrollbar-thumb { background: #aeb2c3 !important; border-radius: 0 !important; box-shadow: var(--fp-up); } %minimap { background: #2f5f6826 !important; }
+%stat { height: 26px; padding: 0 11px; margin: 0 2px; box-shadow: var(--fp-down); background: #a2a6b8; } %stathot { background: #c2c5d3 !important; }
+=== buttons.css
+%tool { width: 40px !important; height: 38px !important; margin: 0 2px !important; } %toolin { width: 40px !important; height: 36px !important; border-radius: 0 !important; background: #aeb2c3 !important; box-shadow: var(--fp-up) !important; } %icon { width: 26px !important; height: 26px !important; -webkit-mask-size: 30px !important; mask-size: 30px !important; background-color: #23663a !important; filter: drop-shadow(1px 1px 0 #ffffffb0); } %upload { background-color: #7a2f52 !important; } %debug { background-color: #8a4510 !important; } %plot, %serial { background-color: #1d5560 !important; } %toolon:hover > div { background: #c2c5d3 !important; } %toolon:active > div, %toolset > div { box-shadow: var(--fp-down) !important; background: #999eb2 !important; } .arduino-tool-item:not(.enabled) .arduino-tool-icon { background-color: #878ca0 !important; }
+%button { border: none !important; border-radius: 0 !important; min-height: 30px; padding: 0 20px !important; font: 600 14px 'AI Ibm Plex Sans Condensed', sans-serif !important; text-transform: none !important; color: #101820 !important; background: #aeb2c3 !important; box-shadow: var(--fp-up) !important; } %mainbutton { background: var(--fp-teal) !important; color: #fff !important; box-shadow: var(--fp-up), 0 0 0 3px #aeb2c3, 0 0 0 5px #0005 !important; } %button:hover { filter: brightness(1.08); } %button:active { box-shadow: var(--fp-down) !important; } %button:disabled { color: #7a7e90 !important; } %button:focus-visible, %tool:focus-visible { outline: 2px solid #8a2f4a !important; outline-offset: 2px; }
+%board { height: 30px !important; margin-left: 12px; border: none !important; background: #fbf6e9 !important; box-shadow: var(--fp-down); } %board:hover { background: #fff !important; } %input { border: none !important; border-radius: 0 !important; box-shadow: var(--fp-down) !important; padding: 4px 8px !important; }
+=== icons.css
+%sideicon { color: #1d5560 !important; filter: drop-shadow(1px 1px 0 #ffffffb0); } %sideplugin { background: #1d5560 !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon { color: #fff !important; filter: drop-shadow(1px 1px 0 #0006); } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon[class*="plugin-view-container-icon"] { background: #fff !important; }
+=== caret.css
+%caret { background: #8a2f4a !important; } %caret::before, %caret::after { content: ''; position: absolute; left: -3px; width: 8px; height: 2px; background: #8a2f4a; } %caret::before { top: 0; } %caret::after { bottom: 0; }
+=== selection.css
+%selection { background: #9fc4c8 !important; border-radius: 0 !important; box-shadow: inset 1px 1px 0 #fff8, inset -1px -1px 0 #0003; } %line { border: none !important; background: #f0e8d0 !important; box-shadow: inset 0 1px 0 #0002, inset 0 -1px 0 #fff; } %lineleft { border: none !important; background: var(--fp-bar) !important; width: 5px !important; box-shadow: var(--fp-up); } %number { color: #8a2f4a !important; font-weight: 700; } %bracket { border: 1px solid #8a2f4a !important; background: #ead0d8 !important; }
+=== suggest.css
+%list { border: 1px solid #0008 !important; border-radius: 0 !important; background: #c6b2a8 !important; box-shadow: var(--fp-up), 5px 7px 14px #0007 !important; padding: 5px; } %listin { background: #d6c5bb !important; box-shadow: var(--fp-down); } %row { border-radius: 0 !important; } %rowon { background: var(--fp-teal) !important; background-color: #49727a !important; box-shadow: var(--fp-up); } %rowon :is(.label-name, .details-label, .codicon) { color: #fff !important; } %hit { color: #7a2f52 !important; } %hiton { color: #ffe9a8 !important; } %hint { border: 1px solid #0008 !important; border-radius: 0 !important; background: #f3e6b8 !important; box-shadow: var(--fp-up), 3px 4px 9px #0006 !important; }
+=== terminal.css
+%out { background: #1d2a33 !important; box-shadow: var(--fp-down); } %monitor .head { background: #aeb2c3; padding: 6px; } %monitor .body { color: #e9e2cc; } .theia-output-error { color: #ff9d8c !important; } .theia-output-warning { color: #ffd98a !important; }
+=== plotter.css
+.chart-container { background: #aeb2c3; border: 7px solid #b24d7a; box-shadow: inset 2px 2px 0 #fff8; } .chart-container .canvas-container { background: #fbf6e9; margin: 0 8px; box-shadow: inset 2px 2px 0 #0004, inset -2px -2px 0 #fff8; }
+=== motion.css
+/* Like a drawer of a steel cabinet: starts slowly, ends with a small stop */
+@keyframes fp-drawer { 0% { transform: translateY(-30px); opacity: 0; } 82% { transform: translateY(3px); opacity: 1; } 100% { transform: none; } } %cards { animation: fp-drawer .34s cubic-bezier(.4, 0, .3, 1); } %menu { animation: fp-drawer .16s ease-out; }
+=== upload.css
+#ai-fp-job { inset: 34% auto auto 50% !important; width: 430px; margin-left: -215px; padding: 8px; background: #c6b2a8; box-shadow: var(--fp-up), 0 0 0 7px var(--fp-bar), 0 0 0 8px #0009, 10px 14px 24px 8px #0007; color: #101820; font: 15px 'AI Ibm Plex Sans Condensed', sans-serif; display: none; } #ai-fp-job.on { display: block; animation: fp-drawer .34s cubic-bezier(.4, 0, .3, 1); } #ai-fp-job b { display: block; padding: 4px; text-align: center; color: #fff; background: var(--fp-bar); box-shadow: var(--fp-up); } #ai-fp-job div { display: flex; gap: 5px; margin: 18px 14px 8px; height: 40px; } #ai-fp-job div i { flex: 1; background: #a2a6b8; box-shadow: var(--fp-up); } #ai-fp-job div i.in { background: var(--fp-teal); box-shadow: var(--fp-down); } #ai-fp-job.good div i { background: #4e8a5e; box-shadow: var(--fp-down); } #ai-fp-job.bad div i.in:last-of-type, #ai-fp-job.bad div i { background: #a04a4a; } #ai-fp-job p { margin: 0 14px 10px; }
+=== ambient.css
+/* The load meter in the dock (parts.js) */
+#ai-fp-dock canvas { image-rendering: pixelated; }
+=== extras.css
+body, .theia-ApplicationShell { cursor: url(svg:mouse) 2 2, default; } html.ai-running body { cursor: url(svg:watch) 11 13, wait !important; } %empty { background: #5f7f86 url(svg:weave) 0 0 / 24px 24px !important; }
+#ai-fp-hello { background: #5f7f86 url(svg:weave) 0 0 / 24px 24px; animation: fp-gone .3s 1.3s forwards; } #ai-fp-hello b { position: absolute; left: 50%; top: 42%; width: 460px; margin-left: -230px; padding: 46px 0; text-align: center; font: 600 34px 'AI Ibm Plex Sans Condensed', sans-serif; color: #101820; background: #aeb2c3; box-shadow: var(--fp-up), 0 0 0 9px #b24d7a, 0 0 0 10px #0009, 14px 18px 30px 10px #0007; animation: fp-drawer .5s cubic-bezier(.4, 0, .3, 1) both; } @keyframes fp-gone { to { opacity: 0; } }
+=== weave.svg
+<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' shape-rendering='crispEdges'><path d='M0 0h12v2H0zM0 4h12v2H0zM0 8h12v2H0zM12 12h12v2H12zM12 16h12v2H12zM12 20h12v2H12zM12 0h2v12h-2zM16 0h2v12h-2zM20 0h2v12h-2zM0 12h2v12H0zM4 12h2v12H4zM8 12h2v12H8z' fill='#557379'/></svg>
+=== mouse.svg
+<svg xmlns='http://www.w3.org/2000/svg' width='18' height='24'><path d='M2 2l12 11h-6l3.500 8-3 1.300L5 14.500 2 18z' fill='#101820' stroke='#fff'/></svg>
+=== watch.svg
+<svg xmlns='http://www.w3.org/2000/svg' width='22' height='26'><path d='M7 1h8v5H7zM7 20h8v5H7z' fill='#101820'/><circle cx='11' cy='13' r='8' fill='#fbf6e9' stroke='#101820' stroke-width='2'/><path d='M11 8v5h4' stroke='#8a2f4a' stroke-width='1.500' fill='none'/></svg>
+=== parts.js
+(() => {
+    'use strict';
+    const part = (layer, build) => AIduinoThemes.part('front-panel', layer, build), NAMES = { side: 'Files', main: 'Sketch', right: 'Assistant', bottom: 'Console' }, ROOMS = [['One', '#b24d7a'], ['Two', '#49808a'], ['Three', '#6b63a8'], ['Four', '#a8683a']];
+    part('art', tools => { tools.picture(); });
+    part('frame', tools => {
+        let room = 0; try { room = Math.min(3, Math.max(0, +localStorage.getItem('aiduino.themes.front') || 0)); } catch { /* fine */ }
+        const dock = tools.layerNode('fp-dock', { z: 14, html: `<canvas width="92" height="92"></canvas><div>${ROOMS.map(([name, color], i) => `<button style="background:${color}" data-room="${i}">${name}</button>`).join('')}</div><canvas width="46" height="46"></canvas>` }); dock.removeAttribute('aria-hidden'); const [clock, meter] = dock.querySelectorAll('canvas'); let mouse = [-99, -99];
+        const windows = tools.paint('fp-windows', { under: true }, (g, places) => {
+            const small = innerHeight <= 820, b = small ? 5 : 8, t = small ? 24 : 30, color = ROOMS[room][1], away = document.documentElement.classList.contains('ai-away');
+            const plate = (x, y, w, h, c, lift = true) => { g.fillStyle = c; g.fillRect(x, y, w, h); g.fillStyle = lift ? 'rgba(255,255,255,.5)' : 'rgba(0,0,0,.35)'; g.fillRect(x, y, w, 2); g.fillRect(x, y, 2, h); g.fillStyle = lift ? 'rgba(0,0,0,.36)' : 'rgba(255,255,255,.5)'; g.fillRect(x, y + h - 2, w, 2); g.fillRect(x + w - 2, y, 2, h); };
+            for (const [name, label] of Object.entries(NAMES)) {
+                const p = places[name]; if (!p) continue; const x = Math.round(p.x) - b, y = Math.round(p.y) - t, w = Math.round(p.w) + 2 * b, h = Math.round(p.h) + t + b, c = away ? '#8d99a4' : color; g.fillStyle = 'rgba(0,0,0,.42)'; g.fillRect(x + 6, y + 7, w, h); g.fillStyle = '#0009'; g.fillRect(x - 1, y - 1, w + 2, h + 2);
+                const k = 24; plate(x + k, y, w - 2 * k, b, c); plate(x + k, y + h - b, w - 2 * k, b, c); plate(x, y + k, b, h - 2 * k, c); plate(x + w - b, y + k, b, h - 2 * k, c);
+                for (const [cx, cy, sx, sy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) { const near = Math.hypot(mouse[0] - cx, mouse[1] - cy) < 34; g.save(); g.fillStyle = c; g.filter = near ? 'brightness(1.35)' : 'none'; const X = sx > 0 ? cx : cx - k, Y = sy > 0 ? cy : cy - k; plate(X, sy > 0 ? cy : cy - b, k, b, c); plate(sx > 0 ? cx : cx - b, Y, b, k, c); g.restore(); }
+                plate(x + b, y + b, w - 2 * b, t - b, c); if (w < 110) continue; const s = t - b; plate(x + b, y + b, s + 4, s, c); g.fillStyle = 'rgba(0,0,0,.4)'; plate(x + b + 6, y + b + s / 2 - 2, s - 8, 5, c); for (const i of [1, 2]) { plate(x + w - b - (s + 4) * i, y + b, s + 4, s, c); const m = i === 1 ? s - 9 : 5; plate(x + w - b - (s + 4) * i + (s + 4 - m) / 2, y + b + (s - m) / 2, m, m, c, i === 2); }
+                g.font = `600 ${small ? 13 : 15}px "AI Ibm Plex Sans Condensed"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(name === 'main' ? document.querySelector('#theia-main-content-panel .p-TabBar-tab.p-mod-current .p-TabBar-tabLabel')?.textContent || label : label, x + w / 2, y + b + s / 2 + 1);
+            }
+        }); document.fonts.load('600 15px "AI Ibm Plex Sans Condensed"').then(() => windows.draw()).catch(() => { });
+        const pick = i => { room = i; tools.root.style.setProperty('--fp-bar', ROOMS[i][1]); dock.querySelectorAll('button').forEach((one, k) => one.classList.toggle('on', k === i)); try { localStorage.setItem('aiduino.themes.front', i); } catch { /* fine */ } windows.draw(); }; pick(room); tools.onDispose(() => tools.root.style.removeProperty('--fp-bar')); for (const one of dock.querySelectorAll('button')) tools.on(one, 'click', () => pick(+one.dataset.room));
+        let last = 0; tools.on(window, 'pointermove', event => { if (event.timeStamp - last < 120) return; last = event.timeStamp; const before = mouse; mouse = [event.clientX, event.clientY]; const near = ([x, y]) => Object.values(windows.places).some(p => [[p.x, p.y], [p.x + p.w, p.y], [p.x, p.y + p.h], [p.x + p.w, p.y + p.h]].some(([a, b]) => Math.hypot(a - x, b - y) < 60)); if (near(mouse) || near(before)) windows.draw(); }, { passive: true });
+        let keys = 0; const load = Array(23).fill(0); tools.on(window, 'keydown', () => { keys++; }, true);
+        const tick = () => { const g = clock.getContext('2d'), now = new Date(); g.clearRect(0, 0, 92, 92); g.strokeStyle = '#e9e2cc'; for (let i = 0; i < 12; i++) { g.lineWidth = i % 3 ? 2 : 4; g.beginPath(); g.moveTo(46 + Math.sin(i * .5236) * 34, 46 - Math.cos(i * .5236) * 34); g.lineTo(46 + Math.sin(i * .5236) * 40, 46 - Math.cos(i * .5236) * 40); g.stroke(); } for (const [angle, long, thick, color] of [[(now.getHours() % 12 + now.getMinutes() / 60) / 12, 20, 6, '#e9e2cc'], [now.getMinutes() / 60, 32, 4, '#e9e2cc'], [now.getSeconds() / 60, 34, 2, '#e07a9a']]) { g.strokeStyle = color; g.lineWidth = thick; g.beginPath(); g.moveTo(46, 46); g.lineTo(46 + Math.sin(angle * 6.2832) * long, 46 - Math.cos(angle * 6.2832) * long); g.stroke(); }
+            load.push(keys); load.shift(); keys = 0; const m = meter.getContext('2d'); m.clearRect(0, 0, 46, 46); m.fillStyle = '#6fd0a0'; load.forEach((value, i) => { const h = Math.min(42, value * 5 + 1); m.fillRect(i * 2, 44 - h, 1, h); }); }; tick(); tools.every(1000, tick);
+    });
+    part('upload', tools => { tools.job('fp-job', { verify: 'Checking', upload: 'Transfer', good: ['Checked', 'Transferred'], bad: 'Stopped' }, `<b data-name></b><div>${'<i></i>'.repeat(8)}</div><p></p>`, (busy, box) => { box.querySelectorAll('div i').forEach((one, i) => one.classList.toggle('in', i < Math.round((busy.progress ?? 0) * 8))); box.querySelector('p').textContent = busy.phase === 'running' ? `Unit ${Math.min(8, Math.floor((busy.progress ?? 0) * 8) + 1)} of 8` : busy.phase === 'success' ? 'All units in place.' : 'One unit does not fit. Read the console.'; }); });
+    part('sounds', tools => { tools.on(document, 'pointerdown', event => { if (event.target.closest?.('.theia-button, .arduino-tool-item, #ai-fp-dock button')) { tools.tone([170, 90], .07, .16); tools.noise(.02, .1, 900); } }, true); tools.onBusy(busy => { if (busy.phase === 'success') tools.tone(660, .5, .05, 'triangle'); if (busy.phase === 'failure') tools.tone(160, .5, .09, 'sawtooth'); }); });
+    part('extras', tools => { tools.splash('fp-hello', 1650, '<b>Good morning</b>'); });
+})();

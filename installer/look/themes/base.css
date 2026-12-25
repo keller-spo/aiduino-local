@@ -52,3 +52,6 @@ html.ai-own #ai-art > .ai-picture { background-image: var(--ai-own) !important; 
 
 /* See turn() in ide.js */
 .monaco-editor .ai-selected { color: var(--ai-selected) !important; text-shadow: none !important; }
+
+/* In the output nobody writes, so there is no current line */
+html.ai-on #theia-bottom-content-panel .monaco-editor :is(.current-line, .current-line-margin) { background: none !important; border: none !important; box-shadow: none !important; } html.ai-on #theia-bottom-content-panel .monaco-editor .current-line-margin::before { content: none !important; }

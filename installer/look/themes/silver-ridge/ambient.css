@@ -1,0 +1,2 @@
+/* Nothing blinks and nothing drifts. That is the ambience. */
+html[data-ai-ambient="silver-ridge"] #ai-art { background-size: 4px 4px; }

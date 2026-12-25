@@ -1,0 +1,5 @@
+html.ai-frame { --aiduino-gap: 14px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 6px; --ai-out-right: 6px; } #ai-sr-windows { z-index: -1 !important; }
+#theia-top-panel { min-height: 42px !important; border: none !important; background: linear-gradient(180deg, #fff, #e6e6e6 12%, #d8d8d8 88%, #aaa) !important; box-shadow: 0 1px 0 #000; } #arduino-toolbar-container { background: transparent !important; } #theia-left-right-split-panel { padding: 30px 6px 12px !important; } #theia-bottom-content-panel { border-top-width: 37px !important; }
+#theia-app-shell #theia-statusBar { min-height: 24px !important; padding: 0 10px !important; background: linear-gradient(180deg, #fff, #dddddd 20%, #ccc) !important; box-shadow: 0 -1px 0 #000; }
+#ai-sr-shade { inset: auto !important; z-index: 14 !important; pointer-events: auto; background: transparent; border: none; padding: 0; }
+@media (max-height: 820px) { html.ai-frame { --aiduino-gap: 10px; } #theia-left-right-split-panel { padding: 25px 4px 7px !important; } #theia-bottom-content-panel { border-top-width: 30px !important; } }

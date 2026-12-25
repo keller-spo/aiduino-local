@@ -1,0 +1,1 @@
+:root, body { --theia-ui-font-family: var(--ss-font) !important; --theia-ui-font-size1: 15px !important; } :is(.theia-input, .theia-select), input, select, button { font-family: var(--ss-font) !important; }

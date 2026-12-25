@@ -1,0 +1,2 @@
+/* Like a drawer of a steel cabinet: starts slowly, ends with a small stop */
+@keyframes fp-drawer { 0% { transform: translateY(-30px); opacity: 0; } 82% { transform: translateY(3px); opacity: 1; } 100% { transform: none; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: fp-drawer .34s cubic-bezier(.4, 0, .3, 1); } .p-Menu { animation: fp-drawer .16s ease-out; }

@@ -1,0 +1,2 @@
+/* Zoom out of a thin outline, in few steps */
+.dialogBlock { animation: sr-zoom .2s steps(6) both; } @keyframes sr-zoom { from { clip-path: inset(48% 46%); } to { clip-path: inset(-8px); } } .p-Menu { animation: sr-blink .12s steps(2); } @keyframes sr-blink { from { filter: invert(.2); } }

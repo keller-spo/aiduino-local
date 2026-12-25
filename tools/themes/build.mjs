@@ -42,6 +42,12 @@ export function build(file) {
     if (!parts.has('theme.js')) throw new Error(`${id}: no theme.js`);
     fs.mkdirSync(folder, { recursive: true });
     const only = /layers: \[/.test(parts.get('theme.js')); for (const layer of LAYERS) if (!only && !parts.has(`${layer}.css`)) throw new Error(`${id}: the layer ${layer} is missing`);
+    // The plotter is a window of its own. Its colours and letters follow from the manifest, the section plotter.css adds the rest.
+    let theme; vm.runInNewContext(parts.get('theme.js'), { AIduinoThemes: { define: value => { theme = value; } } });
+    if (theme.colors && !parts.get('plotter.css').startsWith('@font') && !parts.get('plotter.css').startsWith('/* The plotter') && !parts.get('plotter.css').startsWith('/* A window')) {
+        const c = theme.colors, rgb = [1, 3, 5].map(i => parseInt(c.editor.slice(i, i + 2), 16)).join(', '), face = theme.fonts.ui.family, font = /@font [^;]+;/.exec([...parts].filter(([name]) => name.endsWith('.css')).map(([, css]) => css).join(' ').split(/(?=@font )/).filter(css => css.startsWith('@font ') && family(css.split(' ')[1]) === face).join(' '))?.[0] ?? '';
+        parts.set('plotter.css', `${font}\n* { font-family: '${face}', sans-serif !important; } body, body.dark { --bg-rga: ${rgb}; --chart-bg: transparent; --text-color: ${c.text}; --message-to-board-bg: ${c.frame}; --axis-labels-color: ${c.dim}; --axis-grid-color: ${c.line}; --inputtext-bg-color: ${c.input ?? c.editor}; --inputtext-border-color: ${c.accent}; --inputtext-text-color: ${c.text}; --select-option-selected: ${c.raised}; --select-option-focused: ${c.line}; background: ${c.editor} !important; } .chart-container { box-sizing: border-box; } button:not(.scroll-button):not(.clear-button) { border-radius: 0 !important; border: none !important; color: ${c.onAccent} !important; background: ${c.accent} !important; }\n${parts.get('plotter.css')}`);
+    }
     for (const [name, body] of parts) {
         let result = name.endsWith('.css') ? faces(expand(body)) : body;
         // Pictures that are drawn as text in the theme file: url(svg:NAME) puts them into the style sheet

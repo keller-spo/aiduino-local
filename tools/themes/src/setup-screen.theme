@@ -1,0 +1,99 @@
+=== theme.js
+/*
+ * Setup Screen
+ * Era and references: the blue page behind the "press a key" message, 1990 to 2005. Tools that ran before anything else did.
+ * Materials: letters. Every line, corner and shadow is a character.
+ * Shapes: double lines around the outside, single lines inside, boxes with a black shadow two letters wide.
+ * Frame: a page of 80 or more columns with a title in the middle of the top line and a line of keys at the bottom.
+ * Letters: DotGothic16 for the window, Red Hat Mono for code.
+ * Movement: nothing moves. Things are printed.
+ * Nobody else would think of:  1. The frame is really built from box letters that are counted out for the size of the window.
+ *                              2. The keys at the bottom are the real shortcuts of the IDE.
+ *                              3. The help on the right edge of the title tells the true temperature: how many lines you have typed since the start.
+ */
+AIduinoThemes.define({
+    id: 'setup-screen', name: 'Setup Screen', type: 'dark', group: 'Retro OS', words: 'bios blue dos text mode turbo setup', mood: 'Double lines on blue. Press a key to go on', parts: true,
+    art: { text: 100, dim: 100, blur: 0, opacity: 100 },
+    fonts: { code: { family: 'AI Red Hat Mono', size: 1, line: 1.4 }, ui: { family: 'AI Dotgothic16' } },
+    caret: { cursorStyle: 'underline', cursorBlinking: 'solid', cursorSmoothCaretAnimation: 'off' }, selection: { roundedSelection: false, text: '#0000a8' },
+    colors: {
+        text: '#d8d8d8', dim: '#a8b4e8', lines: '#7f8ee0', line: '#8c9cf0', editor: '#0000a8', frame: '#0000a8', panel: '#0000a8', raised: '#00a8a8', popup: '#00a8a8', input: '#000060', terminal: '#000000', terminalText: '#d8d8d8',
+        accent: '#fefe54', accentHover: '#ffffff', onAccent: '#0000a8', link: '#54fefe', selected: '#000000', selectedHint: '#7a0000', selection: '#d8d8d8', caret: '#fefe54', error: '#ff8a8a', warning: '#fefe54', ok: '#54fe54', status: '#000000'
+    },
+    syntax: { text: '#fefe54', comment: '#a8b4e8', keyword: '#ffffff', type: '#54fefe', call: '#fefe54', string: '#54fe54', number: '#ff9cff', macro: '#54fe54', name: '#fefe9c', mark: '#d8d8d8' }
+});
+=== vars.css
+@font dotgothic16 400;
+:root { --ss-font: 'AI Dotgothic16', 'Cascadia Mono', monospace; --ss-shadow: 14px 14px 0 #000000a0; }
+=== art.css
+#ai-art { background: #0000a8 !important; } #ai-art > .ai-picture { background: none; }
+=== codeFont.css
+@font red-hat-mono 400 700;
+=== uiFont.css
+:root, body { --theia-ui-font-family: var(--ss-font) !important; --theia-ui-font-size1: 15px !important; } %input, input, select, button { font-family: var(--ss-font) !important; }
+=== frame.css
+html.ai-frame { --aiduino-gap: 18px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-top: 30px; --ai-out-left: 18px; --ai-out-right: 18px; } #ai-ss-lines { z-index: 12 !important; } html.ai-frame:not(.ai-art) body { background: #0000a8 !important; }
+%toolbar { min-height: 46px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } #theia-left-right-split-panel { padding: 10px 8px 34px !important; }
+%statusbar { min-height: 24px !important; padding: 0 8px !important; margin: 0; background: #00a8a8 !important; } #ai-ss-title { inset: 0 0 auto !important; z-index: 13 !important; height: 24px; background: #00a8a8; color: #000; font: 16px/24px var(--ss-font); text-align: center; white-space: pre; } #ai-ss-title i { position: absolute; right: 14px; font-style: normal; } #ai-ss-title b { position: absolute; left: 14px; font-weight: 400; }
+#ai-ss-keys { inset: auto 0 26px !important; z-index: 13 !important; height: 24px; display: flex; justify-content: center; gap: 22px; font: 15px/24px var(--ss-font); color: #d8d8d8; white-space: pre; overflow: hidden; } #ai-ss-keys b { font-weight: 400; color: #fefe54; }
+@media (max-height: 820px) { html.ai-frame { --aiduino-gap: 14px; --ai-out-left: 12px; --ai-out-right: 12px; } #theia-left-right-split-panel { padding: 8px 4px 30px !important; } }
+=== panel.css
+%strip, %sidebody, %right { background: #0000a8 !important; } %dialog { border: none !important; border-radius: 0 !important; background: #d8d8d8 !important; color: #000 !important; box-shadow: inset 0 0 0 6px #d8d8d8, inset 0 0 0 7px #000, inset 0 0 0 9px #d8d8d8, inset 0 0 0 10px #000, var(--ss-shadow) !important; padding: 14px !important; } %dialog *:not(.theia-button) { color: #000 !important; } %dialogtitle, %dialogbody, %dialogend { background: transparent !important; } %dialogtitle { justify-content: center !important; } %behind { background: #00006080 !important; }
+%note { background: #a80000 !important; color: #fff !important; box-shadow: inset 0 0 0 4px #a80000, inset 0 0 0 5px #fff, 8px 8px 0 #000000a0; padding: 10px; margin: 4px 12px 10px 4px; }
+=== tabs.css
+%bars { background: #0000a8 !important; } %tab { height: 26px !important; min-height: 0 !important; margin: 3px 0; padding: 0 14px !important; background: transparent !important; } %tabon { background: #d8d8d8 !important; } %tabon * { color: #0000a8 !important; } %tabon::after { content: none !important; } %taboff:hover { background: #00a8a8 !important; } %taboff:hover * { color: #000 !important; }
+%sideon { background: #d8d8d8 !important; } %sideoff:hover { background: #00a8a8 !important; } %title { font: 17px var(--ss-font) !important; color: #fff !important; }
+%track { background: repeating-conic-gradient(#00a8a8 0 25%, #0000a8 0 50%) 0 0 / 4px 4px !important; } %sliderv { width: 12px !important; left: 1px !important; } %slider, %thumb { border-radius: 0 !important; background: #d8d8d8 !important; } *::-webkit-scrollbar-thumb { background: #d8d8d8 !important; border-radius: 0 !important; } %minimap { background: #00a8a850 !important; }
+%stat, %stat * { color: #000 !important; } %stat { padding: 0 8px; font-size: 15px; } %stathot { background: #000 !important; } %stathot * { color: #fefe54 !important; }
+=== buttons.css
+%tool { width: auto !important; height: 26px !important; margin: 0 8px 0 0 !important; } %toolin { width: auto !important; height: 26px !important; padding: 0 12px; border-radius: 0 !important; background: #00a8a8 !important; box-shadow: 6px 6px 0 #000000a0 !important; } %icon { display: none !important; } %toolin::after { font: 16px/1 var(--ss-font); color: #000; } %wverify::after { content: '√ Verify'; } %wupload::after { content: '► Upload'; } %wdebug::after { content: '§ Debug'; } %wplot::after { content: '≈ Plot'; } %wserial::after { content: '» Serial'; } #right-arduino-toolbar { gap: 10px; }
+%toolon:hover > div { background: #d8d8d8 !important; } %toolon:active > div { transform: translate(6px, 6px); box-shadow: none !important; } %toolset > div { background: #fefe54 !important; } %tooloff > div { background: #000070 !important; box-shadow: none !important; } .arduino-tool-item:not(.enabled) > div::after { color: #7f8ee0 !important; }
+%button { border: none !important; border-radius: 0 !important; min-height: 26px; padding: 0 16px !important; font: 16px var(--ss-font) !important; text-transform: none !important; color: #000 !important; background: #00a8a8 !important; box-shadow: 6px 6px 0 #0008 !important; margin: 0 10px 8px 0; } %button::before { content: '['; margin-right: 6px; } %button::after { content: ']'; margin-left: 6px; } %mainbutton { background: #0000a8 !important; color: #fefe54 !important; } %button:hover { background: #000 !important; color: #fff !important; } %button:active { transform: translate(6px, 6px); box-shadow: none !important; } %button:disabled { background: #888 !important; color: #444 !important; } %button:focus-visible, %tool:focus-visible { outline: 1px solid #fefe54 !important; outline-offset: 2px; }
+%board { height: 26px !important; margin-left: 12px; border: none !important; background: #000060 !important; box-shadow: inset 0 0 0 1px #8c9cf0; } %board:hover { box-shadow: inset 0 0 0 1px #fefe54; } %boardname { font: 16px var(--ss-font) !important; color: #fefe54 !important; } %input { border: 1px solid #8c9cf0 !important; border-radius: 0 !important; }
+=== icons.css
+%sideicon { color: #d8d8d8 !important; } %sideplugin { background: #d8d8d8 !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon { color: #0000a8 !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon[class*="plugin-view-container-icon"] { background: #0000a8 !important; }
+=== caret.css
+%caret { height: auto; background: linear-gradient(0deg, #fefe54 0 3px, transparent 3px) !important; border: none !important; animation: ss-blink .9s steps(1) infinite; } @keyframes ss-blink { 55% { opacity: 0; } }
+=== selection.css
+%selection { background: #d8d8d8 !important; border-radius: 0 !important; } %line { border: none !important; background: #000080 !important; } %lineleft { border: none !important; } %lineleft::before { content: '►'; position: absolute; left: 4px; color: #fefe54; font: 15px/1.300 var(--ss-font); } %number { color: #ffffff !important; } %bracket { border: none !important; background: #a800a8 !important; } .monaco-editor:not(.focused) .selected-text { background: #7f8ee0 !important; }
+=== suggest.css
+%list { border: none !important; border-radius: 0 !important; background: #00a8a8 !important; box-shadow: inset 0 0 0 3px #00a8a8, inset 0 0 0 4px #000, var(--ss-shadow) !important; padding: 8px 6px; } %listin { background: #00a8a8 !important; } %row { border-radius: 0 !important; color: #000 !important; } %row :is(.label-name, .details-label, .codicon) { color: #000 !important; } %rowon { background: #000 !important; } %rowon :is(.label-name, .details-label) { color: #fff !important; } %hit { color: #ffffff !important; } %hiton { color: #fefe54 !important; } %hint { border: none !important; border-radius: 0 !important; background: #d8d8d8 !important; color: #000 !important; box-shadow: var(--ss-shadow) !important; }
+=== terminal.css
+%out { background: #000 !important; } %monitor .head { background: #0000a8; padding: 5px 8px; }
+=== plotter.css
+.chart-container { border: 3px double #d8d8d8; background: #0000a8; margin: 0; }
+=== motion.css
+/* Nothing moves here. Only this: a box appears one line at a time, like on a slow screen. */
+%cards, %list.visible { animation: ss-print .12s steps(6) both; } @keyframes ss-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 -20px -20px 0); } }
+=== upload.css
+#ai-ss-job { inset: 38% auto auto 50% !important; width: 520px; margin-left: -260px; padding: 20px 24px; background: #d8d8d8; color: #000; font: 17px/1.5 var(--ss-font); white-space: pre; box-shadow: inset 0 0 0 5px #d8d8d8, inset 0 0 0 6px #000, inset 0 0 0 8px #d8d8d8, inset 0 0 0 9px #000, var(--ss-shadow); display: none; } #ai-ss-job.on { display: block; } #ai-ss-job b { font-weight: 400; } #ai-ss-job.bad { background: #a80000; color: #fff; box-shadow: inset 0 0 0 5px #a80000, inset 0 0 0 6px #fff, inset 0 0 0 8px #a80000, inset 0 0 0 9px #fff, var(--ss-shadow); } #ai-ss-job.good { background: #00a800; box-shadow: inset 0 0 0 5px #00a800, inset 0 0 0 6px #000, inset 0 0 0 8px #00a800, inset 0 0 0 9px #000, var(--ss-shadow); }
+=== ambient.css
+/* A clock in the title, that is all (parts.js) */
+#ai-ss-title i { opacity: 1; }
+=== extras.css
+body, .theia-ApplicationShell { cursor: url(svg:mouse) 1 1, default; } %empty::before { content: 'No sketch found.\A\AInsert one and press any key.\A\A_'; white-space: pre; position: absolute; left: 40px; top: 40px; font: 22px/1.3 var(--ss-font); color: #d8d8d8; }
+#ai-ss-boot { background: #000 !important; color: #d8d8d8; font: 18px/1.4 var(--ss-font); white-space: pre; padding: 26px 30px; }
+=== mouse.svg
+<svg xmlns='http://www.w3.org/2000/svg' width='12' height='20' shape-rendering='crispEdges'><path d='M0 0h12v20H0z' fill='#ff8a00'/><path d='M3 4h2v2h2v2h2v2H7v2H5v2H3z' fill='#0000a8'/></svg>
+=== parts.js
+(() => {
+    'use strict';
+    const part = (layer, build) => AIduinoThemes.part('setup-screen', layer, build), NAMES = { side: 'Files', main: 'Sketch', right: 'Help', bottom: 'Messages' };
+    part('art', tools => { tools.picture(); });
+    part('frame', tools => {
+        const title = tools.layerNode('ss-title', { z: 13, html: '<b></b>AI.duino Setup Utility<i></i>' }), [left, right] = title.querySelectorAll('b, i'); let typed = 0;
+        tools.layerNode('ss-keys', { z: 13, html: [['Ctrl+R', 'Verify'], ['Ctrl+U', 'Upload'], ['Ctrl+S', 'Save'], ['Ctrl+Shift+M', 'Serial'], ['Ctrl+Space', 'Suggest'], ['Esc', 'Back']].map(([key, name]) => `<span><b>${key}</b> ${name}</span>`).join('') });
+        // Lines from letters: how many fit is counted, the rest is stretched away between them
+        const page = tools.paint('ss-lines', { z: 12 }, (g, places, W, H) => {
+            g.font = '16px "AI Dotgothic16", monospace'; g.textBaseline = 'middle'; g.textAlign = 'center'; const cell = 8, rowHigh = 16;
+            const frame = (x, y, w, h, set, color, label) => { const [tl, tr, bl, br, across, down] = set, n = Math.max(2, Math.round(w / cell)), m = Math.max(1, Math.round(h / rowHigh)), dx = w / n, dy = h / m; g.strokeStyle = g.fillStyle = color; g.lineWidth = 1; const twice = set[4] === '═', o = twice ? [1.5, -1.5] : [0];
+                for (const k of o) g.strokeRect(Math.round(x) + .5 - k, Math.round(y) + .5 - k, Math.round(w) + 2 * k, Math.round(h) + 2 * k); void [tl, tr, bl, br, across, down, dx, dy];
+                if (label) { const text = ` ${label} `, wide = g.measureText(text).width; g.fillStyle = '#0000a8'; g.fillRect(x + w / 2 - wide / 2, y - 7, wide, 14); g.fillStyle = '#fff'; g.fillText(text, x + w / 2, y + 1); } };
+            frame(7, 34, W - 14, H - 34 - 58, ['╔', '╗', '╚', '╝', '═', '║'], '#d8d8d8'); for (const [name, label] of Object.entries(NAMES)) { const p = places[name]; if (p) frame(p.x - 7, p.y - 7, p.w + 14, p.h + 14, ['┌', '┐', '└', '┘', '─', '│'], '#8c9cf0', p.w > 120 ? label : ''); }
+        }); document.fonts.load('16px "AI Dotgothic16"').then(() => page.draw()).catch(() => { });
+        const tell = () => { left.textContent = document.querySelector('.arduino-boards-toolbar-item--label')?.textContent.slice(0, 28) ?? ''; right.textContent = `${typed} lines typed   ${new Date().toTimeString().slice(0, 8)}`; }; tell(); tools.every(1000, tell); tools.on(window, 'keydown', event => { if (event.key === 'Enter') { typed++; tell(); } }, true);
+    });
+    part('upload', tools => { tools.job('ss-job', {}, '', (busy, box) => { const n = Math.round((busy.phase === 'success' ? 1 : busy.progress ?? 0) * 44), bar = '█'.repeat(n) + '░'.repeat(44 - n), up = busy.kind === 'upload'; box.textContent = busy.phase === 'running' ? `${up ? 'Writing the sketch into the chip.' : 'Testing the sketch.'} Do not switch off.\n\n${bar}\n${busy.progress === null ? '' : `${Math.round(busy.progress * 100)} %`}` : busy.phase === 'success' ? `${up ? 'Written and running.' : 'All tests passed.'}\n\n${bar}` : 'Test failed.\n\nSee Messages. Press any key to try again.'; }); });
+    part('sounds', tools => { tools.onBusy(busy => { if (busy.phase === 'success') tools.tone(1000, .12, .08, 'square'); if (busy.phase === 'failure') for (let i = 0; i < 3; i++) tools.tone(1000, .22, .08, 'square', i * .32); }); });
+    part('extras', tools => { tools.splash('ss-boot', 1500, 'AI.duino Setup Utility, Release 4.2\n\nMain processor ....... yours\nMemory test .......... 65536K OK\nBoards ............... looking\n\nPress DEL to enter setup_'); });
+})();
