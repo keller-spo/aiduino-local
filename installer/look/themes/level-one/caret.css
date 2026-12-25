@@ -1,0 +1,2 @@
+/* A bright block that jumps one pixel */
+.monaco-editor .cursors-layer > .cursor { background: #fcfcfc !important; color: #141432 !important; } .monaco-editor.focused .cursors-layer > .cursor { animation: l1-blink .8s steps(1) infinite !important; } @keyframes l1-blink { 0% { transform: none; } 25% { transform: translateY(-3px); } 50% { transform: none; opacity: 1; } 75% { opacity: 0; } }

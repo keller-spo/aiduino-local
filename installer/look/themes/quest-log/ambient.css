@@ -1,0 +1,2 @@
+/* Petals fall from the tree */
+#ai-ql-petals { z-index: -2 !important; overflow: hidden; } #ai-ql-petals i { position: absolute; top: 26%; width: 9px; height: 7px; border-radius: 80% 10% 80% 10%; background: #ffc4d4; opacity: 0; animation: ql-petal linear infinite; } @keyframes ql-petal { 0% { transform: none; opacity: 0; } 8% { opacity: .95; } 40% { transform: translate(-70px, 14vh) rotate(220deg); } 70% { transform: translate(-40px, 28vh) rotate(420deg); opacity: .8; } 100% { transform: translate(-170px, 46vh) rotate(700deg); opacity: 0; } }

@@ -1,0 +1,4 @@
+@font-face { font-family: 'AI Cinzel Decorative'; src: url(../fonts/cinzel-decorative-700.woff2); font-weight: 700; font-display: block; }
+@font-face { font-family: 'AI Kaisei Tokumin'; src: url(../fonts/kaisei-tokumin-400.woff2); font-weight: 400; font-display: block; }
+@font-face { font-family: 'AI Kaisei Tokumin'; src: url(../fonts/kaisei-tokumin-700.woff2); font-weight: 700; font-display: block; }
+:root { --ql-silk: linear-gradient(180deg, #2c36a0, #161b62 50%, #0d1040); --ql-silver: linear-gradient(180deg, #ffffff, #b4bada 40%, #6c739c 60%, #d8dcf0); --ql-gold: linear-gradient(180deg, #fff3c4, #f0bf4c 50%, #b07a1a); }

@@ -1,0 +1,1 @@
+@keyframes sr-dark { 0% { filter: brightness(0); } 40% { filter: brightness(.25); } 46% { filter: brightness(1.1); } 52% { filter: brightness(.3); } 70%, 100% { filter: none; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: sr-dark .45s steps(1); } .p-Menu, .monaco-editor .suggest-widget.visible { animation: sr-dark .14s steps(1); }

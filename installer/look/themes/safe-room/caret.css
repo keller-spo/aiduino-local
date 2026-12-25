@@ -1,0 +1,2 @@
+/* The hammer of a typewriter: it hits the paper, not in time */
+.monaco-editor .cursors-layer > .cursor { background: #d8d4a8 !important; color: #0d0f0d !important; border-radius: 1px; } .monaco-editor.focused .cursors-layer > .cursor { animation: sr-hammer 1.7s steps(1) infinite !important; } @keyframes sr-hammer { 0%, 38% { opacity: 1; } 39% { opacity: .1; } 46% { opacity: 1; } 50% { opacity: .1; } 82% { opacity: 1; } 84% { opacity: .35; } 87% { opacity: 1; } }

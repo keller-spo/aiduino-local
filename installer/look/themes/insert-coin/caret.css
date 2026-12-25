@@ -1,0 +1,2 @@
+/* Your ship. It hovers. */
+.monaco-editor .cursors-layer > .cursor { background: linear-gradient(180deg, #ffcb1f 0 100%) !important; color: #1a1000 !important; clip-path: polygon(50% 0, 100% 72%, 100% 100%, 68% 86%, 32% 86%, 0 100%, 0 72%); } .monaco-editor.focused .cursors-layer > .cursor { animation: ic-ship .5s steps(1) infinite !important; } @keyframes ic-ship { 0% { background: linear-gradient(180deg, #ffcb1f 78%, #ff5f66 78%); } 50% { background: linear-gradient(180deg, #ffcb1f 78%, #fff 78%); transform: translateY(1px); } }

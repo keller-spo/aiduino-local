@@ -1,0 +1,1 @@
+@keyframes ic-zoom { from { transform: scale(.05); } to { transform: none; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: ic-zoom .24s linear; } .p-Menu, .monaco-editor .suggest-widget.visible { animation: ic-zoom .1s linear; }
