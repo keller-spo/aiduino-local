@@ -1,0 +1,2 @@
+/* The clouds are part of the picture (parts.js). This is only the light that changes with the hour. */
+#ai-mw-day { z-index: -2 !important; transition: background 4s; }

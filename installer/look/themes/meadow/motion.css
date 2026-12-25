@@ -1,0 +1,1 @@
+@keyframes mw-roll { from { transform: translateY(18px) scale(.9); opacity: 0; } 70% { transform: translateY(-2px) scale(1.01); opacity: 1; } to { transform: none; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: mw-roll .3s ease-out; } .p-Menu { animation: mw-fade .18s ease-out; } @keyframes mw-fade { from { opacity: 0; } }

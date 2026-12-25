@@ -1,0 +1,361 @@
+=== theme.js
+/*
+ * Y2K Chrome
+ * Era and references: 1998 to 2003. Record sleeves with poured metal, start-up screens of game consoles, techno flyers with tiny measuring marks.
+ * Materials: mercury, cobalt glass, a printed dot pattern, one acid lamp.
+ * Shapes: cut corners, needle points, metal that gets thick where seams meet.
+ * Frame: one single piece of liquid metal between all panels, calculated for the real size of the window.
+ * Letters: Michroma (labels), Chakra Petch (window), Kode Mono (code).
+ * Movement: metal snaps. Things arrive fast and stop dead, light rolls over them.
+ * Nobody else would think of:  1. Drag the edge of a panel and the metal pours itself anew, with drops where seams meet.
+ *                              2. While a sketch uploads, a drop of mercury runs through the seam around the editor. An error makes the metal spike like a magnet fluid.
+ *                              3. The small print engraved in the metal is real: name of the sketch, lines, board.
+ */
+AIduinoThemes.define({
+    id: 'y2k-chrome', name: 'Y2K Chrome', type: 'dark', group: '2000s', words: 'chrome liquid metal star blue sleek techno', mood: 'Liquid metal poured between the panels', parts: true,
+    art: { text: 84, dim: 22, blur: 0, opacity: 100 },
+    fonts: { code: { family: 'AI Kode Mono', size: 1, line: 1.5, spacing: 0 }, ui: { family: 'AI Chakra Petch' } },
+    caret: { cursorStyle: 'line', cursorWidth: 5, cursorBlinking: 'solid' },
+    colors: {
+        text: '#e6f1ff', dim: '#93b2e0', lines: '#5f83c4', line: '#1c3f8f', editor: '#040a22', frame: '#050c28', panel: '#050d2c', raised: '#12337f', popup: '#050c28', input: '#071238', terminal: '#030716', terminalText: '#cfe4ff',
+        accent: '#d6ff3b', accentHover: '#ecff9a', onAccent: '#0a1000', link: '#7fd0ff', selected: '#ffffff', selectedHint: '#0d3dff', selection: '#2f62ff70', caret: '#ffffff', error: '#ff5a4f', warning: '#ffb629', ok: '#7dffb2', status: '#c4dcff'
+    },
+    syntax: { text: '#e6f1ff', comment: '#86a3d6', keyword: '#8fb8ff', type: '#7fe3ff', call: '#d6ff3b', string: '#ffb3dd', number: '#ffcf5c', macro: '#c3b1ff', name: '#f4f9ff', mark: '#a9c4f2' }
+});
+=== vars.css
+:root {
+    --y2k-ink: #030716; --y2k-night: #050c28; --y2k-cobalt: #0d3dff; --y2k-sky: #58a8ff; --y2k-ice: #e3f1ff; --y2k-acid: #d6ff3b; --y2k-hot: #ff5a4f;
+    /* What polished metal mirrors: sky, a hard black edge, ground */
+    --y2k-metal: linear-gradient(180deg, #fafdff 0%, #c3dcf9 16%, #4a7ede 37%, #0a1a55 48%, #02040f 52%, #1a45be 64%, #86bbf6 84%, #f4faff 100%);
+    --y2k-metal-flat: linear-gradient(100deg, #8fb7ee 0%, #f8fcff 14%, #5d8fe4 27%, #0c2069 34%, #d9ebff 47%, #7eaef0 62%, #142f8d 70%, #eaf5ff 84%, #6d9ce8 100%);
+    --y2k-cut: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+}
+@font-face { font-family: 'AI Michroma'; src: url(michroma.woff2); font-display: block; }
+=== art.css
+#ai-art { background: #02050f; }
+#ai-art > .ai-picture { background-image: url(art.webp); background-size: cover; background-position: 100% 50%; }
+=== codeFont.css
+@font-face { font-family: 'AI Kode Mono'; src: url(kode-400.woff2); font-weight: 400; font-display: block; }
+@font-face { font-family: 'AI Kode Mono'; src: url(kode-700.woff2); font-weight: 700; font-display: block; }
+=== uiFont.css
+@font-face { font-family: 'AI Chakra Petch'; src: url(chakra-400.woff2); font-weight: 400; }
+@font-face { font-family: 'AI Chakra Petch'; src: url(chakra-600.woff2); font-weight: 600 700; }
+:root, body { --theia-ui-font-family: 'AI Chakra Petch', 'Open Sans', sans-serif !important; }
+.theia-sidepanel-title, .theia-view-container-part-title { font-family: 'AI Michroma', sans-serif !important; font-size: 10px !important; letter-spacing: .06em; }
+=== frame.css
+/* The metal itself is drawn by parts.js. Here is the room for it. */
+html.ai-frame { --aiduino-gap: 14px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-top: 0px; --ai-out-left: 8px; --ai-out-right: 8px; --ai-out-bottom: 12px; }
+#theia-top-panel { min-height: 62px !important; background: transparent !important; border: none !important; }
+#arduino-toolbar-container { background: transparent !important; align-items: center; }
+#left-arduino-toolbar, #right-arduino-toolbar { height: 42px !important; margin-top: 11px !important; padding: 0 16px 0 10px; background: linear-gradient(180deg, #02040f, #081b5c 90%); }
+#left-arduino-toolbar { margin-left: 6px; } #right-arduino-toolbar { margin-right: 6px; padding: 0 10px 0 16px; }
+#theia-left-right-split-panel { padding-bottom: 12px !important; }
+#theia-statusBar { min-height: 26px !important; padding: 0 22px !important; background: linear-gradient(180deg, #02040f, #071547) !important; }
+#ai-y2k-metal { z-index: 12 !important; }
+/* A window in the metal with the real data of the sketch */
+#ai-y2k-print { z-index: 13 !important; inset: 0 !important; height: 62px; }
+#ai-y2k-print .codes { position: absolute; top: 14px; height: 36px; box-sizing: border-box; padding: 0 22px; display: flex; align-items: center; gap: 20px; white-space: nowrap; overflow: hidden; background: linear-gradient(180deg, #01030c, #0a2272); font: 8.5px/1.55 'AI Michroma', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #dcebff; }
+#ai-y2k-print b { font-weight: 400; font-size: 15px; letter-spacing: .02em; color: #fff; text-transform: none; text-shadow: 0 0 9px #58a8ff; }
+#ai-y2k-print .codes span span { color: var(--y2k-acid); }
+#ai-y2k-print .bars { flex: none; width: 74px; height: 15px; background: repeating-linear-gradient(90deg, #9fc6ff 0 2px, transparent 2px 4px, #9fc6ff 4px 5px, transparent 5px 9px, #9fc6ff 9px 13px, transparent 13px 15px); opacity: .8; }
+@media (max-height: 820px) { html.ai-frame { --aiduino-gap: 9px; --ai-out-left: 5px; --ai-out-right: 5px; --ai-out-bottom: 8px; } #theia-top-panel { min-height: 52px !important; } #left-arduino-toolbar, #right-arduino-toolbar { height: 38px !important; margin-top: 7px !important; } #ai-y2k-print .codes { top: 10px; height: 31px; } #theia-left-right-split-panel { padding-bottom: 8px !important; } }
+=== panel.css
+/* Cobalt glass: a printed dot pattern that fades out, and a hard line of light where the glass is cut */
+#theia-left-content-panel, #theia-right-content-panel > .p-BoxPanel, #theia-main-content-panel { position: relative; }
+#theia-left-content-panel > .p-Panel, #theia-left-content-panel > .p-BoxPanel, #theia-right-content-panel > .p-BoxPanel {
+    background: radial-gradient(circle at 50% 50%, #4f8dff2e 0 1px, transparent 1.4px) 0 0 / 7px 7px, linear-gradient(168deg, #0c2a86f2, #050d30f5 46%, #030716fa) !important;
+}
+#theia-left-content-panel :is(.p-TabBar, .theia-view-container, .theia-sidebar-menu, .p-Widget.theia-TreeWidget, .theia-sidepanel-toolbar), #theia-right-content-panel .theia-sidepanel-toolbar { background: transparent !important; }
+#theia-main-content-panel::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 6; box-shadow: inset 0 0 0 1px #6fb0ff33, inset 0 26px 40px -34px #9fd0ff66; }
+.dialogBlock { clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px); border: none !important; background: var(--y2k-metal) !important; padding: 2px !important; min-width: 420px; }
+.dialogBlock > * { background: #050c28 !important; padding: 10px 24px !important; margin: 0 !important; } .dialogBlock > .dialogControl { padding-bottom: 20px !important; } .dialogBlock > .dialogTitle { background: linear-gradient(180deg, #1d4ddf, #081b5c) !important; padding-left: 24px !important; font-family: 'AI Michroma', sans-serif; font-size: 11px; letter-spacing: .04em; }
+.theia-notification-list-item { background: linear-gradient(170deg, #0f3199f7, #050c28fb 60%) !important; clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); box-shadow: inset 2px 0 0 var(--y2k-acid); }
+.theia-notifications-container { box-shadow: none !important; background: none !important; } .theia-notification-list { box-shadow: none !important; border: none !important; }
+=== tabs.css
+/* Tabs like blades: cut at the end, with metal under the open one */
+#theia-main-content-panel .p-TabBar, #theia-bottom-content-panel .p-TabBar { background: linear-gradient(180deg, #02040fe8, #06144af0) !important; }
+#theia-main-content-panel .p-TabBar .p-TabBar-tab, #theia-bottom-content-panel .p-TabBar .p-TabBar-tab { border: none !important; padding: 0 24px 0 18px !important; margin-right: -8px; background: linear-gradient(180deg, #0c2370, #071238) !important; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 100%, 12px 100%); box-shadow: none !important; }
+#theia-main-content-panel .p-TabBar .p-TabBar-tab:first-child, #theia-bottom-content-panel .p-TabBar .p-TabBar-tab:first-child { clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 100%, 0 100%); padding-left: 24px !important; }
+#theia-main-content-panel .p-TabBar .p-TabBar-tab.p-mod-current, #theia-bottom-content-panel .p-TabBar .p-TabBar-tab.p-mod-current { background: linear-gradient(180deg, #2f6bff, #0b2a93 78%) !important; z-index: 2; }
+.p-TabBar .p-TabBar-tab.p-mod-current::after { content: '' !important; position: absolute !important; left: 0; right: 0; bottom: 0; top: auto !important; height: 3px !important; background: var(--y2k-metal-flat) !important; border: none !important; }
+#theia-main-content-panel .p-TabBar-tabLabel, #theia-bottom-content-panel .p-TabBar-tabLabel { font-weight: 600; letter-spacing: .02em; }
+.p-TabBar-tab.p-mod-current .p-TabBar-tabLabel { color: #fff !important; text-shadow: 0 0 10px #8fc6ff; }
+.p-TabBar-tab:not(.p-mod-current):hover { background: linear-gradient(180deg, #1743b8, #0a1f66) !important; }
+/* Side bar: the open one is held by a needle of light */
+.p-TabBar.theia-app-left .p-TabBar-tab { box-shadow: none !important; border: none !important; }
+.p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current { background: linear-gradient(90deg, #d6ff3b2e, transparent 70%) !important; }
+.p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 6px; background: var(--y2k-acid); clip-path: polygon(0 0, 28% 34%, 100% 50%, 28% 66%, 0 100%); }
+/* Scroll bars: a chrome capsule with grips */
+.monaco-scrollable-element > .scrollbar > .slider, .ps__thumb-y, .ps__thumb-x { border-radius: 9px !important; background: linear-gradient(90deg, #dff0ff, #6d9ff0 34%, #0b2067 50%, #3d74e0 66%, #cfe6ff) !important; opacity: .82; }
+.monaco-scrollable-element > .scrollbar.vertical > .slider { width: 8px !important; left: 3px !important; } .monaco-scrollable-element > .scrollbar.horizontal > .slider { background: linear-gradient(180deg, #dff0ff, #6d9ff0 34%, #0b2067 50%, #3d74e0 66%, #cfe6ff) !important; height: 8px !important; top: 2px !important; }
+.monaco-scrollable-element > .scrollbar > .slider:hover, .ps__thumb-y:hover { opacity: 1; box-shadow: 0 0 10px #5aa2ff; }
+.monaco-scrollable-element > .scrollbar.vertical > .slider::after { content: ''; position: absolute; left: 1px; right: 1px; top: 50%; height: 9px; margin-top: -4px; background: repeating-linear-gradient(180deg, #02040f 0 1px, transparent 1px 3px); opacity: .7; }
+*::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #cfe6ff, #3d74e0 45%, #0b2067) !important; border-radius: 9px; }
+.minimap { opacity: .9; border-left: 1px solid #58a8ff40; } .minimap-slider .minimap-slider-horizontal { background: linear-gradient(90deg, #58a8ff30, #58a8ff12) !important; box-shadow: inset 0 1px 0 #cfe6ff80, inset 0 -1px 0 #cfe6ff40; }
+/* Status bar */
+#theia-statusBar { font-size: 11.5px; letter-spacing: .02em; } #theia-statusBar .area .element { padding: 0 9px; } #theia-statusBar .area.right .element + .element { box-shadow: inset 1px 0 0 #58a8ff40; }
+#theia-statusBar .element.hasCommand:hover { background: linear-gradient(180deg, #2f6bff, #0b2a93) !important; color: #fff !important; }
+.theia-sidepanel-title { background: linear-gradient(180deg, #2f6bff, #0b2a93) !important; color: #fff !important; border-radius: 0 !important; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 100%, 0 100%); padding-right: 18px !important; }
+#theia-left-content-panel .theia-sidepanel-title { background: none !important; clip-path: none; }
+=== buttons.css
+/* Verify, Upload, Debug: rendered beads of liquid chrome. On hover the light runs around them once and they turn towards you. */
+.arduino-tool-item.item { width: 38px !important; height: 38px !important; margin: 0 3px !important; background: none !important; display: flex !important; align-items: center; justify-content: center; overflow: visible !important; }
+.arduino-tool-item.item > div { width: 38px !important; height: 38px !important; background: none !important; border-radius: 50% !important; }
+.arduino-tool-item .arduino-tool-icon { -webkit-mask: none !important; mask: none !important; width: 38px !important; height: 38px !important; margin: 0 !important; background: url(beads.webp) 0 0 / 456px 190px no-repeat !important; border-radius: 50%; filter: drop-shadow(0 2px 3px #000a); transition: filter .12s, transform .12s cubic-bezier(.2, 1.8, .4, 1); }
+#arduino-upload-sketch--toolbar { background-position-y: -38px !important; } #arduino-start-debug { background-position-y: -76px !important; } #toggle-serial-plotter { background-position-y: -114px !important; } #toggle-serial-monitor { background-position-y: -152px !important; }
+@keyframes y2k-roll { to { background-position-x: -456px; } }
+.arduino-tool-item.enabled:hover .arduino-tool-icon { animation: y2k-roll .72s steps(12) infinite; filter: drop-shadow(0 0 9px #4f9bff) brightness(1.12); transform: scale(1.07); }
+.arduino-tool-item.enabled:active .arduino-tool-icon { transform: scale(.9); filter: brightness(.72) contrast(1.25); animation: none; transition-duration: .03s; }
+.arduino-tool-item:not(.enabled) .arduino-tool-icon { filter: grayscale(.9) brightness(.5) contrast(.8); }
+.arduino-tool-item.toggled .arduino-tool-icon, .arduino-tool-item.active .arduino-tool-icon { filter: drop-shadow(0 0 8px var(--y2k-acid)); }
+/* All other buttons: a bar of metal with a cut corner */
+.theia-button { font-family: 'AI Michroma', sans-serif !important; font-size: 10px !important; letter-spacing: .03em; text-transform: none !important; border: none !important; border-radius: 0 !important; color: #030716 !important; clip-path: var(--y2k-cut); background: linear-gradient(180deg, #ffffff 0%, #d7e8fc 24%, #8bb4f0 46%, #dcecff 54%, #a5c8f6 80%, #f7fbff 100%) 0 0 / 100% 200% !important; padding: 0 18px !important; min-height: 28px; transition: background-position .16s cubic-bezier(.3, 0, .1, 1), filter .12s; }
+.theia-button:hover { background-position: 0 100% !important; filter: brightness(1.12); }
+.theia-button:active { filter: brightness(.76) contrast(1.2); transition-duration: .02s; }
+.theia-button.main, .theia-button:not(.secondary):not(.uninstall) { background-image: linear-gradient(180deg, #fbffe6 0%, #e4ff72 26%, #b5e000 48%, #e9ff9a 54%, #c8f026 82%, #f7ffd6 100%) !important; }
+.theia-button:disabled { background: repeating-linear-gradient(90deg, #33466f 0 1px, #2b3c63 1px 3px) !important; color: #a9bfe6 !important; filter: none; }
+.theia-button:focus-visible, .arduino-tool-item:focus-visible, .theia-input:focus { outline: none !important; box-shadow: inset 0 0 0 2px var(--y2k-ink), inset 0 0 0 3px var(--y2k-acid) !important; }
+/* Board: a small display between two bolts */
+.arduino-boards-toolbar-item-container { height: 32px !important; margin-left: 10px; border: none !important; background: linear-gradient(180deg, #000208, #0a236f) !important; box-shadow: inset 0 1px 3px #000, inset 0 0 0 1px #79b4ff70, inset 0 -8px 12px -8px #58a8ff80; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+.arduino-boards-toolbar-item-container:hover { box-shadow: inset 0 0 0 1px var(--y2k-acid), inset 0 -8px 14px -6px #d6ff3b70; }
+.arduino-boards-toolbar-item--label { font-weight: 600; color: #e6f1ff; } .theia-input, .theia-select { border-radius: 0 !important; }
+=== icons.css
+/* The signs of the side bar are cut out of metal. The light on them rolls when the mouse comes. */
+.p-TabBar.theia-app-left .p-TabBar-tabIcon { filter: drop-shadow(0 1px 1px #000); transition: filter .15s; }
+.p-TabBar.theia-app-left .p-TabBar-tabIcon.fa::before, .p-TabBar.theia-app-left .p-TabBar-tabIcon.codicon::before, .arduino-toolbar .fa::before { background: linear-gradient(180deg, #f4faff 0 26%, #9cc6f8 38%, #2a5fd6 49%, #1337a5 51%, #6ea5f5 66%, #e6f3ff 80%) 0 0 / 100% 100%; -webkit-background-clip: text; color: transparent; transition: background-position .3s; }
+.p-TabBar.theia-app-left .p-TabBar-tabIcon[class*="plugin-view-container-icon"] { background: linear-gradient(180deg, #f4faff 0 26%, #9cc6f8 38%, #2a5fd6 49%, #1337a5 51%, #6ea5f5 66%, #e6f3ff 80%) !important; }
+.p-TabBar.theia-app-left .p-TabBar-tab:hover .p-TabBar-tabIcon { filter: drop-shadow(0 0 6px #6fb4ff) brightness(1.2); } .p-TabBar.theia-app-left .p-TabBar-tab:hover .p-TabBar-tabIcon::before { background-size: 100% 240%; background-position: 0 100%; }
+.p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon { filter: drop-shadow(0 0 7px #d6ff3b90); } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon::before { background-image: linear-gradient(180deg, #fbffe6, #d6ff3b 45%, #a5cf0a 52%, #eaff9a); } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon[class*="plugin-view-container-icon"] { background: #d6ff3b !important; }
+.codicon { text-shadow: 0 1px 0 #02040f; }
+=== caret.css
+/* A sliver of metal. It is ground to a point at both ends and catches the light when it stands still. */
+.monaco-editor .cursors-layer > .cursor { overflow: visible !important; background: linear-gradient(180deg, #ffffff, #9cc8ff 34%, #1339b8 50%, #cfe6ff 66%, #ffffff) !important; clip-path: none; width: 4px !important; border: none !important; margin-left: -1px; -webkit-mask: none; }
+.monaco-editor .cursors-layer > .cursor { clip-path: polygon(50% -14%, 100% 18%, 74% 50%, 100% 82%, 50% 114%, 0 82%, 26% 50%, 0 18%); filter: drop-shadow(0 0 5px #7fc0ff); }
+.monaco-editor .cursors-layer > .cursor::after { content: ''; position: absolute; inset: 0; background: var(--y2k-acid); animation: y2k-glint 2.2s cubic-bezier(.7, 0, .2, 1) infinite; }
+@keyframes y2k-glint { 0%, 55% { transform: translateY(-110%); } 80%, 100% { transform: translateY(110%); } }
+=== selection.css
+/* Foil: metal light inside, an acid edge where it starts */
+.monaco-editor .selected-text { background: linear-gradient(180deg, #78b2ff8c 0, #2257ff66 46%, #0b2fbf80 52%, #4f8dff70 100%) !important; border-radius: 2px; }
+.monaco-editor .current-line { border: none !important; background: linear-gradient(90deg, #5b9bff2b, #5b9bff0d 40%, transparent 80%) !important; box-shadow: inset 0 1px 0 #7fb6ff30, inset 0 -1px 0 #7fb6ff30; }
+.monaco-editor .margin-view-overlays .current-line-margin { background: linear-gradient(90deg, #d6ff3b, #d6ff3b) 0 50% / 9px 9px no-repeat !important; clip-path: polygon(0 calc(50% - 5px), 7px 50%, 0 calc(50% + 5px)); border: none !important; box-shadow: none; }
+.monaco-editor .bracket-match { border: none !important; background: none !important; box-shadow: inset 2px 0 0 -1px var(--y2k-acid), inset -2px 0 0 -1px var(--y2k-acid), 0 2px 0 -1px var(--y2k-acid), 0 -2px 0 -1px var(--y2k-acid); }
+.monaco-editor .line-numbers.active-line-number { color: var(--y2k-acid) !important; font-weight: 700; }
+=== suggest.css
+/* The list hangs on a needle: metal edge, cut corner, the chosen line is a polished bar */
+.monaco-editor .suggest-widget { border: none !important; border-radius: 0 !important; background: var(--y2k-metal-flat) !important; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); box-shadow: none !important; filter: none; }
+.monaco-editor .suggest-widget > * { margin: 0 2px; } .monaco-editor .suggest-widget > .tree { margin: 2px; background: radial-gradient(circle at 50% 50%, #4f8dff30 0 1px, transparent 1.4px) 0 0 / 7px 7px, linear-gradient(170deg, #0c2a86, #050c28 44%, #02040f) !important; clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px)); }
+.monaco-editor .suggest-widget .monaco-list-row { border-radius: 0 !important; color: #dceaff !important; }
+.monaco-editor .suggest-widget .monaco-list-row.focused { background: linear-gradient(180deg, #ffffff, #cfe3fb 30%, #8fb7f0 49%, #d5e7fd 54%, #f4faff) !important; color: #030716 !important; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); }
+.monaco-editor .suggest-widget .monaco-list-row.focused :is(.label-name, .details-label, .codicon, .monaco-icon-name-container) { color: #030716 !important; } 
+.monaco-editor .suggest-widget .monaco-list .monaco-list-row .monaco-highlighted-label .highlight { color: var(--y2k-acid) !important; font-weight: 700; } .monaco-editor .suggest-widget .monaco-list .monaco-list-row.focused .label-name .monaco-highlighted-label .highlight { color: #0d3dff !important; }
+.monaco-editor .suggest-widget .monaco-list-row::before { content: ''; flex: none; width: 3px; } .monaco-editor .suggest-widget .monaco-list-row.focused::before { background: var(--y2k-cobalt); }
+.monaco-editor .suggest-details { border: 1px solid #79b4ff !important; background: #050c28 !important; border-radius: 0 !important; }
+.monaco-hover, .monaco-editor .parameter-hints-widget { border: 1px solid #79b4ff !important; border-radius: 0 !important; background: linear-gradient(170deg, #0f3199, #050c28 55%) !important; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%); }
+=== terminal.css
+/* Output and serial monitor: a display of small lamps under dark glass */
+#theia-bottom-content-panel > .p-DockPanel-widget, #theia-bottom-content-panel .monaco-editor, #theia-bottom-content-panel .monaco-editor-background, #theia-bottom-content-panel .monaco-editor .margin { background-color: transparent !important; }
+#theia-bottom-content-panel > .p-DockPanel-widget { background: radial-gradient(ellipse 70% 120% at 100% 0, #0d3dff50, transparent 70%), radial-gradient(circle at 50% 50%, #3f7dff2b 0 .9px, transparent 1.2px) 0 0 / 5px 5px, linear-gradient(180deg, #02040f, #040b26) !important; }
+#theia-bottom-content-panel .monaco-editor .view-line, .serial-monitor .body { text-shadow: 0 0 8px #4f95ff80; }
+.serial-monitor .head { padding: 6px 10px; background: linear-gradient(180deg, #0a236fcc, transparent); } .serial-monitor .head input { font-family: 'AI Kode Mono', monospace; }
+.serial-monitor .body { color: #cfe4ff; padding-left: 6px; }
+=== plotter.css
+/* The plotter is a window of its own, so this file brings its letters along */
+@font-face { font-family: 'AI Chakra Petch'; src: url(chakra-600.woff2); } @font-face { font-family: 'AI Michroma'; src: url(michroma.woff2); }
+* { font-family: 'AI Chakra Petch', sans-serif !important; } body, body.dark { --bg-rga: 4, 10, 34; --chart-bg: transparent; --text-color: #e6f1ff; --message-to-board-bg: transparent; --axis-labels-color: #a9c4f2; --axis-grid-color: #1c3f8f; --inputtext-bg-color: #071238; --inputtext-border-color: #79b4ff; --inputtext-text-color: #e6f1ff; --select-option-selected: #12337f; --select-option-focused: #0d3dff;
+  background: linear-gradient(90deg, #040a22f0, #040a22d8 60%, #040a2299), url(art.webp) 100% 50% / cover, #040a22 !important; }
+.chart-container { border: 9px solid transparent; border-image: linear-gradient(135deg, #fafdff, #4a7ede 14%, #02040f 20%, #86bbf6 34%, #f4faff 46%, #1a45be 58%, #02040f 64%, #c3dcf9 82%, #fafdff) 9; } .chart-container .canvas-container { background: radial-gradient(circle, #4f8dff24 0 1px, transparent 1.4px) 0 0 / 8px 8px; }
+.chart-container .message-to-board { background: linear-gradient(180deg, #0c2a86d0, #050c28e0) !important; border-top: 3px solid; border-image: linear-gradient(90deg, #8fb7ee, #fff 20%, #142f8d 45%, #d9ebff 70%, #6d9ce8) 1; }
+button:not(.scroll-button):not(.clear-button), .button { border: 0 !important; border-radius: 0 !important; color: #030716 !important; font: 11px 'AI Michroma', sans-serif !important; background: linear-gradient(180deg, #fbffe6, #e4ff72 26%, #b5e000 48%, #e9ff9a 54%, #c8f026 82%, #f7ffd6) !important; clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); } button:not(.scroll-button):hover { filter: brightness(1.12); }
+=== motion.css
+/* Metal snaps: quick, then dead still */
+@keyframes y2k-snap { from { transform: translate3d(-10px, 0, 0) skewX(-8deg); opacity: 0; } 60% { transform: translate3d(2px, 0, 0) skewX(1deg); opacity: 1; } to { transform: none; } }
+@keyframes y2k-drop { from { transform: translate3d(0, -14px, 0) scale(.985); opacity: 0; } 65% { transform: translate3d(0, 2px, 0); opacity: 1; } to { transform: none; } }
+.dialogBlock { animation: y2k-drop .22s cubic-bezier(.2, .9, .2, 1); } .theia-notification-list-item-container { animation: y2k-snap .24s cubic-bezier(.2, .9, .2, 1); }
+.monaco-editor .suggest-widget.visible .tree { animation: y2k-list .14s cubic-bezier(.2, .9, .2, 1); } @keyframes y2k-list { from { clip-path: polygon(0 0, 0 0, 0 0, 0 100%, 0 100%, 0 calc(100% - 15px)); } }
+#theia-main-content-panel .p-TabBar-tab, #theia-bottom-content-panel .p-TabBar-tab { transition: background .12s; } .p-TabBar-tab.p-mod-current::after { animation: y2k-line .2s cubic-bezier(.2, .9, .2, 1); } @keyframes y2k-line { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.p-Menu { animation: y2k-drop .12s cubic-bezier(.2, .9, .2, 1); }
+=== upload.css
+/* The drop in the seam is drawn with the frame (parts.js). This is the plate that tells how far it is. */
+#ai-y2k-plate { z-index: 60 !important; inset: auto auto 58px 50% !important; width: 430px; height: 74px; margin-left: -215px; background: var(--y2k-metal-flat); clip-path: polygon(26px 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%, 0 26px); opacity: 0; transform: translateY(26px) scale(.96); transition: opacity .14s, transform .22s cubic-bezier(.2, 1.7, .3, 1); }
+#ai-y2k-plate.on { opacity: 1; transform: none; }
+#ai-y2k-plate > div { position: absolute; inset: 2px; padding: 13px 30px 0; background: linear-gradient(180deg, #0f3aa8, #040b26 62%); clip-path: polygon(25px 0, 100% 0, 100% calc(100% - 25px), calc(100% - 25px) 100%, 0 100%, 0 25px); font: 12px/1 'AI Michroma', sans-serif; color: #fff; }
+#ai-y2k-plate i { position: absolute; right: 30px; top: 13px; font-style: normal; color: var(--y2k-acid); }
+#ai-y2k-plate u { position: absolute; left: 30px; right: 30px; bottom: 15px; height: 13px; background: #01030c; box-shadow: inset 0 0 0 1px #5e9dff66; clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 100%, 7px 100%); }
+#ai-y2k-plate u::before { content: ''; position: absolute; inset: 2px; background: linear-gradient(180deg, #ffffff, #cfe3fb 28%, #5d8fe4 46%, #0c2069 52%, #a9cbf8 76%, #fff); transform-origin: 0 50%; transform: scaleX(var(--ai-progress, .06)); transition: transform .25s cubic-bezier(.2, .9, .2, 1); }
+#ai-y2k-plate.good u::before { background: linear-gradient(180deg, #fbffe6, #e4ff72 30%, #9dc400 50%, #f0ffb0); transform: none; } #ai-y2k-plate.good i { color: var(--y2k-acid); }
+#ai-y2k-plate.bad > div { background: linear-gradient(180deg, #a31710, #23040a 66%); } #ai-y2k-plate.bad i { color: #ffd0cb; } #ai-y2k-plate.bad u::before { background: linear-gradient(180deg, #fff, #ffb5ae 30%, #d62c20 50%, #ffc9c4); }
+#ai-y2k-glint { z-index: 61 !important; inset: auto !important; width: 420px; height: 420px; margin: -210px 0 0 -210px; background: radial-gradient(closest-side, #fff, #ffffff00 9%), conic-gradient(from 0deg, transparent); opacity: 0; }
+#ai-y2k-glint::before, #ai-y2k-glint::after { content: ''; position: absolute; inset: 0; background: radial-gradient(50% .9% at 50% 50%, #fff, #7fc0ff80 40%, transparent), radial-gradient(.9% 50% at 50% 50%, #fff, #7fc0ff80 40%, transparent); } #ai-y2k-glint::after { transform: rotate(45deg) scale(.42); }
+#ai-y2k-glint.on { animation: y2k-flash .9s cubic-bezier(.1, .8, .2, 1); } @keyframes y2k-flash { 0% { opacity: 0; transform: scale(.1) rotate(-30deg); } 22% { opacity: 1; transform: scale(1.1) rotate(0); } 100% { opacity: 0; transform: scale(.2) rotate(24deg); } }
+=== ambient.css
+/* The picture drifts a little with the mouse (parts.js), and stars light up on it now and then */
+#ai-art > .ai-picture { transition: transform 1.1s cubic-bezier(.1, .7, .2, 1); will-change: transform; }
+#ai-y2k-stars { z-index: -2 !important; } #ai-y2k-stars i { position: absolute; width: 130px; height: 130px; margin: -65px 0 0 -65px; opacity: 0; background: radial-gradient(50% 1.4% at 50% 50%, #fff, transparent), radial-gradient(1.4% 50% at 50% 50%, #fff, transparent), radial-gradient(closest-side, #bfe0ff70, transparent 34%); }
+#ai-y2k-stars i.on { animation: y2k-star 1.5s ease-in-out; } @keyframes y2k-star { 0%, 100% { opacity: 0; transform: scale(.3) rotate(-14deg); } 45% { opacity: 1; transform: scale(1) rotate(0); } }
+=== extras.css
+/* Mouse: a small blade. Empty editor: the metal waits. */
+body, .theia-ApplicationShell { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='28'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='.4' y2='1'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='.45' stop-color='%2399c4f8'/%3E%3Cstop offset='.5' stop-color='%23102a80'/%3E%3Cstop offset='.7' stop-color='%236fa6f2'/%3E%3Cstop offset='1' stop-color='%23fff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M2 1l5.5 23 4.3-9.6L22 11z' fill='url(%23g)' stroke='%23030716' stroke-width='1.4'/%3E%3C/svg%3E") 2 1, default; }
+#theia-main-content-panel:not(:has(> .p-DockPanel-widget)) { background: url(art.webp) 80% 50% / cover !important; }
+#theia-main-content-panel:not(:has(> .p-DockPanel-widget))::before { content: 'open a sketch'; position: absolute; left: 7%; bottom: 12%; font: 34px 'AI Michroma', sans-serif; color: #e3f1ff; text-shadow: 0 2px 0 #02040f; }
+#ai-y2k-start { z-index: 100000 !important; background: #02050f url(art.webp) 100% 50% / cover; animation: y2k-leave .5s .95s cubic-bezier(.8, 0, .2, 1) forwards; }
+#ai-y2k-start::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 42%, #ffffffd0 49%, #fff 50%, #9fd0ff90 53%, transparent 60%) 160% 0 / 260% 100%; animation: y2k-sweep .9s .1s cubic-bezier(.5, 0, .2, 1) both; mix-blend-mode: screen; }
+#ai-y2k-start b { position: absolute; left: 7%; bottom: 11%; font: 400 clamp(30px, 5vw, 84px)/1 'AI Michroma', sans-serif; background: var(--y2k-metal); -webkit-background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #02040f); animation: y2k-type .55s .1s cubic-bezier(.1, .9, .2, 1) both; }
+@keyframes y2k-type { from { letter-spacing: .5em; opacity: 0; } } @keyframes y2k-sweep { to { background-position: -60% 0; } } @keyframes y2k-leave { to { clip-path: polygon(100% 0, 100% 0, 100% 100%, 130% 100%); } from { clip-path: polygon(-30% 0, 100% 0, 100% 100%, 0 100%); } }
+=== parts.js
+/* Y2K Chrome - the parts that move or are calculated. See theme.js for the idea. */
+(() => {
+    'use strict';
+    const part = (layer, build) => AIduinoThemes.part('y2k-chrome', layer, build);
+
+    part('art', tools => { tools.picture(); });
+
+    // ----- The liquid metal. Everything that is not a panel is metal, so all seams are one piece. -----
+    const METAL = `
+        uniform vec4 uDrop, uMouse; uniform float uSpike, uHeat, uFlow;
+        float box(vec2 p, vec4 r, vec4 c) {
+            vec2 q = abs(p - r.xy - r.zw * .5) - r.zw * .5; float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.);
+            vec2 a = p - r.xy, b = r.xy + r.zw - p;
+            d = max(d, (c.x - a.x - a.y) * .7071); d = max(d, (c.y - b.x - a.y) * .7071); d = max(d, (c.z - b.x - b.y) * .7071); d = max(d, (c.w - a.x - b.y) * .7071);
+            return d;
+        }
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
+        // How deep a point lies in the metal. Above 0 is metal.
+        float depth(vec2 p) {
+            float k = 4.2, sum = 0.;
+            for (int i = 0; i < uCount; i++) sum += exp(-clamp(box(p, uRects[i], uCuts[i]), -60., 200.) / k);
+            float edge = min(min(p.x, p.y), min(uSize.x - p.x, uSize.y - p.y)) + 1.5;
+            sum += exp(-edge / k);
+            float d = -k * log(sum + 1e-20);
+            if (uSpike > 0.) { float s = .5 + .5 * sin(p.x * .21 + p.y * .21 + sin(p.x * .037) * 2.); d += uSpike * pow(s, 5.) * smoothstep(-34., 0., d); }
+            if (uDrop.w > 0.) { float r = uDrop.w - length((p - uDrop.xy) * vec2(1., 1.)); float h = clamp(.5 + .5 * (r - d) / 9., 0., 1.); d = mix(d, r, h) + 9. * h * (1. - h); }
+            return d;
+        }
+        float height(vec2 p) {
+            float d = depth(p), t = clamp(d / 9., 0., 1.), w = clamp((d - 5.) / 26., 0., 1.);
+            float h = 8.2 * sqrt(max(0., 1. - (1. - t) * (1. - t))) + 15. * w * (2. - w);
+            // Long slow waves, weak in the thin seams, strong where there is much metal
+            float wave = noise(vec2(p.x * .0062 + uFlow * .12, p.y * .017 - uFlow * .1)) + .4 * noise(vec2(p.x * .013, p.y * .021) + 9. - uFlow * .1);
+            h += (.30 * t + 1.2 * w) * wave * 12.;
+            float m = length(p - uMouse.xy); h += uMouse.w * smoothstep(0., .7, t) * 2.6 * sin(m * .16 - uMouse.z * 9.) * exp(-m * .022);
+            return h;
+        }
+        vec3 sky(vec3 d) {
+            float y = d.y * .86 - d.x * .52; y += .05 * sin(2.6 * d.x + .7); vec3 c;
+            vec3 zen = vec3(.01, .06, .50), blu = vec3(.07, .33, 1.25), ice = vec3(.80, 1.18, 1.5), wht = vec3(1.7, 1.8, 1.9), blk = vec3(.004, .007, .03), cob = vec3(.012, .06, .46), gl = vec3(.50, .86, 1.45);
+            if (y > .62) c = mix(blu, zen, smoothstep(.62, .98, y)); else if (y > .30) c = mix(ice, blu, smoothstep(.30, .62, y)); else if (y > .05) c = mix(wht, ice, smoothstep(.05, .30, y));
+            else if (y > 0.) c = mix(blk, wht, smoothstep(0., .05, y)); else if (y > -.30) c = mix(cob, blk, smoothstep(-.30, -.02, y)); else if (y > -.68) c = mix(gl, cob, smoothstep(-.68, -.30, y)); else c = mix(wht, gl, smoothstep(-1., -.68, y));
+            float a = atan(d.x, d.z);
+            c += vec3(1.5, 2., .10) * smoothstep(.16, .03, abs(a - 1.15)) * smoothstep(-.6, -.1, d.y) * smoothstep(.7, .2, d.y);
+            c += vec3(2.2) * smoothstep(.07, .02, abs(a + .85)) * smoothstep(-.1, .2, d.y);
+            return mix(c, c.bgr * vec3(1.5, .28, .22) + vec3(.35, .0, .0) * smoothstep(-.5, .5, y), uHeat);
+        }
+        void main() {
+            vec2 p = vec2(gl_FragCoord.x, uSize.y * uScale - gl_FragCoord.y) / uScale; float d = depth(p), a = smoothstep(-.5, .5, d);
+            if (a <= 0.) { float s = smoothstep(-13., 0., d); result = vec4(0., 0., .02, 1.) * s * s * .62; return; }   // the metal throws a shadow on the glass
+            vec3 c = vec3(0.);
+            for (int i = 0; i < 4; i++) {                       // four looks at every point, so that the lines of light are clean
+                vec2 o = p + (vec2(i == 0 || i == 3 ? -.125 : .375, i < 2 ? -.375 : .125) + vec2(i == 3 ? -.25 : 0., 0.)) / uScale; float e = .6;
+                vec3 n = normalize(vec3(height(o - vec2(e, 0)) - height(o + vec2(e, 0)), height(o + vec2(0, e)) - height(o - vec2(0, e)), 2. * e * .95));
+                vec2 q = (o - uSize * .5) / uSize.x; vec3 r = reflect(normalize(vec3(q.x * .5, -q.y * .5, -1.)), n); r.y += .09 * sin(o.x * .0052 + uFlow * .4) + .07 * sin(o.y * .0083 + 1.);
+                float f = pow(1. - clamp(n.z, 0., 1.), 3.); vec3 k = sky(r) * (.88 + .12 * cos(5. * f + o.x * .003 + vec3(0., 1.7, 3.4))) + vec3(.06, .22, .8) * .25 * f;
+                k = (k * (2.51 * k + .03)) / (k * (2.43 * k + .59) + .14); c += clamp(k, 0., 1.) * .25;
+            }
+            c = pow(c, vec3(1. / 2.2)); c += (hash(p * 1.7) - .5) * .02;
+            c *= mix(.28, 1., smoothstep(0., 1.8, d));          // the dark groove where metal and glass meet
+            c = mix(c, vec3(1.), .35 * smoothstep(1.2, 2., d) * smoothstep(3., 2., d));
+            result = vec4(c * a, a);
+        }`;
+    const corner = (tl, tr, br, bl) => [tl, tr, br, bl];
+    const CUTS = { side: corner(0, 14, 0, 18), main: corner(0, 24, 24, 0), right: corner(14, 0, 18, 0), bottom: corner(0, 24, 0, 24), status: corner(0, 16, 0, 16), left: corner(0, 22, 0, 12), tools: corner(22, 0, 12, 0) };
+
+    part('frame', (tools, theme) => {
+        const canvas = tools.layerNode('y2k-metal', { tag: 'canvas', z: 12 }); let metal = null;
+        try { metal = tools.shader(canvas, METAL); } catch (error) { console.error('[AI.duino] Y2K Chrome:', error); }
+        const print = tools.layerNode('y2k-print', { z: 13, html: '<div class="codes"><b>AI.duino</b><i class="bars"></i><span class="sketch"></span><span class="board"></span></div>' });
+        const codes = print.firstElementChild, sketch = codes.querySelector('.sketch'), board = codes.querySelector('.board');
+        const state = { uDrop: [0, 0, 0, 0], uMouse: [-999, -999, 0, 0], uSpike: 0, uHeat: 0, uFlow: 0 }; let boxes = [], cost = 0;
+        const rect = selector => { const r = document.querySelector(selector)?.getBoundingClientRect(); return r && r.width > 8 ? { x: r.x, y: r.y, w: r.width, h: r.height } : null; };
+        const draw = () => { if (!metal) return; const start = performance.now(); metal.draw({ boxes, ...state }); cost = performance.now() - start; };
+
+        const text = () => {
+            const name = document.querySelector('#theia-main-content-panel .p-TabBar-tab.p-mod-current .p-TabBar-tabLabel')?.textContent || 'no sketch', place = document.querySelector('.arduino-boards-toolbar-item--label')?.textContent || '';
+            const lines = Math.max(0, ...[...document.querySelectorAll('#theia-main-content-panel .line-numbers')].map(node => +node.textContent || 0));
+            sketch.innerHTML = ''; sketch.append(name, document.createElement('br')); const small = document.createElement('span'); small.textContent = lines ? `${String(lines).padStart(4, '0')} lines` : 'ready'; sketch.append(small);
+            board.innerHTML = ''; board.append('Board', document.createElement('br')); const two = document.createElement('span'); two.textContent = place.slice(0, 26); board.append(two);
+        };
+        tools.onPlaces(rects => {
+            const left = rect('#left-arduino-toolbar'), right = rect('#right-arduino-toolbar');
+            // The plate stands in the middle of the free metal, if there is enough of it
+            const from = left ? left.x + left.w + 30 : 0, to = right ? right.x - 30 : 0, wide = Math.min(560, to - from), shown = wide > 230, top = innerHeight <= 820 ? 10 : 14, tall = innerHeight <= 820 ? 31 : 36;
+            codes.style.display = shown ? '' : 'none'; codes.style.left = `${from + 14}px`; codes.style.width = `${wide}px`;
+            boxes = [left && { ...left, cut: CUTS.left }, right && { ...right, cut: CUTS.tools }, shown && { x: from + 14, y: top, w: wide, h: tall, cut: corner(12, 0, 12, 0) }, ...['side', 'main', 'right', 'bottom', 'status'].map(name => rects[name] && { ...rects[name], cut: CUTS[name] })].filter(Boolean);
+            draw(); text();
+        });
+        tools.every(1500, text);
+
+        // The mouse makes waves in the metal. Slow graphics cards are left alone.
+        const quick = () => !tools.calm && !tools.light && cost < 7; let waves = null, strength = 0;
+        const run = () => { waves = tools.loop(time => {
+            strength *= Math.exp(-time * 2.6); state.uMouse[2] += time; state.uMouse[3] = strength;
+            if (tools.busy.phase === 'running') return waves = null, false;
+            if (strength < .02) { state.uMouse[3] = 0; draw(); waves = null; return false; }
+            state.uFlow += time * strength; draw(); return true;
+        }); };
+        tools.on(window, 'pointermove', event => {
+            if (!quick()) return; const { clientX: x, clientY: y } = event;
+            if (boxes.some(b => x > b.x + 16 && y > b.y + 16 && x < b.x + b.w - 16 && y < b.y + b.h - 16)) return;
+            state.uMouse[0] = x; state.uMouse[1] = y; strength = Math.min(1, strength + .16); if (!waves && tools.busy.phase !== 'running') run();
+        }, { passive: true });
+
+        // Verify and upload: the drop runs through the seam around the editor
+        let going = null, at = 0, seen = null;
+        const around = part => { const m = seen?.main ?? boxes[0]; if (!m) return [0, 0]; const g = 5, w = m.w + 2 * g, h = m.h + 2 * g; let s = part * 2 * (w + h); if (s < w) return [m.x - g + s, m.y - g]; s -= w; if (s < h) return [m.x + m.w + g, m.y - g + s]; s -= h; if (s < w) return [m.x + m.w + g - s, m.y + m.h + g]; s -= w; return [m.x - g, m.y + m.h + g - s]; };
+        tools.onPlaces(rects => { seen = rects; });
+        tools.onBusy(busy => {
+            if (busy.phase === 'running' && !going && !tools.calm) {
+                at = 0; state.uHeat = state.uSpike = 0; let grown = 0, time = 0, since = 0;
+                going = tools.loop(step => {
+                    const phase = tools.busy.phase; time += step; state.uFlow += step * .8;
+                    if (phase === 'running') { grown = Math.min(1, grown + step * 5); const goal = tools.busy.progress === null || tools.busy.kind === 'verify' ? at + step * .24 : tools.busy.progress; at += (goal - at) * (1 - Math.exp(-step * 6)); if (tools.busy.progress === null || tools.busy.kind === 'verify') at = goal % 1; }
+                    else grown = Math.max(0, grown - step * 7);
+                    const [x, y] = around(at); state.uDrop = [x, y, 0, grown * (15 + 2 * Math.sin(time * 9))];
+                    if (phase === 'failure') { since += step; state.uHeat = Math.min(1, state.uHeat + step * 6); state.uSpike = 15 * Math.min(1, since * 9) * Math.exp(-Math.max(0, since - .5) * 2.6); } else { state.uHeat = Math.max(0, state.uHeat - step * 2.4); state.uSpike *= Math.exp(-step * 9); }
+                    draw();
+                    if (phase === 'idle' || phase === 'success') if (grown <= 0 && state.uHeat <= 0 && state.uSpike < .3) { state.uSpike = 0; state.uDrop = [0, 0, 0, 0]; draw(); going = null; return false; }
+                    return true;
+                });
+            } else if (tools.calm) { state.uHeat = busy.phase === 'failure' ? 1 : 0; draw(); }
+        });
+        tools.onWake(draw);
+        window.AIduinoY2K = { depthDrop: (part = .3) => { const [x, y] = around(part); state.uDrop = [x, y, 0, 16]; draw(); }, spikes: (height = 24) => { state.uSpike = height; state.uHeat = height ? 1 : 0; draw(); } }; tools.onDispose(() => { delete window.AIduinoY2K; });
+        void theme;
+    });
+
+    part('upload', tools => {
+        const plate = tools.layerNode('y2k-plate', { z: 60, html: '<div><span></span><i></i><u></u></div>' }), [name, state] = plate.querySelectorAll('span, i'), glint = tools.layerNode('y2k-glint', { z: 61 });
+        const flash = (x, y) => { glint.style.left = `${x}px`; glint.style.top = `${y}px`; glint.classList.remove('on'); void glint.offsetWidth; glint.classList.add('on'); };
+        tools.onBusy(busy => {
+            const { phase, kind, progress } = busy; plate.classList.toggle('on', phase !== 'idle'); plate.classList.toggle('good', phase === 'success'); plate.classList.toggle('bad', phase === 'failure');
+            if (phase === 'idle') return;
+            name.textContent = phase === 'running' ? (kind === 'upload' ? 'Pouring onto the board' : 'Melting the sketch') : phase === 'success' ? (kind === 'upload' ? 'Set. It runs.' : 'Clean cast') : 'It cracked';
+            state.textContent = phase === 'running' ? (progress === null ? '...' : `${Math.round(progress * 100)}`) : phase === 'success' ? 'OK' : 'see output';
+            if (phase === 'success' && !tools.calm) { const box = plate.getBoundingClientRect(); flash(box.right - 20, box.top + 18); tools.after(180, () => { const b = document.querySelector(kind === 'upload' ? '#arduino-upload-sketch--toolbar' : '#arduino-verify-sketch--toolbar')?.getBoundingClientRect(); if (b) flash(b.x + b.width / 2, b.y + b.height / 2); }); }
+        });
+    });
+
+    part('ambient', tools => {
+        const stars = tools.layerNode('y2k-stars', { under: true, z: -2, html: '<i></i><i></i>' }), spots = [[.68, .13], [.83, .29], [.5, .39], [.86, .68], [.63, .9], [.38, .61], [.29, .56]]; let turn = 0;
+        tools.every(3400, () => { if (tools.calm || tools.light) return; const node = stars.children[turn++ % 2], [x, y] = spots[Math.floor(Math.random() * spots.length)]; node.style.left = `${x * 100}%`; node.style.top = `${y * 100}%`; node.classList.remove('on'); void node.offsetWidth; node.classList.add('on'); });
+        let last = 0;
+        tools.on(window, 'pointermove', event => { if (tools.calm || tools.light || event.timeStamp - last < 90) return; last = event.timeStamp; const picture = document.querySelector('#ai-art > .ai-picture'); if (picture) picture.style.transform = `scale(1.03) translate3d(${(.5 - event.clientX / innerWidth) * 1.6}%, ${(.5 - event.clientY / innerHeight) * 1.6}%, 0)`; }, { passive: true });
+        tools.onDispose(() => { const picture = document.querySelector('#ai-art > .ai-picture'); if (picture) picture.style.transform = ''; });
+    });
+
+    part('sounds', tools => {
+        tools.on(document, 'pointerdown', event => { if (event.target.closest?.('.theia-button, .arduino-tool-item, .p-TabBar-tab')) { tools.tone([2600, 1900], .05, .05, 'triangle'); tools.noise(.025, .05, 6000); } }, true);
+        tools.onBusy(busy => { if (busy.phase === 'running' && busy.progress === null) tools.tone([180, 420], .35, .05); if (busy.phase === 'success') [880, 1318, 1760, 2637].forEach((pitch, i) => tools.tone(pitch, .5, .045, 'sine', i * .05)); if (busy.phase === 'failure') { tools.tone([240, 90], .4, .08, 'sawtooth'); tools.noise(.25, .06, 900); } });
+    });
+
+    part('extras', tools => { if (tools.calm || AIduinoThemes.trying) return; const node = tools.layerNode('y2k-start', { z: 100000, html: '<b>AI.duino</b>' }); tools.on(node, 'animationend', event => { if (event.animationName === 'y2k-leave') node.remove(); }); tools.after(2600, () => node.remove()); });
+})();

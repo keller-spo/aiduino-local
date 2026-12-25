@@ -11,7 +11,7 @@
  *                              3. Go to another program and the glass fogs over. Come back and it clears.
  */
 AIduinoThemes.define({
-    id: 'glass', name: 'Clearlight', type: 'light', parts: true,
+    id: 'glass', name: 'Clearlight', type: 'light', group: 'Retro OS', words: 'vista aero glass blur windows light', mood: 'Glass, sky and a light that follows your mouse', parts: true,
     art: { text: 93, dim: 54, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Inconsolata', size: 1.12, line: 1.36 }, ui: { family: 'AI Selawik' } },
     caret: { cursorStyle: 'line', cursorWidth: 2, cursorBlinking: 'smooth' },

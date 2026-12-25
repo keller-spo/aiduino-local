@@ -1,0 +1,124 @@
+=== theme.js
+/*
+ * Gray Bevel
+ * Era and references: office computers around 1995. Property sheets, a taskbar, papers that fly from one folder to another.
+ * Materials: grey plastic that exists only as four lines of light and shadow.
+ * Shapes: nothing is round. Every edge is two pixels: raised if it can be pressed, sunken if it holds something.
+ * Frame: every panel is a window with a title bar, its name, and the three little squares.
+ * Letters: Pixelify Sans for titles, a plain narrow sans for the window, Cousine for code.
+ * Movement: none. Things are there or they are not. Outlines jump, papers fly.
+ * Nobody else would think of:  1. The taskbar shows the open panels as pressed buttons, and a real clock.
+ *                              2. The title bar turns grey when you work in another program, like it always did.
+ *                              3. An upload throws small sheets of paper from the computer to the board, one for every few percent.
+ */
+AIduinoThemes.define({
+    id: 'gray-bevel', name: 'Gray Bevel', type: 'light', group: 'Retro OS', words: 'windows 95 98 grey classic bevel pixel office', mood: 'Four lines of light and shadow, and everything is a button', parts: true,
+    art: { text: 100, dim: 100, blur: 0, opacity: 100 },
+    fonts: { code: { family: 'AI Cousine', size: 1, line: 1.35 }, ui: { family: 'AI Pixelify Sans' } },
+    caret: { cursorStyle: 'line', cursorWidth: 2, cursorBlinking: 'solid', cursorSmoothCaretAnimation: 'off' }, selection: { roundedSelection: false, text: '#ffffff' },
+    colors: {
+        text: '#000000', dim: '#4a4a4a', lines: '#6b6b6b', line: '#808080', editor: '#ffffff', frame: '#c0c0c0', panel: '#c0c0c0', raised: '#000080', popup: '#ffffff', input: '#ffffff', terminal: '#ffffff', terminalText: '#000000',
+        accent: '#000080', accentHover: '#1084d0', onAccent: '#ffffff', link: '#0000d0', selected: '#ffffff', selectedHint: '#ffff00', selection: '#000080', caret: '#000000', error: '#c00000', warning: '#7a5a00', ok: '#006400', status: '#000000'
+    },
+    syntax: { text: '#000000', comment: '#007000', keyword: '#0000c8', type: '#006f6f', call: '#7a007a', string: '#a02020', number: '#8a4b00', macro: '#606000', name: '#000000', mark: '#303030' }
+});
+=== vars.css
+@font pixelify-sans 400 600;
+:root { --gb-up: inset -1px -1px 0 #000, inset 1px 1px 0 #fff, inset -2px -2px 0 #808080, inset 2px 2px 0 #dfdfdf; --gb-down: inset 1px 1px 0 #000, inset -1px -1px 0 #fff, inset 2px 2px 0 #808080, inset -2px -2px 0 #dfdfdf; --gb-in: inset 1px 1px 0 #808080, inset -1px -1px 0 #fff, inset 2px 2px 0 #000, inset -2px -2px 0 #dfdfdf; --gb-bar: linear-gradient(90deg, #000080, #1084d0); --gb-dots: repeating-conic-gradient(#fff 0 25%, #c0c0c0 0 50%) 0 0 / 2px 2px; }
+=== art.css
+#ai-art { background: #008080 !important; } #ai-art > .ai-picture { background: none; }
+=== codeFont.css
+@font cousine 400 700;
+=== uiFont.css
+:root, body { --theia-ui-font-family: 'MS Sans Serif', 'Microsoft Sans Serif', 'AI Pixelify Sans', sans-serif !important; } body { -webkit-font-smoothing: none; }
+=== frame.css
+html.ai-frame { --aiduino-gap: 12px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 4px; --ai-out-right: 4px; } #ai-gb-windows { z-index: -1 !important; } html.ai-frame:not(.ai-art) body { background: #008080 !important; }
+%toolbar { min-height: 44px !important; background: #c0c0c0 !important; border: none !important; box-shadow: inset 0 -1px 0 #808080, inset 0 1px 0 #fff; } #arduino-toolbar-container { background: transparent !important; } %toolleft::before { content: ''; width: 3px; height: 28px; margin-right: 6px; box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080; }
+#theia-left-right-split-panel { padding: 28px 6px 8px !important; } %bottom { border-top-width: 34px !important; } %statusbar { min-height: 32px !important; padding: 0 4px !important; background: #c0c0c0 !important; box-shadow: inset 0 1px 0 #dfdfdf, inset 0 2px 0 #fff; }
+#ai-gb-task { inset: auto auto 3px 110px !important; height: 25px; display: flex; gap: 4px; align-items: center; font: 13px 'AI Pixelify Sans', sans-serif; color: #000; } #ai-gb-task b { font-weight: 400; min-width: 92px; padding: 5px 10px; box-shadow: var(--gb-down); background: var(--gb-dots); }
+@media (max-height: 820px) { html.ai-frame { --aiduino-gap: 9px; } #theia-left-right-split-panel { padding: 24px 4px 5px !important; } %bottom { border-top-width: 29px !important; } }
+=== panel.css
+%left, %right { background: #c0c0c0 !important; } %left:first-child { box-shadow: none; } %dialog { border: none !important; border-radius: 0 !important; padding: 3px !important; background: #c0c0c0 !important; box-shadow: var(--gb-up) !important; } %dialogtitle { background: var(--gb-bar) !important; color: #fff !important; font: 600 14px 'AI Pixelify Sans', sans-serif !important; min-height: 22px; padding: 2px 6px !important; } %dialogtitle * { color: #fff !important; } %dialogbody, %dialogend { background: transparent !important; } %behind { background: repeating-conic-gradient(#0000 0 25%, #000000a0 0 50%) 0 0 / 2px 2px !important; }
+%note { background: #ffffe1 !important; color: #000 !important; border: 1px solid #000; box-shadow: 3px 3px 0 #0005; margin: 4px; }
+=== tabs.css
+%bars { background: #c0c0c0 !important; } %tabrow { box-shadow: inset 0 -1px 0 #fff; } %tab { margin: 4px 0 0 1px; height: 27px !important; min-height: 0 !important; padding: 0 12px !important; background: #c0c0c0 !important; border-radius: 3px 3px 0 0; box-shadow: inset 1px 1px 0 #fff, inset -1px 0 0 #000, inset -2px 0 0 #808080 !important; } %tabon { margin: 2px -1px 0 0; height: 30px !important; z-index: 2; } %tabon::after { content: '' !important; position: absolute !important; left: 6px; right: 8px; top: 5px !important; bottom: 4px; height: auto !important; border: 1px dotted #000 !important; background: none !important; pointer-events: none; }
+%side { box-shadow: none !important; margin: 1px 2px; } %sideoff:hover { box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080 !important; background: none !important; } %sideon { box-shadow: var(--gb-down) !important; background: var(--gb-dots) !important; } %title { font: 600 15px 'AI Pixelify Sans', sans-serif !important; text-transform: none !important; }
+%track { background: var(--gb-dots) !important; } %slider, %thumb { border-radius: 0 !important; background: #c0c0c0 !important; box-shadow: var(--gb-up); } %sliderv { width: 14px !important; left: 0 !important; } %minimap { background: none !important; outline: 1px dotted #000; outline-offset: -1px; } *::-webkit-scrollbar-thumb { background: #c0c0c0 !important; border-radius: 0 !important; box-shadow: var(--gb-up); }
+%stat { height: 22px; padding: 0 8px; margin-left: 3px; box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #fff; } %stathot { background: #000080 !important; } %stathot * { color: #fff !important; }
+=== buttons.css
+%tool { width: 34px !important; height: 32px !important; margin: 0 1px !important; } %toolin { width: 34px !important; height: 32px !important; border-radius: 0 !important; background: #c0c0c0 !important; } %icon { -webkit-mask: none !important; mask: none !important; width: 20px !important; height: 20px !important; border-radius: 0 !important; image-rendering: pixelated; background: url(svg:check) 50% / contain no-repeat !important; } %upload { background-image: url(svg:up) !important; } %debug { background-image: url(svg:bug) !important; } %plot { background-image: url(svg:chart) !important; } %serial { background-image: url(svg:term) !important; }
+%toolon:hover > div { box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080 !important; } %toolon:active > div, %toolset > div { box-shadow: var(--gb-down) !important; background: var(--gb-dots) !important; } %toolon:active %icon, .arduino-tool-item.enabled:active .arduino-tool-icon { transform: translate(1px, 1px); } .arduino-tool-item:not(.enabled) .arduino-tool-icon { filter: grayscale(1) contrast(.3) brightness(1.1) drop-shadow(1px 1px 0 #fff); }
+%button { border: none !important; border-radius: 0 !important; min-width: 76px; min-height: 26px; padding: 0 14px !important; font: 13px 'MS Sans Serif', 'AI Pixelify Sans', sans-serif !important; text-transform: none !important; color: #000 !important; background: #c0c0c0 !important; box-shadow: var(--gb-up) !important; } %mainbutton { box-shadow: inset 0 0 0 1px #000, inset -2px -2px 0 #000, inset 2px 2px 0 #fff, inset -3px -3px 0 #808080 !important; } %button:active { box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #808080 !important; padding: 2px 13px 0 15px !important; } %button:focus-visible, %tool:focus-visible { outline: 1px dotted #000 !important; outline-offset: -5px; } %button:disabled { color: #808080 !important; text-shadow: 1px 1px 0 #fff; }
+%board { height: 26px !important; margin-left: 10px; border: none !important; background: #fff !important; box-shadow: var(--gb-in); padding: 0 4px 0 8px; } .arduino-boards-toolbar-item-container .caret { width: 18px; height: 20px; display: grid; place-items: center; background: #c0c0c0; box-shadow: var(--gb-up); } %board:hover { background: #fff !important; } %input { border: none !important; border-radius: 0 !important; background: #fff !important; box-shadow: var(--gb-in) !important; padding: 3px 6px !important; }
+=== icons.css
+%sideicon { image-rendering: pixelated; } %sidesign { color: #000080; text-shadow: 1px 1px 0 #fff; } %sideplugin { background: #000080 !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon { transform: translate(1px, 1px); }
+=== caret.css
+%caret { background: #000 !important; width: 2px !important; border-radius: 0; animation: gb-blink 1.06s steps(1) infinite; } @keyframes gb-blink { 50% { opacity: 0; } }
+=== selection.css
+%selection { background: #000080 !important; border-radius: 0 !important; } .monaco-editor .inline-selected-text { color: #fff !important; } .monaco-editor:not(.focused) .selected-text { background: #808080 !important; } %line { border: none !important; box-shadow: inset 0 0 0 1px #c0c0c0 !important; background: none !important; } %lineleft { border: none !important; } %lineleft::before { content: ''; position: absolute; left: 5px; top: 5px; border: 5px solid transparent; border-left: 7px solid #000; } %number { color: #000 !important; font-weight: 700; } %bracket { border: 1px dotted #000 !important; background: #ffff00 !important; }
+=== suggest.css
+%list { border: 1px solid #000 !important; border-radius: 0 !important; background: #fff !important; box-shadow: 3px 3px 0 #0006 !important; } %listin { background: #fff !important; } %row { border-radius: 0 !important; } %rowon { background: #000080 !important; color: #fff !important; outline: 1px dotted #ffff7f; outline-offset: -1px; } %rowon :is(.label-name, .details-label, .codicon) { color: #fff !important; } %hit { color: #0000d0 !important; } %hiton { color: #ffff00 !important; } %hint { border: 1px solid #000 !important; border-radius: 0 !important; background: #ffffe1 !important; color: #000 !important; box-shadow: 2px 2px 0 #0004 !important; }
+=== terminal.css
+%out { background: #fff !important; box-shadow: var(--gb-in); } %monitor .head { background: #c0c0c0; padding: 5px; } %monitor .body { background: #fff; }
+=== plotter.css
+@font pixelify-sans 400;
+* { font-family: 'MS Sans Serif', 'AI Pixelify Sans', sans-serif !important; } body, body.dark { --bg-rga: 255, 255, 255; --chart-bg: #fff; --text-color: #000; --message-to-board-bg: #c0c0c0; --axis-labels-color: #000; --axis-grid-color: #c0c0c0; --inputtext-bg-color: #fff; --inputtext-border-color: #808080; --inputtext-text-color: #000; --select-option-selected: #c0c0c0; --select-option-focused: #dfdfdf; background: #c0c0c0 !important; } .chart-container { background: #c0c0c0; } .chart-container .canvas-container { background: #fff; margin: 0 8px; box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #fff, inset 2px 2px 0 #000; } button:not(.scroll-button):not(.clear-button) { border: none !important; border-radius: 0 !important; color: #000 !important; background: #c0c0c0 !important; box-shadow: inset -1px -1px 0 #000, inset 1px 1px 0 #fff, inset -2px -2px 0 #808080 !important; }
+=== motion.css
+/* The only movement there is: a window opens as an outline that jumps to its size in four steps */
+%dialog { animation: gb-zoom .16s steps(4) both; } @keyframes gb-zoom { from { clip-path: inset(45% 40%); } to { clip-path: inset(0); } }
+=== upload.css
+#ai-gb-job { inset: 50% auto auto 50% !important; width: 400px; height: 168px; margin: -84px 0 0 -200px; padding: 3px; background: #c0c0c0; box-shadow: var(--gb-up), 6px 6px 0 #0004; color: #000; font: 13px 'MS Sans Serif', 'AI Pixelify Sans', sans-serif; display: none; } #ai-gb-job.on { display: block; } #ai-gb-job b { display: block; padding: 4px 6px; font: 600 14px 'AI Pixelify Sans', sans-serif; color: #fff; background: var(--gb-bar); } #ai-gb-job p { position: absolute; left: 20px; bottom: 44px; margin: 0; } #ai-gb-job u { position: absolute; left: 18px; right: 18px; bottom: 16px; height: 20px; box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #fff; } #ai-gb-job u::before { content: ''; position: absolute; left: 3px; top: 3px; bottom: 3px; width: calc(round(down, var(--ai-progress, 0) * 358px, 12px)); background: repeating-linear-gradient(90deg, #000080 0 10px, transparent 10px 12px); }
+#ai-gb-job i { position: absolute; width: 38px; height: 34px; top: 46px; left: 40px; background: url(svg:pc) 50% / contain no-repeat; image-rendering: pixelated; } #ai-gb-job i + i { left: auto; right: 40px; background-image: url(svg:chip); } #ai-gb-job s { position: absolute; left: 82px; top: 52px; width: 14px; height: 17px; background: url(svg:sheet) 50% / contain no-repeat; animation: gb-fly .9s steps(9) infinite; } #ai-gb-job s + s { animation-delay: -.45s; } @keyframes gb-fly { 0% { transform: translate(0, 6px); } 50% { transform: translate(108px, -14px); } 100% { transform: translate(216px, 8px); } } #ai-gb-job.good u::before { width: 358px; } #ai-gb-job:is(.good, .bad) s { display: none; }
+#ai-gb-job.bad i { left: 24px; background-image: url(svg:stop); } #ai-gb-job.bad i + i, #ai-gb-job.bad u { display: none; } #ai-gb-job.bad p { left: 78px; bottom: 92px; } @supports not (width: round(down, 3px, 2px)) { #ai-gb-job u::before { width: calc(var(--ai-progress, 0) * 358px); } } html.ai-running body, html.ai-running %code { cursor: url(svg:glass) 12 12, wait !important; }
+=== ambient.css
+/* A desktop has no ambience. It has a screen saver mood instead: the icons on it cast a dithered shadow. */
+#ai-gb-icons { z-index: -2 !important; } #ai-gb-icons i { position: absolute; right: 8px; width: 34px; height: 30px; background: url(svg:pc) 50% / contain no-repeat; }
+=== extras.css
+body, .theia-ApplicationShell { cursor: url(svg:arrow) 1 1, default; } %empty { background: #000 !important; } %empty::before { content: 'You can open a sketch now.'; position: absolute; inset: 0; display: grid; place-items: center; font: 600 30px 'AI Pixelify Sans', sans-serif; color: #ff9a2e; }
+#ai-gb-start { background: #000 !important; color: #c0c0c0; font: 18px/1.5 'AI Cousine', monospace; white-space: pre; padding: 30px; } #ai-gb-start b { font-weight: 400; animation: gb-line .01s forwards; opacity: 0; } #ai-gb-start b:nth-child(2) { animation-delay: .35s; } #ai-gb-start b:nth-child(3) { animation-delay: .6s; } #ai-gb-start b:nth-child(4) { animation-delay: .95s; } @keyframes gb-line { to { opacity: 1; } }
+=== check.svg
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><path d='M12 2h2v2h-1v1h-1v1h-1v1h-1v1h-1v1H8v1H7v1H6v1H5v-1H4v-1H3V9H2V7h2v1h1v1h1V8h1V7h1V6h1V5h1V4h1V3h1z' fill='#008000'/><path d='M14 4v1h-1v1h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v1h1v-1h1v-1h1v-1h1V9h1V8h1V7h1V6h1V5h1V4z' fill='#003000'/></svg>
+=== up.svg
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><path d='M1 6h7V3h1v1h1v1h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1v1H9v1H8v-3H1z' fill='#000'/><path d='M2 7h7V5h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1H9v-2H2z' fill='#ffff00'/></svg>
+=== bug.svg
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><path d='M5 4h6v9H5zM3 3h1v1h1v1H4V4H3zM12 3h1v1h-1v1h-1V4h1zM2 8h3v1H2zM11 8h3v1h-3zM3 12h1v-1h1v1H4v1H3zM11 11h1v1h1v1h-1v-1h-1z' fill='#000'/><path d='M6 5h2v7H6zM9 5h1v7H9z' fill='#ff0000'/><path d='M6 2h4v2H6z' fill='#000'/></svg>
+=== chart.svg
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><path d='M1 1h14v14H1z' fill='#fff'/><path d='M1 1h1v14H1zM1 14h14v1H1z' fill='#000'/><path d='M3 9h1v2H3zM4 7h1v3H4zM5 4h1v4H5zM6 5h1v4H6zM7 8h1v3H7zM8 7h1v3H8zM9 4h1v4H9zM10 5h1v5h-1zM11 9h1v3h-1zM12 7h1v3h-1z' fill='#0000ff'/></svg>
+=== term.svg
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><path d='M0 1h16v11H0z' fill='#808080'/><path d='M1 2h14v9H1z' fill='#000'/><path d='M3 4h1v1H3zM4 5h1v1H4zM3 6h1v1H3zM6 7h4v1H6z' fill='#00ff00'/><path d='M5 13h6v1H5zM3 14h10v1H3z' fill='#404040'/></svg>
+=== pc.svg
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 28' shape-rendering='crispEdges'><path d='M4 1h24v17H4z' fill='#000'/><path d='M5 2h22v15H5z' fill='#c0c0c0'/><path d='M7 4h18v11H7z' fill='#008080'/><path d='M9 6h7v1H9zM9 8h5v1H9z' fill='#fff'/><path d='M1 19h30v7H1z' fill='#000'/><path d='M2 20h28v5H2z' fill='#dfdfdf'/><path d='M20 22h7v1h-7z' fill='#404040'/><path d='M4 22h2v1H4z' fill='#00c000'/></svg>
+=== chip.svg
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 28' shape-rendering='crispEdges'><path d='M2 5h28v18H2z' fill='#000'/><path d='M3 6h26v16H3z' fill='#008080'/><path d='M0 9h6v6H0z' fill='#c0c0c0'/><path d='M12 11h12v7H12z' fill='#202020'/><path d='M5 7h2v1H5zM9 7h2v1H9zM13 7h2v1h-2zM17 7h2v1h-2zM21 7h2v1h-2zM13 20h2v1h-2zM17 20h2v1h-2zM21 20h2v1h-2zM25 20h2v1h-2z' fill='#ffff00'/></svg>
+=== sheet.svg
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12' shape-rendering='crispEdges'><path d='M0 0h7v1h1v1h1v1h1v9H0z' fill='#000'/><path d='M1 1h5v3h3v7H1z' fill='#fff'/><path d='M2 5h5v1H2zM2 7h6v1H2zM2 9h4v1H2z' fill='#000080'/></svg>
+=== stop.svg
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' shape-rendering='crispEdges'><path d='M10 1h12v1h3v2h2v2h2v3h1v14h-1v3h-2v2h-2v2h-3v1H10v-1H7v-2H5v-2H3v-3H2V9h1V6h2V4h2V2h3z' fill='#c00000'/><path d='M9 8h3v2h2v2h4v-2h2V8h3v3h-2v2h-2v5h2v2h2v3h-3v-2h-2v-2h-4v2h-2v2H9v-3h2v-2h2v-5h-2v-2H9z' fill='#fff'/></svg>
+=== glass.svg
+<svg xmlns='http://www.w3.org/2000/svg' width='24' height='26' viewBox='0 0 12 13' shape-rendering='crispEdges'><path d='M1 0h10v2h-1v2H9v1H8v1H7v1h1v1h1v1h1v2h1v2H1v-2h1V9h1V8h1V7h1V6H4V5H3V4H2V2H1z' fill='#000'/><path d='M3 2h6v2H8v1H7v1H5V5H4V4H3zM5 7h2v1h1v1h1v2H3V9h1V8h1z' fill='#fff'/><path d='M5 4h2v1H5zM4 10h4v1H4z' fill='#808080'/></svg>
+=== arrow.svg
+<svg xmlns='http://www.w3.org/2000/svg' width='13' height='21' shape-rendering='crispEdges'><path d='M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v2h1v2h1v2h1v1H7v-2H6v-2H5v-2H4v1H3v1H2v1H0z' fill='#000'/><path d='M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v2h1v2h1v2h1v1H8v-2H7v-2H6v-2H5v-1H4v1H3v1H2v1H1z' fill='#fff'/></svg>
+=== parts.js
+(() => {
+    'use strict';
+    const part = (layer, build) => AIduinoThemes.part('gray-bevel', layer, build), NAMES = { side: 'Files', main: 'Sketch', right: 'Assistant', bottom: 'Messages' };
+    part('art', tools => { tools.picture(); });
+    part('frame', tools => {
+        const task = tools.layerNode('gb-task', { z: 14 });
+        const windows = tools.paint('gb-windows', { under: true }, (g, places) => {
+            const small = innerHeight <= 820, B = small ? 3 : 4, T = small ? 19 : 22, away = document.documentElement.classList.contains('ai-away'), focus = document.activeElement?.closest?.('#theia-bottom-content-panel') ? 'bottom' : document.activeElement?.closest?.('#theia-left-content-panel') ? 'side' : 'main';
+            const box = (x, y, w, h, raised = true) => { const line = (c, ...r) => { g.fillStyle = c; g.fillRect(...r); }; line('#c0c0c0', x, y, w, h); const [a, b, c, d] = raised ? ['#dfdfdf', '#000', '#fff', '#808080'] : ['#808080', '#fff', '#000', '#dfdfdf']; line(a, x, y, w - 1, 1); line(a, x, y, 1, h - 1); line(b, x, y + h - 1, w, 1); line(b, x + w - 1, y, 1, h); line(c, x + 1, y + 1, w - 3, 1); line(c, x + 1, y + 1, 1, h - 3); line(d, x + 1, y + h - 2, w - 2, 1); line(d, x + w - 2, y + 1, 1, h - 2); };
+            for (const [name, label] of Object.entries(NAMES)) {
+                const p = places[name]; if (!p) continue; const x = Math.round(p.x) - B, y = Math.round(p.y) - B - T, w = Math.round(p.w) + 2 * B, h = Math.round(p.h) + 2 * B + T; g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 3, y + 3, w, h); box(x, y, w, h);
+                const on = !away && name === focus, bar = g.createLinearGradient(x, 0, x + w, 0); bar.addColorStop(0, on ? '#000080' : '#808080'); bar.addColorStop(1, on ? '#1084d0' : '#b5b5b5'); g.fillStyle = bar; g.fillRect(x + 3, y + 3, w - 6, T - 3);
+                const c = 16, q = y + 3 + Math.round((T - 3 - 14) / 2); if (w > 110) for (let i = 0; i < 3; i++) { const bx = x + w - 5 - c * (i + 1) - (i ? 2 : 0); box(bx, q, c, 14); g.fillStyle = '#000'; if (i === 0) for (let k = 0; k < 7; k++) { g.fillRect(bx + 4 + k, q + 3 + k, 2, 1); g.fillRect(bx + 10 - k, q + 3 + k, 2, 1); } else if (i === 1) { g.fillRect(bx + 3, q + 2, 9, 2); g.fillRect(bx + 3, q + 2, 1, 9); g.fillRect(bx + 11, q + 2, 1, 9); g.fillRect(bx + 3, q + 10, 9, 1); } else g.fillRect(bx + 4, q + 9, 6, 2); }
+                if (w > 60) { g.fillStyle = on ? '#fff' : '#dfdfdf'; g.font = `600 ${small ? 13 : 14}px "AI Pixelify Sans"`; g.textBaseline = 'middle'; g.fillText(name === 'main' ? document.querySelector('#theia-main-content-panel .p-TabBar-tab.p-mod-current .p-TabBar-tabLabel')?.textContent || label : label, x + 9, y + 3 + (T - 3) / 2 + 1); }
+            }
+            task.innerHTML = Object.entries(NAMES).filter(([name]) => places[name] && places[name].w > 60).map(([, label]) => `<b>${label}</b>`).join('') + `<b style="min-width:0;background:#c0c0c0;box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #fff">${new Date().toTimeString().slice(0, 5)}</b>`; task.style.display = innerWidth < 900 ? 'none' : '';
+        });
+        tools.every(5000, () => windows.draw()); tools.on(document, 'focusin', () => windows.draw()); document.fonts.load('600 14px "AI Pixelify Sans"').then(() => windows.draw()).catch(() => { });
+    });
+    part('upload', tools => { tools.job('gb-job', { verify: 'Checking...', upload: 'Copying...', good: ['Done', 'Done'], bad: 'Error' }, '<b data-name></b><i></i><i></i><s></s><s></s><p></p><u></u>', (busy, box) => { box.querySelector('p').textContent = busy.phase === 'running' ? `${busy.kind === 'upload' ? 'From this computer to the board' : 'Looking for mistakes'}${busy.progress === null ? '' : `, ${Math.round(busy.progress * 100)}%`}` : busy.phase === 'success' ? 'Finished without problems.' : 'This sketch has done something it should not do. See Messages for details.'; }); });
+    part('sounds', tools => { tools.on(document, 'pointerdown', event => { if (event.target.closest?.('.theia-button, .arduino-tool-item')) tools.noise(.012, .12, 2500); }, true); tools.onBusy(busy => { if (busy.phase === 'success') [523, 659, 784].forEach((p, i) => tools.tone(p, .4, .05, 'triangle', i * .02)); if (busy.phase === 'failure') { tools.tone(220, .5, .08, 'square'); tools.tone(277, .5, .05, 'square'); } }); });
+    part('extras', tools => { tools.splash('gb-start', 1500, `<b>Memory test ......... 640K OK\n</b><b>Keyboard ............ found\n</b><b>Coffee .............. not found\n</b><b>\nStarting AI.duino ...</b>`); });
+})();

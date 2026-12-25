@@ -61,6 +61,7 @@
         if (known(value?.base)) good.base = value.base;
         for (const id of IDS) { const from = value?.layers?.[id]; if (typeof from === 'boolean' || known(from)) good.layers[id] = from; }
         for (const [name, low, high] of [['blur', 0, 40], ['dim', 0, 100], ['opacity', 0, 100]]) if (Number.isFinite(value?.art?.[name])) good.art[name] = Math.min(high, Math.max(low, value.art[name]));
+        if (value?.art?.own === true) good.art.own = true;
         if (typeof value?.name === 'string') good.name = value.name.slice(0, 60);
         return good;
     };
@@ -116,15 +117,19 @@
         if (mine !== turn) return false;
         for (const [id, link] of shared) if (![...active.values()].some(entry => entry.theme === id)) { shared.delete(id); link.then(node => node?.remove()); }
         mix = wanted;
-        const on = active.size > 0;
+        if (wanted.art.own) await own.open();
+        const mineOwn = !!(wanted.art.own && own.there), on = active.size > 0 || mineOwn;
         root.classList.toggle('ai-on', on);
-        for (const layer of ['art', 'frame', 'panel', 'terminal', 'tabs']) root.classList.toggle(`ai-${layer}`, active.has(layer));
+        for (const layer of ['art', 'frame', 'panel', 'terminal', 'tabs']) root.classList.toggle(`ai-${layer}`, active.has(layer) || (layer === 'art' && mineOwn));
+        root.classList.toggle('ai-own', mineOwn); mineOwn ? root.style.setProperty('--ai-own', `url("${ownAddress}")`) : root.style.removeProperty('--ai-own');
         settings();
         ide?.colours(active.get('ui')?.theme, active.get('syntax')?.theme);
         await ide?.editor({ font: active.get('codeFont')?.theme, caret: active.get('caret')?.theme, selection: active.get('selection')?.theme });
         if (mine !== turn) return false;
         if (on) stage().start(); else stage().stop();
         for (const layer of IDS) startPart(layer);
+        // Without a theme there is nobody who hangs the picture up
+        const wall = document.getElementById('ai-own-wall'); if (mineOwn && !active.has('art')) { if (!wall) { const node = document.createElement('div'); node.id = 'ai-own-wall'; node.innerHTML = '<div id="ai-art" class="ai-node"><div class="ai-picture"></div></div>'; document.body.append(node); } } else wall?.remove();
         if (changed.length) { ide?.measure(); stage().measure(); }
         tell('shown');
         return true;
@@ -132,13 +137,26 @@
     /** Sliders and the switches for everything */
     function settings() {
         const art = themes.get(active.get('art')?.theme)?.art ?? {}, own = mix?.art ?? {}, set = (name, value) => value === undefined ? root.style.removeProperty(name) : root.style.setProperty(name, value);
-        const on = active.has('art'), dim = own.dim ?? art.dim ?? 34;
+        const on = active.has('art') || (mix?.art.own && ownAddress), dim = own.dim ?? art.dim ?? 34;
         set('--ai-art-blur', on ? `${own.blur ?? art.blur ?? 0}px` : undefined);
         set('--ai-art-opacity', on ? (own.opacity ?? art.opacity ?? 100) / 100 : undefined);
         set('--ai-veil', on ? `${dim}%` : undefined); set('--ai-veil-text', on ? `${Math.max(dim, art.text ?? 86)}%` : undefined);
         root.classList.toggle('ai-calm', active.size > 0 && (options.calm || matchMedia('(prefers-reduced-motion: reduce)').matches));
         root.classList.toggle('ai-light', active.size > 0 && options.light);
     }
+
+    // ----- A picture of your own. It stays in this program: made smaller once, kept in its database, never in an exported mix. -----
+    let ownAddress = null; const box = () => new Promise((resolve, reject) => { const ask = indexedDB.open('aiduino-themes', 1); ask.onupgradeneeded = () => ask.result.createObjectStore('pictures'); ask.onsuccess = () => resolve(ask.result); ask.onerror = () => reject(ask.error); });
+    const store = async (how, action) => { const base = await box(); try { return await new Promise((resolve, reject) => { const ask = action(base.transaction('pictures', how).objectStore('pictures')); ask.onsuccess = () => resolve(ask.result); ask.onerror = () => reject(ask.error); }); } finally { base.close(); } };
+    const own = {
+        get there() { return !!ownAddress; },
+        async open() { if (ownAddress) return; try { const blob = await store('readonly', pictures => pictures.get('own')); if (blob) ownAddress = URL.createObjectURL(blob); } catch { /* no picture then */ } },
+        async set(file) {
+            const picture = await createImageBitmap(file), scale = Math.min(1, 2880 / picture.width, 1800 / picture.height), canvas = new OffscreenCanvas(Math.round(picture.width * scale), Math.round(picture.height * scale)); canvas.getContext('2d').drawImage(picture, 0, 0, canvas.width, canvas.height);
+            const blob = await canvas.convertToBlob({ type: 'image/webp', quality: .9 }); await store('readwrite', pictures => pictures.put(blob, 'own')); if (ownAddress) URL.revokeObjectURL(ownAddress); ownAddress = URL.createObjectURL(blob);
+        },
+        async remove() { await store('readwrite', pictures => pictures.delete('own')).catch(() => { }); if (ownAddress) URL.revokeObjectURL(ownAddress); ownAddress = null; }
+    };
 
     const options = Object.assign({ calm: false, light: false }, read('aiduino.themes.options', {}));
     const saved = () => read('aiduino.themes.mix', null);
@@ -149,7 +167,7 @@
         get list() { return list; }, get mix() { return mix ?? empty(); }, get active() { return active; }, get trying() { return !!trying || api.preview; }, preview: false, get before() { return before; },
         // Called by the files of the themes
         register(entries) { list = entries; }, define(theme) { themes.set(theme.id, theme); }, part(id, layer, build) { parts.set(`${id}/${layer}`, build); },
-        load, show, source: layer => source(mix, layer), theme: id => themes.get(id),
+        own, load, show, source: layer => source(mix, layer), theme: id => themes.get(id),
         /** For good: is kept and comes back at the next start */
         async apply(value) {
             const now = trying ?? api.mix; trying = null;
@@ -165,7 +183,7 @@
         option(name, value) { options[name] = value; write('aiduino.themes.options', options); settings(); stage().refresh(); tell('options'); },
         collection: { get: () => read('aiduino.themes.saved', []), set: value => { write('aiduino.themes.saved', value); tell('saved'); } },
         favourites: { get: () => read('aiduino.themes.favourites', []), set: value => { write('aiduino.themes.favourites', value); tell('favourites'); } },
-        exportMix: value => JSON.stringify({ app: 'AI.duino themes', version: 1, ...clean(value) }, null, 2),
+        exportMix(value) { const mix = clean(value); delete mix.art.own; return JSON.stringify({ app: 'AI.duino themes', version: 1, ...mix }, null, 2); },
         importMix(text) { const value = JSON.parse(text); if (value?.app !== 'AI.duino themes') throw new Error('This is not a mix from the Themes tab.'); return clean(value); },
         on(listener) { listeners.add(listener); return () => listeners.delete(listener); },
         /** Called by ide.js when Arduino IDE is ready */

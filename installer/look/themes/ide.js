@@ -59,7 +59,7 @@
         const OPTIONS = {
             font: theme => { const f = theme.fonts?.code; return f && { fontFamily: `"${f.family}", ${f.fallback ?? 'monospace'}`, fontLigatures: !!f.ligatures, letterSpacing: f.spacing ?? 0, fontWeight: String(f.weight ?? 'normal'), size: f.size ?? 1, lineHeight: f.line ?? 0 }; },
             caret: theme => theme.caret && { cursorStyle: 'line', cursorBlinking: 'smooth', cursorSmoothCaretAnimation: 'on', cursorWidth: 2, ...theme.caret },
-            selection: theme => ({ roundedSelection: true, renderLineHighlight: 'all', ...theme.selection })
+            selection: theme => { const { text, ...options } = theme.selection ?? {}; void text; return { roundedSelection: true, renderLineHighlight: 'all', ...options }; }
         };
         const isOutput = editor => !!editor.getContainerDomNode?.()?.closest?.('#theia-bottom-content-panel');
         function dress(editor) {
@@ -87,6 +87,16 @@
             own.set = next;
             if (Object.keys(update).length) { own.busy = true; try { editor.updateOptions(update); } finally { own.busy = false; } }
         }
+        // Selected letters in another colour, for themes that turn the selection around (like a terminal). The editor cannot do that by itself.
+        const inverse = new WeakMap();
+        function turn(editor) {
+            if (!inverse.has(editor)) { inverse.set(editor, editor.createDecorationsCollection()); editor.onDidChangeCursorSelection(() => turn(editor)); editor.onDidDispose(() => inverse.delete(editor)); }
+            const text = wanted.selection && themes.theme(wanted.selection)?.selection?.text, marks = inverse.get(editor);
+            if (!text) { if (marks.length) marks.clear(); return; }
+            document.documentElement.style.setProperty('--ai-selected', text);
+            marks.set((editor.getSelections() ?? []).filter(range => !range.isEmpty()).slice(0, 50).map(range => ({ range, options: { description: 'aiduino-selected', inlineClassName: 'ai-selected' } })));
+        }
+
         // Where the code ends on the right. The background picture stays dark up to there (base.css).
         const measured = new WeakMap();
         function reach(editor) {
@@ -104,9 +114,9 @@
             const font = ids.font && themes.theme(ids.font)?.fonts?.code;
             // The letters have to be there before the editor measures them, otherwise the cursor stands beside the text
             if (font) { await Promise.all(['400', '700'].map(weight => document.fonts.load(`${weight} 16px "${font.family}"`).catch(() => { }))); window.monaco.editor.remeasureFonts(); }
-            for (const one of window.monaco.editor.getEditors()) { dress(one); follow(one); measured.get(one)(); }
+            for (const one of window.monaco.editor.getEditors()) { dress(one); turn(one); follow(one); measured.get(one)(); }
         }
-        window.monaco.editor.onDidCreateEditor(one => setTimeout(() => { follow(one); if (Object.values(wanted).some(Boolean)) dress(one); }));
+        window.monaco.editor.onDidCreateEditor(one => setTimeout(() => { follow(one); if (Object.values(wanted).some(Boolean)) { dress(one); turn(one); } }));
         document.fonts.addEventListener?.('loadingdone', () => { if (wanted.font) window.monaco.editor.remeasureFonts(); });
 
         // ----- Verify and upload. The functions of the IDE run as always, we only listen. -----

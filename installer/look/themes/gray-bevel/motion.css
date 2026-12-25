@@ -1,0 +1,2 @@
+/* The only movement there is: a window opens as an outline that jumps to its size in four steps */
+.dialogBlock { animation: gb-zoom .16s steps(4) both; } @keyframes gb-zoom { from { clip-path: inset(45% 40%); } to { clip-path: inset(0); } }

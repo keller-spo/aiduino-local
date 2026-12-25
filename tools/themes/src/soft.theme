@@ -1,0 +1,14 @@
+=== theme.js
+/* Soft Touch: the cursor of VS Code, only softer. Nothing else changes. */
+AIduinoThemes.define({ id: 'soft', name: 'Soft Touch', type: 'dark', group: 'Small', words: 'cursor block smooth rounded selection only', mood: 'Only the cursor and the selection: soft, round, gliding', layers: ['caret', 'selection'], caret: { cursorStyle: 'block', cursorBlinking: 'smooth' } });
+=== vars.css
+:root { }
+=== caret.css
+/* A block on the letter where the next text goes. It breathes instead of blinking. */
+.monaco-editor .cursors-layer > .cursor { border-radius: 3px; background: color-mix(in srgb, var(--theia-editorCursor-foreground, #888) 88%, transparent) !important; }
+.monaco-editor.focused .cursors-layer.cursor-smooth > .cursor { animation: ai-soft 1.15s ease-in-out infinite alternate !important; }
+@keyframes ai-soft { from, 22% { opacity: 1; } to { opacity: .22; } }
+=== selection.css
+/* A clean box with round corners that comes up softly */
+.monaco-editor .selected-text { border-radius: 4px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--theia-editorCursor-foreground, #888) 16%, transparent); animation: ai-soft-in .12s ease-out; }
+@keyframes ai-soft-in { from { opacity: .35; } }

@@ -1,0 +1,182 @@
+=== theme.js
+/*
+ * Clearlight
+ * Era and references: 2006 to 2009. Desktops made of glass, product pages with reflections, music players with round lit buttons.
+ * Materials: thick window glass over a picture of light, white enamel, lacquer with a hard gloss in the upper half.
+ * Shapes: soft corners, every panel is a window of its own with a rim of glass and a shadow.
+ * Frame: the rim shows the picture behind it, blurred, with streaks of light that belong to the room and not to the window.
+ * Letters: Selawik (window), Inconsolata (code), dark letters with a white haze on glass.
+ * Movement: things appear like breath on a window: they grow a little and become clear.
+ * Nobody else would think of:  1. The streaks stay where they are when you move the edge of a panel, only the glass moves.
+ *                              2. Buttons light up from below, exactly under your mouse and in the colour of their sign.
+ *                              3. Go to another program and the glass fogs over. Come back and it clears.
+ */
+AIduinoThemes.define({
+    id: 'glass', name: 'Clearlight', type: 'light', group: 'Retro OS', words: 'vista aero glass blur windows light', mood: 'Glass, sky and a light that follows your mouse', parts: true,
+    art: { text: 93, dim: 54, blur: 0, opacity: 100 },
+    fonts: { code: { family: 'AI Inconsolata', size: 1.12, line: 1.36 }, ui: { family: 'AI Selawik' } },
+    caret: { cursorStyle: 'line', cursorWidth: 2, cursorBlinking: 'smooth' },
+    colors: {
+        text: '#14273a', dim: '#45607a', lines: '#6a8299', line: '#a9c4da', editor: '#ffffff', frame: '#e4eff8', panel: '#f1f7fc', raised: '#c5e4f8', popup: '#fbfdff', input: '#ffffff', terminal: '#ffffff', terminalText: '#14273a',
+        accent: '#0f6fbd', accentHover: '#2b8fe0', onAccent: '#ffffff', link: '#0b5fae', selected: '#0b2239', selectedHint: '#0b5fae', selection: '#9ed2f5', caret: '#0a5fae', error: '#c02a1a', warning: '#8f5a00', ok: '#2c7d1e', status: '#e8f5ff'
+    },
+    syntax: { text: '#14273a', comment: '#4c7440', keyword: '#1044b8', type: '#00697f', call: '#8b2f8f', string: '#ad3114', number: '#0f7048', macro: '#5e46b0', name: '#14273a', mark: '#3d566e' }
+});
+=== vars.css
+:root { --cl-gloss: linear-gradient(180deg, #ffffffd9 0%, #ffffff7a 48%, #ffffff1f 50%, #ffffff52 100%); --cl-line: #5f8fb4; --cl-sel: linear-gradient(180deg, #f2faff, #d9eefb 49%, #c0e3f8 51%, #d3ecfb); --cl-haze: 0 0 6px #fff, 0 0 12px #fff, 0 0 18px #ffffffc0; }
+@font-face { font-family: 'AI Selawik'; src: url(selawik-400.woff2); font-weight: 400; } @font-face { font-family: 'AI Selawik'; src: url(selawik-600.woff2); font-weight: 600 700; }
+=== art.css
+#ai-art { background: #0b4a72; } #ai-art > .ai-picture { background-image: url(art.webp); background-size: cover; background-position: 60% 50%; }
+=== codeFont.css
+@font-face { font-family: 'AI Inconsolata'; src: url(inconsolata-400.woff2); font-weight: 400; font-display: block; } @font-face { font-family: 'AI Inconsolata'; src: url(inconsolata-700.woff2); font-weight: 700; font-display: block; }
+=== uiFont.css
+:root, body { --theia-ui-font-family: 'AI Selawik', 'Segoe UI', sans-serif !important; }
+=== frame.css
+/* The rims of glass are drawn by parts.js */
+html.ai-frame { --cl-rim: 6px; --aiduino-gap: 18px; --aiduino-radius: 3px; --aiduino-line: #1d4f77b0; --ai-out-left: 3px; --ai-out-right: 3px; --ai-out-bottom: 0px; } #ai-cl-rims { z-index: -1 !important; }
+#theia-top-panel { min-height: 52px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } #theia-left-right-split-panel { padding: 9px 9px 9px !important; }
+#theia-left-content-panel { border-radius: 3px; } #theia-main-content-panel { border-radius: 3px; }
+#theia-statusBar { min-height: 34px !important; padding: 0 10px !important; background: transparent !important; border: none !important; }
+#ai-cl-bars { z-index: -1 !important; } #ai-cl-bars i { position: absolute; left: 0; right: 0; } #ai-cl-bars i { background: linear-gradient(180deg, #ffffff70, #ffffff24 48%, #00000026 50%, #0a4a6a40 100%), linear-gradient(90deg, #04243cd9, #06405cd0 45%, #0a6b73c4); box-shadow: inset 0 1px 0 #ffffff90, 0 0 0 1px #02182ab0, 0 3px 14px #00101f80; }
+#ai-cl-bars i:first-child { top: 0; } #ai-cl-bars i:last-child { bottom: 0; box-shadow: inset 0 1px 0 #ffffff80, 0 -1px 0 #02182ab0, 0 -3px 14px #00101f60; }
+/* Fog: nobody is looking */
+#ai-cl-fog { z-index: -1 !important; background: #dfeaf1; opacity: 0; transition: opacity .5s; } html.ai-away #ai-cl-fog { opacity: .5; transition-duration: 1.6s; }
+@media (max-height: 820px) { html.ai-frame { --cl-rim: 4px; --aiduino-gap: 11px; } #theia-top-panel { min-height: 44px !important; } #theia-statusBar { min-height: 26px !important; } #theia-left-right-split-panel { padding: 6px !important; } }
+=== panel.css
+/* White enamel with a cool light from above */
+#theia-left-content-panel > .p-Panel, #theia-left-content-panel > .p-BoxPanel, #theia-right-content-panel > .p-BoxPanel { background: linear-gradient(180deg, #ffffffeb, #eaf4fbe6 38%, #d9ebf7e6) !important; }
+#theia-left-content-panel > .p-BoxPanel:first-child, #theia-left-content-panel > .theia-app-sidebar-container { background: linear-gradient(90deg, #ffffffa0, #ffffff40 48%, #ffffff10 52%, #ffffff60) !important; }
+#theia-left-content-panel :is(.p-TabBar, .theia-view-container, .theia-sidebar-menu, .p-Widget.theia-TreeWidget, .theia-sidepanel-toolbar), #theia-right-content-panel .theia-sidepanel-toolbar { background: transparent !important; }
+.dialogBlock { border: 1px solid #0f3a5cb0 !important; border-radius: 8px !important; padding: 0 7px 7px !important; background: linear-gradient(180deg, #ffffffc9, #dff0fb8f 40px, #cfe7f6a0) !important; backdrop-filter: blur(14px) saturate(1.5); box-shadow: inset 0 0 0 1px #ffffffd0, 0 10px 46px #001a30a0 !important; } .dialogBlock > .dialogTitle { background: transparent !important; color: #0b2239 !important; text-shadow: var(--cl-haze); min-height: 30px; } .dialogBlock > .dialogContent { background: linear-gradient(180deg, #fff, #f4f9fd) !important; border: 1px solid #6f9dbf; border-bottom: none; padding: 16px 20px !important; margin: 0 !important; } .dialogBlock > .dialogControl { background: #e8f1f8 !important; border: 1px solid #6f9dbf; border-top: 1px solid #c8dbe9; margin: 0 !important; padding: 10px 14px !important; } .dialogBlock > .dialogControl > * { flex: 0 0 auto; } .p-Widget.dialogOverlay { background: #0a344f59 !important; }
+.theia-notification-list-item { border: 1px solid #0f3a5c90; border-radius: 6px; background: linear-gradient(180deg, #fffffff5, #e3f1fbf2) !important; box-shadow: inset 0 0 0 1px #fff; } .theia-notifications-container { box-shadow: none !important; background: none !important; } .theia-notification-list { box-shadow: none !important; border: none !important; background: none !important; }
+=== tabs.css
+/* The tabs stand on the glass itself */
+#theia-main-content-panel .p-TabBar, #theia-bottom-content-panel .p-TabBar { background: linear-gradient(180deg, #ffffff38, #ffffff14) !important; } .theia-app-centers .theia-tabBar-tab-row { border-bottom: 1px solid #1d4f7790; }
+.theia-app-centers .p-TabBar-tab { border: 1px solid #1d4f7780 !important; border-bottom: none !important; border-radius: 5px 5px 0 0; margin: 4px 0 0 4px; height: 27px !important; min-height: 0 !important; padding: 0 14px !important; background: linear-gradient(180deg, #ffffffa8, #e6f3fc80 48%, #a9cfe880 50%, #cfe6f590) !important; box-shadow: inset 0 0 0 1px #ffffffa0 !important; } .theia-app-centers .p-TabBar-tab .p-TabBar-tabLabel { color: #0b2239 !important; text-shadow: 0 0 5px #fff, 0 0 9px #fff; }
+.theia-app-centers .p-TabBar-tab:not(.p-mod-current):hover { background: radial-gradient(70px 40px at var(--mx, 50%) 110%, #fffbd8, #7cd0ff00), linear-gradient(180deg, #ffffffd0, #dff2ff 48%, #a6dcff 50%, #cdeeff) !important; }
+.theia-app-centers .p-TabBar-tab.p-mod-current { background: linear-gradient(180deg, #ffffff, #f3f9fe) !important; height: 28px !important; z-index: 2; } .theia-app-centers .p-TabBar-tab.p-mod-current::after { content: none !important; } .theia-app-centers .p-TabBar-tab::before { border: none !important; }
+.p-TabBar.theia-app-left .p-TabBar-tab { border: none !important; border-radius: 4px; box-shadow: none !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current { background: var(--cl-sel) !important; box-shadow: inset 0 0 0 1px #6bb4e2, inset 0 0 0 2px #ffffffb0 !important; } .p-TabBar.theia-app-left .p-TabBar-tab:not(.p-mod-current):hover { background: radial-gradient(34px 34px at var(--mx, 50%) var(--my, 50%), #fff, #a9deff90 60%, #a9deff30) !important; box-shadow: inset 0 0 0 1px #8cc7ec !important; }
+.theia-sidepanel-title { font-weight: 600; } #theia-right-content-panel .theia-sidepanel-title { background: #ffffffb0 !important; }
+/* Scroll bars: enamel with three grips, blue when you touch them */
+.monaco-scrollable-element > .scrollbar.vertical { background: linear-gradient(90deg, #dfe8ef, #f7fafc 60%); } .monaco-scrollable-element > .scrollbar.vertical > .slider { border-radius: 3px !important; background: repeating-linear-gradient(180deg, #55758f 0 1px, #fff 1px 2px, transparent 2px 4px) 50% 50% / 6px 11px no-repeat, linear-gradient(90deg, #fbfdfe, #e6eef4 48%, #c5d5e1 52%, #dbe6ee) !important; box-shadow: inset 0 0 0 1px #8aa5b9, inset 0 0 0 2px #ffffffc0; }
+.monaco-scrollable-element > .scrollbar.vertical > .slider:hover { background: repeating-linear-gradient(180deg, #1c5f8f 0 1px, #fff 1px 2px, transparent 2px 4px) 50% 50% / 6px 11px no-repeat, linear-gradient(90deg, #f1faff, #cdebfc 48%, #8fcdf2 52%, #bfe5fa) !important; box-shadow: inset 0 0 0 1px #3c8dbf, inset 0 0 0 2px #ffffffc0; }
+.monaco-scrollable-element > .scrollbar.horizontal > .slider, .ps__thumb-y, .ps__thumb-x { border-radius: 4px !important; background: #7f9db4 !important; } *::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #f6fafd, #b9cddd) !important; border-radius: 4px; box-shadow: inset 0 0 0 1px #8aa5b9; }
+.minimap-slider .minimap-slider-horizontal { background: #6bb8ea40 !important; box-shadow: inset 0 0 0 1px #3c8dbf80; border-radius: 3px; }
+#theia-statusBar .element { padding: 0 9px; height: 24px; border-radius: 3px; } #theia-statusBar .element, #theia-statusBar .element * { color: #f2faff !important; text-shadow: 0 1px 3px #001a2c; } #theia-statusBar .element.hasCommand:hover { background: radial-gradient(60px 34px at var(--mx, 50%) 120%, #aef0ff, #4db9e860 60%, transparent), linear-gradient(180deg, #ffffff60, #ffffff1a 48%, #ffffff00 50%) !important; box-shadow: inset 0 0 0 1px #ffffff80, 0 0 0 1px #02182a90; }
+=== buttons.css
+/* Round lamps under lacquer. The light comes from below, where the mouse is. */
+.arduino-tool-item.item { width: 38px !important; height: 38px !important; margin: 0 3px !important; background: none !important; display: flex !important; align-items: center; justify-content: center; overflow: visible !important; }
+.arduino-tool-item.item > div { --a: #7fe36a; --b: #1f8f1d; --c: #0a4a12; position: relative; width: 36px !important; height: 36px !important; border-radius: 50% !important; background: radial-gradient(30px 26px at 50% 104%, #ffffffb8, transparent 72%), radial-gradient(circle at 50% 118%, var(--a), var(--b) 48%, var(--c) 82%) !important; box-shadow: inset 0 0 0 1px #ffffff66, inset 0 1px 2px #fff9, 0 0 0 1px #021a2ce0, 0 0 0 2px #ffffff80, 0 2px 6px 1px #00101fb0 !important; display: flex !important; align-items: center; justify-content: center; transition: box-shadow .25s, filter .25s; }
+.arduino-tool-item.item > div::before { content: ''; position: absolute; z-index: 2; left: 4px; right: 4px; top: 2px; height: 16px; border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%; background: linear-gradient(180deg, #ffffffeb, #ffffff38); pointer-events: none; }
+.arduino-upload-sketch--toolbar { --a: #74dcff !important; --b: #1277c9 !important; --c: #07335f !important; } .arduino-start-debug { --a: #ffd76a !important; --b: #d2750c !important; --c: #6d2c04 !important; } .toggle-serial-plotter, .toggle-serial-monitor { --a: #c9e8f5 !important; --b: #4f7f99 !important; --c: #1b3c50 !important; }
+.arduino-tool-item .arduino-tool-icon { background-color: #fff !important; width: 22px !important; height: 22px !important; margin: 0 !important; -webkit-mask-size: 26px !important; mask-size: 26px !important; -webkit-mask-position: center !important; mask-position: center !important; filter: drop-shadow(0 1px 1px #001a2c); }
+.arduino-tool-item.enabled:hover > div { filter: brightness(1.18) saturate(1.15); box-shadow: inset 0 0 0 1px #ffffffa0, 0 0 0 1px #021a2ce0, 0 0 0 2px #ffffffc0, 0 0 18px 5px color-mix(in srgb, var(--a) 85%, transparent) !important; } .arduino-tool-item.enabled:active > div { filter: brightness(.82); box-shadow: inset 0 3px 9px #001a2cc0, 0 0 0 1px #021a2ce0, 0 0 0 2px #ffffff80 !important; transition-duration: .04s; }
+.arduino-tool-item:not(.enabled) > div { filter: saturate(.15) brightness(.86) opacity(.62); } .arduino-tool-item.toggled > div { box-shadow: inset 0 0 0 1px #ffffffa0, 0 0 0 1px #021a2ce0, 0 0 0 2px #fff, 0 0 14px 3px var(--a) !important; }
+.theia-button { border-radius: 3px !important; min-height: 25px; padding: 0 16px !important; text-transform: none !important; font: 13px 'AI Selawik', 'Segoe UI', sans-serif !important; color: #0b2239 !important; border: 1px solid #6d7f8e !important; background: linear-gradient(180deg, #f5f8fa, #e9eef2 49%, #d6dee5 51%, #cbd5dd) !important; box-shadow: inset 0 0 0 1px #fffc; transition: background .2s, border-color .2s; }
+.theia-button.main { border-color: #2c7fae !important; background: linear-gradient(180deg, #eef9ff, #d5effc 49%, #b3e0f7 51%, #a2d6f2) !important; box-shadow: inset 0 0 0 1px #fffc, inset 0 0 6px 1px #35c6f5; } .theia-button:hover { border-color: #2f86b8 !important; background: radial-gradient(70px 34px at var(--mx, 50%) 120%, #ffffff, #9fdcfa00), linear-gradient(180deg, #ecf8ff, #d4f0ff 49%, #aee2ff 51%, #97d6f8) !important; } .theia-button:active { border-color: #1d5b80 !important; background: linear-gradient(180deg, #cfe9f7, #a7d6ef 49%, #7fc3e8 51%, #8fcdee) !important; box-shadow: inset 0 2px 4px #0b3a5a60; } .theia-button:disabled { color: #67788a !important; border-color: #a9b8c4 !important; background: #eef2f5 !important; box-shadow: none; } .theia-button:focus-visible, .arduino-tool-item:focus-visible { outline: 1px dotted #0b2239 !important; outline-offset: -4px; }
+.arduino-boards-toolbar-item-container { height: 28px !important; margin-left: 12px; border-radius: 3px !important; border: 1px solid #02182ac0 !important; background: linear-gradient(180deg, #ffffffee, #eaf5fcea 48%, #cfe5f3ea 50%, #e3f1faea) !important; box-shadow: inset 0 0 0 1px #fff, 0 0 0 1px #ffffff50; } .arduino-boards-toolbar-item-container:hover { background: radial-gradient(120px 40px at var(--mx, 50%) 120%, #fff, #8fd6fa80 70%, transparent), linear-gradient(180deg, #f4fbff, #d8f0fe 48%, #b0dffa 50%, #cdeafb) !important; } .arduino-boards-toolbar-item--label { color: #0b2239 !important; } .theia-input, .theia-select { border-radius: 2px !important; border: 1px solid #8fb0c8 !important; box-shadow: inset 0 1px 2px #0b3a5a30; } .theia-input:focus { border-color: #3c9bd0 !important; box-shadow: 0 0 0 2px #8fd3f580; outline: none !important; }
+=== icons.css
+/* Signs of coloured glass, each with a colour of its own */
+.p-TabBar.theia-app-left .p-TabBar-tabIcon::before { background: linear-gradient(180deg, color-mix(in srgb, var(--g, #1d7fc4) 55%, #fff), var(--g, #1d7fc4) 48%, color-mix(in srgb, var(--g, #1d7fc4) 76%, #000) 52%, var(--g, #1d7fc4)); -webkit-background-clip: text; color: transparent; } .p-TabBar.theia-app-left .p-TabBar-tabIcon { filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 1px 2px #0b3a5a60); }
+.fa-arduino-folder { --g: #e0951a; } .fa-arduino-boards { --g: #1b8f86; } .fa-arduino-library { --g: #b8453a; } .p-TabBar-tabIcon.fa-ban { --g: #7a4fb8; } .fa-arduino-search { --g: #1d7fc4; } .p-TabBar.theia-app-left .p-TabBar-tabIcon[class*="plugin-view-container-icon"] { background: linear-gradient(180deg, #4fb3e6, #0f6fbd 50%, #0b4f8c) !important; } .p-TabBar.theia-app-left .p-TabBar-tab:hover .p-TabBar-tabIcon { filter: drop-shadow(0 0 6px #fff) brightness(1.12); }
+=== caret.css
+/* A thread of light with a soft halo */
+.monaco-editor .cursors-layer > .cursor { overflow: visible !important; background: linear-gradient(180deg, #35b6ff, #0a5fae) !important; border-radius: 2px; box-shadow: 0 0 7px 1px #35b6ff90; }
+=== selection.css
+/* Like a file that is chosen: light blue lacquer with a rim */
+.monaco-editor .selected-text { background: linear-gradient(180deg, #cfeafb, #a9d9f6) !important; box-shadow: inset 0 0 0 1px #7dbfe8; border-radius: 3px; } .monaco-editor .current-line { border: none !important; border-radius: 3px; background: linear-gradient(180deg, #ffffff, #e5f3fc) !important; box-shadow: inset 0 0 0 1px #cde4f3; } .monaco-editor .margin-view-overlays .current-line-margin { border: none !important; }
+.monaco-editor .bracket-match { border: 1px solid #3c9bd0 !important; border-radius: 2px; background: #bfe6fb80 !important; } .monaco-editor .line-numbers.active-line-number { color: #0b5fae !important; font-weight: 700; }
+=== suggest.css
+/* A menu with a column for the signs, a shadow and a shiny chosen line */
+.monaco-editor .suggest-widget { border: 1px solid #7f98ab !important; border-radius: 4px !important; background: linear-gradient(90deg, #edf4f9 0 25px, #cfdde7 25px 26px, #ffffff 26px) !important; box-shadow: inset 0 0 0 1px #fff, 4px 6px 16px #0b2a4070 !important; padding: 2px; } .monaco-editor .suggest-widget .monaco-list, .monaco-editor .suggest-widget .tree { background: transparent !important; }
+.monaco-editor .suggest-widget .monaco-list-row { border-radius: 3px !important; } .monaco-editor .suggest-widget .monaco-list-row.focused { background: var(--cl-sel) !important; box-shadow: inset 0 0 0 1px #6bb4e2, inset 0 0 0 2px #ffffffb0; } .monaco-editor .suggest-widget .monaco-list-row:not(.focused):hover { background: #e8f5fd !important; } .monaco-editor .suggest-widget .monaco-list-row .monaco-highlighted-label .highlight { color: #0b5fae !important; }
+.monaco-hover, .monaco-editor .suggest-details, .monaco-editor .parameter-hints-widget { border: 1px solid #7f98ab !important; border-radius: 4px !important; background: linear-gradient(180deg, #ffffff, #e6eef8) !important; box-shadow: 3px 4px 10px #0b2a4050 !important; }
+=== terminal.css
+#theia-bottom-content-panel > .p-DockPanel-widget { background: linear-gradient(180deg, #ffffffee, #f3f9fdee) !important; } #theia-bottom-content-panel .monaco-editor, #theia-bottom-content-panel .monaco-editor-background, #theia-bottom-content-panel .monaco-editor .margin { background-color: transparent !important; } #theia-bottom-content-panel > .p-DockPanel-widget::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(112deg, transparent 58%, #cfe8f850 58.2% 66%, transparent 66.2% 69%, #cfe8f838 69.2% 84%, transparent 84.2%); }
+.serial-monitor .head { background: linear-gradient(180deg, #fff, #e3f0f9); border-bottom: 1px solid #a9c4da; }
+=== plotter.css
+/* A window of glass around a white sheet */
+@font-face { font-family: 'AI Selawik'; src: url(selawik-400.woff2); }
+* { font-family: 'AI Selawik', 'Segoe UI', sans-serif !important; } body, body.dark { --bg-rga: 255, 255, 255; --chart-bg: transparent; --text-color: #14273a; --message-to-board-bg: transparent; --axis-labels-color: #45607a; --axis-grid-color: #d5e5f0; --inputtext-bg-color: #fff; --inputtext-border-color: #8fb0c8; --inputtext-text-color: #14273a; --select-option-selected: #c5e4f8; --select-option-focused: #e3f3fc; background: url(art.webp) 60% 50% / cover !important; }
+.chart-container { box-sizing: border-box; padding: 8px; background: linear-gradient(112deg, #ffffff30 0 12%, #ffffff66 12.2% 17%, #ffffff2e 17.2% 41%, #ffffff5c 41.2% 58%, #ffffff30 58.2%); } .chart-container .legend, .chart-container .canvas-container { background: #fffffff2; margin: 0 !important; padding-left: 20px; padding-right: 16px; } .chart-container .legend { padding-top: 10px; border-radius: 4px 4px 0 0; }
+.chart-container .message-to-board { margin: 8px 0 0 !important; border-radius: 4px; background: linear-gradient(180deg, #ffffffe0, #e3f1fae0) !important; } button:not(.scroll-button):not(.clear-button) { border: 1px solid #2c7fae !important; border-radius: 3px !important; color: #0b2239 !important; background: linear-gradient(180deg, #eef9ff, #d5effc 49%, #b3e0f7 51%, #a2d6f2) !important; } button:not(.scroll-button):hover { filter: brightness(1.05); }
+=== motion.css
+/* Appear like breath on glass */
+@keyframes cl-in { from { opacity: 0; transform: perspective(900px) scale(.93) rotateX(5deg); } to { opacity: 1; transform: none; } } @keyframes cl-fade { from { opacity: 0; } }
+.dialogBlock { animation: cl-in .26s cubic-bezier(.1, .8, .2, 1); } .p-Menu, .monaco-editor .suggest-widget.visible { animation: cl-fade .16s ease-out; } .theia-notification-list-item-container { animation: cl-in .3s cubic-bezier(.1, .8, .2, 1); } .p-TabBar.theia-app-left .p-TabBar-tab, .theia-app-centers .p-TabBar-tab { transition: box-shadow .2s; }
+=== upload.css
+#ai-cl-job { z-index: 60 !important; inset: auto auto 60px 50% !important; width: 440px; margin-left: -220px; box-sizing: border-box; padding: 0 7px 7px; border: 1px solid #0f3a5cb0; border-radius: 8px; background: linear-gradient(180deg, #ffffffc9, #dff0fb8f 36px, #cfe7f6a0); backdrop-filter: blur(14px) saturate(1.5); box-shadow: inset 0 0 0 1px #ffffffd0, 0 10px 40px #001a3090; color: #0b2239; font: 13px 'AI Selawik', 'Segoe UI', sans-serif; opacity: 0; transform: perspective(900px) scale(.93) rotateX(6deg); transition: opacity .2s, transform .26s cubic-bezier(.1, .8, .2, 1); } #ai-cl-job.on { opacity: 1; transform: none; }
+#ai-cl-job header { height: 30px; line-height: 30px; padding: 0 6px; text-shadow: var(--cl-haze); } #ai-cl-job > div { display: grid; grid-template-columns: 44px 1fr; gap: 4px 14px; align-items: center; padding: 16px 18px; background: linear-gradient(180deg, #fff, #f0f7fc); border: 1px solid #6f9dbf; } #ai-cl-job p { margin: 0; font-size: 14px; }
+#ai-cl-job .ring { grid-row: span 2; width: 42px; height: 42px; border-radius: 50%; background: conic-gradient(#0000 0, #7fdcff40 20%, #1fa8ee 70%, #fff 97%, #0000); -webkit-mask: radial-gradient(circle, #0000 12px, #000 13px 20px, #0000 21px); mask: radial-gradient(circle, #0000 12px, #000 13px 20px, #0000 21px); animation: cl-ring 1s linear infinite; } @keyframes cl-ring { to { transform: rotate(360deg); } } #ai-cl-job.good .ring, #ai-cl-job.bad .ring { animation: none; -webkit-mask: none; mask: none; background: radial-gradient(circle at 50% 120%, #b6f59a, #2c9a1e 50%, #0c5412); box-shadow: inset 0 9px 9px -4px #ffffffb0, 0 0 0 1px #0c5412; } #ai-cl-job.bad .ring { background: radial-gradient(circle at 50% 120%, #ffb39a, #d0331a 50%, #6f1004); box-shadow: inset 0 9px 9px -4px #ffffffb0, 0 0 0 1px #6f1004; } #ai-cl-job.good .ring::after, #ai-cl-job.bad .ring::after { content: '✓'; display: block; text-align: center; font: 700 24px/42px sans-serif; color: #fff; text-shadow: 0 1px 2px #000a; } #ai-cl-job.bad .ring::after { content: '!'; }
+#ai-cl-job u { position: relative; display: block; height: 14px; overflow: hidden; border-radius: 3px; background: linear-gradient(180deg, #d3dade, #f1f4f6 40%, #dbe2e6); box-shadow: inset 0 0 0 1px #8b9ba6, inset 0 1px 3px #0003; } #ai-cl-job u::before { content: ''; position: absolute; inset: 1px; border-radius: 2px; transform-origin: 0 50%; transform: scaleX(var(--ai-progress, .04)); transition: transform .4s ease-out; background: linear-gradient(180deg, #e3ffd6, #a5ee8d 40%, #2fbf24 52%, #51d941); } #ai-cl-job u::after { content: ''; position: absolute; top: 1px; bottom: 1px; width: 120px; left: 0; background: linear-gradient(90deg, #0000, #ffffffc0, #0000); animation: cl-shine 2.1s ease-in-out infinite; } @keyframes cl-shine { from { transform: translateX(-130px); } to { transform: translateX(460px); } } #ai-cl-job.good u::before { transform: none; } #ai-cl-job.bad u::before { background: linear-gradient(180deg, #ffe0d8, #f5a08c 40%, #d0331a 52%, #ea5a3f); } #ai-cl-job.bad u::after, #ai-cl-job.good u::after { animation: none; opacity: 0; }
+=== ambient.css
+/* Light wanders through the picture, very slowly */
+#ai-cl-drift { z-index: -2 !important; overflow: hidden; } #ai-cl-drift::before { content: ''; position: absolute; inset: -20% -60%; background: linear-gradient(112deg, transparent 38%, #d6fff526 46%, #ffffff33 50%, #d6fff51f 55%, transparent 63%); animation: cl-drift 26s ease-in-out infinite alternate; will-change: transform; } @keyframes cl-drift { from { transform: translateX(-28%); } to { transform: translateX(30%); } }
+=== extras.css
+body, .theia-ApplicationShell { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='28'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='.6' y2='1'%3E%3Cstop stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23b9def5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M3 2l0 18 4.6-4 3 7.4 3.4-1.4-3-7.2 6.2-.4z' fill='%23002' opacity='.28' transform='translate(1.6 1.8)'/%3E%3Cpath d='M3 2l0 18 4.6-4 3 7.4 3.4-1.4-3-7.2 6.2-.4z' fill='url(%23g)' stroke='%230b2a44'/%3E%3C/svg%3E") 3 2, default; }
+#theia-main-content-panel:not(:has(> .p-DockPanel-widget))::before { content: 'Open a sketch to begin'; position: absolute; inset: 0; display: grid; place-items: center; font: 34px 'AI Selawik', 'Segoe UI', sans-serif; color: #fff; text-shadow: 0 1px 14px #00304f, 0 0 2px #00304f; }
+#ai-cl-start { z-index: 100000 !important; background: url(art.webp) 60% 50% / cover; animation: cl-gone .6s 1s ease-in forwards; } #ai-cl-start::before { content: 'Welcome'; position: absolute; inset: 0; display: grid; place-items: center; font: clamp(30px, 4vw, 64px) 'AI Selawik', 'Segoe UI', sans-serif; color: #fff; text-shadow: 0 2px 22px #00304f; animation: cl-fade .5s .1s both; } #ai-cl-start::after { content: ''; position: absolute; inset: 0; background: linear-gradient(112deg, transparent 40%, #ffffff59 49%, #ffffff80 50%, #ffffff40 54%, transparent 62%) 150% 0 / 250% 100%; animation: cl-sweep 1.3s .1s ease-in-out both; } @keyframes cl-sweep { to { background-position: -50% 0; } } @keyframes cl-gone { to { opacity: 0; transform: scale(1.05); } }
+=== parts.js
+/* Clearlight - the parts that move or are calculated. See theme.js for the idea. */
+(() => {
+    'use strict';
+    const part = (layer, build) => AIduinoThemes.part('glass', layer, build);
+
+    part('art', tools => { tools.picture(); });
+
+    // ----- Rims of glass: the picture behind them, blurred, under streaks that belong to the room -----
+    part('frame', tools => {
+        const canvas = tools.layerNode('cl-rims', { tag: 'canvas', under: true }), g = canvas.getContext('2d'); let blurred = null, places = {};
+        const bars = tools.layerNode('cl-bars', { under: true, html: '<i></i><i></i>' }), [top, bottom] = bars.children; tools.layerNode('cl-fog', { under: true });
+        // Whatever picture lies behind the glass, also one from another theme
+        const load = () => {
+            const node = document.querySelector('#ai-art > .ai-picture'), address = node && /url\("([^"]+)"\)/.exec(getComputedStyle(node).backgroundImage)?.[1], picture = new Image();
+            picture.onload = () => {
+                blurred = document.createElement('canvas'); const w = blurred.width = 480, h = blurred.height = Math.max(120, Math.round(480 * innerHeight / innerWidth)), b = blurred.getContext('2d');
+                const scale = Math.max(w / picture.width, h / picture.height) * 1.06, W = picture.width * scale, H = picture.height * scale; b.filter = 'blur(5px) saturate(1.35)'; b.drawImage(picture, (w - W) * .6, (h - H) * .5, W, H); draw();
+            };
+            picture.src = address || `${AIduinoThemes.home}glass/art.webp`;
+        };
+        const round = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+        function draw() {
+            const s = Math.min(devicePixelRatio || 1, 2), W = Math.round(innerWidth * s), H = Math.round(innerHeight * s); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+            g.setTransform(s, 0, 0, s, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight); const rim = innerHeight <= 820 ? 4 : 6;
+            for (const name of ['side', 'main', 'right', 'bottom']) {
+                const p = places[name]; if (!p) continue; const x = p.x - rim, y = p.y - rim, w = p.w + 2 * rim, h = p.h + 2 * rim;
+                g.save(); g.shadowColor = 'rgba(0,18,34,.75)'; g.shadowBlur = 17 * s; g.shadowOffsetY = 4 * s; g.fillStyle = '#0b3a5a'; round(x, y, w, h, 8); g.fill(); g.restore();
+                g.save(); round(x, y, w, h, 8); g.clip(); if (blurred) g.drawImage(blurred, 0, 0, innerWidth, innerHeight);
+                const mist = g.createLinearGradient(0, y, 0, y + h); mist.addColorStop(0, 'rgba(255,255,255,.50)'); mist.addColorStop(Math.min(.5, 60 / h), 'rgba(255,255,255,.22)'); mist.addColorStop(1, 'rgba(225,244,255,.34)'); g.fillStyle = mist; g.fillRect(x, y, w, h);
+                // The streaks are measured from the window, so they stay still when the panel moves
+                for (const [from, wide, strong] of [[-40, 70, .30], [60, 22, .22], [330, 120, .20], [480, 16, .30], [900, 210, .24], [1140, 40, .32], [1500, 90, .20], [1640, 26, .28], [2050, 160, .22], [2500, 60, .26]]) { const lean = innerHeight * .46; g.beginPath(); g.moveTo(from + lean, 0); g.lineTo(from + wide + lean, 0); g.lineTo(from + wide, innerHeight); g.lineTo(from, innerHeight); g.closePath(); const light = g.createLinearGradient(0, 0, 0, innerHeight); light.addColorStop(0, `rgba(255,255,255,${strong + .16})`); light.addColorStop(1, `rgba(255,255,255,${strong * .45})`); g.fillStyle = light; g.fill(); }
+                g.restore();
+                g.lineWidth = 1; g.strokeStyle = 'rgba(4,28,46,.86)'; round(x + .5, y + .5, w - 1, h - 1, 7.5); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.82)'; round(x + 1.5, y + 1.5, w - 3, h - 3, 6.5); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.5)'; round(p.x - 1.5, p.y - 1.5, p.w + 3, p.h + 3, 4); g.stroke();
+            }
+            const t = places.toolbar, b = places.status; if (t) top.style.height = `${t.y + t.h}px`; if (b) bottom.style.height = `${innerHeight - b.y}px`;
+        }
+        tools.onPlaces(rects => { places = rects; draw(); }); load(); tools.onDispose(AIduinoThemes.on(what => { if (what === 'shown') setTimeout(load, 60); }));
+    });
+
+    // ----- The light under the mouse -----
+    part('buttons', tools => {
+        const HOT = '.theia-button, .theia-app-centers .p-TabBar-tab, .theia-app-left .p-TabBar-tab, #theia-statusBar .element, .arduino-boards-toolbar-item-container'; let last = null;
+        tools.on(document, 'pointermove', event => { const node = event.target.closest?.(HOT); if (last && last !== node) { last.style.removeProperty('--mx'); last.style.removeProperty('--my'); } last = node; if (!node) return; const box = node.getBoundingClientRect(); node.style.setProperty('--mx', `${event.clientX - box.x}px`); node.style.setProperty('--my', `${event.clientY - box.y}px`); }, { passive: true });
+    });
+
+    part('upload', tools => {
+        const box = tools.layerNode('cl-job', { z: 60, html: '<header></header><div><i class="ring"></i><p></p><u></u></div>' }), [title, line] = box.querySelectorAll('header, p');
+        tools.onBusy(({ phase, kind, progress }) => {
+            box.classList.toggle('on', phase !== 'idle'); box.classList.toggle('good', phase === 'success'); box.classList.toggle('bad', phase === 'failure'); if (phase === 'idle') return; const up = kind === 'upload';
+            title.textContent = up ? 'Upload' : 'Verify'; line.textContent = phase === 'running' ? `${up ? 'Copying the sketch to your board' : 'Reading your sketch'}${progress === null ? ' ...' : `, ${Math.round(progress * 100)} %`}` : phase === 'success' ? (up ? 'Done. Your board is running it.' : 'Everything is fine.') : 'That did not work. The output says why.';
+        });
+    });
+
+    part('ambient', tools => { tools.layerNode('cl-drift', { under: true, z: -2 }); });
+
+    part('sounds', tools => {
+        const bell = (pitch, delay = 0, loud = .05) => { tools.tone(pitch, 1.1, loud, 'sine', delay); tools.tone(pitch * 2.01, .5, loud * .35, 'sine', delay); };
+        tools.on(document, 'pointerdown', event => { if (event.target.closest?.('.theia-button, .arduino-tool-item, .p-TabBar-tab')) { tools.tone(1500, .03, .03); tools.noise(.012, .03, 4200); } }, true);
+        tools.onBusy(busy => { if (busy.phase === 'success') [659, 988, 1319].forEach((pitch, i) => bell(pitch, i * .13)); if (busy.phase === 'failure') { bell(392); bell(311, .16); } });
+    });
+
+    part('extras', tools => { if (tools.calm || AIduinoThemes.trying) return; const node = tools.layerNode('cl-start', { z: 100000 }); tools.on(node, 'animationend', event => { if (event.animationName === 'cl-gone') node.remove(); }); tools.after(2600, () => node.remove()); });
+})();

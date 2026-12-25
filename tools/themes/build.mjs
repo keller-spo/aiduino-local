@@ -1,0 +1,62 @@
+// AI.duino Local - Builds the themes (Apache License 2.0)
+//
+//   node tools/themes/build.mjs            all themes
+//   node tools/themes/build.mjs crt-green  only this one
+//
+// One theme is one file: src/<id>.theme. It has sections that start with "=== name": theme.js (the manifest with the idea),
+// parts.js (what moves), and one style sheet for each layer. Pictures and fonts lie in installer/look/themes/<id>/.
+// The names of Arduino IDE are long, so the style sheets use short ones (%tab, %button, ...). They are listed below.
+import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url)), out = path.join(here, '../../installer/look/themes');
+const L = '#theia-left-content-panel', M = '#theia-main-content-panel', B = '#theia-bottom-content-panel', R = '#theia-right-content-panel', T = '.p-TabBar.theia-app-left .p-TabBar-tab', C = '.theia-app-centers .p-TabBar-tab', S = '.monaco-editor .suggest-widget', I = '.p-TabBar.theia-app-left .p-TabBar-tabIcon';
+export const NAMES = {
+    tool: '.arduino-tool-item.item', toolin: '.arduino-tool-item.item > div', toolon: '.arduino-tool-item.enabled', tooloff: '.arduino-tool-item:not(.enabled)', toolset: '.arduino-tool-item.toggled', icon: '.arduino-tool-item .arduino-tool-icon', toolbar: '#theia-top-panel', toolleft: '#left-arduino-toolbar', toolright: '#right-arduino-toolbar',
+    verify: '#arduino-verify-sketch--toolbar', upload: '#arduino-upload-sketch--toolbar', debug: '#arduino-start-debug', plot: '#toggle-serial-plotter', serial: '#toggle-serial-monitor', wverify: '.arduino-tool-item.item > .arduino-verify-sketch--toolbar', wupload: '.arduino-tool-item.item > .arduino-upload-sketch--toolbar', wdebug: '.arduino-tool-item.item > .arduino-start-debug', wplot: '.arduino-tool-item.item > .toggle-serial-plotter', wserial: '.arduino-tool-item.item > .toggle-serial-monitor',
+    board: '.arduino-boards-toolbar-item-container', boardname: '.arduino-boards-toolbar-item--label', button: '.theia-button', mainbutton: '.theia-button.main', input: ':is(.theia-input, .theia-select)',
+    bars: `:is(${M}, ${B}) .p-TabBar`, tabrow: '.theia-app-centers .theia-tabBar-tab-row', tab: C, tabon: `${C}.p-mod-current`, taboff: `${C}:not(.p-mod-current)`, tabname: '.theia-app-centers .p-TabBar-tabLabel', side: T, sideon: `${T}.p-mod-current`, sideoff: `${T}:not(.p-mod-current)`, sideicon: I, sidesign: `${I}:is(.fa, .codicon)::before`, sideplugin: `${I}[class*="plugin-view-container-icon"]`,
+    left: `:is(${L} > .p-Panel, ${L} > .p-BoxPanel)`, strip: `${L} > .theia-app-sidebar-container`, sidebody: `${L} > .p-Panel:not(.theia-app-sidebar-container)`, right: `${R} > .p-BoxPanel`, main: M, bottom: B, out: `${B} > .p-DockPanel-widget`, outtext: `${B} .monaco-editor .view-lines`, monitor: '.serial-monitor', title: '.theia-sidepanel-title',
+    slider: '.monaco-scrollable-element > .scrollbar > .slider', sliderv: '.monaco-scrollable-element > .scrollbar.vertical > .slider', sliderh: '.monaco-scrollable-element > .scrollbar.horizontal > .slider', track: '.monaco-scrollable-element > .scrollbar.vertical', thumb: ':is(.ps__thumb-y, .ps__thumb-x)', minimap: '.minimap-slider .minimap-slider-horizontal', statusbar: '#theia-app-shell #theia-statusBar', stat: '#theia-app-shell #theia-statusBar .element', stathot: '#theia-app-shell #theia-statusBar .element.hasCommand:hover',
+    caret: '.monaco-editor .cursors-layer > .cursor', selection: '.monaco-editor .selected-text', line: '.monaco-editor .current-line', lineleft: '.monaco-editor .margin-view-overlays .current-line-margin', number: '.monaco-editor .line-numbers.active-line-number', bracket: '.monaco-editor .bracket-match', code: `${M} .monaco-editor .view-lines`,
+    list: S, listin: `${S} .tree`, row: `${S} .monaco-list .monaco-list-row`, rowon: `${S} .monaco-list .monaco-list-row.focused`, hit: `${S} .monaco-list .monaco-list-row .monaco-highlighted-label .highlight`, hiton: `${S} .monaco-list .monaco-list-row.focused .label-name .monaco-highlighted-label .highlight`, hint: ':is(.monaco-hover, .monaco-editor .suggest-details, .monaco-editor .parameter-hints-widget)',
+    dialog: '.dialogBlock', dialogtitle: '.dialogBlock > .dialogTitle', dialogbody: '.dialogBlock > .dialogContent', dialogend: '.dialogBlock > .dialogControl', behind: '.p-Widget.dialogOverlay', note: '.theia-notification-list-item', menu: '.p-Menu', empty: `${M}:not(:has(> .p-DockPanel-widget))`, cards: ':is(.theia-notification-list-item-container, .dialogBlock)'
+};
+const LAYERS = ['art', 'terminal', 'plotter', 'panel', 'frame', 'tabs', 'buttons', 'icons', 'codeFont', 'uiFont', 'caret', 'selection', 'suggest', 'motion', 'upload', 'ambient', 'extras'];
+
+// Fonts come from the packages of Fontsource. "@font chakra-petch 400 600;" copies them into themes/fonts/ and calls the family "AI Chakra Petch".
+const FONTS = process.env.FONTS || path.join(here, 'node_modules/@fontsource'), fonts = path.join(out, 'fonts');
+export const family = slug => 'AI ' + slug.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
+const faces = css => css.replace(/@font ([a-z0-9-]+)((?: \d+)+);/g, (_, slug, weights) => weights.trim().split(' ').map(weight => {
+    const name = `${slug}-${weight}.woff2`, file = path.join(fonts, name);
+    if (!fs.existsSync(file)) { const from = path.join(FONTS, slug); fs.mkdirSync(fonts, { recursive: true }); fs.copyFileSync(path.join(from, 'files', `${slug}-latin-${weight}-normal.woff2`), file); fs.writeFileSync(path.join(fonts, `${slug}.LICENSE.txt`), fs.readFileSync(path.join(from, 'LICENSE'))); }
+    return `@font-face { font-family: '${family(slug)}'; src: url(../fonts/${name}); font-weight: ${weight === '600' ? '600 700' : weight}; font-display: block; }`;
+}).join('\n'));
+
+/** Short names become the selectors of the IDE. Longest first, so that %tabon is not read as %tab. */
+const order = Object.keys(NAMES).sort((a, b) => b.length - a.length), look = new RegExp(`%(${order.join('|')})(?![\\w-])`, 'g');
+export const expand = css => { const text = css.replace(look, (_, name) => NAMES[name]), left = /[\s{,(>]%[a-z]{3,}/.exec(text.replace(/url\("[^"]*"\)/g, '')); if (left) throw new Error(`unknown name ${left[0].trim()}`); return text; };
+
+export function build(file) {
+    const id = path.basename(file, '.theme'), folder = path.join(out, id), text = fs.readFileSync(file, 'utf8'), parts = new Map();
+    for (const section of text.split(/^=== /m).slice(1)) { const at = section.indexOf('\n'); parts.set(section.slice(0, at).trim(), section.slice(at + 1).trim() + '\n'); }
+    if (!parts.has('theme.js')) throw new Error(`${id}: no theme.js`);
+    fs.mkdirSync(folder, { recursive: true });
+    const only = /layers: \[/.test(parts.get('theme.js')); for (const layer of LAYERS) if (!only && !parts.has(`${layer}.css`)) throw new Error(`${id}: the layer ${layer} is missing`);
+    for (const [name, body] of parts) {
+        let result = name.endsWith('.css') ? faces(expand(body)) : body;
+        // Pictures that are drawn as text in the theme file: url(svg:NAME) puts them into the style sheet
+        result = result.replace(/url\(svg:([\w-]+)\)/g, (_, svg) => { const picture = parts.get(`${svg}.svg`); if (!picture) throw new Error(`${id}: no picture ${svg}.svg`); return `url("data:image/svg+xml,${encodeURIComponent(picture.trim().replace(/\s*\n\s*/g, ' ')).replace(/%20/g, ' ').replace(/%3D/g, '=').replace(/%3A/g, ':').replace(/%2F/g, '/').replace(/%2C/g, ',').replace(/%22/g, "'")}")`; });
+        if (!name.endsWith('.svg')) fs.writeFileSync(path.join(folder, name), result);
+    }
+    return id;
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+    const only = process.argv.slice(2), files = fs.readdirSync(path.join(here, 'src')).filter(name => name.endsWith('.theme') && (!only.length || only.includes(name.slice(0, -6))));
+    for (const name of files) console.log(build(path.join(here, 'src', name)));
+    // The list for the Themes tab: only what the cards need. order.txt says who comes first, the rest follows by name.
+    const all = new Map(), context = vm.createContext({ AIduinoThemes: { define: theme => all.set(theme.id, theme) } });
+    for (const name of fs.readdirSync(path.join(here, 'src'))) if (name.endsWith('.theme')) vm.runInContext(fs.readFileSync(path.join(out, name.slice(0, -6), 'theme.js'), 'utf8'), context);
+    const first = fs.readFileSync(path.join(here, 'order.txt'), 'utf8').trim().split(/\s+/), ids = [...first.filter(id => all.has(id)), ...[...all.keys()].filter(id => !first.includes(id)).sort()];
+    const lines = ids.map(id => { const { name, group, type, words, mood, layers } = all.get(id); return `    ${JSON.stringify({ id, name, group, type, words, mood, ...(layers && { only: layers }) })}`; });
+    fs.writeFileSync(path.join(out, 'list.js'), `/* AI.duino Local - All themes, in the order of the Themes tab. Written by tools/themes/build.mjs. The files of a theme are only loaded when it is needed. */\nAIduinoThemes.register([\n${lines.join(',\n')}\n]);\n`);
+}

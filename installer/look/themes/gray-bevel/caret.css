@@ -1,0 +1,1 @@
+.monaco-editor .cursors-layer > .cursor { background: #000 !important; width: 2px !important; border-radius: 0; animation: gb-blink 1.06s steps(1) infinite; } @keyframes gb-blink { 50% { opacity: 0; } }

@@ -36,3 +36,19 @@ html.ai-calm *:not(.codicon-modifier-spin, .codicon-loading, .fa-spin), html.ai-
 html.ai-asleep *, html.ai-asleep *::before, html.ai-asleep *::after { animation-play-state: paused !important; }
 /* Performance mode */
 html.ai-light * { backdrop-filter: none !important; text-shadow: none !important; }
+
+/* A clean ground for the skins of the themes. :where() weighs nothing, so every rule of a theme wins. */
+:where(html[data-ai-buttons]) .arduino-tool-item.item { display: flex !important; align-items: center; justify-content: center; margin: 0 3px; background: none; overflow: visible !important; }
+:where(html[data-ai-buttons]) .arduino-tool-item.item > div { display: flex !important; align-items: center; justify-content: center; }
+:where(html[data-ai-buttons]) .arduino-tool-item .arduino-tool-icon { margin: 0; -webkit-mask-position: center; mask-position: center; }
+:where(html[data-ai-panel]) #theia-left-content-panel :is(.p-TabBar, .theia-view-container, .theia-sidebar-menu, .p-Widget.theia-TreeWidget, .theia-sidepanel-toolbar), :where(html[data-ai-panel]) #theia-right-content-panel .theia-sidepanel-toolbar { background: transparent !important; }
+:where(html[data-ai-panel]) .theia-notifications-container, :where(html[data-ai-panel]) .theia-notification-list { box-shadow: none !important; border: none !important; background: none !important; }
+:where(html[data-ai-terminal]) #theia-bottom-content-panel :is(.monaco-editor, .monaco-editor-background, .monaco-editor .margin) { background-color: transparent !important; }
+:where(html[data-ai-tabs]) .theia-app-centers .p-TabBar-tab { border: none; box-shadow: none; } :where(html[data-ai-tabs]) .p-TabBar.theia-app-left .p-TabBar-tab { border: none; box-shadow: none; }
+:where(html[data-ai-caret]) .monaco-editor .cursors-layer > .cursor { overflow: visible; }
+
+/* A picture of your own, instead of the one of the theme */
+html.ai-own #ai-art > .ai-picture { background-image: var(--ai-own) !important; background-size: cover !important; background-position: center !important; } html.ai-own #ai-art > .ai-picture > * { display: none !important; }
+
+/* See turn() in ide.js */
+.monaco-editor .ai-selected { color: var(--ai-selected) !important; text-shadow: none !important; }

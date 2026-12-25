@@ -108,16 +108,25 @@
         return tool;
     }
 
+    /** Pieces that many programs for the graphics card need */
+    const GLSL = {
+        noise: 'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*noise(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}',
+        box: 'float box(vec2 p,vec4 r,float c){vec2 q=abs(p-r.xy-r.zw*.5)-r.zw*.5+c;return length(max(q,0.))+min(max(q.x,q.y),0.)-c;}',
+        // Distance to the nearest opening, above 0 is frame. round: uCuts.x of each opening
+        holes: 'float holes(vec2 p){float d=1e5;for(int i=0;i<uCount;i++)d=min(d,box(p,uRects[i],uCuts[i].x));return d;}float rim(vec2 p){return min(min(p.x,p.y),min(uSize.x-p.x,uSize.y-p.y));}',
+        point: 'vec2 at(){return vec2(gl_FragCoord.x,uSize.y*uScale-gl_FragCoord.y)/uScale;}'
+    };
     const sound = { context: null, get() { return sound.context ??= new AudioContext(); } };
 
     window.AIduinoStage = {
         busy, get rects() { return rects; }, measure: () => { queued = false; on && requestAnimationFrame(() => look(true)); }, now: () => look(true),
         start() { on = true; asleep(); look(); }, refresh() { look(true); for (const listener of [...wake]) listener(); },
         stop() { on = false; rects = {}; watched.clear(); observer.disconnect(); root.classList.remove('ai-asleep', 'ai-away', 'ai-running', 'ai-success', 'ai-failure'); delete root.dataset.aiBusy; },
+        GLSL,
         /** One set for one layer of one theme */
         tools(layer) {
             const undo = [], tools = {
-                layer, root, busy, get rects() { return rects; }, get calm() { return calm(); }, get light() { return light(); },
+                layer, root, busy, GLSL, get rects() { return rects; }, get calm() { return calm(); }, get light() { return light(); },
                 onDispose(end) { undo.push(end); },
                 dispose() { while (undo.length) try { undo.pop()(); } catch (error) { console.error('[AI.duino] Themes:', error); } },
                 /** An element over (or, with under, behind) the whole window. It never catches a click. */
@@ -129,6 +138,33 @@
                 },
                 /** The background picture: #ai-art with .ai-picture inside. Blur and strength come from the sliders. */
                 picture(html = '<div class="ai-picture"></div>') { return tools.layerNode('art', { under: true, html }); },
+                /** A canvas for lines and shapes, drawn again when the panels have moved. paint(g, places, width, height) gets points of the page. */
+                paint(name, how, paint) {
+                    const canvas = tools.layerNode(name, { tag: 'canvas', ...how }), g = canvas.getContext('2d'); let places = {};
+                    const draw = () => { const s = Math.min(devicePixelRatio || 1, 2), W = Math.round(innerWidth * s), H = Math.round(innerHeight * s); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } g.setTransform(s, 0, 0, s, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight); g.save(); paint(g, places, innerWidth, innerHeight); g.restore(); };
+                    tools.onPlaces(rects => { places = rects; draw(); }); tools.onWake(draw); return { canvas, g, draw, get places() { return places; } };
+                },
+                /** The frame of a theme as a program for the graphics card. boxes(places) names the openings. values() is asked before every picture. */
+                metal(name, how, source, { boxes = places => Object.values(places), values = () => ({}), ...more } = {}) {
+                    const canvas = tools.layerNode(name, { tag: 'canvas', ...how }); let program = null, list = [];
+                    try { program = tools.shader(canvas, source); } catch (error) { console.error('[AI.duino] Themes:', error); }
+                    const draw = () => program?.draw({ boxes: list, ...values(), ...more }); tools.onPlaces(places => { list = boxes(places).filter(Boolean); draw(); }); tools.onWake(draw);
+                    return { canvas, draw, get boxes() { return list; } };
+                },
+                /** The place of any element, or null */
+                rect(selector) { const r = document.querySelector(selector)?.getBoundingClientRect(); return r && r.width > 8 && r.height > 8 ? { x: r.x, y: r.y, w: r.width, h: r.height } : null; },
+                /** Small box for verify and upload. words: { verify, upload, good: [verify, upload], bad }. In html: [data-name], [data-state]. show(busy, box) for everything else. */
+                job(name, words, html, show, how = { z: 60 }) {
+                    const box = tools.layerNode(name, { ...how, html }), title = box.querySelector('[data-name]'), state = box.querySelector('[data-state]');
+                    tools.onBusy(busy => {
+                        const { phase, kind, progress } = busy, up = kind === 'upload'; for (const [name, on] of [['on', phase !== 'idle'], ['run', phase === 'running'], ['good', phase === 'success'], ['bad', phase === 'failure']]) box.classList.toggle(name, on);
+                        if (phase !== 'idle') { if (title) title.textContent = phase === 'running' ? words[up ? 'upload' : 'verify'] : phase === 'success' ? words.good[up ? 1 : 0] : words.bad; if (state) state.textContent = phase === 'running' ? (progress === null ? '' : `${Math.round(progress * 100)} %`) : ''; }
+                        show?.(busy, box);
+                    });
+                    return box;
+                },
+                /** A start picture that goes away by itself. Not while somebody only looks at a theme. */
+                splash(name, time, html = '') { if (calm() || window.AIduinoThemes?.trying) return null; const node = tools.layerNode(name, { z: 100000, html }); tools.after(time, () => node.remove()); return node; },
                 put(parent, node) { parent.append(node); undo.push(() => node.remove()); return node; },
                 shader(canvas, source) { const tool = shader(canvas, source); if (tool) undo.push(() => tool.free()); return tool; },
                 on(target, name, listener, how) { target.addEventListener(name, listener, how); undo.push(() => target.removeEventListener(name, listener, how)); },

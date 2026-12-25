@@ -1,0 +1,2 @@
+/* Light runs over the vinyl of the picture, slowly, like headlights */
+#ai-hc-shine { z-index: -2 !important; overflow: hidden; } #ai-hc-shine::before { content: ''; position: absolute; inset: -30% -40%; background: linear-gradient(105deg, transparent 44%, #ffd9ea24 49%, #ffffff2e 50%, #ffd9ea1a 53%, transparent 58%); animation: hc-drive 14s cubic-bezier(.5, 0, .5, 1) infinite; } @keyframes hc-drive { 0%, 45% { transform: translateX(-60%); } 78%, 100% { transform: translateX(70%); } }

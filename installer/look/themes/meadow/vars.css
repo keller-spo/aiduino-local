@@ -1,0 +1,2 @@
+@font-face { font-family: 'AI Varela Round'; src: url(../fonts/varela-round-400.woff2); font-weight: 400; font-display: block; }
+:root { --mw-blue: linear-gradient(180deg, #0a52d8 0, #3f8cff 4%, #1c6bf0 12%, #0a55df 40%, #0a55df 82%, #0b4bc4 92%, #0a3a9c 100%); --mw-green: linear-gradient(180deg, #6fbb4e 0, #4da32c 14%, #3c9420 50%, #2f8216 82%, #3f9c25 100%); }
