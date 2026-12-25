@@ -23,6 +23,7 @@ AIduinoThemes.define({
     syntax: { text: '#5fe88b', comment: '#3fa862', keyword: '#e2ffeb', type: '#a4ffc0', call: '#f0fff4', string: '#8ff0ac', number: '#c4ffd6', macro: '#8ff0ac', name: '#6df297', mark: '#4cc574' }
 });
 === vars.css
+html.ai-frame { --ai-out-ground: transparent; }
 @font-face { font-family: 'AI VT323'; src: url(vt323.woff2); font-display: block; }
 :root { --crt-ink: #020b05; --crt-green: #5df08a; --crt-high: #d9ffe4; --crt-low: #1f7a3e; --crt-hot: #ff9a45; --crt-font: 'AI VT323', 'Cascadia Mono', monospace; --crt-glow: 0 0 2px #5df08a, 0 0 9px #22c55e90;
     --crt-half: repeating-conic-gradient(#5df08a 0 25%, transparent 0 50%) 0 0 / 4px 4px; }

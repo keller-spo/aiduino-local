@@ -1,4 +1,4 @@
-@font-face { font-family: 'AI Almendra'; src: url(../fonts/almendra-400.woff2); font-weight: 400; font-display: block; }
-@font-face { font-family: 'AI Almendra'; src: url(../fonts/almendra-700.woff2); font-weight: 700; font-display: block; }
-@font-face { font-family: 'AI Unifrakturcook'; src: url(../fonts/unifrakturcook-700.woff2); font-weight: 700; font-display: block; }
-:root { --me-iron: linear-gradient(180deg, #5c5f66, #33363c 40%, #22242a 62%, #3e4148); --me-gold: linear-gradient(160deg, #fbe7a4, #d9a336 45%, #8a5c14 70%, #e8bd58); }
+@font-face { font-family: 'AI Eb Garamond'; src: url(../fonts/eb-garamond-500.woff2); font-weight: 500; font-display: block; }
+@font-face { font-family: 'AI Eb Garamond'; src: url(../fonts/eb-garamond-700.woff2); font-weight: 700; font-display: block; }
+@font-face { font-family: 'AI Cinzel'; src: url(../fonts/cinzel-600.woff2); font-weight: 600 700; font-display: block; }
+:root { --me-steel: linear-gradient(180deg, #4a4643, #2a2725 38%, #1c1a19 62%, #332f2d); --me-brass: linear-gradient(180deg, #e9c78c, #b88443 45%, #7d5524 72%, #a87a42); --me-cloth: linear-gradient(180deg, #7d211b, #541310); --me-ember: linear-gradient(90deg, #fff0c0, #ffb04a 30%, #e0541a 70%, #7a1d0a); }

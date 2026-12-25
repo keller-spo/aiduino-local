@@ -1,0 +1,2 @@
+/* The candy in the tray lies in the sun: every now and then a soft light goes over it */
+#ai-cm-sun { z-index: -2 !important; overflow: hidden; } #ai-cm-sun::before { content: ''; position: absolute; inset: -20% 0; background: linear-gradient(112deg, transparent 46%, #ffffff50 50%, transparent 55%); mix-blend-mode: soft-light; animation: cm-sun 26s ease-in-out infinite; } @keyframes cm-sun { 0%, 50% { transform: translateX(-40%); } 90%, 100% { transform: translateX(90%); } }

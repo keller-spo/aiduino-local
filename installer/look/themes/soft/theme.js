@@ -1,6 +1,6 @@
 /* Soft Touch: a calm window without decoration, and the cursor of VS Code, only softer. Dark, light, and the colours of Arduino IDE. */
 AIduinoThemes.define({
-    id: 'soft', name: 'Soft Touch', type: 'dark', group: 'Small', words: 'default plain simple dark light arduino cursor block smooth rounded selection minimal', mood: 'Calm and simple. Dark, light or Arduino', setName: 'Dark', layers: ['ui', 'syntax', 'caret', 'selection'],
+    id: 'soft', name: 'Soft Touch', type: 'dark', group: 'Small', words: 'default plain simple dark light arduino cursor block smooth rounded selection minimal', mood: 'Calm and simple. Dark, light or Arduino', setName: 'Dark', follows: true, layers: ['ui', 'syntax', 'caret', 'selection'],
     caret: { cursorStyle: 'block', cursorBlinking: 'smooth' },
     colors: {
         text: '#d6dae0', dim: '#9aa1ac', lines: '#6d7480', line: '#2f333b', editor: '#1b1d22', frame: '#15171b', panel: '#191b20', raised: '#2f3a4c', popup: '#22252b', input: '#121418', terminal: '#17191d', terminalText: '#d6dae0',

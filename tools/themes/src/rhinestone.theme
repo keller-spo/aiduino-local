@@ -3,8 +3,8 @@
  * Rhinestone
  * Era and references: 2002 to 2006. Flip phones with glued-on crystals, velour suits, satin, everything with a name on it.
  * Materials: pave crystals, pink metal, plum velour, satin ribbon.
- * Shapes: rows of stones. Edges are straight, corners carry one big stone.
- * Frame: two rows of cut stones set in a pink metal channel around every panel. They catch the light where your mouse is.
+ * Shapes: rows of stones, set by hand along the line of the drawing.
+ * Frame: a chain of cut stones around every panel. Every stone is calculated like real cut glass: light goes in, is thrown back by the foil and comes out in colours.
  * Letters: Yellowtail for names, Quicksand for the window, Fira Code for code.
  * Movement: a sweep of light runs through the stones.
  * Nobody else would think of:  1. The stones answer to the mouse like a lamp in a shop window.
@@ -13,26 +13,27 @@
  */
 AIduinoThemes.define({
     id: 'rhinestone', name: 'Rhinestone', type: 'dark', group: '2000s', words: 'mcbling bling crystals pink metal velour glitter sparkle', mood: 'That is hot. The soldering iron, too.', parts: true,
-    art: { text: 72, dim: 10, blur: 0, opacity: 100 },
+    art: { text: 0, dim: 0, ground: '#2c0d24', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Fira Code', size: .98, line: 1.5 }, ui: { family: 'AI Quicksand' } },
     caret: { cursorStyle: 'line', cursorWidth: 2, cursorBlinking: 'smooth' }, selection: { text: '#3b0a29' },
     colors: {
         text: '#ffeaf5', dim: '#dba6c4', lines: '#a56c8d', line: '#6a2f52', editor: '#200a1a', frame: '#2c0f24', panel: '#290d21', raised: '#8a2f66', popup: '#270c1f', input: '#17060f', terminal: '#1a0714', terminalText: '#ffd9ec',
         accent: '#ff9ccf', accentHover: '#ffc4e2', onAccent: '#3b0a29', link: '#a9d8ff', selected: '#ffffff', selectedHint: '#ffe3a1', selection: '#ffb9dc', caret: '#ffffff', error: '#ff7f7a', warning: '#ffc86b', ok: '#9cf0c4', status: '#ffeaf5'
     },
-    syntax: { text: '#ffeaf5', comment: '#bd86a5', keyword: '#ff9ccf', type: '#a9d8ff', call: '#ffffff', string: '#ffd08a', number: '#c9b3ff', macro: '#ff8f9c', name: '#ffdff0', mark: '#dba6c4' }
+    syntax: { text: '#ffeaf5', comment: '#cb93b3', keyword: '#ff9ccf', type: '#a9d8ff', call: '#ffffff', string: '#ffd08a', number: '#c9b3ff', macro: '#ff8f9c', name: '#ffdff0', mark: '#dba6c4' }
 });
 === vars.css
 @font yellowtail 400;
 @font quicksand 500 700;
 :root { --rh-metal: linear-gradient(180deg, #fff2f9, #f6a9cf 22%, #d86aa5 49%, #b04a85 51%, #f2a0c9 86%, #ffdcee); --rh-gem: radial-gradient(circle at 32% 26%, #fff 0 12%, transparent 26%), conic-gradient(from 20deg, #fff, #ffc9e4 12%, #e4f1ff 22%, #f59ac8 34%, #fff 45%, #d9c8ff 58%, #ffb3d8 70%, #fff 80%, #f7a3cd 92%, #fff); --rh-sweep: linear-gradient(105deg, transparent 40%, #ffffffb0 50%, transparent 60%); }
 === art.css
-#ai-art { background: #35102b !important; }
+#ai-art { background: #2a0c22 !important; } #ai-art > .ai-picture { background-image: url(art.webp); }
 === codeFont.css
 @font fira-code 400 700;
 === uiFont.css
 :root, body { --theia-ui-font-family: 'AI Quicksand', 'Segoe UI', sans-serif !important; } body { font-weight: 700; }
 === frame.css
+.rh-flash { position: absolute; width: 34px; height: 34px; margin: -17px; pointer-events: none; background: radial-gradient(closest-side, #fff 0 8%, #ffe6f466 16%, transparent 34%), linear-gradient(90deg, transparent, #fff 50%, transparent) 50% / 100% 1.500px no-repeat, linear-gradient(180deg, transparent, #fff 50%, transparent) 50% / 1.500px 100% no-repeat; animation: rh-flash .7s ease-out forwards; } @keyframes rh-flash { 0% { transform: scale(0) rotate(0); opacity: 0; } 30% { transform: scale(var(--s)) rotate(12deg); opacity: 1; } 100% { transform: scale(.2) rotate(35deg); opacity: 0; } }
 html.ai-frame { --aiduino-gap: 24px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 12px; --ai-out-right: 12px; --ai-out-bottom: 6px; } #ai-rh-stones { z-index: 12 !important; }
 %toolbar { min-height: 72px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } %toolleft, %toolright { height: 50px !important; margin: 11px 16px 0 !important; padding: 0 14px; background: linear-gradient(180deg, #3d1731e6, #22091be6) !important; border-radius: 25px; box-shadow: 0 0 0 2px #f6a9cf, 0 0 0 3px #7a2d58, 0 6px 14px #0009; } #theia-left-right-split-panel { padding: 13px 12px 18px !important; }
 %statusbar { min-height: 32px !important; padding: 0 20px !important; background: linear-gradient(180deg, #3d1731, #22091b) !important; border-top: 2px solid #f6a9cf !important; }
@@ -42,7 +43,7 @@ html.ai-frame { --aiduino-gap: 24px; --aiduino-radius: 0px; --aiduino-line: tran
 === tabs.css
 %bars { background: linear-gradient(180deg, #3d1731, #22091b) !important; } %tab { height: 26px !important; min-height: 0 !important; margin: 3px 3px 0; padding: 0 18px !important; border-radius: 13px; background: transparent !important; } %tabon { background: var(--rh-metal) !important; } %tabon * { color: #3b0a29 !important; font-weight: 700; } %tabon::after { content: '' !important; position: absolute !important; left: 5px !important; right: auto !important; top: 8px !important; bottom: auto !important; width: 9px; height: 9px !important; border: none !important; border-radius: 50%; background: var(--rh-gem) !important; box-shadow: 0 0 0 1px #b04a85; } %taboff:hover { background: #ffffff1c !important; }
 %side { margin: 3px 4px; border-radius: 50%; } %sideon { background: var(--rh-metal) !important; box-shadow: 0 0 0 2px #22091b, 0 0 0 3px #f6a9cf !important; } %sideoff:hover { background: #ffffff1c !important; } %title { font: 400 21px 'AI Yellowtail', cursive !important; text-transform: none !important; color: #ffc4e2 !important; }
-%track { background: #17060f90 !important; } %sliderv { width: 11px !important; left: 1px !important; } %slider, %thumb { border-radius: 6px !important; background: radial-gradient(circle at 34% 30%, #fff 0 1.500px, #ffd3e9 2px 3px, #c45a95 4px, transparent 5px) center top / 11px 11px, #7a2d58 !important; } *::-webkit-scrollbar-thumb { background: #d86aa5 !important; border-radius: 6px; } %minimap { background: #ff9ccf30 !important; }
+%track { background: #17060f90 !important; } %sliderv { width: 11px !important; left: 1px !important; } %slider, %thumb { border-radius: 6px !important; background: url(pave.webp) 0 0 / 264px 88px !important; } *::-webkit-scrollbar-thumb { background: #d86aa5 !important; border-radius: 6px; } %minimap { background: #ff9ccf30 !important; }
 %stat { padding: 0 11px; border-radius: 12px; height: 23px; } %stathot { background: #8a2f66 !important; }
 === buttons.css
 %tool { width: 46px !important; height: 44px !important; } %toolin { width: 38px !important; height: 38px !important; border-radius: 50% !important; background: var(--rh-sweep) 220% 0 / 220% 100% no-repeat, var(--rh-metal) !important; box-shadow: 0 0 0 2px #3b0a29, 0 0 0 3px #ffdcee, 0 4px 8px #000a !important; transition: background-position .6s; } %icon { width: 23px !important; height: 23px !important; -webkit-mask-size: 27px !important; mask-size: 27px !important; background-color: #3b0a29 !important; } %toolon:hover > div { background-position: -80% 0, 0 0 !important; } %toolon:active > div { transform: scale(.93); } %tooloff > div { filter: saturate(.3) brightness(.65); }
@@ -56,7 +57,7 @@ html.ai-frame { --aiduino-gap: 24px; --aiduino-radius: 0px; --aiduino-line: tran
 === selection.css
 %selection { border-radius: 7px; background: linear-gradient(180deg, #ffd6ea, #ffa9d3 55%, #ffc9e4) !important; } %line { border: none !important; background: linear-gradient(90deg, #6a2f5270, transparent 70%) !important; border-radius: 8px; } %lineleft { border: none !important; } %lineleft::before { content: ''; position: absolute; left: 2px; top: 50%; width: 13px; height: 13px; margin-top: -7px; border-radius: 50%; background: var(--rh-gem); box-shadow: 0 0 0 1.500px #d86aa5; } %number { color: #fff !important; font-weight: 700; } %bracket { border: none !important; background: #8a2f66 !important; border-radius: 6px; }
 === suggest.css
-%list { border: none !important; border-radius: 0 !important; background: radial-gradient(circle at 36% 30%, #fff 0 1.500px, #ffd3e9 2.500px, #e07fb5 3.500px, #7a2d58 4.500px) 0 0 / 9px 9px !important; box-shadow: 0 0 0 2px #f6a9cf, 0 0 0 3px #7a2d58, 0 14px 32px #000c !important; padding: 9px; } %listin { background: #270c1f !important; } %row { border-radius: 11px !important; } %rowon { background: linear-gradient(180deg, #b04a85, #7a2d58) !important; } %rowon :is(.label-name, .details-label, .codicon) { color: #fff !important; } %hit { color: #ff9ccf !important; } %hiton { color: #ffe3a1 !important; } %hint { border: 2px solid #f6a9cf !important; border-radius: 14px !important; background: #270c1ff8 !important; }
+%list { border: none !important; border-radius: 0 !important; background: url(pave.webp) 0 0 / 240px 80px !important; box-shadow: 0 0 0 2px #f6a9cf, 0 0 0 3px #7a2d58, 0 14px 32px #000c !important; padding: 10px; } %listin { background: #270c1f !important; } %row { border-radius: 11px !important; } %rowon { background: linear-gradient(180deg, #b04a85, #7a2d58) !important; } %rowon :is(.label-name, .details-label, .codicon) { color: #fff !important; } %hit { color: #ff9ccf !important; } %hiton { color: #ffe3a1 !important; } %hint { border: 2px solid #f6a9cf !important; border-radius: 14px !important; background: #270c1ff8 !important; }
 === terminal.css
 %out { background: #1a0714f2 !important; } %monitor .head { background: #3d1731; padding: 5px 10px; }
 === plotter.css
@@ -77,24 +78,20 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 3 2, default; } %empty::b
 (() => {
     'use strict';
     const part = (layer, build) => AIduinoThemes.part('rhinestone', layer, build);
-    // One cut stone per cell. The light position decides which facets are bright.
-    const STONE = `vec3 stone(vec2 q, vec2 id, vec2 lamp, vec3 tint) { float r = length(q), a = atan(q.y, q.x), n = 8.; float s = floor(a / 6.28318 * n + .5 * step(.62, r)) , ring = r < .40 ? 0. : r < .70 ? 1. : 2.; float h = hash(id + vec2(s * 3.1 + ring * 17., ring)); vec2 f = vec2(cos((s + .5) / n * 6.28318), sin((s + .5) / n * 6.28318)); float lit = pow(clamp(.5 + .5 * dot(f, lamp) + (h - .5) * .9, 0., 1.), 2.2); vec3 c = mix(tint * .62, vec3(1., .97, .99), lit); if (ring < .5) c = mix(tint, vec3(1.), .35 + .65 * pow(hash(id + 4.), 2.) * smoothstep(-.4, .9, dot(normalize(q + .001), lamp))); float fire = hash(id * 1.7 + s); c *= 1. + .16 * ring * cos(6.283 * (fire + vec3(0., .33, .67))); c += .9 * smoothstep(.20, .02, length(q - lamp * .33)); return c * smoothstep(1., .86, r); }`;
-    const RING = lib => `${lib.noise}${lib.box}${lib.point}${STONE} uniform vec2 uLamp; uniform float uSweep;
-        void main() { vec2 p = at(); float best = 1e5; int who = -1; for (int i = 0; i < uCount; i++) { float d = box(p, uRects[i], 0.); if (d > 0. && d < best) { best = d; who = i; } if (d <= 0.) { result = vec4(0.); return; } } float W = uCuts[0].y; if (who < 0 || best > W + 6.) { result = vec4(0.); return; } if (best > W) { float s = 1. - (best - W) / 6.; result = vec4(vec3(0.), .5 * s * s); return; }
-            vec4 b = uRects[who]; b = vec4(b.xy - W, b.zw + 2. * W); vec2 many = max(vec2(1.), floor(b.zw / uCuts[0].z)), cell = b.zw / many, g = (p - b.xy) / cell, id = floor(g); vec2 q = (fract(g) - .5) * 2.06; float edge = min(best, W - best); vec3 metal = mix(vec3(.55, .20, .40), vec3(1., .82, .92), .5 + .5 * sin(p.y * .35 + p.x * .02)); vec3 c = metal * .42;
-            vec2 toLamp = uLamp - p; vec2 lamp = normalize(toLamp + .01) * (.35 + .65 * exp(-length(toLamp) / 420.)); vec3 tint = mix(vec3(1., .80, .91), vec3(.98, .50, .76), step(.72, hash(id + 11.))); tint = mix(tint, vec3(.80, .90, 1.), step(.90, hash(id + 23.))); float r = length(q); if (r < 1.) { c = stone(q, id + float(who) * 31., lamp, tint); float near = exp(-length(toLamp) / 260.); c *= .74 + .5 * near; float sw = exp(-pow((p.x + p.y * .5 - uSweep) / 60., 2.)); c += sw * (.25 + .8 * step(.6, hash(id + floor(uSweep / 40.)))); if (hash(id + 71.) > .965) { vec2 k = abs(q); c += 1.3 * smoothstep(.09, 0., min(k.x, k.y)) * smoothstep(1., 0., max(k.x, k.y)); } }
-            if (edge < 1.6) c = mix(vec3(1., .86, .94), vec3(.70, .30, .52), smoothstep(0., 1.6, edge)); result = vec4(clamp(c, 0., 1.), 1.); }`;
-    // Velour with quilting, and one butterfly of stones
-    const VELOUR = lib => `${lib.noise}${lib.point}${STONE}
-        float wing(vec2 p) { p.x = abs(p.x); vec2 a = p - vec2(.17, -.10); a = mat2(.82, .57, -.57, .82) * a; float up = length(a / vec2(.21, .145)) - 1.; vec2 b = p - vec2(.115, .115); b = mat2(.80, -.60, .60, .80) * b; float low = length(b / vec2(.135, .098)) - 1.; float body = length(p / vec2(.020, .17)) - 1.; return min(min(up, low), body); }
-        void main() { vec2 p = at(), q = p / uSize.y; float cell = 118.; vec2 d = vec2(p.x + p.y, p.x - p.y) / cell, f = abs(fract(d) - .5); float seam = min(.5 - f.x, .5 - f.y); float puff = smoothstep(0., .42, seam); float nap = fbm(q * vec2(9., 14.)) * .55 + noise(p * vec2(.9, .5)) * .16; vec3 c = mix(vec3(.10, .025, .075), vec3(.36, .10, .26), puff * (.35 + nap)); c += vec3(.42, .18, .32) * pow(1. - puff, 3.) * .14; c *= .75 + .5 * smoothstep(1.2, .1, length(q - vec2(uSize.x / uSize.y * .7, .4)));
-            vec2 kid = floor(d + .5), kp = (fract(d + .5) - .5) * cell / 9.; if (length(kp) < 1.) c = stone(kp, kid, vec2(-.5, -.7), vec3(1., .72, .87)); vec2 o = (q - vec2(uSize.x / uSize.y * .70, .44)); float t = -.22; o = mat2(cos(t), sin(t), -sin(t), cos(t)) * o * 1.02; float w = wing(o); if (w < .10) { float s = .0175; vec2 g = o / s; g.x += .5 * mod(floor(g.y / .88), 2.); vec2 id = vec2(floor(g.x), floor(g.y / .88)), l = vec2(fract(g.x) - .5, (fract(g.y / .88) - .5) * .88) * 2.06; vec2 mid = vec2(id.x + .5 - .5 * mod(id.y, 2.), (id.y + .5) * .88) * s; float m = wing(mid); if (m < .02) { vec3 tint = m > -.22 ? vec3(1., .86, .94) : m > -.55 ? vec3(1., .60, .82) : vec3(.92, .28, .58); if (abs(mid.x) < .022) tint = vec3(.86, .92, 1.); c = mix(c * .4, stone(l, id, vec2(-.55, -.7), tint), smoothstep(1.02, .92, length(l))); if (hash(id + 3.) > .955) { vec2 k = abs(l); c += .9 * smoothstep(.12, 0., min(k.x, k.y)); } } else c *= mix(.45, 1., smoothstep(.02, .10, m)); } result = vec4(clamp(c, 0., 1.), 1.); }`;
-    part('art', tools => {
-        tools.scene(VELOUR(tools.GLSL), undefined, { sharp: 2, fallback: '#35102b' }); });
+    part('art', tools => { tools.photo({ y: .30 }); });
+    // The chains around the panels: real pictures of cut stones, one next to the other, evenly spaced so that every corner has its own stone
     part('frame', tools => {
-        const state = { uLamp: [innerWidth * .6, innerHeight * .1], uSweep: -900 }, small = () => innerHeight <= 820; let last = 0, going = null; const ring = tools.metal('rh-stones', { z: 12 }, RING(tools.GLSL), { boxes: places => ['side', 'main', 'right', 'bottom'].map(name => places[name] && { ...places[name], cut: [0, small() ? 8 : 11, small() ? 8 : 11, 0] }), values: () => state });
-        if (!tools.light) tools.on(window, 'pointermove', event => { if (event.timeStamp - last < 70 || tools.calm) return; last = event.timeStamp; state.uLamp = [event.clientX, event.clientY]; if (!going?.going) ring.draw(); }, { passive: true });
-        const sweep = () => { if (tools.calm || tools.light || going?.going || document.hidden) return; state.uSweep = -100; going = tools.loop(step => { state.uSweep += step * 2300; ring.draw(); if (state.uSweep > innerWidth + innerHeight * .5 + 200) { state.uSweep = -900; ring.draw(); return false; } return true; }); }; tools.every(24000, sweep); tools.onBusy(busy => { if (busy.phase === 'success') sweep(); });
+        const picture = new Image(), small = () => innerHeight <= 820, size = () => small() ? 9 : 11, order = []; for (let i = 0; i < 997; i++) order.push(Math.floor(Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1 * 24)); let stones = [];
+        const chain = tools.paint('rh-stones', { z: 12 }, (g, places) => {
+            const S = size(); stones = []; let n = 0; for (const name of ['side', 'main', 'right', 'bottom']) { const p = places[name]; if (!p) continue; const x = p.x - S / 2 - 1, y = p.y - S / 2 - 1, w = p.w + S + 2, h = p.h + S + 2, nx = Math.max(1, Math.round(w / (S + .8))), ny = Math.max(1, Math.round(h / (S + .8)));
+                g.strokeStyle = '#1a0714'; g.lineWidth = S + 5; g.strokeRect(x, y, w, h); g.strokeStyle = '#b06a90'; g.lineWidth = S * .55; g.strokeRect(x, y, w, h); g.strokeStyle = '#4a1c38'; g.lineWidth = S * .55 - 2; g.strokeRect(x, y, w, h);
+                for (let i = 0; i < nx; i++) stones.push([x + w * i / nx, y, n++], [x + w * (i + 1) / nx, y + h, n++]); for (let i = 0; i < ny; i++) stones.push([x + w, y + h * i / ny, n++], [x, y + h * (i + 1) / ny, n++]); }
+            if (picture.complete && picture.naturalWidth) for (const [sx, sy, i] of stones) g.drawImage(picture, order[i % 997] * 32, 0, 32, 32, sx - S / 2, sy - S / 2, S, S);
+        }); picture.onload = () => chain.draw(); picture.src = '@data row.webp';
+        // Now and then one stone catches the light. When the mouse comes near, they do it too.
+        const flash = (x, y, big = 1) => { const star = document.createElement('i'); star.className = 'rh-flash'; star.style.cssText = `left:${x}px;top:${y}px;--s:${big}`; layer.append(star); tools.after(720, () => star.remove()); }, layer = tools.layerNode('rh-flashes', { z: 13 }); if (tools.calm || tools.light) return; let last = 0;
+        tools.on(window, 'pointermove', event => { if (event.timeStamp - last < 160) return; const near = stones.filter(([x, y]) => Math.hypot(x - event.clientX, y - event.clientY) < 42); if (!near.length) return; last = event.timeStamp; const [x, y] = near[Math.floor(Math.random() * near.length)]; flash(x, y, .8); }, { passive: true });
+        tools.every(2600, () => { const one = stones[Math.floor(Math.random() * stones.length)]; if (one) flash(one[0], one[1], .7 + Math.random() * .5); }); tools.onBusy(busy => { if (busy.phase === 'success') for (let i = 0; i < 22; i++) tools.after(i * 45, () => { const one = stones[Math.floor(Math.random() * stones.length)]; if (one) flash(one[0], one[1], 1.2); }); });
     });
     part('upload', tools => {
         const N = 31, box = tools.job('rh-job', { verify: 'Checking', upload: 'Dressing up', good: ['Flawless', 'So shiny'], bad: 'It snapped' }, `${Array.from({ length: N }, (_, i) => { const t = i / (N - 1) * 2 - 1; return `<i style="left:${280 + t * 262}px;top:${84 - 76 * (Math.cosh(t * 1.6) - 1) / (Math.cosh(1.6) - 1)}px;--x:${(i * 37 % 60) - 30}px;animation-delay:${i * 12}ms"></i>`; }).join('')}<b data-name></b>`, ({ phase, progress }, node) => node.querySelectorAll('i').forEach((one, i) => { const far = Math.abs(i - (N - 1) / 2) / ((N - 1) / 2); one.classList.toggle('in', phase === 'success' || (phase === 'running' && 1 - far <= (progress ?? .2))); })); void box;

@@ -1,0 +1,4 @@
+@font-face { font-family: 'AI M Plus Rounded 1c'; src: url(../fonts/m-plus-rounded-1c-500.woff2); font-weight: 500; font-display: block; }
+@font-face { font-family: 'AI M Plus Rounded 1c'; src: url(../fonts/m-plus-rounded-1c-800.woff2); font-weight: 800; font-display: block; }
+:root { --cm-pink: #ff4d8d; --cm-deep: #d6246a; --cm-lip: #ffabc4; --cm-candy: radial-gradient(120% 60% at 50% -8%, #ffffffb8, #ffffff30 55%, transparent 62%), linear-gradient(180deg, #ff6aa1, #ff4d8d 45%, #f03a7c); --cm-soft: linear-gradient(180deg, #ffd3df, #ffc0d1);
+    --cm-out: inset 0 2px 1px #ffffffa8, inset 0 -3px 3px #a80f4c40, 0 2px 0 #c22c67, 0 4px 6px #a80f4c50; --cm-place: inset 0 3px 5px #b3305f66, inset 0 -1px 0 #ffffffb0, 0 1px 0 #ffffffd0; }

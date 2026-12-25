@@ -1,4 +1,0 @@
-@font-face { font-family: 'AI Unifrakturcook'; src: url(../fonts/unifrakturcook-700.woff2); font-weight: 700; font-display: block; } @font-face { font-family: 'AI Baloo 2'; src: url(../fonts/baloo-2-500.woff2); font-weight: 500; font-display: block; }
-@font-face { font-family: 'AI Baloo 2'; src: url(../fonts/baloo-2-700.woff2); font-weight: 700; font-display: block; }
-:root { --hc-pink: #ff6fb1; --hc-hot: #ff2f8e; --hc-ink: #0c0509; --hc-vinyl: linear-gradient(180deg, #ffd9ea 0, #ff9ccb 9%, #ff74b4 30%, #f04f98 62%, #c2286d 90%, #e85a9d 100%); --hc-steel: linear-gradient(180deg, #ffffff, #cfcbd4 28%, #6f6a78 48%, #1c1820 52%, #8d8896 72%, #f2eff5);
-    --hc-stud: conic-gradient(from 45deg, #5d5866 0 25%, #1f1b24 0 50%, #a8a3b0 0 75%, #ffffff 0); }

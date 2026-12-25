@@ -52,6 +52,8 @@ export function build(file) {
         let result = name.endsWith('.css') ? faces(expand(body)) : body;
         // Pictures that are drawn as text in the theme file: url(svg:NAME) puts them into the style sheet
         result = result.replace(/url\(svg:([\w-]+)\)/g, (_, svg) => { const picture = parts.get(`${svg}.svg`); if (!picture) throw new Error(`${id}: no picture ${svg}.svg`); return `url("data:image/svg+xml,${encodeURIComponent(picture.trim().replace(/\s*\n\s*/g, ' ')).replace(/%20/g, ' ').replace(/%3D/g, '=').replace(/%3A/g, ':').replace(/%2F/g, '/').replace(/%2C/g, ',').replace(/%22/g, "'")}")`; });
+        // Parts of a photo that move are inside of parts.js, because the graphics card may only read pictures of the page itself: '@data fire.webp' is the file src/<id>/fire.webp
+        if (name === 'parts.js') result = result.replace(/'@data ([\w.-]+)'/g, (_, picture) => `'data:image/${path.extname(picture).slice(1)};base64,${fs.readFileSync(path.join(path.dirname(file), id, picture)).toString('base64')}'`);
         if (!name.endsWith('.svg')) fs.writeFileSync(path.join(folder, name), result);
     }
     return id;

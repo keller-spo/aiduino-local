@@ -1,2 +1,0 @@
-/* Nothing moves here. Only this: a box appears one line at a time, like on a slow screen. */
-:is(.theia-notification-list-item-container, .dialogBlock), .monaco-editor .suggest-widget.visible { animation: ss-print .12s steps(6) both; } @keyframes ss-print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 -20px -20px 0); } }

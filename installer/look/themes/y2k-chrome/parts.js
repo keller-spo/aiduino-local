@@ -10,16 +10,13 @@
     const METAL = `
         uniform vec4 uDrop, uMouse; uniform float uSpike, uHeat, uFlow;
         float box(vec2 p, vec4 r, vec4 c) {
-            vec2 q = abs(p - r.xy - r.zw * .5) - r.zw * .5; float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.);
-            vec2 a = p - r.xy, b = r.xy + r.zw - p;
-            d = max(d, (c.x - a.x - a.y) * .7071); d = max(d, (c.y - b.x - a.y) * .7071); d = max(d, (c.z - b.x - b.y) * .7071); d = max(d, (c.w - a.x - b.y) * .7071);
+            vec2 q = abs(p - r.xy - r.zw * .5) - r.zw * .5 + c.x; float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - c.x;
             return d;
         }
         float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
         // How deep a point lies in the metal. Above 0 is metal.
         float depth(vec2 p) {
-            float k = 4.2, sum = 0.;
+            float k = 1.5, sum = 0.;
             for (int i = 0; i < uCount; i++) sum += exp(-clamp(box(p, uRects[i], uCuts[i]), -60., 200.) / k);
             float edge = min(min(p.x, p.y), min(uSize.x - p.x, uSize.y - p.y)) + 1.5;
             sum += exp(-edge / k);
@@ -30,10 +27,7 @@
         }
         float height(vec2 p) {
             float d = depth(p), t = clamp(d / 9., 0., 1.), w = clamp((d - 5.) / 26., 0., 1.);
-            float h = 8.2 * sqrt(max(0., 1. - (1. - t) * (1. - t))) + 15. * w * (2. - w);
-            // Long slow waves, weak in the thin seams, strong where there is much metal
-            float wave = noise(vec2(p.x * .0062 + uFlow * .12, p.y * .017 - uFlow * .1)) + .4 * noise(vec2(p.x * .013, p.y * .021) + 9. - uFlow * .1);
-            h += (.30 * t + 1.2 * w) * wave * 12.;
+            float h = 8.2 * sqrt(max(0., 1. - (1. - t) * (1. - t))) + 13. * w * (2. - w);
             float m = length(p - uMouse.xy); h += uMouse.w * smoothstep(0., .7, t) * 2.6 * sin(m * .16 - uMouse.z * 9.) * exp(-m * .022);
             return h;
         }
@@ -54,7 +48,7 @@
             for (int i = 0; i < 4; i++) {                       // four looks at every point, so that the lines of light are clean
                 vec2 o = p + (vec2(i == 0 || i == 3 ? -.125 : .375, i < 2 ? -.375 : .125) + vec2(i == 3 ? -.25 : 0., 0.)) / uScale; float e = .6;
                 vec3 n = normalize(vec3(height(o - vec2(e, 0)) - height(o + vec2(e, 0)), height(o + vec2(0, e)) - height(o - vec2(0, e)), 2. * e * .95));
-                vec2 q = (o - uSize * .5) / uSize.x; vec3 r = reflect(normalize(vec3(q.x * .5, -q.y * .5, -1.)), n); r.y += .09 * sin(o.x * .0052 + uFlow * .4) + .07 * sin(o.y * .0083 + 1.);
+                vec2 q = (o - uSize * .5) / uSize.x; vec3 r = reflect(normalize(vec3(q.x * .5, -q.y * .5, -1.)), n); r.y += .10 * sin(q.x * 3.1 + .6);
                 float f = pow(1. - clamp(n.z, 0., 1.), 3.); vec3 k = sky(r) * (.88 + .12 * cos(5. * f + o.x * .003 + vec3(0., 1.7, 3.4))) + vec3(.06, .22, .8) * .25 * f;
                 k = (k * (2.51 * k + .03)) / (k * (2.43 * k + .59) + .14); c += clamp(k, 0., 1.) * .25;
             }
@@ -63,8 +57,8 @@
             c = mix(c, vec3(1.), .35 * smoothstep(1.2, 2., d) * smoothstep(3., 2., d));
             result = vec4(c * a, a);
         }`;
-    const corner = (tl, tr, br, bl) => [tl, tr, br, bl];
-    const CUTS = { side: corner(0, 14, 0, 18), main: corner(0, 24, 24, 0), right: corner(14, 0, 18, 0), bottom: corner(0, 24, 0, 24), status: corner(0, 16, 0, 16), left: corner(0, 22, 0, 12), tools: corner(22, 0, 12, 0) };
+    const round = size => [size, 0, 0, 0];
+const CUTS = { side: round(7), main: round(7), right: round(7), bottom: round(7), status: round(6), left: round(10), tools: round(10) };
 
     part('frame', (tools, theme) => {
         const canvas = tools.layerNode('y2k-metal', { tag: 'canvas', z: 12 }); let metal = null;
@@ -86,7 +80,7 @@
             // The plate stands in the middle of the free metal, if there is enough of it
             const from = left ? left.x + left.w + 30 : 0, to = right ? right.x - 30 : 0, wide = Math.min(560, to - from), shown = wide > 230, top = innerHeight <= 820 ? 10 : 14, tall = innerHeight <= 820 ? 31 : 36;
             codes.style.display = shown ? '' : 'none'; codes.style.left = `${from + 14}px`; codes.style.width = `${wide}px`;
-            boxes = [left && { ...left, cut: CUTS.left }, right && { ...right, cut: CUTS.tools }, shown && { x: from + 14, y: top, w: wide, h: tall, cut: corner(12, 0, 12, 0) }, ...['side', 'main', 'right', 'bottom', 'status'].map(name => rects[name] && { ...rects[name], cut: CUTS[name] })].filter(Boolean);
+            boxes = [left && { ...left, cut: CUTS.left }, right && { ...right, cut: CUTS.tools }, shown && { x: from + 14, y: top, w: wide, h: tall, cut: round(9) }, ...['side', 'main', 'right', 'bottom', 'status'].map(name => rects[name] && { ...rects[name], cut: CUTS[name] })].filter(Boolean);
             draw(); text();
         });
         tools.every(1500, text);

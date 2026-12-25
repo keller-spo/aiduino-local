@@ -23,6 +23,7 @@ AIduinoThemes.define({
     syntax: { text: '#eaf1f8', comment: '#8095a9 italic', keyword: '#ffb07a', type: '#8ccdf5', call: '#f8dc9a', string: '#93dcb8', number: '#d4b4fa', macro: '#f7a0b8', name: '#f4f8fc', mark: '#a9bacb' }
 });
 === vars.css
+html.ai-frame { --ai-out-ground: #09111ae0; }
 @font sora 400 600;
 :root { --rg-glass: linear-gradient(180deg, #ffffff26, #ffffff0c 45%, #ffffff18); --rg-edge: inset 0 1px 0 #ffffff50, inset 0 -1px 0 #ffffff1c, inset 0 0 0 1px #ffffff1a; }
 === art.css
@@ -57,7 +58,7 @@ html.ai-frame { --aiduino-gap: 26px; --aiduino-radius: 14px; --aiduino-line: tra
 === suggest.css
 %list { border: none !important; border-radius: 15px !important; background: linear-gradient(180deg, #16283af8, #0d1a26f8) !important; box-shadow: var(--rg-edge), 0 18px 44px #000b !important; padding: 6px; } %listin { background: transparent !important; } %row { border-radius: 10px !important; } %rowon { background: linear-gradient(180deg, #37587a, #254462) !important; box-shadow: var(--rg-edge); } %rowon :is(.label-name, .details-label, .codicon) { color: #fff !important; } %hit { color: #ffb468 !important; } %hiton { color: #ffcf9c !important; } %hint { border: none !important; border-radius: 13px !important; background: #12202ef8 !important; box-shadow: var(--rg-edge), 0 12px 30px #000a !important; }
 === terminal.css
-%out { background: #09111ae0 !important; } %monitor .head { background: #14222f; padding: 5px 9px; }
+%out { background: transparent !important; } %monitor .head { background: #14222f; padding: 5px 9px; }
 === plotter.css
 body, body.dark { background: radial-gradient(circle at 80% 30%, #ffb46850 0 6%, transparent 7%), radial-gradient(circle at 62% 64%, #8ccdf540 0 8%, transparent 9%), radial-gradient(circle at 25% 40%, #f7a0b838 0 5%, transparent 6%), linear-gradient(180deg, #0a121b, #1c2e40) !important; } .chart-container { border: 1px solid #ffffff38; border-radius: 18px; background: #0a121bc8; } button:not(.scroll-button):not(.clear-button) { border-radius: 14px !important; background: #ffb468 !important; color: #221206 !important; }
 === motion.css

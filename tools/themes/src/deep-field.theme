@@ -23,6 +23,7 @@ AIduinoThemes.define({
     syntax: { text: '#eef0ff', comment: '#8a90c0', keyword: '#ff9fc6', type: '#8fc7ff', call: '#ffc98a', string: '#9ce8c4', number: '#c9b0ff', macro: '#ffa98f', name: '#f7f8ff', mark: '#a6abd4' }
 });
 === vars.css
+html.ai-frame { --ai-out-ground: #070918d8; }
 @font sora 400 600;
 :root { --df-line: #ffc98a8c; }
 === art.css
@@ -57,7 +58,7 @@ html.ai-frame { --aiduino-gap: 30px; --aiduino-radius: 18px; --aiduino-line: tra
 === suggest.css
 %list { border: 1px solid var(--df-line) !important; border-radius: 17px !important; background: #0a0d22f5 !important; box-shadow: 0 0 0 5px #ffc98a0d, 0 0 0 6px #ffc98a2e, 0 18px 44px #000c !important; padding: 6px; } %listin { background: transparent !important; } %row { border-radius: 11px !important; } %rowon { background: linear-gradient(90deg, #2a3376, #1a1f52) !important; box-shadow: inset 0 0 0 1px #8f9dff60; } %rowon :is(.label-name, .details-label, .codicon) { color: #fff !important; } %hit { color: #ffc98a !important; } %hiton { color: #ffc98a !important; } %hint { border: 1px solid var(--df-line) !important; border-radius: 14px !important; background: #0a0d22fa !important; }
 === terminal.css
-%out { background: #070918d8 !important; } %monitor .head { background: #0b0e26; padding: 5px 10px; }
+%out { background: transparent !important; } %monitor .head { background: #0b0e26; padding: 5px 10px; }
 === plotter.css
 body, body.dark { background: linear-gradient(#04050fb0, #04050fb0), url(art.webp) 70% 46% / cover !important; } .chart-container { border: 1px solid #ffc98a8c; border-radius: 20px; background: #070918c0; } button:not(.scroll-button):not(.clear-button) { border-radius: 16px !important; background: #ffc98a !important; color: #1c1204 !important; }
 === motion.css

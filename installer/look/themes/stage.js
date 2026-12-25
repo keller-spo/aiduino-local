@@ -153,6 +153,35 @@
                 },
                 /** The background picture: #ai-art with .ai-picture inside. Blur and strength come from the sliders. */
                 picture(html = '<div class="ai-picture"></div>') { return tools.layerNode('art', { under: true, html }); },
+                /**
+                 * A picture that is composed for the editor panel: its right side lies on the right side of the panel, y says which part stays when the panel is flat (0 = top, 1 = bottom).
+                 * over(html) gives a layer that lies exactly on the picture, so that 50% is the middle of the picture however it is cropped.
+                 */
+                photo({ y = .5, x = 1, ratio = 16 / 9 } = {}) {
+                    const art = tools.picture(), picture = art.firstElementChild, layers = new Set(); let size = null; picture.style.overflow = 'hidden'; picture.style.backgroundPosition = `${x * 100}% ${y * 100}%`;
+                    const fit = () => {
+                        const m = rects.main ?? { x: 0, y: 0, w: innerWidth, h: innerHeight }; Object.assign(picture.style, { inset: 'auto', left: `${m.x}px`, top: `${m.y}px`, width: `${m.w}px`, height: `${m.h}px` });
+                        const w = Math.max(m.w, m.h * ratio), h = w / ratio; size = { x: (m.w - w) * x, y: (m.h - h) * y, w, h }; for (const { node, draw } of layers) { Object.assign(node.style, { left: `${size.x}px`, top: `${size.y}px`, width: `${w}px`, height: `${h}px` }); draw?.(size); }
+                    }; tools.onPlaces(fit); fit(); tools.on(window, 'resize', fit);
+                    return { art, picture, get size() { return size; }, over(html = '', draw = null) { const node = document.createElement('div'); node.className = 'ai-over-picture'; node.style.position = 'absolute'; node.innerHTML = html; picture.append(node); layers.add({ node, draw }); fit(); return node; } };
+                },
+                /**
+                 * Makes one part of a photo move: fire, water, northern lights. data: that part as a data address, x y w h: where it lies in the picture (0 to 1).
+                 * source: vec4 paint(vec2 q) with q from 0 to 1, y down. pic(q) is the photo, soft(q, size) fades to the still photo at the rim. Nothing happens with reduced motion or in performance mode.
+                 */
+                alive(photo, data, { x, y, w, h, fps = 20, sharp = 1, values = () => ({}) }, source) {
+                    if (calm() || light()) return null; let program = null, seconds = Math.random() * 100, spots = {};
+                    const canvas = document.createElement('canvas'); canvas.style.cssText = `position:absolute;left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%`; const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: false }); if (!gl) return null;
+                    const picture = new Image(); picture.onload = () => {
+                        const text = `#version 300 es\nprecision highp float;out vec4 result;uniform sampler2D uPic;uniform vec2 uSize;uniform float uTime;uniform vec4 uMore;${GLSL.noise}vec4 pic(vec2 q){return texture(uPic,q);}float soft(vec2 q,float s){vec2 e=min(q,1.-q);return smoothstep(0.,s,e.x)*smoothstep(0.,s,e.y);}${source}void main(){vec2 q=gl_FragCoord.xy/uSize;q.y=1.-q.y;vec4 c=paint(q);result=vec4(c.rgb*c.a,c.a);}`;
+                        const make = (kind, code) => { const part = gl.createShader(kind); gl.shaderSource(part, code); gl.compileShader(part); if (!gl.getShaderParameter(part, gl.COMPILE_STATUS)) console.error('[AI.duino] Themes:', gl.getShaderInfoLog(part)); return part; };
+                        program = gl.createProgram(); gl.attachShader(program, make(gl.VERTEX_SHADER, '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID%2,gl_VertexID/2)*4.-1.;gl_Position=vec4(p,0,1);}')); gl.attachShader(program, make(gl.FRAGMENT_SHADER, text)); gl.linkProgram(program); gl.useProgram(program);
+                        for (const name of ['uSize', 'uTime', 'uMore']) spots[name] = gl.getUniformLocation(program, name); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture); for (const [key, how] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, key, how);
+                    }; picture.src = data;
+                    photo.over('', size => { const s = Math.min(devicePixelRatio || 1, 1.5) * sharp; canvas.width = Math.max(2, Math.round(size.w * w * s)); canvas.height = Math.max(2, Math.round(size.h * h * s)); }).append(canvas);
+                    tools.every(1000 / fps, () => { if (!program || root.classList.contains('ai-away')) return; seconds += 1 / fps; gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(spots.uSize, canvas.width, canvas.height); gl.uniform1f(spots.uTime, seconds); gl.uniform4fv(spots.uMore, [...(values().uMore ?? []), 0, 0, 0, 0].slice(0, 4)); gl.drawArrays(gl.TRIANGLES, 0, 3); });
+                    undo.push(() => { gl.getExtension('WEBGL_lose_context')?.loseContext(); canvas.remove(); }); return { canvas, get seconds() { return seconds; } };
+                },
                 /** The background picture as a program for the graphics card, drawn once for every window size. uEdge: where code ends, in points. fallback: what to show without a graphics card. */
                 scene(source, values = () => ({}), { sharp = 1, fallback = 'none' } = {}) {
                     const art = tools.picture('<div class="ai-picture"><canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>'), canvas = art.querySelector('canvas'); let program = null;

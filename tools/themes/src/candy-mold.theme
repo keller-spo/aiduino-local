@@ -1,0 +1,103 @@
+=== theme.js
+/*
+ * Candy Mold
+ * Era and references: early 2000s plastic. Flip phones with soft-touch shells, toy cameras, gel pens in a clear pouch, ice cube trays in the shape of stars.
+ * Materials: soft rubber that is a little matte, and hard candy that shines. Nothing is glass, nothing is chrome.
+ * Shapes: everything is cast in a mould: round corners, one highlight on top, one shadow below.
+ * Frame: the window is one pink tray. The panels are its places, with a raised lip around each.
+ * Letters: M PLUS Rounded 1c for the window, M PLUS 1 Code for code.
+ * Movement: buttons are pushed into the mould and come out again.
+ * Nobody else would think of:  1. Uploading fills an empty mould, one candy after the other. If it fails, one candy breaks.
+ *                              2. The shapes of the mould go on under the code, pressed into the ground.
+ *                              3. The tab you are in is a candy that sits in its place. All others are empty places.
+ */
+AIduinoThemes.define({
+    id: 'candy-mold', name: 'Candy Mold', type: 'light', group: '2000s', words: 'pink cute kawaii y2k candy plastic soft touch mould star heart flower butterfly cherry', mood: 'Soft rubber tray, hard shiny candy', parts: true,
+    art: { text: 0, dim: 0, ground: '#fbf5f8', blur: 0, opacity: 100 },
+    fonts: { code: { family: 'AI M Plus 1 Code', size: 1, line: 1.5, weight: 500 }, ui: { family: 'AI M Plus Rounded 1c' } },
+    caret: { cursorStyle: 'line', cursorWidth: 4, cursorBlinking: 'solid' },
+    colors: {
+        text: '#3f2a32', dim: '#7d5665', lines: '#a9798b', line: '#f7bccd', editor: '#fffafb', frame: '#fff0f3', panel: '#ffd6e0', raised: '#ffc2d2', popup: '#ffffff', input: '#ffffff', terminal: '#ffe8ef', terminalText: '#3f2a32',
+        accent: '#d6246a', accentHover: '#ff4d8d', onAccent: '#ffffff', link: '#c41d5f', selected: '#7a0f3a', selectedHint: '#b0195a', selection: '#ffd0dc', caret: '#ff4d8d', error: '#c4231c', warning: '#8f5200', ok: '#12734a', status: '#ffffff'
+    },
+    syntax: { text: '#3f2a32', comment: '#7f5566', keyword: '#6a3dcb', type: '#97277f', call: '#9e4500', string: '#bd1454', number: '#066275', macro: '#066275', name: '#3f2a32', mark: '#7d5665' }
+});
+=== vars.css
+@font m-plus-rounded-1c 500 800;
+:root { --cm-pink: #ff4d8d; --cm-deep: #d6246a; --cm-lip: #ffabc4; --cm-candy: radial-gradient(120% 60% at 50% -8%, #ffffffb8, #ffffff30 55%, transparent 62%), linear-gradient(180deg, #ff6aa1, #ff4d8d 45%, #f03a7c); --cm-soft: linear-gradient(180deg, #ffd3df, #ffc0d1);
+    --cm-out: inset 0 2px 1px #ffffffa8, inset 0 -3px 3px #a80f4c40, 0 2px 0 #c22c67, 0 4px 6px #a80f4c50; --cm-place: inset 0 3px 5px #b3305f66, inset 0 -1px 0 #ffffffb0, 0 1px 0 #ffffffd0; }
+=== art.css
+#ai-art { background: #fbf5f8; } #ai-art > .ai-picture { background-image: url(art.webp); background-position: 100% 0; }
+=== codeFont.css
+@font m-plus-1-code 400 500 700;
+=== uiFont.css
+:root, body { --theia-ui-font-family: 'AI M Plus Rounded 1c', 'Open Sans', sans-serif !important; --theia-ui-font-size1: 13px !important; } body { font-weight: 500; } %tabname, %boardname { font-weight: 800; }
+=== frame.css
+html.ai-frame { --aiduino-gap: 18px; --aiduino-radius: 12px; --aiduino-line: transparent; --ai-out-left: 12px; --ai-out-right: 12px; --ai-out-bottom: 8px; } #ai-cm-tray { z-index: 12 !important; }
+%toolbar { min-height: 72px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } %toolleft, %toolright { height: 50px !important; margin: 12px 16px 0 !important; padding: 0 12px; border-radius: 16px; background: #ffd6e0 !important; box-shadow: inset 0 3px 6px #b3305f50; } #theia-left-right-split-panel { padding: 14px 12px 16px !important; }
+%statusbar { min-height: 32px !important; padding: 0 20px !important; background: linear-gradient(180deg, #f2689a, #dd2f72 26%, #d6246a) !important; box-shadow: inset 0 2px 1px #ffffff90, inset 0 -3px 4px #8a0f4550; } %statusbar * { color: #fff !important; }
+@media (max-height: 820px) { html.ai-frame { --aiduino-gap: 14px; --ai-out-left: 9px; --ai-out-right: 9px; } %toolbar { min-height: 58px !important; } %toolleft, %toolright { height: 44px !important; margin-top: 7px !important; } #theia-left-right-split-panel { padding: 10px 9px 12px !important; } %statusbar { min-height: 27px !important; } }
+=== panel.css
+%strip { background: #ffd6e0 !important; } %sidebody, %right { background: radial-gradient(circle, #ff4d8d09 1.6px, transparent 2px) 0 0 / 13px 13px, radial-gradient(circle, #ff4d8d09 1.6px, transparent 2px) 6.500px 6.500px / 13px 13px, #ffd6e0 !important; }
+%dialog { border: none !important; border-radius: 24px !important; padding: 14px !important; background: var(--cm-soft) !important; box-shadow: inset 0 3px 2px #fffffff0, inset 0 -5px 6px #b3305f50, 0 24px 60px #7a0f3a70 !important; } %dialogtitle { background: transparent !important; color: #7a0f3a !important; font: 800 19px 'AI M Plus Rounded 1c', sans-serif !important; } %dialogbody, %dialogend { background: #fffafb !important; margin: 0 !important; padding: 14px 18px !important; } %dialogbody { border-radius: 14px 14px 0 0; } %dialogend { border-radius: 0 0 14px 14px; } %behind { background: #7a0f3a50 !important; }
+%note { margin: 7px; border-radius: 16px; background: #fff0f3 !important; box-shadow: inset 0 2px 1px #fff, inset 0 -3px 4px #b3305f40, 0 8px 20px #7a0f3a40; }
+=== tabs.css
+%bars { background: #ffc6d5 !important; box-shadow: inset 0 3px 5px #b3305f30; } %tab { height: 27px !important; min-height: 0 !important; margin: 4px 3px 0; padding: 0 16px !important; border-radius: 10px; background: #ffb9cc !important; box-shadow: var(--cm-place); } %tabname { color: #7a2546; } %tabon { background: linear-gradient(180deg, #ef5a90, #d92e70 40%, #d6246a) !important; box-shadow: inset 0 0 0 2px #d6246a, inset 0 0 0 3px #ffffffc0, inset 0 6px 5px -3px #ffffff90, 0 2px 0 #a81550, 0 4px 6px #a80f4c50 !important; } %tabon * { color: #fff !important; } %tabon::after { content: none !important; } %taboff:hover { background: #ffc8d7 !important; }
+%side { margin: 3px 5px; border-radius: 13px; } %sideon { background: var(--cm-candy) !important; box-shadow: var(--cm-out) !important; } %sideoff:hover { background: #ffc0d1 !important; box-shadow: var(--cm-place); } %title { font: 800 16px 'AI M Plus Rounded 1c', sans-serif !important; text-transform: none !important; color: #a3154f !important; background: transparent !important; }
+%track { background: #ffe1ea !important; border-radius: 10px; } %sliderv { width: 12px !important; left: 1px !important; } %slider, %thumb { border-radius: 10px !important; background: linear-gradient(90deg, #ff9dbf, #ff4d8d 35%, #ec3a7b) !important; box-shadow: inset 0 0 0 1px #d6246a50; } %slider:hover { filter: brightness(1.08); } *::-webkit-scrollbar-track { background: #ffe1ea; } *::-webkit-scrollbar-thumb { background: #ff6aa1 !important; border-radius: 10px; } %minimap { background: #ff4d8d2e !important; border-radius: 8px; }
+%stat { padding: 0 10px; height: 22px; border-radius: 9px; } %stathot { background: #ffffff38 !important; }
+=== buttons.css
+%tool { width: 46px !important; height: 44px !important; } %toolin { width: 42px !important; height: 38px !important; border-radius: 13px !important; background: var(--cm-candy) !important; box-shadow: var(--cm-out) !important; transition: transform .12s, box-shadow .12s, filter .15s; }
+%wupload { background: radial-gradient(120% 60% at 50% -8%, #ffffffb8, #ffffff30 55%, transparent 62%), linear-gradient(180deg, #ffb163, #f98a1f 45%, #ea7a10) !important; box-shadow: inset 0 2px 1px #ffffffa8, inset 0 -3px 3px #8f3f0040, 0 2px 0 #b65a06, 0 4px 6px #8f3f0050 !important; } %wdebug { background: radial-gradient(120% 60% at 50% -8%, #ffffffb8, #ffffff30 55%, transparent 62%), linear-gradient(180deg, #55d8ee, #18bcd8 45%, #0ba7c4) !important; box-shadow: inset 0 2px 1px #ffffffa8, inset 0 -3px 3px #03506040, 0 2px 0 #07788f, 0 4px 6px #03506050 !important; } %wplot, %wserial { background: radial-gradient(120% 60% at 50% -8%, #ffffffb8, #ffffff30 55%, transparent 62%), linear-gradient(180deg, #b9a1ff, #9a78f7 45%, #8763ec) !important; box-shadow: inset 0 2px 1px #ffffffa8, inset 0 -3px 3px #35148f40, 0 2px 0 #5f3dc4, 0 4px 6px #35148f50 !important; }
+%icon { width: 24px !important; height: 24px !important; background-color: #fff !important; -webkit-mask-size: 28px !important; mask-size: 28px !important; filter: drop-shadow(0 1px 1px #7a0f3a80); } %toolon:hover > div { filter: brightness(1.08); } %toolon:active > div { transform: translateY(3px); box-shadow: inset 0 3px 5px #7a0f3a70, 0 0 0 #000 !important; } %tooloff > div { filter: saturate(.35) opacity(.6); } %toolset > div { transform: translateY(2px); box-shadow: inset 0 3px 5px #35148f80, 0 1px 0 #fff !important; }
+%button { border: none !important; border-radius: 12px !important; min-height: 32px; padding: 0 20px !important; font: 800 13px 'AI M Plus Rounded 1c', sans-serif !important; text-transform: none !important; color: #7a0f3a !important; background: linear-gradient(180deg, #ffffff, #ffe1ea) !important; box-shadow: inset 0 2px 1px #fff, inset 0 -3px 3px #b3305f30, 0 0 0 1px #f3a3bd, 0 3px 0 #e58aa9; transition: transform .12s, box-shadow .12s, filter .15s; } %mainbutton { color: #fff !important; background: linear-gradient(180deg, #ef5a90, #d92e70 45%, #cf2064) !important; box-shadow: inset 0 2px 1px #ffffffa0, inset 0 -3px 3px #7a0f3a40, 0 3px 0 #a01049; } %button:hover { filter: brightness(1.08); } %button:active { transform: translateY(3px); box-shadow: inset 0 3px 5px #7a0f3a50; } %button:disabled { filter: saturate(.3) opacity(.65); } %button:focus-visible, %tool:focus-visible { outline: none !important; box-shadow: 0 0 0 3px #ff4d8d8c, 0 0 12px #ff4d8d !important; }
+%board { height: 34px !important; margin-left: 12px; border: none !important; border-radius: 12px; background: #fff !important; box-shadow: inset 0 0 0 1.500px #ffa3be, inset 0 3px 4px #b3305f24; padding: 0 12px 0 15px; } %board:hover { box-shadow: inset 0 0 0 2.500px #ff4d8d; } %input { border-radius: 10px !important; border: 1.500px solid #ffa3be !important; padding: 4px 11px !important; background: #fff !important; } %input:focus { border-color: #ff4d8d !important; box-shadow: 0 0 0 1.500px #ff4d8d, 0 0 9px #ff4d8d70; outline: none !important; }
+=== icons.css
+%sidesign { color: #a3154f !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon:is(.fa, .codicon)::before { color: #fff !important; } %sideplugin { background: #a3154f !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon[class*="plugin-view-container-icon"] { background: #fff !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon { filter: drop-shadow(0 1px 1px #7a0f3a80); }
+=== caret.css
+%caret { width: 5px !important; border-radius: 4px; background: linear-gradient(90deg, #ff9dbf, #ff4d8d 45%, #d6246a) !important; animation: cm-blink 1.1s steps(1) infinite; } @keyframes cm-blink { 55% { opacity: .15; } }
+=== selection.css
+%selection { border-radius: 8px; background: #ffd0dc !important; box-shadow: inset 0 0 0 1px #ff9dbf; } %line { border: none !important; border-radius: 8px; background: #ffe4eb !important; } %lineleft { border: none !important; } %lineleft::before { content: ''; position: absolute; left: 6px; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 4px; background: var(--cm-candy); box-shadow: 0 1px 0 #c22c67; } %number { color: #c41d5f !important; font-weight: 700; } %bracket { border: none !important; border-radius: 5px; background: #ff9dbf60 !important; box-shadow: 0 0 0 1.500px #ff4d8d; }
+=== suggest.css
+%list { border: none !important; border-radius: 16px !important; background: var(--cm-soft) !important; box-shadow: inset 0 2px 1px #fffffff0, inset 0 -4px 5px #b3305f50, 0 12px 28px #7a0f3a50 !important; } %listin { background: #fffafb !important; border-radius: 10px; margin: 7px; width: calc(100% - 14px) !important; box-shadow: 0 0 0 1px #ff9dbf; } %row { border-radius: 9px !important; } %rowon { background: linear-gradient(180deg, #ef5a90, #d92e70 45%, #d6246a) !important; box-shadow: inset 0 2px 1px #ffffff80; } %rowon :is(.label-name, .details-label, .codicon, .monaco-icon-name-container) { color: #fff !important; } %hit { color: #c41d5f !important; } %hiton { color: #ffe08a !important; } %hint { border: 2px solid #ff9dbf !important; border-radius: 12px !important; background: #fffafb !important; }
+=== terminal.css
+%out { background: radial-gradient(circle, #ff4d8d0c 1.6px, transparent 2px) 0 0 / 14px 14px, #ffe8ef !important; border-radius: 0 0 12px 12px; } %monitor .head { margin: 6px; padding: 4px 8px; border-radius: 12px; background: #ffd6e0; }
+=== plotter.css
+=== motion.css
+@keyframes cm-press { 0% { transform: translateY(8px) scale(.94); opacity: 0; } 60% { transform: translateY(-2px) scale(1.015); opacity: 1; } 100% { transform: none; } } %cards { animation: cm-press .32s cubic-bezier(.3, 0, .3, 1); } %menu, %list.visible { animation: cm-press .18s cubic-bezier(.3, 0, .3, 1); transform-origin: 0 0; } %tabon { animation: cm-in .22s cubic-bezier(.3, 0, .3, 1); } @keyframes cm-in { from { transform: translateY(-4px); } 60% { transform: translateY(1px); } }
+=== upload.css
+#ai-cm-job { inset: auto auto 56px 50% !important; width: 452px; height: 118px; margin-left: -226px; border-radius: 24px; background: var(--cm-soft); box-shadow: inset 0 3px 2px #fffffff0, inset 0 -6px 7px #b3305f60, 0 18px 44px #7a0f3a60; color: #7a0f3a; opacity: 0; transform: translateY(30px); transition: transform .3s cubic-bezier(.3, 1.3, .5, 1), opacity .2s; } #ai-cm-job.on { opacity: 1; transform: none; }
+#ai-cm-job b { position: absolute; left: 24px; top: 13px; font: 800 17px 'AI M Plus Rounded 1c', sans-serif; } #ai-cm-job i { position: absolute; right: 24px; top: 14px; font: 800 14px 'AI M Plus Rounded 1c', sans-serif; color: #a3154f; } #ai-cm-job p { position: absolute; left: 20px; right: 20px; bottom: 17px; margin: 0; display: flex; justify-content: space-between; }
+#ai-cm-job u { position: relative; width: 46px; height: 46px; } #ai-cm-job u::before, #ai-cm-job u::after { content: ''; position: absolute; inset: 0; } #ai-cm-job u::before { background: #ea8fae; clip-path: var(--s); } #ai-cm-job u::after { inset: 3px; clip-path: var(--s2); background: radial-gradient(70% 45% at 42% 18%, #ffffffc8, transparent 75%), linear-gradient(180deg, transparent 55%, #00000026), var(--c); transform: translateY(-16px) scale(1.25); opacity: 0; transition: transform .28s cubic-bezier(.4, 0, .4, 1.5), opacity .16s; } #ai-cm-job u.in::after { transform: none; opacity: 1; } #ai-cm-job.good u { animation: cm-hop .5s cubic-bezier(.3, 0, .3, 1) both; animation-delay: calc(var(--n) * 45ms); } @keyframes cm-hop { 40% { transform: translateY(-9px); } } #ai-cm-job u.broken::after { animation: cm-break .5s ease-in forwards; } @keyframes cm-break { 30% { transform: rotate(-9deg); opacity: 1; } to { transform: translateY(30px) rotate(38deg) scale(.7); opacity: 0; } } #ai-cm-job.bad i { color: #b01512; }
+=== ambient.css
+/* The candy in the tray lies in the sun: every now and then a soft light goes over it */
+#ai-cm-sun { z-index: -2 !important; overflow: hidden; } #ai-cm-sun::before { content: ''; position: absolute; inset: -20% 0; background: linear-gradient(112deg, transparent 46%, #ffffff50 50%, transparent 55%); mix-blend-mode: soft-light; animation: cm-sun 26s ease-in-out infinite; } @keyframes cm-sun { 0%, 50% { transform: translateX(-40%); } 90%, 100% { transform: translateX(90%); } }
+=== extras.css
+%empty::before { content: 'Nothing in the mould yet'; position: absolute; left: 8%; top: 38%; font: 800 34px 'AI M Plus Rounded 1c', sans-serif; color: #c41d5f; }
+#ai-cm-start { background: #fbf5f8 url(art.webp) 100% 0 / cover; animation: cm-off .4s 1.05s ease-in forwards; } #ai-cm-start b { position: absolute; left: 7%; top: 38%; font: 800 clamp(48px, 6vw, 96px)/1 'AI M Plus Rounded 1c', sans-serif; color: #ff4d8d; text-shadow: 0 -1px 0 #ffb3cd, 0 3px 0 #c22c67, 0 8px 16px #a80f4c50; animation: cm-press .5s both; } @keyframes cm-off { to { opacity: 0; } }
+=== parts.js
+(() => {
+    'use strict';
+    const part = (layer, build) => AIduinoThemes.part('candy-mold', layer, build);
+    part('art', tools => { tools.picture(); });
+
+    // One tray of soft rubber. Every panel is a place in it, with a rounded lip around. The light comes from the top left.
+    const TRAY = lib => `${lib.noise}${lib.box}${lib.point}
+        float air(vec2 p) { float d = 1e4; for (int i = 0; i < uCount; i++) d = min(d, box(p, uRects[i], uCuts[i].x)); return d; }
+        float height(vec2 p) { float d = air(p), out_ = min(min(p.x, p.y), min(uSize.x - p.x, uSize.y - p.y));
+            float lip = 1. - pow(clamp(abs(d - 5.) / 5., 0., 1.), 2.4); lip = max(lip, 0.) * 3.4; float edge = 5. * (1. - pow(clamp(1. - out_ / 9., 0., 1.), 2.)); return lip * smoothstep(-.5, 1., d) + edge; }
+        void main() { vec2 p = at(); float d = air(p), a = smoothstep(-.5, .5, d); if (a <= 0.) { result = vec4(0.); return; }
+            float e = .8; vec3 n = normalize(vec3(height(p - vec2(e, 0)) - height(p + vec2(e, 0)), height(p - vec2(0, e)) - height(p + vec2(0, e)), 2. * e * 1.5)), L = normalize(vec3(-.40, -.70, .75));
+            float light = dot(n, L); vec3 r = reflect(vec3(0, 0, -1), n); vec3 k = mix(vec3(.80, .33, .47), vec3(1., .765, .835), smoothstep(-.05, .86, light)); k += vec3(1., .95, .97) * .55 * pow(max(0., dot(r, L)), 18.); k += vec3(.06, .03, .04) * light;
+            k += (noise(p * 1.7) - .5) * .012; float under = 1. - .16 * (1. - smoothstep(0., 3., d)); k *= under; result = vec4(clamp(k, 0., 1.) * a, a); }`;
+    part('frame', tools => { tools.metal('cm-tray', { z: 12 }, TRAY(tools.GLSL), { boxes: places => [tools.rect('#left-arduino-toolbar'), tools.rect('#right-arduino-toolbar'), ...['side', 'main', 'right', 'bottom'].map(name => places[name]), places.status].filter(Boolean).map(box => ({ ...box, cut: [box.h < 60 ? 16 : 12, 0, 0, 0] })) }); });
+    const HEART = 'polygon(50% 100%,18% 72%,4% 50%,1% 32%,8% 16%,22% 8%,36% 11%,50% 26%,64% 11%,78% 8%,92% 16%,99% 32%,96% 50%,82% 72%)', STAR = 'polygon(50% 2%,57% 8%,66% 30%,90% 33%,98% 40%,93% 48%,76% 63%,81% 88%,76% 97%,67% 96%,50% 85%,33% 96%,24% 97%,19% 88%,24% 63%,7% 48%,2% 40%,10% 33%,34% 30%,43% 8%)', BOLT = 'polygon(62% 0,70% 3%,58% 38%,84% 40%,86% 48%,38% 100%,30% 97%,42% 60%,16% 58%,14% 50%)', DOT = 'circle(46%)', SHELL = 'polygon(50% 100%,38% 94%,34% 82%,20% 84%,8% 76%,8% 62%,18% 52%,8% 42%,8% 28%,20% 20%,34% 24%,38% 8%,50% 2%,62% 8%,66% 24%,80% 20%,92% 28%,92% 42%,82% 52%,92% 62%,92% 76%,80% 84%,66% 82%,62% 94%)';
+    part('upload', tools => {
+        const shapes = [[HEART, '#ff4d8d'], [STAR, '#ff9f43'], [SHELL, '#a78bfa'], [BOLT, '#22c7e0'], [HEART, '#a78bfa'], [DOT, '#ff4d8d'], [STAR, '#22c7e0'], [SHELL, '#ff9f43']];
+        tools.job('cm-job', { verify: 'Checking', upload: 'Filling the mould', good: ['Checked, all good', 'On the board'], bad: 'One broke. Look below' }, `<b data-name></b><i data-state></i><p>${shapes.map(([shape, color], n) => `<u style="--s:${shape};--s2:${shape};--c:${color};--n:${n}"></u>`).join('')}</p>`, (busy, node) => {
+            const all = [...node.querySelectorAll('u')], full = busy.phase === 'success' ? 8 : Math.floor((busy.progress ?? 0) * 8 + .001); all.forEach((one, n) => { if (busy.phase !== 'failure') { one.classList.toggle('in', n < full); one.classList.remove('broken'); } }); if (busy.phase === 'failure') all.filter(one => one.classList.contains('in')).at(-1)?.classList.add('broken'); });
+    });
+    part('ambient', tools => { if (!tools.calm) tools.layerNode('cm-sun', { under: true, z: -2 }); });
+    part('sounds', tools => { tools.on(document, 'pointerdown', event => { if (event.target.closest?.('.theia-button, .arduino-tool-item, .p-TabBar-tab')) tools.tone([240, 170], .07, .07); }, true); tools.onBusy(busy => { if (busy.phase === 'success') [523, 659, 784, 1047].forEach((tone, i) => tools.tone([tone, tone * 1.01], .09, .07, 'sine', i * .06)); if (busy.phase === 'failure') tools.tone([220, 110], .25, .09); }); });
+    part('extras', tools => { tools.splash('cm-start', 1500, '<b>Candy Mold</b>'); });
+})();

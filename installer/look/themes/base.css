@@ -24,7 +24,7 @@ html.ai-art .monaco-editor .ai-over { padding: 1px 0; background: color-mix(in s
 html.ai-art #theia-main-content-panel :is(.monaco-editor, .monaco-editor-background, .monaco-editor .margin, .theia-editor, .minimap-decorations-layer, .ai-clear) { background-color: transparent !important; }
 html.ai-art #theia-main-content-panel .monaco-editor .sticky-widget { background: color-mix(in srgb, var(--theia-editor-background) 94%, transparent) !important; }
 
-html.ai-frame #theia-bottom-content-panel { border-top-color: transparent !important; background: transparent !important; background-clip: padding-box !important; }
+html.ai-frame #theia-bottom-content-panel { border-top-color: transparent !important; background: var(--ai-out-ground, var(--theia-terminal-background, transparent)) !important; background-clip: padding-box !important; }
 
 /* Room for a frame. A theme says how much with these values. */
 html.ai-frame #theia-app-shell { padding: var(--ai-out-top, 0) var(--ai-out-right, 0) var(--ai-out-bottom, 0) var(--ai-out-left, 0); }
