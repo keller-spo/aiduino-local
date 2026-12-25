@@ -1,1 +1,1 @@
-#ai-art { background: #04101a !important; } #ai-art > .ai-picture { background-image: url(art.webp); transition: filter 1.2s; } html.ai-success #ai-art > .ai-picture { filter: brightness(1.35) saturate(1.25); } html.ai-failure #ai-art > .ai-picture { filter: saturate(.25) brightness(.8); }
+#ai-art { background: #0a0d14 !important; } #ai-art > .ai-picture { background-image: url(art.webp); transition: filter 1.2s; } html.ai-success #ai-art > .ai-picture { filter: brightness(1.35) saturate(1.25); } html.ai-failure #ai-art > .ai-picture { filter: saturate(.25) brightness(.8); }

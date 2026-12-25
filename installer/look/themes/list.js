@@ -30,7 +30,7 @@ AIduinoThemes.register([
     {"id":"morning-dew","name":"Morning Dew","group":"2000s","type":"light","words":"frutiger aero grass water bubbles sky glossy nature","mood":"Grass after the rain, and the future was going to be lovely"},
     {"id":"neon-undercity","name":"Neon Undercity","group":"Sci-fi","type":"dark","words":"cyberpunk neon city yellow glitch warning labels rain futuristic","mood":"Do not lean on the ghost code"},
     {"id":"pocket-green","name":"Pocket Green","group":"Games","type":"light","words":"handheld lcd pea green four shades 90s portable console pixel","mood":"Four AA batteries, one long drive"},
-    {"id":"polar-night","name":"Polar Night","group":"Nature","type":"dark","words":"aurora northern lights snow ice frost winter arctic cold crystals","mood":"Minus thirty, warm hands"},
+    {"id":"polar-night","name":"Polar Night","group":"Nature","type":"dark","words":"aurora borealis northern lights snow frost winter arctic lake mountains spruce forest night","mood":"Minus thirty and not a sound"},
     {"id":"quest-log","name":"Quest Log","group":"Games","type":"dark","words":"fantasy rpg menu ornate gold blue floating island magic adventure","mood":"A wild semicolon appears"},
     {"id":"rain-glass","name":"Rain on Glass","group":"Nature","type":"dark","words":"rain window drops bokeh night city cozy wet lofi","mood":"Stay in and compile"},
     {"id":"raw-concrete","name":"Raw Concrete","group":"Art","type":"light","words":"brutalist concrete architecture grey heavy block shadow orange","mood":"40 tons of setup()"},
