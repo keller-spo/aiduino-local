@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'level-one', name: 'Level One', type: 'dark', group: 'Games', words: '8-bit pixel game platformer retro tiles robot sprites', mood: 'Player one, ready', parts: true,
-    art: { text: 84, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 97, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Kode Mono', size: 1, line: 1.5 }, ui: { family: 'AI Pixelify Sans' } },
     caret: { cursorStyle: 'block', cursorBlinking: 'solid' }, selection: { text: '#1a1030' },
     colors: {

@@ -104,7 +104,15 @@
             const model = editor.getModel(), info = editor.getLayoutInfo(); let end = 0; if (!model) return;
             for (const range of editor.getVisibleRanges()) for (let line = range.startLineNumber; line <= Math.min(range.endLineNumber, range.startLineNumber + 120); line++) end = Math.max(end, editor.getOffsetForColumn(line, Math.min(model.getLineMaxColumn(line), 400)));
             host.style.setProperty('--ai-code-end', `${Math.round(Math.min(info.width, Math.max(info.width * .22, info.contentLeft + end - editor.getScrollLeft())))}px`);
+            // The page of a theme (stage.js): it ends behind the longest usual line of the whole file. The few that are longer get their own strip.
+            const wide = editor.getOption(window.monaco.editor.EditorOption.fontInfo).typicalHalfwidthCharacterWidth, tab = model.getOptions().tabSize, count = Math.min(model.getLineCount(), 5000), long = [];
+            const size = line => { const text = model.getLineContent(line); if (!text.includes('\t')) return text.length; let at = 0; for (const letter of text) at += letter === '\t' ? tab - at % tab : 1; return at; };
+            const all = Array.from({ length: count }, (_, i) => size(i + 1)), sorted = all.filter(Boolean).sort((a, b) => a - b), usual = sorted[Math.floor((sorted.length - 1) * .96)] ?? 0, longest = sorted.at(-1) ?? 0;
+            const edge = stage.code(host, info.contentLeft + (longest - usual < 9 ? longest : usual) * wide), fits = Math.floor((edge - 14 - info.contentLeft) / wide);
+            if (document.documentElement.classList.contains('ai-page')) all.forEach((n, i) => { if (n > fits && long.length < 400) { const tabs = model.getLineContent(i + 1).match(/^\t*/)[0].length; long.push({ range: new window.monaco.Range(i + 1, Math.max(1, fits - 1 - tabs * (tab - 1)), i + 1, model.getLineMaxColumn(i + 1)), options: { description: 'aiduino-over', inlineClassName: 'ai-over' } }); } });
+            if (!strips.has(editor)) strips.set(editor, editor.createDecorationsCollection()); const marks = strips.get(editor), key = long.map(one => `${one.range.startLineNumber}:${one.range.startColumn}:${one.range.endColumn}`).join(); if (marks.key !== key) { marks.key = key; long.length ? marks.set(long) : marks.clear(); }
         }
+        const strips = new WeakMap();
         function follow(editor) {
             if (measured.has(editor)) return; let timer = 0; const soon = () => { clearTimeout(timer); timer = setTimeout(() => reach(editor), 140); }; measured.set(editor, soon);
             editor.onDidScrollChange(soon); editor.onDidChangeModelContent(soon); editor.onDidLayoutChange(soon); editor.onDidChangeModel(soon); soon();

@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'gel-drop', name: 'Gel Drop', type: 'light', group: 'Retro OS', words: 'aqua gel pill pinstripe water blue wet 2001', mood: 'Wet blue pills on white pinstripes', parts: true,
-    art: { text: 94, dim: 42, blur: 0, opacity: 100 },
+    art: { text: 95, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Anonymous Pro', size: 1.08, line: 1.42 }, ui: { family: 'AI Quicksand' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'smooth' },
     colors: {

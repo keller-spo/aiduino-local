@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'lock-on', name: 'Lock-On', type: 'dark', group: 'Sci-fi', words: 'hologram hud projection target brackets visor cyan floating', mood: 'Target acquired: line 25', parts: true,
-    art: { text: 76, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 88, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Azeret Mono', size: .92, line: 1.58 }, ui: { family: 'AI Rajdhani' } },
     caret: { cursorStyle: 'line-thin', cursorBlinking: 'solid' },
     colors: {

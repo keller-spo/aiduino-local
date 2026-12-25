@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'vaporwave', name: 'Plaza at Dusk', type: 'light', group: 'Sci-fi', words: 'vaporwave mall marble palms pastel windows aesthetic pink teal', mood: 'The fountain is still running', parts: true,
-    art: { text: 90, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 96, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Red Hat Mono', size: 1, line: 1.5 }, ui: { family: 'AI Varela Round' } },
     caret: { cursorStyle: 'line', cursorWidth: 2, cursorBlinking: 'phase' },
     colors: {

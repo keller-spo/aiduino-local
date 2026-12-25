@@ -1,0 +1,1 @@
+@keyframes rw-dawn { from { filter: brightness(.05) saturate(.2); opacity: .3; } to { filter: none; opacity: 1; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: rw-dawn .7s ease-out; } .p-Menu, .monaco-editor .suggest-widget.visible { animation: rw-dawn .24s ease-out; }

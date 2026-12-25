@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'tokyo-night-rain', name: 'Tokyo at Night', type: 'dark', group: 'Night', words: 'tokyo japan rain neon signs lantern street city wet alley ramen', mood: 'Last train gone. One more compile', parts: true,
-    art: { text: 86, dim: 4, blur: 0, opacity: 100 },
+    art: { text: 96, dim: 2, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI M Plus 1 Code', size: 1, line: 1.52 }, ui: { family: 'AI M Plus 1 Code' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'solid' },
     colors: {

@@ -13,7 +13,7 @@
  */
 AIduinoThemes.define({
     id: 'tokyo-night-rain', name: 'Tokyo at Night', type: 'dark', group: 'Night', words: 'tokyo japan rain neon signs lantern street city wet alley ramen', mood: 'Last train gone. One more compile', parts: true,
-    art: { text: 86, dim: 4, blur: 0, opacity: 100 },
+    art: { text: 96, dim: 2, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI M Plus 1 Code', size: 1, line: 1.52 }, ui: { family: 'AI M Plus 1 Code' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'solid' },
     colors: {
@@ -78,7 +78,10 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 2 2, default; } %empty::b
 (() => {
     'use strict';
     const part = (layer, build) => AIduinoThemes.part('tokyo-night-rain', layer, build);
-    part('art', tools => { tools.picture(); });
+    part('art', tools => {
+        // Where the code stands
+        tools.page((g, m) => { const w = m.small ? 26 : 34, x = m.e + 4; m.fill(m.shape(() => 4)); g.save(); g.shadowColor = '#000e'; g.shadowBlur = 24; g.shadowOffsetX = 12; const wall = g.createLinearGradient(x, 0, x + w, 0); wall.addColorStop(0, '#0c0d16'); wall.addColorStop(.25, '#2a2c40'); wall.addColorStop(.8, '#181a28'); wall.addColorStop(1, '#4a2440'); g.fillStyle = wall; g.fillRect(x, m.y - 4, w, m.h + 8); g.restore(); g.fillStyle = '#05060c'; for (let y = 0; y < m.h; y += 21) { g.fillRect(x, m.y + y, w, 1.500); g.fillRect(x + (Math.round(y / 21) % 2 ? w * .33 : w * .68), m.y + y, 1.500, 21); } for (let i = 0; i < 24; i++) { const y = m.at(i, 3) * m.h, wet = g.createLinearGradient(0, m.y + y, 0, m.y + y + 60); wet.addColorStop(0, '#ff5c9c00'); wet.addColorStop(.5, i % 2 ? '#ff5c9c50' : '#4cd8ff50'); wet.addColorStop(1, '#ff5c9c00'); g.fillStyle = wet; g.fillRect(x + 2 + m.at(i, 4) * (w - 5), m.y + y, 1.500, 60); } const tube = (dx, colour, from, to) => { g.save(); g.lineCap = 'round'; g.shadowColor = colour; g.shadowBlur = 20; for (const [W, c] of [[5, colour], [2, '#fff']]) { g.lineWidth = W; g.strokeStyle = c; g.beginPath(); g.moveTo(x + dx, m.y + from); g.lineTo(x + dx, m.y + to); g.stroke(); } g.restore(); g.fillStyle = '#6a6c80'; for (const y of [from + 16, to - 16]) g.fillRect(x + dx - 6, m.y + y, 12, 4); }; tube(8, '#ff3c8c', 14, m.h - 14); const letters = [...'コード'], s = m.small ? 21 : 27, sh = letters.length * (s + 7) + 22, sw = s + 17, sx = x + w - 2, sy = m.y + m.h * .56; g.save(); g.shadowColor = '#4cd8ff'; g.shadowBlur = 26; g.fillStyle = '#0a1420'; g.beginPath(); g.roundRect(sx + 9, sy, sw, sh, 5); g.fill(); g.shadowBlur = 0; g.fillStyle = '#3a3c50'; g.fillRect(sx - 4, sy + 14, 14, 5); g.fillRect(sx - 4, sy + sh - 19, 14, 5); g.lineWidth = 2.600; g.strokeStyle = '#7ce8ff'; g.stroke(); g.strokeStyle = '#4cd8ff60'; g.lineWidth = 1; g.beginPath(); g.roundRect(sx + 14, sy + 5, sw - 10, sh - 10, 3); g.stroke(); g.font = `400 ${s}px "AI Dela Gothic One", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#ffd84c'; g.shadowBlur = 14; g.fillStyle = '#fff4c0'; letters.forEach((c, i) => { const X = sx + 9 + sw / 2, Y = sy + 13 + i * (s + 7) + s / 2 + 2; if (c === 'ー') { g.fillRect(X - 2.500, Y - s * .42, 5, s * .84); } else g.fillText(c, X, Y); }); g.restore(); });
+        tools.picture(); });
     part('frame', tools => {
         const SIGN = { side: ['部品', '#ffd24a'], main: ['回路横丁', '#ff4b72'], right: ['人工知能', '#c39bff'], bottom: ['出力', '#4fd6ff'] };
         tools.paint('tk-tubes', { z: 12 }, (g, places) => { const small = innerHeight <= 820, o = small ? 5 : 7, r = 8; for (const [name, [, color]] of Object.entries(SIGN)) { const p = places[name]; if (!p) continue; const x = p.x - o, y = p.y - o, w = p.w + 2 * o, h = p.h + 2 * o; g.fillStyle = '#121015'; g.beginPath(); g.roundRect(x - 4, y - 4, w + 8, h + 8, r + 4); g.roundRect(p.x, p.y, p.w, p.h, 6); g.fill('evenodd'); g.strokeStyle = '#2e2b33'; g.lineWidth = 1; g.beginPath(); g.roundRect(x - 4, y - 4, w + 8, h + 8, r + 4); g.stroke();

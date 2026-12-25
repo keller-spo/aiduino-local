@@ -1,7 +1,10 @@
 (() => {
     'use strict';
     const part = (layer, build) => AIduinoThemes.part('morning-dew', layer, build);
-    part('art', tools => { tools.picture(); });
+    part('art', tools => {
+        // Where the code stands
+        tools.page((g, m) => { const S = (a, b, c) => y => { const t = y / m.h; return a + b * Math.sin(t * 4.3 + c) * (1 - t * .3) + 34 * t * t; }, band = (f, d, colours, alpha) => { const top = m.line(f), path = m.shape(f), paint = g.createLinearGradient(0, m.y, 0, m.b); colours.forEach((c, i) => paint.addColorStop(i / (colours.length - 1), c)); g.save(); g.globalAlpha = alpha; g.shadowColor = '#06504050'; g.shadowBlur = 18; g.shadowOffsetX = 7; g.fillStyle = paint; g.fill(path); g.restore(); m.trace(top, [[1.800, '#ffffffe0', -1.400]]); void d; }; band(S(84, 40, .4), 0, ['#38c8f0', '#1a9ae0', '#5ce0f0'], .72); band(S(58, 34, .9), 0, ['#a4ec3c', '#48c030', '#c8f860'], .82); band(S(36, 27, 1.500), 0, ['#eafff0', '#c0f0c8', '#ffffff'], .95); const f = S(26, 25, 1.700); m.fill(m.shape(f)); m.trace(m.line(f), [[2, '#ffffff'], [1, '#48c03080', 1.600]]); for (const [t, d, r] of [[.12, 40, 7], [.17, 52, 3.500], [.40, 30, 10], [.46, 46, 5], [.71, 36, 8], [.77, 24, 4]]) { const y = m.h * t, X = m.e + f(y) + d, Y = m.y + y, ball = g.createRadialGradient(X, Y + r * .5, r * .1, X, Y, r); ball.addColorStop(0, '#f4fff0'); ball.addColorStop(.7, '#a8f0a060'); ball.addColorStop(1, '#0a6a3890'); g.save(); g.shadowColor = '#04402880'; g.shadowBlur = 5; g.shadowOffsetY = 4; g.fillStyle = ball; g.beginPath(); g.ellipse(X, Y, r, r * 1.100, 0, 0, 7); g.fill(); g.restore(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(X - r * .3, Y - r * .42, r * .34, r * .22, -.6, 0, 7); g.fill(); } });
+        tools.picture(); });
     // Tubes of glass with water: how high the water stands is a number between 0 and 1
     const TUBES = lib => `${lib.noise}${lib.box}${lib.point} uniform float uLevel, uMove, uWarm;
         void main() { vec2 p = at(); float best = 1e5, inner = 1e5; int who = 0; for (int i = 0; i < uCount; i++) { float d = box(p, uRects[i], uCuts[i].x); if (d < best) { best = d; who = i; } } float r = uCuts[0].y, d = best - r; float t = abs(d) / r; if (t > 1.) { float s = smoothstep(r * 2.1, r, abs(d)) * .22; result = vec4(0., .12, .10, 1.) * s; result.a = s; return; }

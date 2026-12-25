@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'breadboard', name: 'Breadboard', type: 'light', group: 'Terminals and instruments', words: 'jumper wires holes led resistor prototyping white desk', mood: 'It works, do not touch the wires', parts: true,
-    art: { text: 93, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 97, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Cousine', size: .98, line: 1.5 }, ui: { family: 'AI Patrick Hand' } },
     caret: { cursorStyle: 'line', cursorWidth: 4, cursorBlinking: 'solid' },
     colors: {

@@ -13,7 +13,7 @@
  */
 AIduinoThemes.define({
     id: 'e-ink', name: 'Slow Paper', type: 'light', group: 'Terminals and instruments', words: 'e-ink paper reader black white calm ghosting refresh book', mood: 'No glow. Just the page.', parts: true,
-    art: { text: 90, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 100, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Libertinus Mono', size: 1.06, line: 1.5 }, ui: { family: 'AI Sora' } },
     caret: { cursorStyle: 'underline-thin', cursorBlinking: 'solid' }, selection: { text: '#e4e3dd' },
     colors: {
@@ -85,7 +85,10 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 2 2, default; } %empty::b
             for (int i = 0; i < 4; i++) { float k = float(i), top = .40 + k * .085 + .10 * (fbm(vec2(q.x * (1.4 + k * .7) + k * 9., k)) - .5); float hill = smoothstep(top, top + .002, y); g = mix(g, .82 - k * .15 + .20 * smoothstep(top, top + .16, y), hill); }
             for (int i = 0; i < 46; i++) { float k = float(i), x = X * (.36 + .66 * hash(vec2(k, 1.))), base = .66 + .20 * hash(vec2(k, 2.)), tall = .12 + .26 * hash(vec2(k, 3.)) * smoothstep(.5, 1., base / .8); if (tree(q, x, base, tall) > .5) g = .20 + .25 * step(.0, q.x - x) * hash(cell * .1) - .1; } g = mix(g, .93, smoothstep(.80, .97, y)); g -= .05 * step(.5, fract(q.y * 40. + .3 * sin(q.x * 20.))) * smoothstep(.82, .9, y);
             float ink = step(g, bayer(cell) * .94 + .03); vec3 paper = vec3(.894, .890, .867) + .012 * (noise(p * .7) - .5); result = vec4(mix(paper, vec3(.20, .20, .195), ink * .82), 1.); }`;
-    part('art', tools => { tools.scene(WOOD(tools.GLSL), undefined, { sharp: 1, fallback: '#e4e3dd' }); });
+    part('art', tools => {
+        // Where the code stands
+        tools.page((g, m) => { const fold = m.small ? 40 : 54, cut = y => y < fold ? y - fold + 6 : 6; for (let i = 5; i > 0; i--) { const k = i * 4.500; g.fillStyle = i % 2 ? '#c9c8c0' : '#f0efe8'; g.fill(m.shape(y => cut(y - i * 2) + k, 1)); m.trace(m.line(y => cut(y - i * 2) + k, 1), [[1, '#7a7972']]); } g.fillStyle = '#4a4a45'; for (let j = 0; j * 2 < m.h; j++) for (let i = 0; i < 8; i++) if ((j + (i % 2)) % (1 + (i >> 1)) === 0 && (i + j) % 2 === 0) g.fillRect(m.e + 30 + i * 2, m.y + fold + 12 + j * 2, 1.600, 1.600); const page = m.shape(cut, 1); m.fill(page); m.trace(m.line(cut, 1), [[1.600, '#1c1c1a']]); g.beginPath(); g.moveTo(m.e + 6 - fold, m.y - 1); g.lineTo(m.e + 6 - fold, m.y + fold); g.lineTo(m.e + 6, m.y + fold); g.closePath(); g.fillStyle = '#d4d3cb'; g.fill(); g.lineWidth = 1.600; g.strokeStyle = '#1c1c1a'; g.stroke(); g.lineWidth = 1; for (let i = 5; i < fold; i += 5) { g.beginPath(); g.moveTo(m.e + 6 - fold, m.y + i); g.lineTo(m.e + 6 - fold + i, m.y + i); g.globalAlpha = .4; g.stroke(); g.globalAlpha = 1; } });
+        tools.scene(WOOD(tools.GLSL), undefined, { sharp: 1, fallback: '#e4e3dd' }); });
     part('frame', tools => { tools.paint('ei-case', { z: 12 }, (g, places, w, h) => { const top = tools.rect('#theia-left-right-split-panel') ?? { y: 72, h: h - 124 }, small = h <= 820, b = small ? 10 : 15; const plate = g.createLinearGradient(0, 0, 0, h); plate.addColorStop(0, '#f4f4f1'); plate.addColorStop(1, '#e8e8e4'); g.fillStyle = plate; g.beginPath(); g.rect(0, 0, w, h); g.roundRect(b, b, w - 2 * b, h - 2 * b, 5); g.fill('evenodd'); g.strokeStyle = '#8f8f8a'; g.lineWidth = 1; g.beginPath(); g.roundRect(b - .5, b - .5, w - 2 * b + 1, h - 2 * b + 1, 5); g.stroke(); const shade = g.createLinearGradient(0, b, 0, b + 5); shade.addColorStop(0, '#0000002e'); shade.addColorStop(1, '#0000'); g.fillStyle = shade; g.fillRect(b, b, w - 2 * b, 5); g.strokeStyle = '#1b1b1a'; g.strokeRect(b + (small ? 9.5 : 15.5), top.y + .5 - 1, w - 2 * (b + (small ? 9.5 : 15.5)), top.h + 2); }); });
     part('ambient', tools => {
         // The film remembers: what scrolled away stays as a ghost, until a full refresh

@@ -17,6 +17,9 @@ html.ai-art #theia-main-content-panel { background: transparent !important; }
 @property --ai-code-end { syntax: '<length>'; inherits: true; initial-value: 900px; }
 html.ai-art #theia-main-content-panel > .p-DockPanel-widget { --ai-text: color-mix(in srgb, var(--theia-editor-background) var(--ai-veil-text, 86%), transparent); background: color-mix(in srgb, var(--theia-editor-background) 92%, transparent) !important; }
 html.ai-art #theia-main-content-panel > .theia-editor { transition: --ai-code-end .35s ease-out; background: linear-gradient(90deg, var(--ai-text) 0, var(--ai-text) calc(var(--ai-code-end) + 30px), color-mix(in srgb, var(--theia-editor-background) var(--ai-veil, 34%), transparent) calc(var(--ai-code-end) + 340px)) !important; }
+/* Themes with an edge of their own (page() in stage.js) need no veil. Lines longer than the page get a strip in its colour. */
+html.ai-page.ai-art #theia-main-content-panel > .theia-editor { background: color-mix(in srgb, var(--theia-editor-background) var(--ai-veil, 0%), transparent) !important; }
+html.ai-page .monaco-editor .ai-over { padding: 1px 0; background: color-mix(in srgb, var(--theia-editor-background) 93%, transparent); box-shadow: 5px 0 0 color-mix(in srgb, var(--theia-editor-background) 93%, transparent); border-radius: 3px; }
 html.ai-art #theia-main-content-panel :is(.monaco-editor, .monaco-editor-background, .monaco-editor .margin, .theia-editor, .minimap-decorations-layer, .ai-clear) { background-color: transparent !important; }
 html.ai-art #theia-main-content-panel .monaco-editor .sticky-widget { background: color-mix(in srgb, var(--theia-editor-background) 94%, transparent) !important; }
 

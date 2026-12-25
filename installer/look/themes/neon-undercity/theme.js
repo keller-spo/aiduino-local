@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'neon-undercity', name: 'Neon Undercity', type: 'dark', group: 'Sci-fi', words: 'cyberpunk neon city yellow glitch warning labels rain futuristic', mood: 'Do not lean on the ghost code', parts: true,
-    art: { text: 86, dim: 12, blur: 0, opacity: 100 },
+    art: { text: 95, dim: 4, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Jetbrains Mono', size: .98, line: 1.52 }, ui: { family: 'AI Chakra Petch' } },
     caret: { cursorStyle: 'block', cursorBlinking: 'solid' }, selection: { text: '#0a0a0c' },
     colors: {

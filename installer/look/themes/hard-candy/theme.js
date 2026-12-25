@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'hard-candy', name: 'Hard Candy', type: 'dark', group: 'Street', words: 'pink candy heart spikes chain gangster soft cute puffer', mood: 'Bubblegum vinyl, steel spikes, no apologies', parts: true,
-    art: { text: 84, dim: 20, blur: 0, opacity: 100 },
+    art: { text: 95, dim: 8, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI M Plus 1 Code', size: 1, line: 1.5, weight: 500 }, ui: { family: 'AI Baloo 2' } },
     caret: { cursorStyle: 'line', cursorWidth: 4, cursorBlinking: 'solid' },
     colors: {

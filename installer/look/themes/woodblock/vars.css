@@ -1,0 +1,4 @@
+@font-face { font-family: 'AI Shippori Mincho'; src: url(../fonts/shippori-mincho-400.woff2); font-weight: 400; font-display: block; }
+@font-face { font-family: 'AI Shippori Mincho'; src: url(../fonts/shippori-mincho-700.woff2); font-weight: 700; font-display: block; }
+@font-face { font-family: 'AI Kaisei Tokumin'; src: url(../fonts/kaisei-tokumin-700.woff2); font-weight: 700; font-display: block; }
+:root { --wb-paper: repeating-linear-gradient(1deg, #8a6a3010 0 1px, transparent 1px 7px, #8a6a300a 7px 8px, transparent 8px 13px); }

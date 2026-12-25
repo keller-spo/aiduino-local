@@ -1,0 +1,2 @@
+/* The three forms take turns */
+.monaco-editor .cursors-layer > .cursor { width: 8px !important; background: #d3291c !important; } .monaco-editor.focused .cursors-layer > .cursor { animation: fs-forms 2.4s steps(1) infinite !important; } @keyframes fs-forms { 0% { background: #d3291c; clip-path: inset(0 2px 0 2px); } 33% { background: #1f4a9e; clip-path: circle(4px at 50% 50%); } 66% { background: #1a1814; clip-path: polygon(0 28%, 100% 50%, 0 72%); } }

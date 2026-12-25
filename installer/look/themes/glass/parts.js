@@ -3,7 +3,10 @@
     'use strict';
     const part = (layer, build) => AIduinoThemes.part('glass', layer, build);
 
-    part('art', tools => { tools.picture(); });
+    part('art', tools => {
+        // Where the code stands
+        tools.page((g, m) => { const f = y => 74 - y / m.h * 80, edge = m.line(f), page = m.shape(f), out = new Path2D(); out.rect(m.x, m.y, m.w, m.h); out.addPath(page); g.save(); g.clip(out, 'evenodd'); g.shadowColor = '#063a4490'; g.shadowBlur = 30; g.shadowOffsetX = 10; g.fillStyle = '#fff'; g.fill(page); g.restore(); g.save(); g.translate(15, 0); m.trace(edge, [[30, '#ffffff40'], [1.500, '#ffffffc0', 15]]); g.restore(); m.fill(page); g.save(); g.clip(page); for (const [w, a] of [[64, .10], [38, .14], [18, .22]]) { g.lineWidth = w; g.strokeStyle = `rgba(70,170,190,${a})`; g.stroke(edge); } g.restore(); m.trace(edge, [[4, '#ffffff'], [1.200, '#4a9aa8', 2.600], [1, '#8fd0d8', -3.500]]); g.save(); g.clip(m.shape(y => f(y) + 28)); g.globalAlpha = .55; for (const [t, w] of [[.10, 60], [.24, 16], [.70, 90]]) { const y = m.y + m.h * t, shine = g.createLinearGradient(m.e, 0, m.e + 110, 0); shine.addColorStop(0, '#ffffff00'); shine.addColorStop(1, '#fff'); g.fillStyle = shine; g.beginPath(); g.moveTo(m.e, y + 70); g.lineTo(m.e + 120, y - 40); g.lineTo(m.e + 120, y - 40 + w); g.lineTo(m.e, y + 70 + w); g.fill(); } g.restore(); });
+        tools.picture(); });
 
     // ----- Rims of glass: the picture behind them, blurred, under streaks that belong to the room -----
     part('frame', tools => {

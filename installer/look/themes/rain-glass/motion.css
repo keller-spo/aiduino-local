@@ -1,0 +1,1 @@
+@keyframes rg-focus { from { filter: blur(16px); opacity: 0; transform: translateY(-9px); } to { filter: none; opacity: 1; transform: none; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: rg-focus .45s ease-out; } .p-Menu, .monaco-editor .suggest-widget.visible { animation: rg-focus .17s ease-out; }

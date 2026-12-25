@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'skin-player', name: 'Skin Player', type: 'dark', group: '2000s', words: 'media player skin mp3 equalizer lcd molded metal', mood: 'Now playing: your sketch', parts: true,
-    art: { text: 92, dim: 60, blur: 0, opacity: 100 },
+    art: { text: 95, dim: 14, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Overpass Mono', size: 1, line: 1.5 }, ui: { family: 'AI Exo 2' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'solid' }, selection: { text: '#101806' },
     colors: {

@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'low-poly', name: 'Low Poly 32', type: 'dark', group: 'Games', words: '32 bit low poly 3d polygon dither 90s console memory card', mood: 'Loading... please wait', parts: true,
-    art: { text: 82, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 95, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Share Tech Mono', size: 1.05, line: 1.46 }, ui: { family: 'AI Jersey 10' } },
     caret: { cursorStyle: 'line', cursorWidth: 5, cursorBlinking: 'solid' },
     colors: {

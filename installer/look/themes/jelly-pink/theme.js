@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'jelly-pink', name: 'Jelly Pink', type: 'light', group: '2000s', words: 'bubble gel pink squishy jelly cute translucent', mood: 'Set overnight, with the bubbles still inside', parts: true,
-    art: { text: 90, dim: 50, blur: 0, opacity: 100 },
+    art: { text: 95, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Commit Mono', size: 1, line: 1.5 }, ui: { family: 'AI Fredoka' } },
     caret: { cursorStyle: 'line', cursorWidth: 5, cursorBlinking: 'smooth' },
     colors: {

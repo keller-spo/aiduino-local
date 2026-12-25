@@ -1,0 +1,4 @@
+@font-face { font-family: 'AI Bangers'; src: url(../fonts/bangers-400.woff2); font-weight: 400; font-display: block; }
+@font-face { font-family: 'AI Kalam'; src: url(../fonts/kalam-400.woff2); font-weight: 400; font-display: block; }
+@font-face { font-family: 'AI Kalam'; src: url(../fonts/kalam-700.woff2); font-weight: 700; font-display: block; }
+:root { --kp-dots: radial-gradient(circle, #d81e2530 0 1.600px, transparent 2px) 0 0 / 6px 6px; --kp-ink: 3.500px solid #16130f; }

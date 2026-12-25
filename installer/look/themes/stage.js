@@ -36,6 +36,18 @@
     }
     addEventListener('resize', queue);
 
+    // ----- The page: the part of an editor where code stands. A theme cuts its picture along this edge. -----
+    const pages = new Map(), turned = new Set(), sizes = new ResizeObserver(() => turned.forEach(listener => listener()));
+    /** end: where the letters end, in points from the left of the editor. Answers where the page ends. */
+    function code(host, end) {
+        const width = host.clientWidth, old = pages.get(host); if (!width) return old?.edge ?? 0;
+        let edge = width < 620 ? width : Math.round(Math.min(width * .70, Math.max(width * .37, end + 34)) / 8) * 8;
+        // Shorter lines do not pull the edge back at once, otherwise it would swing with every word
+        if (old && old.width === width && edge < old.edge && old.edge - edge < width * .08) edge = old.edge;
+        if (!old) sizes.observe(host); if (old?.edge !== edge || old.width !== width) { pages.set(host, { edge, width }); turned.forEach(listener => listener()); }
+        return edge;
+    }
+
     // ----- What Arduino IDE is doing: verify, upload, success, failure -----
     const busy = {
         kind: null, phase: 'idle', progress: null, listeners: new Set(), timer: 0,
@@ -92,14 +104,14 @@
         const lost = event => event.preventDefault(), back = () => { if (open() && last) tool.draw(last); };
         if (!borrowed) { canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', back); }
         const tool = {
-            /** values: numbers or lists of 2 to 4 numbers; boxes: [{ x, y, w, h, cut: [4 corners] }] in points of the page */
+            /** values: numbers, lists of 2 to 4 numbers, or a longer list for an array of vec4; boxes: [{ x, y, w, h, cut: [4 corners] }] in points of the page */
             draw(all) {
                 last = all; if (!gl && !open()) return; const { boxes = [], scale = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight, ...values } = all;
                 const W = Math.max(1, Math.round(w * scale)), H = Math.max(1, Math.round(h * scale));
                 if (target.width !== W || target.height !== H) { target.width = W; target.height = H; }
                 gl.viewport(0, 0, W, H); gl.uniform2f(place('uSize'), w, h); gl.uniform1f(place('uScale'), scale); gl.uniform1i(place('uCount'), Math.min(8, boxes.length));
                 if (boxes.length) { gl.uniform4fv(place('uRects[0]'), boxes.slice(0, 8).flatMap(b => [b.x, b.y, b.w, b.h])); gl.uniform4fv(place('uCuts[0]'), boxes.slice(0, 8).flatMap(b => b.cut ?? [0, 0, 0, 0])); }
-                for (const [name, value] of Object.entries(values)) typeof value === 'number' ? gl.uniform1f(place(name), value) : gl[`uniform${value.length}f`](place(name), ...value);
+                for (const [name, value] of Object.entries(values)) typeof value === 'number' ? gl.uniform1f(place(name), value) : value.length > 4 ? gl.uniform4fv(place(`${name}[0]`), value) : gl[`uniform${value.length}f`](place(name), ...value);
                 gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
                 if (borrowed) { if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } const g = canvas.getContext('2d'); g.clearRect(0, 0, W, H); g.drawImage(target, 0, 0); clearTimeout(timer); timer = setTimeout(close, 1200); }
             },
@@ -122,7 +134,7 @@
         busy, get rects() { return rects; }, measure: () => { queued = false; on && requestAnimationFrame(() => look(true)); }, now: () => look(true),
         start() { on = true; asleep(); look(); }, refresh() { look(true); for (const listener of [...wake]) listener(); },
         stop() { on = false; rects = {}; watched.clear(); observer.disconnect(); root.classList.remove('ai-asleep', 'ai-away', 'ai-running', 'ai-success', 'ai-failure'); delete root.dataset.aiBusy; },
-        GLSL,
+        GLSL, code,
         /** One set for one layer of one theme */
         tools(layer) {
             const undo = [], tools = {
@@ -133,7 +145,8 @@
                 layerNode(name, { under = false, tag = 'div', html = '', z = under ? -1 : 900 } = {}) {
                     const node = document.createElement(tag);
                     node.id = `ai-${name}`; node.className = 'ai-node'; node.style.zIndex = z; node.innerHTML = html; node.setAttribute('aria-hidden', 'true');
-                    document.body.append(node); undo.push(() => node.remove());
+                    // The page lies over everything else behind the window
+                    const page = document.getElementById('ai-page'); if (under && page) page.before(node); else document.body.append(node); undo.push(() => node.remove());
                     return node;
                 },
                 /** The background picture: #ai-art with .ai-picture inside. Blur and strength come from the sliders. */
@@ -154,6 +167,38 @@
                     const canvas = tools.layerNode(name, { tag: 'canvas', ...how }), g = canvas.getContext('2d'); let places = {};
                     const draw = () => { const s = Math.min(devicePixelRatio || 1, 2), W = Math.round(innerWidth * s), H = Math.round(innerHeight * s); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } g.setTransform(s, 0, 0, s, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight); g.save(); paint(g, places, innerWidth, innerHeight); g.restore(); };
                     tools.onPlaces(rects => { places = rects; draw(); }); tools.onWake(draw); return { canvas, g, draw, get places() { return places; } };
+                },
+                /**
+                 * Where code stands, the picture ends with a real edge out of the material of the theme. paint(g, m):
+                 *   m.x m.y m.w m.h m.r m.b   the editor, in points of the page         m.e   the edge. Code stays 14 points left of it
+                 *   m.shape(f, step)          the page as a path. f(y) moves the edge at the height y: more than -14
+                 *   m.line(f, step)           only the edge                              m.fill(path)   the page in the colour of the editor
+                 *   m.trace(path, [[width, colour, dx, dy], ...])   lines on top of each other, for tubes, leads and bevels
+                 *   m.at(i, seed)             a number between 0 and 1, always the same   m.wave(y, seed)  the same, but soft
+                 */
+                page(paint) {
+                    const canvas = tools.layerNode('page', { tag: 'canvas', under: true }), g = canvas.getContext('2d'), shown = new Map(); let moving = null;
+                    root.classList.add('ai-page'); undo.push(() => root.classList.remove('ai-page'));
+                    const at = (i, seed = 0) => { const v = Math.sin(i * 127.1 + seed * 311.7) * 43758.5453; return v - Math.floor(v); }, wave = (y, seed = 0) => { const i = Math.floor(y), f = y - i, s = f * f * (3 - 2 * f); return at(i, seed) * (1 - s) + at(i + 1, seed) * s; };
+                    const draw = () => {
+                        const s = Math.min(devicePixelRatio || 1, 2), W = Math.round(innerWidth * s), H = Math.round(innerHeight * s); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+                        g.setTransform(s, 0, 0, s, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight); const look = getComputedStyle(document.body), strong = parseFloat(getComputedStyle(root).getPropertyValue('--ai-veil-text')) / 100 || .9, paper = look.getPropertyValue('--theia-editor-background').trim() || '#111';
+                        for (const host of document.querySelectorAll('#theia-main-content-panel > .theia-editor')) {
+                            const box = host.getBoundingClientRect(); if (box.width < 60 || box.height < 30) continue; const known = pages.get(host), edge = shown.get(host) ?? known?.edge ?? box.width;
+                            const m = { g, x: box.x, y: box.y, w: box.width, h: box.height, r: box.right, b: box.bottom, e: box.x + (edge > box.width - 70 ? box.width + 400 : edge), paper, small: innerHeight <= 820, at, wave, calm: calm() };
+                            m.line = (f, step = 4) => { const path = new Path2D(); path.moveTo(m.e + f(-8), m.y - 8); for (let y = -8 + step; y < m.h + 8 + step; y += step) path.lineTo(m.e + f(y), m.y + y); return path; };
+                            m.shape = (f, step = 4) => { const path = m.line(f, step); path.lineTo(m.x - 9, m.b + 30); path.lineTo(m.x - 9, m.y - 9); path.closePath(); return path; };
+                            m.fill = (path, colour = paper, alpha = strong) => { g.save(); g.globalAlpha *= alpha; g.fillStyle = colour; g.fill(path); g.restore(); };
+                            m.trace = (path, lines) => { g.save(); g.lineJoin = 'round'; for (const [width, colour, dx = 0, dy = 0] of lines) { g.save(); g.translate(dx, dy); g.lineWidth = width; g.strokeStyle = colour; g.stroke(path); g.restore(); } g.restore(); };
+                            m.across = (from, to, ...colours) => { const paint = g.createLinearGradient(m.e + from, 0, m.e + to, 0); colours.forEach((c, i) => paint.addColorStop(i / (colours.length - 1), c)); return paint; };
+                            g.save(); g.beginPath(); g.rect(m.x, m.y, m.w, m.h); g.clip(); try { paint(g, m); } catch (error) { console.error('[AI.duino] Themes:', layer, error); } g.restore();
+                        }
+                    };
+                    const turn = () => {
+                        const goal = () => { let open = false; for (const [host, { edge }] of pages) { if (!host.isConnected) { pages.delete(host); sizes.unobserve(host); shown.delete(host); continue; } const now = shown.get(host) ?? edge; if (Math.abs(edge - now) > 1 && !calm()) { shown.set(host, now + (edge - now) * .22); open = true; } else shown.set(host, edge); } return open; };
+                        if (moving?.going) return; const open = goal(); draw(); if (open) moving = tools.loop(() => { const more = goal(); draw(); return more; });
+                    };
+                    turned.add(turn); undo.push(() => turned.delete(turn)); tools.onPlaces(turn); tools.onWake(draw); turn(); return { canvas, draw };
                 },
                 /** The frame of a theme as a program for the graphics card. boxes(places) names the openings. values() is asked before every picture. */
                 metal(name, how, source, { boxes = places => Object.values(places), values = () => ({}), ...more } = {}) {

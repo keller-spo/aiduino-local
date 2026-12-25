@@ -1,0 +1,1 @@
+@keyframes fs-slide { from { transform: translateX(-100px); clip-path: inset(0 100% 0 0); } to { clip-path: inset(-60px); } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: fs-slide .3s cubic-bezier(.6, 0, .2, 1); } .p-Menu, .monaco-editor .suggest-widget.visible { animation: fs-slide .13s cubic-bezier(.6, 0, .2, 1); }

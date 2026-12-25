@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'quest-log', name: 'Quest Log', type: 'dark', group: 'Games', words: 'fantasy rpg menu ornate gold blue floating island magic adventure', mood: 'A wild semicolon appears', parts: true,
-    art: { text: 84, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 95, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Inconsolata', size: 1.08, line: 1.45 }, ui: { family: 'AI Kaisei Tokumin' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'smooth' },
     colors: {

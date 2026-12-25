@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'under-construction', name: 'Under Construction', type: 'dark', group: '2000s', words: 'geocities homepage 90s web html tables comic counter gif', mood: 'Best viewed at 800 x 600. Sign my guestbook!', parts: true,
-    art: { text: 82, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 95, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Cousine', size: 1, line: 1.45 }, ui: { family: 'AI Comic Neue' } },
     caret: { cursorStyle: 'underline', cursorBlinking: 'blink' }, selection: { text: '#ffff00' },
     colors: {

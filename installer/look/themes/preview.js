@@ -36,5 +36,5 @@
     }
     const leave = () => { playing++; draw(); if (window.AIduinoStage.busy.phase !== 'running') window.AIduinoStage.busy.set('idle', null); };
     addEventListener('message', async event => { const { mix, play } = event.data ?? {}; if (mix) await themes.show(mix); if (play === true) scene(); if (play === false) leave(); });
-    themes.preview = true; themes.connect(ide).then(() => { const id = decodeURIComponent(location.hash.slice(1)); return id ? themes.show({ base: id, layers: {}, art: {} }) : null; }).then(() => { draw(); document.documentElement.classList.add('ready'); parent.postMessage({ aiduinoPreview: location.hash.slice(1) }, '*'); }).catch(error => console.error('[AI.duino] Preview:', error));
+    themes.preview = true; themes.connect(ide).then(() => { const id = decodeURIComponent(location.hash.slice(1)); return id ? themes.show({ base: id, layers: {}, art: {} }) : null; }).then(() => { draw(); window.AIduinoStage.code($('#theia-main-content-panel > .theia-editor'), 330); document.documentElement.classList.add('ready'); parent.postMessage({ aiduinoPreview: location.hash.slice(1) }, '*'); }).catch(error => console.error('[AI.duino] Preview:', error));
 })();

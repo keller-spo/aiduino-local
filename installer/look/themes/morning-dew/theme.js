@@ -12,7 +12,7 @@
  */
 AIduinoThemes.define({
     id: 'morning-dew', name: 'Morning Dew', type: 'light', group: '2000s', words: 'frutiger aero grass water bubbles sky glossy nature', mood: 'Grass after the rain, and the future was going to be lovely', parts: true,
-    art: { text: 86, dim: 0, blur: 0, opacity: 100 },
+    art: { text: 95, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Spline Sans Mono', size: .98, line: 1.5 }, ui: { family: 'AI Outfit' } },
     caret: { cursorStyle: 'line', cursorWidth: 4, cursorBlinking: 'solid' },
     colors: {
