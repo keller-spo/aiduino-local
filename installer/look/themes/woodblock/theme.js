@@ -8,11 +8,12 @@
  * Movement: one colour after the other, like a printer lays the sheets.
  * Nobody else would think of:  1. The seal is made from the letters of your sketch name, a different one for every sketch.
  *                              2. While it uploads the print is made block by block: line, light blue, dark blue, red.
- *                              3. The colour of the sky follows the four times of day.
+ *                              3. The Great Wave itself. Under the code only the first block is printed, the pale lines. To the right the colours follow, and the sea moves.
+ * Picture: Katsushika Hokusai, Under the Wave off Kanagawa, about 1831. The Metropolitan Museum of Art, public domain. Mirrored, like it is carved into the block.
  */
 AIduinoThemes.define({
-    id: 'woodblock', name: 'Woodblock', type: 'light', group: 'Art', words: 'ukiyo-e japanese print wave mountain indigo paper seal waves', mood: 'Thirty-six views of one LED', parts: true,
-    art: { text: 0, dim: 0, blur: 0, opacity: 100 },
+    id: 'woodblock', name: 'Woodblock', type: 'light', group: 'Art', words: 'ukiyo-e hokusai great wave japanese print mountain fuji indigo paper seal sea', mood: 'Thirty-six views of one LED', parts: true,
+    art: { text: 0, dim: 0, ground: '#f0e7d0', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI M Plus 1 Code', size: 1, line: 1.52 }, ui: { family: 'AI Shippori Mincho' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'phase' },
     colors: {

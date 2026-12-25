@@ -9,11 +9,12 @@
  * Movement: tubes that need three tries before they burn.
  * Nobody else would think of:  1. It rains harder while you compile, and stops when it works.
  *                              2. Verify and Upload hang from the toolbar as lanterns and swing when you touch them.
- *                              3. The status line is a train display: next stop, your sketch, and the time of the last train.
+ *                              3. Rain falls into the puddles of the photo, and the neon in them trembles.
+ * Photo: an alley in Tokyo after rain, from Unsplash, see CREDITS.md.
  */
 AIduinoThemes.define({
     id: 'tokyo-night-rain', name: 'Tokyo at Night', type: 'dark', group: 'Night', words: 'tokyo japan rain neon signs lantern street city wet alley ramen', mood: 'Last train gone. One more compile', parts: true,
-    art: { text: 88, dim: 0, ground: '#0d0a1c', blur: 0, opacity: 100 },
+    art: { text: 0, dim: 0, ground: '#0a0c14', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI M Plus 1 Code', size: 1, line: 1.52 }, ui: { family: 'AI M Plus 1 Code' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'solid' },
     colors: {
@@ -28,7 +29,9 @@ AIduinoThemes.define({
 @font dela-gothic-one 400;
 :root { --tk-lantern: radial-gradient(90% 60% at 50% 46%, #ffd9a8, #ff6a3c 34%, #d9201c 70%, #7a0d12); --tk-ribs: repeating-linear-gradient(180deg, transparent 0 5px, #5a060a70 5px 6px); }
 === art.css
-#ai-art { background: #0e0913 !important; } #ai-art > .ai-picture { background-image: url(art.webp); background-position: 66% 42%; }
+#ai-art { background: #0e0913 !important; } #ai-art > .ai-picture { background-image: url(art.webp); }
+/* One tube of the big sign is worn out */
+#ai-tk-worn { position: absolute; left: 59.3%; top: -1%; width: 4.3%; height: 27.500%; background: #05070d; opacity: 0; animation: tk-worn 13s steps(1) infinite; } @keyframes tk-worn { 0%, 61%, 62.500%, 64%, 66%, 100% { opacity: 0; } 61.600%, 63.200%, 65% { opacity: .62; } }
 === codeFont.css
 @font m-plus-1-code 400 700;
 === uiFont.css
@@ -78,8 +81,7 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 2 2, default; } %empty::b
 (() => {
     'use strict';
     const part = (layer, build) => AIduinoThemes.part('tokyo-night-rain', layer, build);
-    part('art', tools => {
-        tools.picture(); });
+    let photo = null; part('art', tools => { photo = tools.photo({ y: .42 }); if (!tools.calm) photo.over('<i id="ai-tk-worn"></i>'); tools.onDispose(() => { photo = null; }); });
     part('frame', tools => {
         const SIGN = { side: ['部品', '#ffd24a'], main: ['回路横丁', '#ff4b72'], right: ['人工知能', '#c39bff'], bottom: ['出力', '#4fd6ff'] };
         tools.paint('tk-tubes', { z: 12 }, (g, places) => { const small = innerHeight <= 820, o = small ? 5 : 7, r = 8; for (const [name, [, color]] of Object.entries(SIGN)) { const p = places[name]; if (!p) continue; const x = p.x - o, y = p.y - o, w = p.w + 2 * o, h = p.h + 2 * o; g.fillStyle = '#121015'; g.beginPath(); g.roundRect(x - 4, y - 4, w + 8, h + 8, r + 4); g.roundRect(p.x, p.y, p.w, p.h, 6); g.fill('evenodd'); g.strokeStyle = '#2e2b33'; g.lineWidth = 1; g.beginPath(); g.roundRect(x - 4, y - 4, w + 8, h + 8, r + 4); g.stroke();
@@ -91,9 +93,15 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 2 2, default; } %empty::b
         const train = tools.layerNode('tk-train', { z: 13, html: '<span></span>' }), line = train.firstElementChild; const tell = () => { const now = (document.querySelector('#theia-main-content-panel .p-TabBar-tab.p-mod-current .p-TabBar-tabLabel')?.textContent || 'nowhere').replace(/\.ino$/, ''), words = `次は  ${now}  です     Next stop: ${now}     終電 00:36     Mind the gap in line ${1 + new Date().getMinutes()}`; if (line.textContent !== words) line.textContent = words; }; tell(); tools.every(20000, tell); tools.onPlaces(tell); if (tools.calm) { line.style.animation = 'none'; line.style.paddingLeft = '16px'; }
     });
     part('ambient', tools => {
-        // Rain on the way to the street: a few hundred streaks, more while the machine works
-        if (tools.calm || tools.light) return; const canvas = tools.layerNode('tk-rain', { tag: 'canvas', z: 11 }), g = canvas.getContext('2d'), N = 260, drops = Array.from({ length: N }, () => ({ x: Math.random(), y: Math.random(), z: .3 + Math.random() * .7 })); let area = null, hard = .35, goal = .35; tools.onPlaces(places => { area = places.main; canvas.width = innerWidth; canvas.height = innerHeight; }); tools.onBusy(({ phase }) => { goal = phase === 'running' ? 1 : phase === 'success' ? 0 : phase === 'failure' ? .8 : .35; if (phase === 'success') tools.after(9000, () => { if (goal === 0) goal = .35; }); });
-        tools.every(50, () => { if (document.hidden || !area) return; hard += (goal - hard) * .06; g.clearRect(area.x, area.y, area.w, area.h); g.save(); g.beginPath(); g.rect(area.x + area.w * .34, area.y + 28, area.w * .66, area.h - 28); g.clip(); for (const near of [false, true]) { g.beginPath(); for (let i = 0; i < N * hard; i++) { const d = drops[i]; if ((d.z > .75) !== near) continue; d.y += .055 * d.z * 1.5; d.x -= .0022 * d.z; if (d.y > 1.05) { d.y = -.1 * Math.random(); d.x = Math.random() * 1.1; } const X = area.x + d.x * area.w, Y = area.y + d.y * area.h, L = 14 + 30 * d.z; g.moveTo(X, Y); g.lineTo(X + L * .06, Y - L); } g.strokeStyle = near ? 'rgba(210,226,255,.34)' : 'rgba(180,200,240,.20)'; g.lineWidth = near ? 1.4 : .9; g.stroke(); } g.restore(); });
+        if (tools.calm || tools.light || !photo) return; let hard = .35, goal = .35; tools.onBusy(({ phase }) => { goal = phase === 'running' ? 1 : phase === 'success' ? 0 : phase === 'failure' ? .8 : .35; if (phase === 'success') tools.after(9000, () => { if (goal === 0) goal = .35; }); });
+        // The wet street: rings where drops land, and light that trembles in the water
+        tools.alive(photo, '@data street.webp', { x: .3516, y: .5694, w: .4688, h: .4306, fps: 18, values: () => ({ uMore: [hard] }) }, `
+            vec4 paint(vec2 q) { float t = uTime, ground = smoothstep(.20, .42, q.y - abs(q.x - .52) * .25) * smoothstep(1., .74, q.x) * soft(q, .06); vec2 s = q + vec2(noise(vec2(q.x * 26., q.y * 60. + t * 1.3)) - .5, noise(vec2(q.x * 20. + 9., q.y * 46. - t)) - .5) * vec2(.012, .010) * ground; float shine = 0.;
+                for (int i = 0; i < 3; i++) { vec2 g = q * vec2(13., 9. + float(i) * 3.) + float(i) * 7.3; vec2 c = floor(g); float h = hash(c + float(i)), a = fract(t * (.55 + .4 * h) + h * 9.); if (hash(c + floor(t * (.55 + .4 * h) + h * 9.)) > uMore.x * .9) continue; vec2 d = (fract(g) - .5) * vec2(1., 1.9); float r = length(d), w = exp(-pow((r - a * .42) * 26., 2.)) * (1. - a) * smoothstep(.5, .4, r); s += d / (r + .01) * w * .010 * ground; shine += w * ground; }
+                vec3 c = pic(s).rgb; c *= 1. + .8 * shine; c += shine * .05 * vec3(.7, .85, 1.); return vec4(c, ground); }`);
+        // Rain in front of it, behind the letters. More of it while the machine works.
+        const canvas = document.createElement('canvas'), g = canvas.getContext('2d'), N = 210, drops = Array.from({ length: N }, () => ({ x: Math.random(), y: Math.random(), z: .3 + Math.random() * .7 })); let W = 1, H = 1; canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; photo.over('', size => { W = canvas.width = Math.round(size.w); H = canvas.height = Math.round(size.h); }).append(canvas);
+        tools.every(50, () => { hard += (goal - hard) * .06; g.clearRect(0, 0, W, H); for (const near of [false, true]) { g.beginPath(); for (let i = 0; i < N * Math.min(1, hard + .15); i++) { const d = drops[i]; if ((d.z > .75) !== near) continue; d.y += .075 * d.z; d.x -= .0016 * d.z; if (d.y > 1.05) { d.y = -.1 * Math.random(); d.x = Math.random() * 1.05; } const X = (.34 + d.x * .66) * W, Y = d.y * H, L = 12 + 30 * d.z; g.moveTo(X, Y); g.lineTo(X + L * .05, Y - L); } g.strokeStyle = near ? 'rgba(205,226,255,.26)' : 'rgba(180,205,240,.15)'; g.lineWidth = near ? 1.3 : .8; g.stroke(); } });
     });
     part('upload', tools => { tools.job('tk-job', { verify: 'reading the menu', upload: 'cooking, please wait', good: ['order is fine', 'here you go!'], bad: 'sold out' }, '<u></u><b data-name></b>', ({ phase, kind, progress }, box) => { const words = phase === 'success' ? '出来上がり' : phase === 'failure' ? '売切' : kind === 'upload' ? '書込中です' : '確認中です', u = box.querySelector('u'); if (u.dataset.words !== words) { u.dataset.words = words; u.innerHTML = [...words].map(c => `<s>${c}</s>`).join(''); } if (phase === 'running') u.querySelectorAll('s').forEach((one, i) => one.classList.toggle('in', i < Math.round((progress ?? .2) * words.length))); }); });
     part('sounds', tools => { tools.on(document, 'pointerdown', event => { if (event.target.closest?.('.theia-button, .arduino-tool-item, .p-TabBar-tab')) { tools.noise(.03, .1, 5200); tools.tone(120, .08, .05, 'sawtooth'); } }, true); tools.onBusy(busy => { if (busy.phase === 'success') [784, 988, 1175, 988, 1319].forEach((p, i) => tools.tone(p, .32, .045, 'triangle', i * .14)); if (busy.phase === 'failure') [440, 349].forEach((p, i) => tools.tone(p, .4, .06, 'triangle', i * .3)); }); });

@@ -7,13 +7,14 @@
  * Frame: fat blue title bars with a light edge on top, the name with a hard little shadow, and a red pill that says close.
  * Letters: Varela Round for names, Source Code Pro for code.
  * Movement: things roll and settle, a balloon comes up from the corner to tell you how it went.
- * Nobody else would think of:  1. The hill in the background follows the day: morning light, noon, a warm evening, stars at night.
- *                              2. Clouds move with the length of your sketch: a short one has a clear sky.
+ * Nobody else would think of:  1. The code is written on a cloud that lies on the meadow.
+ *                              2. The shadows of the clouds wander over the hills.
  *                              3. The green button starts the upload, and the progress bar runs through the grass as a little green train.
+ * Photos: hills and a bank of clouds, from Unsplash, see CREDITS.md.
  */
 AIduinoThemes.define({
-    id: 'meadow', name: 'Meadow', type: 'light', group: 'Retro OS', words: 'xp 2001 blue green hill sky friendly glossy', mood: 'Blue enamel, a green hill, and it is always the right time of day', parts: true,
-    art: { text: 0, dim: 0, blur: 0, opacity: 100 },
+    id: 'meadow', name: 'Meadow', type: 'light', group: 'Retro OS', words: 'xp 2001 blue green hill sky friendly glossy', mood: 'Blue enamel, a green hill, not a care in the world', parts: true,
+    art: { text: 0, dim: 0, ground: '#f4f7fb', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Source Code Pro', size: 1, line: 1.45 }, ui: { family: 'AI Varela Round' } },
     caret: { cursorStyle: 'line', cursorWidth: 2, cursorBlinking: 'phase' },
     colors: {
@@ -26,7 +27,8 @@ AIduinoThemes.define({
 @font varela-round 400;
 :root { --mw-blue: linear-gradient(180deg, #0a52d8 0, #3f8cff 4%, #1c6bf0 12%, #0a55df 40%, #0a55df 82%, #0b4bc4 92%, #0a3a9c 100%); --mw-green: linear-gradient(180deg, #6fbb4e 0, #4da32c 14%, #3c9420 50%, #2f8216 82%, #3f9c25 100%); }
 === art.css
-#ai-art { background: #3d84e8 !important; } #ai-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#ai-art { background: #5c9fe0 !important; } #ai-art > .ai-picture { background-image: url(art.webp); }
+#ai-mw-hills { position: absolute; left: 34%; right: 0; top: 76.500%; bottom: 0; overflow: hidden; -webkit-mask: linear-gradient(180deg, transparent, #000 9%); } #ai-mw-hills i { position: absolute; top: -20%; width: 62%; height: 130%; border-radius: 50%; background: radial-gradient(closest-side, #04250a8c, #04250a50 55%, transparent); mix-blend-mode: multiply; animation: mw-shade 95s linear infinite; } #ai-mw-hills i + i { width: 40%; height: 90%; top: 20%; animation-duration: 140s; animation-delay: -60s; } @keyframes mw-shade { from { left: -70%; } to { left: 110%; } }
 === codeFont.css
 @font source-code-pro 400 700;
 === uiFont.css
@@ -51,7 +53,7 @@ html.ai-frame { --aiduino-gap: 12px; --aiduino-radius: 0px; --aiduino-line: tran
 %button { min-height: 26px; padding: 0 18px !important; border-radius: 4px !important; border: 1px solid #003c74 !important; font: 13px 'AI Varela Round', sans-serif !important; text-transform: none !important; color: #000 !important; background: linear-gradient(180deg, #fff, #f3f1ea 70%, #dcd6c4) !important; box-shadow: none !important; } %mainbutton { box-shadow: inset 0 0 0 2px #9cbcf5 !important; } %button:hover { box-shadow: inset 0 0 0 2px #ffc65c, inset 0 -2px 0 2px #e59700 !important; } %button:active { background: linear-gradient(180deg, #d9d5c5, #ece9d8) !important; box-shadow: none !important; } %button:disabled { color: #a1a192 !important; border-color: #c9c7ba !important; } %button:focus-visible, %tool:focus-visible { outline: 1px dotted #000 !important; outline-offset: -4px; }
 %board { height: 28px !important; margin-left: 12px; border: 1px solid #7f9db9 !important; border-radius: 3px; background: #fff !important; } .arduino-boards-toolbar-item-container .caret { width: 20px; height: 22px; display: grid; place-items: center; border-radius: 2px; color: #1c49c9; background: linear-gradient(135deg, #e1eafe, #aec8f7); margin-right: -6px; } %input { border: 1px solid #7f9db9 !important; border-radius: 2px !important; }
 === icons.css
-%sidesign { color: #fff; text-shadow: 0 2px 3px #12307a, 0 0 1px #12307a; } %sideplugin { background: #fff !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon.fa::before { color: #2f8216; text-shadow: 0 1px 0 #fff; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon[class*="plugin-view-container-icon"] { background: #2f8216 !important; }
+%sidesign { color: #fff; text-shadow: 0 2px 3px #12307a, 0 0 1px #12307a; } %sideplugin { background: #2c55b8 !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon.fa::before { color: #2f8216; text-shadow: 0 1px 0 #fff; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon[class*="plugin-view-container-icon"] { background: #2f8216 !important; }
 === caret.css
 %caret { background: #0a2a72 !important; border-radius: 1px; } %caret::after { content: ''; position: absolute; left: -2px; top: -2px; width: 6px; height: 4px; border-radius: 3px 3px 0 0; background: #4da32c; }
 === selection.css
@@ -80,22 +82,7 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 2 1, default; } %empty::b
 (() => {
     'use strict';
     const part = (layer, build) => AIduinoThemes.part('meadow', layer, build), NAMES = { side: 'Files', main: 'Sketch', right: 'Assistant', bottom: 'Output' };
-    // The hill, for the hour of the day and the length of the sketch
-    const HILL = lib => `${lib.noise}${lib.point} uniform float uHour, uClouds, uEdge;
-        void main() { vec2 p = at() / uSize; float asp = uSize.x / uSize.y; vec2 q = vec2(p.x * asp, 1. - p.y); float day = smoothstep(5.5, 8., uHour) * smoothstep(21., 18.5, uHour), warm = smoothstep(16.5, 19., uHour) * smoothstep(21.5, 19., uHour) + smoothstep(5., 6.5, uHour) * smoothstep(8.5, 7., uHour);
-            vec3 top = mix(vec3(.01, .02, .09), vec3(.05, .24, .72), day), low = mix(vec3(.05, .09, .24), vec3(.62, .84, 1.), day); low = mix(low, vec3(1., .62, .34), warm * .8); top = mix(top, vec3(.24, .22, .55), warm * .6); vec3 c = mix(low, top, smoothstep(.28, 1.05, q.y));
-            float n = fbm(vec2(q.x * 1.5 + 2., q.y * 4.2)) * .65 + fbm(vec2(q.x * 4., q.y * 10.) + 5.) * .35; float cl = smoothstep(.62 - uClouds * .22, .78 - uClouds * .16, n + .10 * sin(q.x * 1.7)) * smoothstep(.34, .55, q.y) * smoothstep(1.1, .8, q.y); vec3 white = mix(vec3(.12, .15, .28), vec3(1.), day); white = mix(white, vec3(1., .74, .62), warm * .7); c = mix(c, mix(white * .86, white, fbm(vec2(q.x * 3., q.y * 8.) + 9.)), cl * .92);
-            if (day < .9) { vec2 g = floor(q * 150.); float s = step(.9965, hash(g)) * (.4 + .6 * hash(g + 3.)); c += s * (1. - day) * (1. - cl) * smoothstep(.4, .6, q.y); }
-            float back = .335 + .028 * sin(q.x * 1.3 + 2.2), hill = .26 + .11 * sin(q.x * .92 - .55) + .012 * sin(q.x * 3.1); vec3 green = mix(vec3(.02, .07, .05), vec3(.26, .56, .10), day); green = mix(green, vec3(.52, .47, .10), warm * .5);
-            if (q.y < back) { float t = (back - q.y) * 9.; c = mix(mix(green * .72, low, .45), green * .7, clamp(t, 0., 1.)); }
-            if (q.y < hill) { float t = hill - q.y, g = noise(vec2(q.x * 260., q.y * 90.)) * .5 + noise(vec2(q.x * 60., q.y * 60.)) * .5; float slope = .5 + .5 * cos(q.x * .92 - .55); vec3 k = mix(green * vec3(1.55, 1.42, 1.1), green * .72, smoothstep(0., .34, t)); k *= .80 + .34 * g; k *= .82 + .38 * slope; k += vec3(.20, .22, .04) * day * smoothstep(.018, 0., t); c = k; if (hash(floor(q * vec2(220., 220.) / (1. + t * 2.))) > .9985 && t > .02) c = mix(c, vec3(1., .98, .85), .8 * day + .1); }
-            // The sun stands over the code: everything near it drowns in light, in rings that belong to the sky and not to a border
-            float E = uEdge / uSize.y; vec2 s = (q - vec2(E * .52, .80)) / vec2(E * .98, 1.02); float r = length(s), ang = atan(s.y, s.x); float ray = noise(vec2(ang * 7., 2.)) * .6 + noise(vec2(ang * 17., 5.)) * .4; float glare = 1. - smoothstep(.40, 1.06 + .16 * (ray - .5), r + .05 * (fbm(q * 3.) - .5)); vec3 day1 = pow(clamp(c, 0., 1.), vec3(.88)); float keep = mix(.055, .10, smoothstep(.36, .30, q.y)) + .030 * ray * smoothstep(.1, .8, r); vec3 light = mix(vec3(1.), day1, keep); result = vec4(mix(day1, light, glare), 1.); }`;
-    part('art', tools => {
-        const art = tools.picture('<div class="ai-picture"><canvas></canvas></div>'); let clouds = .5; const program = tools.shader(art.querySelector('canvas'), HILL(tools.GLSL)); if (!program) { art.firstElementChild.style.background = 'linear-gradient(180deg,#2f74dc,#a9d6ff 62%,#58a52c 62.500%,#3f8f1d)'; return; }
-        const draw = () => { const now = new Date(); program.draw({ uHour: now.getHours() + now.getMinutes() / 60, uClouds: clouds, uEdge: tools.edge, scale: Math.min(devicePixelRatio || 1, 1.25) }); }; draw(); tools.onWake(draw); tools.on(window, 'resize', draw); tools.onEdge(draw);
-        const look = () => { const editor = window.monaco?.editor.getEditors().find(one => one.getContainerDomNode?.()?.closest?.('.theia-editor')), next = editor ? Math.min(1, (editor.getModel()?.getLineCount() ?? 60) / 260) : .5; if (Math.abs(next - clouds) > .04) { clouds = next; } draw(); }; look(); tools.every(60000, look);
-    });
+    let photo = null; part('art', tools => { photo = tools.photo({ y: .62 }); if (!tools.calm) photo.over('<div id="ai-mw-hills"><i></i><i></i></div>'); tools.onDispose(() => { photo = null; }); });
     part('frame', tools => {
         tools.layerNode('mw-start', { z: 14, html: 'sketch' });
         const windows = tools.paint('mw-windows', { under: true }, (g, places) => {

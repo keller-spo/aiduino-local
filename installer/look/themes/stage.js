@@ -169,9 +169,9 @@
                  * Makes one part of a photo move: fire, water, northern lights. data: that part as a data address, x y w h: where it lies in the picture (0 to 1).
                  * source: vec4 paint(vec2 q) with q from 0 to 1, y down. pic(q) is the photo, soft(q, size) fades to the still photo at the rim. Nothing happens with reduced motion or in performance mode.
                  */
-                alive(photo, data, { x, y, w, h, fps = 20, sharp = 1, values = () => ({}) }, source) {
+                alive(photo, data, { x, y, w, h, fps = 20, sharp = 1, blend = 'normal', values = () => ({}) }, source) {
                     if (calm() || light()) return null; let program = null, seconds = Math.random() * 100, spots = {};
-                    const canvas = document.createElement('canvas'); canvas.style.cssText = `position:absolute;left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%`; const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: false }); if (!gl) return null;
+                    const canvas = document.createElement('canvas'); canvas.style.cssText = `position:absolute;left:${x * 100}%;top:${y * 100}%;width:${w * 100}%;height:${h * 100}%;mix-blend-mode:${blend}`; const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: false }); if (!gl) return null;
                     const picture = new Image(); picture.onload = () => {
                         const text = `#version 300 es\nprecision highp float;out vec4 result;uniform sampler2D uPic;uniform vec2 uSize;uniform float uTime;uniform vec4 uMore;${GLSL.noise}vec4 pic(vec2 q){return texture(uPic,q);}float soft(vec2 q,float s){vec2 e=min(q,1.-q);return smoothstep(0.,s,e.x)*smoothstep(0.,s,e.y);}${source}void main(){vec2 q=gl_FragCoord.xy/uSize;q.y=1.-q.y;vec4 c=paint(q);result=vec4(c.rgb*c.a,c.a);}`;
                         const make = (kind, code) => { const part = gl.createShader(kind); gl.shaderSource(part, code); gl.compileShader(part); if (!gl.getShaderParameter(part, gl.COMPILE_STATUS)) console.error('[AI.duino] Themes:', gl.getShaderInfoLog(part)); return part; };
@@ -181,6 +181,19 @@
                     photo.over('', size => { const s = Math.min(devicePixelRatio || 1, 1.5) * sharp; canvas.width = Math.max(2, Math.round(size.w * w * s)); canvas.height = Math.max(2, Math.round(size.h * h * s)); }).append(canvas);
                     tools.every(1000 / fps, () => { if (!program || root.classList.contains('ai-away')) return; seconds += 1 / fps; gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(spots.uSize, canvas.width, canvas.height); gl.uniform1f(spots.uTime, seconds); gl.uniform4fv(spots.uMore, [...(values().uMore ?? []), 0, 0, 0, 0].slice(0, 4)); gl.drawArrays(gl.TRIANGLES, 0, 3); });
                     undo.push(() => { gl.getExtension('WEBGL_lose_context')?.loseContext(); canvas.remove(); }); return { canvas, get seconds() { return seconds; } };
+                },
+                /**
+                 * Night sky: a few stars that twinkle and, now and then, a shooting star. where(x, y) says if a place (0 to 1 of the picture) is sky. photo: from tools.photo, or nothing for the whole window.
+                 */
+                sky(photo, { where = () => true, stars = 26, color = '#dfe9ff', every = 26, slope = .42 } = {}) {
+                    if (calm() || light()) return null; const canvas = document.createElement('canvas'); let W = 1, H = 1, time = 0, next = 5 + Math.random() * 8, fall = null, list = [];
+                    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; const g = canvas.getContext('2d'), size = box => { W = canvas.width = Math.max(2, Math.round(box.w)); H = canvas.height = Math.max(2, Math.round(box.h)); };
+                    if (photo) photo.over('', size).append(canvas); else { const node = tools.layerNode('sky', { under: true, z: -2 }); node.append(canvas); const fit = () => size({ w: innerWidth, h: innerHeight }); fit(); tools.on(window, 'resize', fit); }
+                    for (let i = 0; i < 900 && list.length < stars; i++) { const x = Math.random(), y = Math.random(); if (where(x, y)) list.push({ x, y, r: .5 + Math.random() * 1.1, p: Math.random() * 7, v: .5 + Math.random() * 1.3 }); }
+                    tools.every(66, () => { if (root.classList.contains('ai-away')) return; time += .066; g.clearRect(0, 0, W, H); g.fillStyle = color; for (const s of list) { const a = Math.max(0, Math.sin(time * s.v + s.p)) ** 6; if (a < .04) continue; g.globalAlpha = a * .85; g.beginPath(); g.arc(s.x * W, s.y * H, s.r * (1 + a * .5), 0, 7); g.fill(); g.globalAlpha = a * .35; g.fillRect(s.x * W - 5 * s.r, s.y * H - .4, 10 * s.r, .8); g.fillRect(s.x * W - .4, s.y * H - 5 * s.r, .8, 10 * s.r); }
+                        if (!fall && time > next) for (let i = 0; i < 40; i++) { const x = .1 + Math.random() * .85, y = Math.random() * .5, left = Math.random() < .5 ? -1 : 1, long = .16 + Math.random() * .14; if (where(x, y) && where(x + left * long, y + long * slope)) { fall = { x, y, left, long, t: 0 }; break; } } if (!fall && time > next) next = time + 4;
+                        if (fall) { fall.t += .066 / .75; const t = fall.t, head = Math.min(1, t), tail = Math.max(0, t - .45), at = k => [(fall.x + fall.left * fall.long * k) * W, (fall.y + fall.long * slope * k) * H], [x0, y0] = at(tail), [x1, y1] = at(head), line = g.createLinearGradient(x0, y0, x1, y1); line.addColorStop(0, 'transparent'); line.addColorStop(1, color); g.globalAlpha = Math.max(0, Math.min(1, 1.45 - t)); g.strokeStyle = line; g.lineWidth = 1.7; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); if (t > 1.45) { fall = null; next = time + every * (.6 + Math.random() * .9); } }
+                        g.globalAlpha = 1; }); return { shoot: () => { next = 0; } };
                 },
                 /** The background picture as a program for the graphics card, drawn once for every window size. uEdge: where code ends, in points. fallback: what to show without a graphics card. */
                 scene(source, values = () => ({}), { sharp = 1, fallback = 'none' } = {}) {

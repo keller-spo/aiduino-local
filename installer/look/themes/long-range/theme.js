@@ -1,18 +1,19 @@
 /*
  * Long Range
- * Era and references: the bridge of a survey ship that has been out for eleven years. Quiet, clean, a little worn.
+ * Era and references: a radio telescope in the hills, night shift. Somebody listens to things that are very far away.
  * Materials: dark blue ceramic, backlit keys, fogged glass, brushed handrails.
  * Shapes: long curves. The console sweeps around you, thick at the left and thin at the right.
- * Frame: one swept console. Rows of lit segments follow its curve and work as real meters.
+ * Frame: one swept console. A row of lit segments follows its curve and shows where you are in the file.
  * Letters: Michroma for labels, Red Hat Mono for code.
  * Movement: calm, everything comes in along the curve.
  * Nobody else would think of:  1. The segments along the curve are your file: lit up to the line you are in.
- *                              2. The ship log at the top writes down what you did, with time.
- *                              3. The window shows a planet, and its night side turns with the clock.
+ *                              2. The log at the top writes down what really happened, with time: files, uploads, errors.
+ *                              3. The red lamp in the dish blinks while the board is busy.
+ * Photo: radio telescope under the Milky Way, from Unsplash, see CREDITS.md.
  */
 AIduinoThemes.define({
-    id: 'long-range', name: 'Long Range', type: 'dark', group: 'Sci-fi', words: 'starship console bridge space panels lit segments readouts ship', mood: 'Day 4015. Coffee machine still working', parts: true,
-    art: { text: 78, dim: 0, blur: 0, opacity: 100 },
+    id: 'long-range', name: 'Long Range', type: 'dark', group: 'Sci-fi', words: 'radio telescope dish stars milky way night shift signal space antenna photo console', mood: 'Night shift. Somebody out there is sending', parts: true,
+    art: { text: 0, dim: 0, ground: '#0a0d1a', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Red Hat Mono', size: 1, line: 1.52 }, ui: { family: 'AI Exo 2' } },
     caret: { cursorStyle: 'line', cursorWidth: 4, cursorBlinking: 'smooth' },
     colors: {

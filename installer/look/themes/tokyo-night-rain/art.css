@@ -1,1 +1,3 @@
-#ai-art { background: #0e0913 !important; } #ai-art > .ai-picture { background-image: url(art.webp); background-position: 66% 42%; }
+#ai-art { background: #0e0913 !important; } #ai-art > .ai-picture { background-image: url(art.webp); }
+/* One tube of the big sign is worn out */
+#ai-tk-worn { position: absolute; left: 59.3%; top: -1%; width: 4.3%; height: 27.500%; background: #05070d; opacity: 0; animation: tk-worn 13s steps(1) infinite; } @keyframes tk-worn { 0%, 61%, 62.500%, 64%, 66%, 100% { opacity: 0; } 61.600%, 63.200%, 65% { opacity: .62; } }

@@ -8,11 +8,12 @@
  * Movement: tubes that need three tries before they burn.
  * Nobody else would think of:  1. It rains harder while you compile, and stops when it works.
  *                              2. Verify and Upload hang from the toolbar as lanterns and swing when you touch them.
- *                              3. The status line is a train display: next stop, your sketch, and the time of the last train.
+ *                              3. Rain falls into the puddles of the photo, and the neon in them trembles.
+ * Photo: an alley in Tokyo after rain, from Unsplash, see CREDITS.md.
  */
 AIduinoThemes.define({
     id: 'tokyo-night-rain', name: 'Tokyo at Night', type: 'dark', group: 'Night', words: 'tokyo japan rain neon signs lantern street city wet alley ramen', mood: 'Last train gone. One more compile', parts: true,
-    art: { text: 88, dim: 0, ground: '#0d0a1c', blur: 0, opacity: 100 },
+    art: { text: 0, dim: 0, ground: '#0a0c14', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI M Plus 1 Code', size: 1, line: 1.52 }, ui: { family: 'AI M Plus 1 Code' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'solid' },
     colors: {

@@ -6,13 +6,14 @@
  * Frame: fat blue title bars with a light edge on top, the name with a hard little shadow, and a red pill that says close.
  * Letters: Varela Round for names, Source Code Pro for code.
  * Movement: things roll and settle, a balloon comes up from the corner to tell you how it went.
- * Nobody else would think of:  1. The hill in the background follows the day: morning light, noon, a warm evening, stars at night.
- *                              2. Clouds move with the length of your sketch: a short one has a clear sky.
+ * Nobody else would think of:  1. The code is written on a cloud that lies on the meadow.
+ *                              2. The shadows of the clouds wander over the hills.
  *                              3. The green button starts the upload, and the progress bar runs through the grass as a little green train.
+ * Photos: hills and a bank of clouds, from Unsplash, see CREDITS.md.
  */
 AIduinoThemes.define({
-    id: 'meadow', name: 'Meadow', type: 'light', group: 'Retro OS', words: 'xp 2001 blue green hill sky friendly glossy', mood: 'Blue enamel, a green hill, and it is always the right time of day', parts: true,
-    art: { text: 0, dim: 0, blur: 0, opacity: 100 },
+    id: 'meadow', name: 'Meadow', type: 'light', group: 'Retro OS', words: 'xp 2001 blue green hill sky friendly glossy', mood: 'Blue enamel, a green hill, not a care in the world', parts: true,
+    art: { text: 0, dim: 0, ground: '#f4f7fb', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Source Code Pro', size: 1, line: 1.45 }, ui: { family: 'AI Varela Round' } },
     caret: { cursorStyle: 'line', cursorWidth: 2, cursorBlinking: 'phase' },
     colors: {
