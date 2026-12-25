@@ -1,0 +1,1 @@
+@keyframes td-eject { 0% { transform: translateY(70px); } 60% { transform: translateY(-9px); } 80% { transform: translateY(3px); } 100% { transform: none; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: td-eject .34s ease-out; } .p-Menu, .monaco-editor .suggest-widget.visible { animation: td-eject .16s ease-out; }

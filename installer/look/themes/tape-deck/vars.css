@@ -1,0 +1,4 @@
+@font-face { font-family: 'AI Righteous'; src: url(../fonts/righteous-400.woff2); font-weight: 400; font-display: block; }
+@font-face { font-family: 'AI Space Mono'; src: url(../fonts/space-mono-400.woff2); font-weight: 400; font-display: block; }
+@font-face { font-family: 'AI Space Mono'; src: url(../fonts/space-mono-700.woff2); font-weight: 700; font-display: block; }
+:root { --td-key: linear-gradient(180deg, #fff8e6, #ead9b8 16%, #dcc79f 80%, #b99e72); --td-stripe: linear-gradient(180deg, #e8842c 0 33%, #b04a16 33% 66%, #5a2f1a 66%); }

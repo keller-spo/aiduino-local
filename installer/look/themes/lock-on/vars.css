@@ -1,0 +1,3 @@
+@font-face { font-family: 'AI Rajdhani'; src: url(../fonts/rajdhani-500.woff2); font-weight: 500; font-display: block; }
+@font-face { font-family: 'AI Rajdhani'; src: url(../fonts/rajdhani-700.woff2); font-weight: 700; font-display: block; }
+:root { --lo-b: linear-gradient(#4fe0ff, #4fe0ff); --lo-corners: var(--lo-b) 0 0 / 11px 1.500px no-repeat, var(--lo-b) 0 0 / 1.500px 11px no-repeat, var(--lo-b) 100% 0 / 11px 1.500px no-repeat, var(--lo-b) 100% 0 / 1.500px 11px no-repeat, var(--lo-b) 0 100% / 11px 1.500px no-repeat, var(--lo-b) 0 100% / 1.500px 11px no-repeat, var(--lo-b) 100% 100% / 11px 1.500px no-repeat, var(--lo-b) 100% 100% / 1.500px 11px no-repeat; }

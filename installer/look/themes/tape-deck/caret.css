@@ -1,0 +1,2 @@
+/* An orange indicator lamp in a square lens */
+.monaco-editor .cursors-layer > .cursor { border-radius: 3px; background: radial-gradient(circle at 50% 40%, #ffd08a, #f0802a 55%, #b04a16) !important; box-shadow: 0 0 0 1px #7a3410, 0 0 9px #f0802a90; color: #2b1405 !important; } .monaco-editor.focused .cursors-layer > .cursor { animation: td-lamp 1.1s infinite !important; } @keyframes td-lamp { 0%, 50% { filter: none; } 56%, 94% { filter: saturate(.35) brightness(.86); box-shadow: 0 0 0 1px #7a3410; } }

@@ -1,0 +1,4 @@
+@font-face { font-family: 'AI Almendra'; src: url(../fonts/almendra-400.woff2); font-weight: 400; font-display: block; }
+@font-face { font-family: 'AI Almendra'; src: url(../fonts/almendra-700.woff2); font-weight: 700; font-display: block; }
+@font-face { font-family: 'AI Unifrakturcook'; src: url(../fonts/unifrakturcook-700.woff2); font-weight: 700; font-display: block; }
+:root { --me-iron: linear-gradient(180deg, #5c5f66, #33363c 40%, #22242a 62%, #3e4148); --me-gold: linear-gradient(160deg, #fbe7a4, #d9a336 45%, #8a5c14 70%, #e8bd58); }

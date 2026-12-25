@@ -1,0 +1,1 @@
+@keyframes lo-in { from { transform: scale(1.22); opacity: 0; filter: blur(5px); } to { transform: none; opacity: 1; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: lo-in .28s cubic-bezier(.1, .9, .2, 1); } .p-Menu, .monaco-editor .suggest-widget.visible { animation: lo-in .13s cubic-bezier(.1, .9, .2, 1); }

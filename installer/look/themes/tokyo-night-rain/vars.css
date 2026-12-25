@@ -1,0 +1,5 @@
+@font-face { font-family: 'AI Dotgothic16'; src: url(../fonts/dotgothic16-400.woff2); font-weight: 400; font-display: block; }
+@font-face { font-family: 'AI M Plus 1 Code'; src: url(../fonts/m-plus-1-code-400.woff2); font-weight: 400; font-display: block; }
+@font-face { font-family: 'AI M Plus 1 Code'; src: url(../fonts/m-plus-1-code-700.woff2); font-weight: 700; font-display: block; }
+@font-face { font-family: 'AI Dela Gothic One'; src: url(../fonts/dela-gothic-one-400.woff2); font-weight: 400; font-display: block; }
+:root { --tk-lantern: radial-gradient(90% 60% at 50% 46%, #ffd9a8, #ff6a3c 34%, #d9201c 70%, #7a0d12); --tk-ribs: repeating-linear-gradient(180deg, transparent 0 5px, #5a060a70 5px 6px); }

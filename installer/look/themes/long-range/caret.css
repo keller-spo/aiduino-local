@@ -1,0 +1,2 @@
+/* Four lit cells, filled from below */
+.monaco-editor .cursors-layer > .cursor { width: 5px !important; background: repeating-linear-gradient(180deg, #ffb454 0 3px, transparent 3px 5px) !important; box-shadow: none !important; } .monaco-editor.focused .cursors-layer > .cursor { animation: lr-fill 1.3s steps(1) infinite !important; } @keyframes lr-fill { 0% { clip-path: inset(75% 0 0 0); } 14% { clip-path: inset(50% 0 0 0); } 28% { clip-path: inset(25% 0 0 0); } 42% { clip-path: inset(0); } }

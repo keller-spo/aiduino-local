@@ -1,0 +1,1 @@
+#ai-art { background: #04050f !important; } #ai-art > .ai-picture { background-image: url(art.webp); background-position: 70% 46%; } #ai-df-stars { z-index: -2 !important; overflow: hidden; } #ai-df-stars i { position: absolute; inset: -40px; will-change: transform; transition: transform .9s cubic-bezier(.2, .8, .2, 1); }

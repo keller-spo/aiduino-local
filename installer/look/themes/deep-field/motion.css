@@ -1,0 +1,1 @@
+@keyframes df-rise { from { transform: rotate(-3deg) translateY(46px) scale(.94); opacity: 0; } to { transform: none; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: df-rise .6s cubic-bezier(.1, .8, .2, 1); } .p-Menu, .monaco-editor .suggest-widget.visible { animation: df-rise .22s cubic-bezier(.1, .8, .2, 1); }

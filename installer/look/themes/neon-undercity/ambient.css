@@ -1,0 +1,2 @@
+/* Tears only when something fails: parts.js */
+html.ai-nu-torn #ai-nu-plates, html.ai-nu-torn #ai-art { animation: nu-torn .42s steps(1); } @keyframes nu-torn { 0% { transform: translateX(14px); clip-path: inset(0 0 72% 0); } 16% { transform: translateX(-22px); clip-path: inset(24% 0 46% 0); } 33% { transform: translateX(9px) scaleY(1.02); clip-path: inset(50% 0 10% 0); } 50% { transform: translateX(-12px); clip-path: inset(10% 0 66% 0); } 66% { transform: translateX(20px); clip-path: inset(70% 0 0 0); } 83% { transform: translateX(-5px); clip-path: none; } }
