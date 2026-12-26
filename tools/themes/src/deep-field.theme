@@ -27,7 +27,7 @@ html.ai-frame { --ai-out-ground: #070918d8; }
 @font sora 400 600;
 :root { --df-line: #ffc98a8c; }
 === art.css
-#ai-art { background: #04050f !important; } #ai-art > .ai-picture { background-image: url(art.webp); background-position: 70% 46%; } #ai-df-stars { z-index: -2 !important; overflow: hidden; } #ai-df-stars i { position: absolute; inset: -40px; will-change: transform; transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
+#ai-art { background: #04050f !important; } #ai-art > .ai-picture { --glide: .92; } #ai-art > .ai-picture > i { background: url(art.webp) 70% 46% / cover; } #ai-art > .ai-picture.ai-glide > i + i { transform: none; } #ai-df-stars { z-index: -2 !important; overflow: hidden; } #ai-df-stars i { position: absolute; inset: -40px; will-change: transform; transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
 === codeFont.css
 @font geist-mono 400 700;
 === uiFont.css
@@ -79,7 +79,7 @@ body, .theia-ApplicationShell { cursor: url(svg:mouse) 3 3, default; } %empty::b
     const part = (layer, build) => AIduinoThemes.part('deep-field', layer, build);
     const random = seed => () => ((seed = Math.imul(seed ^ (seed >>> 15), 2246822519) + 0x9e3779b9 | 0, (seed ^ (seed >>> 13)) >>> 0) / 4294967296);
     part('art', tools => {
-        tools.picture(); if (tools.light) return; const box = tools.layerNode('df-stars', { under: true, z: -2, html: '<i></i><i></i>' }), r = random(11); [...box.children].forEach((one, k) => { one.style.background = Array.from({ length: k ? 26 : 60 }, () => { const s = k ? 1.6 + r() * 1.3 : .8 + r() * .7, c = ['#ffffff', '#ffdcb0', '#b8d8ff'][Math.floor(r() * 3)]; return `radial-gradient(circle at ${(r() * 100).toFixed(1)}% ${(r() * 100).toFixed(1)}%, ${c} 0 ${s.toFixed(1)}px, transparent ${(s + 1).toFixed(1)}px)`; }).join(','); });
+        tools.picture('<div class="ai-picture ai-glide"><i></i><i></i></div>'); if (tools.light) return; const box = tools.layerNode('df-stars', { under: true, z: -2, html: '<i></i><i></i>' }), r = random(11); [...box.children].forEach((one, k) => { one.style.background = Array.from({ length: k ? 26 : 60 }, () => { const s = k ? 1.6 + r() * 1.3 : .8 + r() * .7, c = ['#ffffff', '#ffdcb0', '#b8d8ff'][Math.floor(r() * 3)]; return `radial-gradient(circle at ${(r() * 100).toFixed(1)}% ${(r() * 100).toFixed(1)}%, ${c} 0 ${s.toFixed(1)}px, transparent ${(s + 1).toFixed(1)}px)`; }).join(','); });
         if (tools.calm) return; let last = 0; tools.on(window, 'pointermove', event => { if (event.timeStamp - last < 60) return; last = event.timeStamp; const x = event.clientX / innerWidth - .5, y = event.clientY / innerHeight - .5; [...box.children].forEach((one, k) => { one.style.transform = `translate(${-x * (k ? 38 : 16)}px, ${-y * (k ? 38 : 16)}px)`; }); }, { passive: true });
     });
     // One orbit around a panel: straight along the sides, wide circles at two of the corners

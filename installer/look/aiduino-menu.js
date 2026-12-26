@@ -95,11 +95,39 @@
             const shell = find(can('collapsePanel', 'expandPanel', 'revealWidget')), pull = document.createElement('button');
             pull.id = 'aiduino-pull'; pull.type = 'button'; pull.title = 'Open Claude Code and Local AI'; pull.setAttribute('aria-label', pull.title); pull.innerHTML = '<svg viewBox="0 0 8 14"><path d="M6.500 1.500 1.500 7l5 5.500"/></svg>';
             pull.addEventListener('click', () => shell.expandPanel('right')); document.body.append(pull);
-            // It comes back as wide as it was. The IDE gives it a size that is too small for a chat.
-            const panel = document.querySelector('#theia-right-content-panel'), closed = () => panel.classList.contains('theia-mod-collapsed'); let wide = 380, was = closed(); const fits = () => { const goal = wide; if (closed() || panel.offsetWidth >= goal - 2) return; shell.resize(goal, 'right'); requestAnimationFrame(() => { const less = goal - panel.offsetWidth; if (less > 2 && less < 80) shell.resize(goal + less, 'right'); wide = goal; }); };
-            new ResizeObserver(() => { if (!closed() && !was && panel.offsetWidth >= 300) wide = panel.offsetWidth; }).observe(panel);
-            new MutationObserver(() => { if (closed() === was) return; was = closed(); if (!was) for (const time of [0, 120]) setTimeout(fits, time); }).observe(panel, { attributes: true, attributeFilter: ['class'] });
-            setTimeout(() => { if (panel.offsetWidth < 300) fits(); }, 1500);
+            // It comes back as wide as it was. The IDE measures it after it is closed, which gives a size that is too small for a chat.
+            const panel = document.querySelector('#theia-right-content-panel'), closed = () => panel.classList.contains('theia-mod-collapsed'), side = shell.rightPanelHandler; let wide = 380, leaving = null, fitting = false, ready = Promise.resolve();
+            let room = null;
+            // Right after opening, the IDE still has the limits of the closed panel. So it is asked again, one after the other, until the size is right.
+            // A new size counts from where the edge stands on the screen, so each one waits until the last one is drawn.
+            const settled = async () => { let last = -1, same = 0; for (let i = 0; i < 30 && same < 3; i++) { await new Promise(done => requestAnimationFrame(() => setTimeout(done))); const now = side.getPanelSize() ?? 0; same = now === last ? same + 1 : 0; last = now; } };
+            const reach = async () => { if (fitting) return; fitting = true; const goal = wide; try { for (let i = 0; i < 6; i++) { await side.state.pendingUpdate; await settled(); if (closed() || leaving || Math.abs((side.getPanelSize() ?? 0) - goal) < 2) break; await side.setPanelSize(goal); } } finally { fitting = false; room?.(); } };
+            const expand = side.refresh.bind(side); side.refresh = (...all) => { const opens = side.tabBar.currentTitle && closed(); if (opens) side.state.lastPanelSize = wide; const answer = expand(...all); if (opens) ready = reach(); return answer; };
+            const measure = () => { if (closed() || leaving || fitting || side.state.expansion !== 'expanded') return; const now = side.getPanelSize(); if (now && panel.offsetWidth >= 300 && now < innerWidth * .7) wide = now; };
+            new ResizeObserver(() => setTimeout(measure, 60)).observe(panel);
+            setTimeout(() => { if (!closed() && panel.offsetWidth < 300) reach(); }, 1500);
+
+            // It slides in and out, and the picture of the design makes room at the same time
+            const root = document.documentElement, still = () => root.classList.contains('ai-calm') || matchMedia('(prefers-reduced-motion: reduce)').matches, ease = 'cubic-bezier(.32, .72, 0, 1)', box = panel.querySelector(':scope > .p-BoxPanel'); room = () => root.style.setProperty('--side-w', `${closed() ? 0 : fitting ? Math.max(wide, panel.offsetWidth) : panel.offsetWidth}px`);
+            let before = closed();
+            new ResizeObserver(() => { if (!leaving) room(); }).observe(panel);
+            new MutationObserver(() => {
+                if (closed() === before) return; before = closed(); if (!leaving) room();
+                if (before || still()) return;
+                // It finds its size out of sight and comes in when that is done
+                const move = box.animate([{ transform: 'translateX(calc(100% + 24px))' }, { transform: 'none' }], { duration: 460, easing: ease, fill: 'backwards' }); move.pause();
+                Promise.race([ready, new Promise(done => setTimeout(done, 450))]).then(() => move.play());
+            }).observe(panel, { attributes: true, attributeFilter: ['class'] });
+            const collapse = side.collapse.bind(side);
+            side.collapse = async () => {
+                if (leaving) return leaving;
+                if (closed() || still()) return collapse();
+                root.style.setProperty('--side-w', '0px');
+                const move = box.animate([{ transform: 'none' }, { transform: 'translateX(calc(100% + 24px))' }], { duration: 280, easing: 'cubic-bezier(.4, 0, .7, .2)', fill: 'forwards' });
+                return leaving = (async () => { try { await Promise.race([move.finished, new Promise(done => setTimeout(done, 400))]); await collapse(); } finally { leaving = null; move.cancel(); room(); } })();
+            };
+            // From Claude Code to Local AI and back
+            side.tabBar.currentChanged.connect((bar, { previousTitle, currentTitle }) => { if (previousTitle && currentTitle && !closed() && !still()) panel.querySelector('#theia-right-side-panel')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); });
         } catch { /* the entries in the menus still open them */ }
 
         // Local AI is switched off: its tab goes away. If it was the only one, the whole right side and the arrow go too.

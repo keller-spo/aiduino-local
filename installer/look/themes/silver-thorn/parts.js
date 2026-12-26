@@ -1,7 +1,7 @@
 (() => {
     'use strict';
     const part = (layer, build) => AIduinoThemes.part('silver-thorn', layer, build);
-    part('art', tools => { tools.picture('<div class="ai-picture"></div>'); });
+    part('art', tools => { tools.picture('<div class="ai-picture ai-glide"><i></i><i></i></div>'); });
     part('frame', tools => {
         const line = tools.layerNode('st-line', { z: 12, html: '<i></i><i></i>' }), [needle, blood] = line.children; let long = 0, much = 0; const fill = () => { blood.style.width = `${Math.round(long * much)}px`; };
         tools.onPlaces(({ bottom: r }) => { line.style.display = r ? '' : 'none'; if (!r) return; long = Math.max(0, Math.min(r.w, innerWidth * .47 - r.x)); for (const one of [needle, blood]) Object.assign(one.style, { left: `${r.x}px`, top: `${r.y - 1}px` }); needle.style.width = `${long}px`; fill(); });

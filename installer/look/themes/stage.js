@@ -203,11 +203,11 @@
                         if (fall) { fall.t += .066 / .75; const t = fall.t, head = Math.min(1, t), tail = Math.max(0, t - .45), at = k => [(fall.x + fall.left * fall.long * k) * W, (fall.y + fall.long * slope * k) * H], [x0, y0] = at(tail), [x1, y1] = at(head), line = g.createLinearGradient(x0, y0, x1, y1); line.addColorStop(0, 'transparent'); line.addColorStop(1, color); g.globalAlpha = Math.max(0, Math.min(1, 1.45 - t)); g.strokeStyle = line; g.lineWidth = 1.7; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); if (t > 1.45) { fall = null; next = time + every * (.6 + Math.random() * .9); } }
                         g.globalAlpha = 1; }); return { shoot: () => { next = 0; } };
                 },
-                /** The background picture as a program for the graphics card, drawn once for every window size. uEdge: where code ends, in points. fallback: what to show without a graphics card. */
+                /** The background picture as a program for the graphics card, drawn once for every window size. uEdge: where code ends, uMain: where the sketch ends and Claude Code begins, both in points. fallback: what to show without a graphics card. */
                 scene(source, values = () => ({}), { sharp = 1, fallback = 'none' } = {}) {
                     const art = tools.picture('<div class="ai-picture"><canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>'), canvas = art.querySelector('canvas'); let program = null;
                     try { program = tools.shader(canvas, source); } catch (error) { console.error('[AI.duino] Themes:', error); } if (!program) { canvas.remove(); art.firstElementChild.style.background = fallback; }
-                    const draw = () => program?.draw({ uEdge: edge(), ...values(), scale: Math.min(devicePixelRatio || 1, sharp) }); draw(); tools.onWake(draw); tools.on(window, 'resize', draw); if (source.includes('uEdge')) tools.onEdge(draw); return { art, canvas, draw };
+                    const draw = () => program?.draw({ uEdge: edge(), uMain: rects.main ? rects.main.x + rects.main.w : innerWidth, ...values(), scale: Math.min(devicePixelRatio || 1, sharp) }); draw(); tools.onWake(draw); tools.on(window, 'resize', draw); if (source.includes('uEdge')) tools.onEdge(draw); if (source.includes('uMain')) { let was = 0; tools.onPlaces(({ main }) => { const now = main ? main.x + main.w : 0; if (now !== was) { was = now; draw(); } }); } return { art, canvas, draw };
                 },
                 /** The background picture drawn with paint(g, width, height, edge), once for every window size. edge: where code ends */
                 drawing(paint) {

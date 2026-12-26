@@ -1,1 +1,1 @@
-#ai-art { background: #11131b url(art.webp) left center / cover no-repeat !important; } #ai-art > .ai-picture { display: none; }
+#ai-art { background: #11131b !important; } #ai-art > .ai-picture > i { background: url(art.webp) left center / cover no-repeat; }

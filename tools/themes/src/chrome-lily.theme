@@ -91,7 +91,7 @@ body, body.dark { background: linear-gradient(112deg, #f3f7f8 0%, #e6eff3 40%, #
     'use strict';
     const part = (layer, build) => AIduinoThemes.part('chrome-lily', layer, build);
     part('art', tools => {
-        const art = tools.picture('<div class="ai-picture"><div class="cl-number" data-n="1"></div><div class="cl-lily"><div><div></div><i></i></div><b style="left:14%;top:39%;--s:17%;--d:-9s"></b><b style="left:56.6%;top:18.8%;--s:14%;--d:-4.500s"></b><b style="left:42%;top:92%;--s:10%;--d:-1s"></b></div></div>');
+        const art = tools.picture('<div class="ai-picture ai-aside"><div class="cl-number" data-n="1"></div><div class="cl-lily"><div><div></div><i></i></div><b style="left:14%;top:39%;--s:17%;--d:-9s"></b><b style="left:56.6%;top:18.8%;--s:14%;--d:-4.500s"></b><b style="left:42%;top:92%;--s:10%;--d:-1s"></b></div></div>');
         const number = art.querySelector('.cl-number'), lily = art.querySelector('.cl-lily'), flower = lily.querySelector('i'); let line = 1, runs = false, now = 1, goal = 1, closing = false, moving = null;
         const show = n => { if (number.textContent === String(n)) return; number.textContent = n; number.dataset.n = String(n).length; };
         // The line of the cursor in the open sketch

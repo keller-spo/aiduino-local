@@ -126,3 +126,18 @@ html.ai-frame .p-SplitPanel[data-orientation="vertical"] > .p-SplitPanel-handle:
 html.ai-frame .p-SplitPanel[data-orientation="vertical"] > .p-SplitPanel-handle:not(.sash-hidden)::before { left: calc(50% - 26px); top: calc(max(10px, var(--aiduino-gap, 5px)) * var(--edge-at, .5) - 2px); width: 52px; height: 4px; border-radius: 2px; pointer-events: none; background: var(--edge); box-shadow: 0 0 0 1.5px var(--theia-editor-background); z-index: 1; }
 html.ai-frame .p-SplitPanel-handle:is(:hover, .p-mod-active)::before { background: var(--theia-focusBorder) !important; box-shadow: 0 0 0 1.5px var(--theia-editor-background), 0 0 0 4px color-mix(in srgb, var(--theia-focusBorder) 40%, transparent) !important; }
 html.ai-frame .p-SplitPanel-handle:has(+ #theia-right-content-panel.theia-mod-collapsed) { visibility: hidden; pointer-events: none; }
+
+/* The panel lies above the design, so it gets a soft shadow and a fine light on its upper edge */
+html.ai-frame #theia-right-content-panel > .p-BoxPanel { border-radius: 12px; box-shadow: 0 10px 30px -10px #0009, 0 2px 6px -2px #0005, inset 0 1px 0 color-mix(in srgb, var(--theia-foreground) 12%, transparent); }
+
+/* Movement: short, the same everywhere, and off for everybody who wants less of it. :where() lets a design have its own. */
+@media (prefers-reduced-motion: no-preference) {
+    :where(html.ai-on:not(.ai-calm)) :where(.arduino-tool-item.item > div, .arduino-boards-toolbar-item, .p-TabBar-toolbar .item, .theia-app-left .p-TabBar-tab, .theia-button, #theia-statusBar .element.hasCommand, .p-TabBar-tabCloseIcon) { transition: background-color .16s ease-out, border-color .16s ease-out, color .16s ease-out, opacity .16s ease-out, box-shadow .16s ease-out, scale .28s cubic-bezier(.32, .72, 0, 1); }
+    :where(html.ai-on:not(.ai-calm)) :where(.arduino-tool-item.item > div, .arduino-boards-toolbar-item, .p-TabBar-toolbar .item, .theia-button):active { scale: .95; transition-duration: .08s; }
+    :where(html.ai-on:not(.ai-calm)) :where(#theia-right-content-panel .theia-app-right .p-TabBar-tab, #theia-right-content-panel .theia-sidepanel-title) { transition: background-color .16s ease-out, color .16s ease-out; }
+    :where(html.ai-on:not(.ai-calm)) :where(.p-Menu, .theia-hover, .arduino-boards-dropdown-list) { animation: aiduino-fade .14s ease-out; }
+    :where(html.ai-on:not(.ai-calm)) :where(.dialogOverlay) { animation: aiduino-fade .18s ease-out; }
+    :where(html.ai-on:not(.ai-calm)) :where(.dialogOverlay > .dialogBlock, .theia-notification-toasts .theia-notification-list-item-container) { animation: aiduino-rise .32s cubic-bezier(.32, .72, 0, 1); }
+}
+@keyframes aiduino-fade { from { opacity: 0; } }
+@keyframes aiduino-rise { from { opacity: 0; scale: .96; translate: 0 8px; } }

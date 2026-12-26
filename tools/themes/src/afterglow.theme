@@ -26,7 +26,7 @@ AIduinoThemes.define({
 === vars.css
 :root { --ag-smoke: #0c0f1599; --ag-solid: #12161ef5; --ag-rim: conic-gradient(from 75deg, #ff8c3c, #f32a1c 50deg, #f32a1c80 85deg, transparent 125deg 335deg, #ff8c3c80); --ag-ring: conic-gradient(from 75deg, #ff8c3c, #f32a1c 180deg, #ff8c3c); }
 === art.css
-#ai-art { background: #11131b url(art.webp) left center / cover no-repeat !important; } #ai-art > .ai-picture { display: none; }
+#ai-art { background: #11131b !important; } #ai-art > .ai-picture > i { background: url(art.webp) left center / cover no-repeat; }
 === codeFont.css
 @font jetbrains-mono 400 700;
 === uiFont.css
@@ -79,7 +79,7 @@ body, body.dark { background: linear-gradient(#0c0f15b0, #0c0f15b0), url(art.web
 (() => {
     'use strict';
     const part = (layer, build) => AIduinoThemes.part('afterglow', layer, build);
-    part('art', tools => { tools.picture('<div class="ai-picture"></div>'); });
+    part('art', tools => { tools.picture('<div class="ai-picture ai-glide"><i></i><i></i></div>'); });
     part('frame', tools => { const line = tools.layerNode('ag-line', { z: 12, html: '<i></i>' }).firstElementChild; tools.onPlaces(({ bottom: r }) => { line.style.display = r ? '' : 'none'; if (r) Object.assign(line.style, { left: `${r.x}px`, top: `${r.y - 1}px`, width: `${Math.max(0, Math.min(r.w, innerWidth * .50 - r.x))}px` }); }); });
     part('upload', tools => { tools.job('ag-job', { verify: 'Checking', upload: 'Uploading', good: ['No errors', 'Uploaded'], bad: 'Something is wrong, see Output' }, '<s></s><b data-name></b><i></i>', ({ phase, progress }, box) => { if (phase === 'running') box.style.setProperty('--ag-p', progress ?? 0); if (phase === 'success') box.style.setProperty('--ag-p', 1); box.classList.toggle('good', phase === 'success'); box.querySelector('i').textContent = phase === 'running' && progress !== null && progress !== undefined ? `${Math.round(progress * 100)} %` : ''; }); });
     part('extras', tools => { tools.splash('ag-hello', 1600, ''); });
