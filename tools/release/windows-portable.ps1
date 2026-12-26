@@ -16,12 +16,12 @@ $all = Get-ChildItem $first -Recurse -File -Force; "  $($all.Count) files, $([ma
 
 # What was running, what stood on the screen and what Arduino IDE itself said
 function Show-Why($folder) {
-    Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like "$folder*" } | ForEach-Object { "    $($_.ProcessId) < $($_.ParentProcessId) $("$($_.CommandLine)".Substring(0, [math]::Min(260, "$($_.CommandLine)".Length)))" }
+    Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like "$folder*" } | Select-Object -First 12 | ForEach-Object { "    $($_.ProcessId) < $($_.ParentProcessId) $("$($_.CommandLine)".Substring(0, [math]::Min(260, "$($_.CommandLine)".Length)))" }
     Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width, $b.Height; $g = [Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$PWD\pictures\screen-$([IO.Path]::GetRandomFileName()).png")
     Get-Process 'Arduino IDE', 'arduino-cli' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 3
     $p = Start-Process "$folder\Arduino IDE\Arduino IDE.exe" -ArgumentList '--enable-logging' -RedirectStandardOutput out.txt -RedirectStandardError err.txt -PassThru; Start-Sleep 60; "    ended: $($p.HasExited) $($p.ExitCode)"
-    Get-Content out.txt, err.txt -ErrorAction SilentlyContinue | Select-Object -Last 60 | ForEach-Object { "    $("$_".Substring(0, [math]::Min(300, "$_".Length)))" }
-    Get-ChildItem "$folder\data" -Recurse -Depth 3 -Force -Directory | Select-Object -First 60 | ForEach-Object { "    $($_.FullName.Substring($folder.Length))" }
+    Get-Content out.txt, err.txt -ErrorAction SilentlyContinue | Select-String 'daemon' | Select-Object -First 25 | ForEach-Object { "    $("$_".Substring(0, [math]::Min(300, "$_".Length)))" }
+    Get-ChildItem "$folder\data" -Recurse -Depth 3 -Force -Directory | Select-Object -First 20 | ForEach-Object { "    $($_.FullName.Substring($folder.Length))" }
 }
 function Try-It($folder, $name) {
     node tools/release/windows-pictures.mjs portable "$folder\Start AI.duino Plus.cmd" $name; if ($LASTEXITCODE) { $script:bad++; Show-Why $folder }
