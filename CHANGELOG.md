@@ -10,7 +10,7 @@
 * Added a handle on every edge that can be moved, in all designs. The place to grab is 9 pixels wide or more, it was 0
 * Changed: an arrow puts Claude Code and Local AI aside instead of an X. Chats and half-written text stay, and the side comes back as wide as it was
 * Changed: "Claude Code" and "Local AI" at the bottom open and close their side. The button of Anthropic only showed a message here. The second Claude button above the sketch is gone
-* Changed: the picture of a design makes room for Claude Code, so nothing important is behind it. This was wrong in Chrome Lily, Afterglow, Silver Thorn, Deep Field and Endless Drive
+* Changed: the picture of a design makes room for Claude Code, so nothing important is behind it. New for Chrome Lily, Afterglow, Silver Thorn, Deep Field, Endless Drive, Gel Drop and Tape Deck. Scene Kid, Form School and Squiggle also change their size to fit
 * Added movement: Claude Code slides in and out while the picture moves aside, buttons give way when they are pressed, dialogs and messages come in softly. Off with the calm switch in Themes, or if Windows is set to show no animations
 * Changed Last Call, Chrome Lily, Silver Thorn and Garnet Blossom: smaller name of the sketch, solid buttons and board list, less empty space beside Claude Code
 * Fixed: the wheel in the setup jumped back all the time

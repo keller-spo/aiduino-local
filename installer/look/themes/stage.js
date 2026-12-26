@@ -203,16 +203,27 @@
                         if (fall) { fall.t += .066 / .75; const t = fall.t, head = Math.min(1, t), tail = Math.max(0, t - .45), at = k => [(fall.x + fall.left * fall.long * k) * W, (fall.y + fall.long * slope * k) * H], [x0, y0] = at(tail), [x1, y1] = at(head), line = g.createLinearGradient(x0, y0, x1, y1); line.addColorStop(0, 'transparent'); line.addColorStop(1, color); g.globalAlpha = Math.max(0, Math.min(1, 1.45 - t)); g.strokeStyle = line; g.lineWidth = 1.7; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); if (t > 1.45) { fall = null; next = time + every * (.6 + Math.random() * .9); } }
                         g.globalAlpha = 1; }); return { shoot: () => { next = 0; } };
                 },
-                /** The background picture as a program for the graphics card, drawn once for every window size. uEdge: where code ends, uMain: where the sketch ends and Claude Code begins, both in points. fallback: what to show without a graphics card. */
-                scene(source, values = () => ({}), { sharp = 1, fallback = 'none' } = {}) {
-                    const art = tools.picture('<div class="ai-picture"><canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>'), canvas = art.querySelector('canvas'); let program = null;
+                /** The picture moves over by this part of the width of Claude Code when that is open, and back when it is put aside (base.css) */
+                slide(art, part) { if (part) { art.firstElementChild.classList.add('ai-slide'); art.firstElementChild.style.setProperty('--glide', part); } },
+                /** The background picture as a program for the graphics card, drawn once for every window size. uEdge: where code ends, in points. fallback: what to show without a graphics card. */
+                scene(source, values = () => ({}), { sharp = 1, fallback = 'none', slide } = {}) {
+                    const art = tools.picture('<div class="ai-picture"><canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>'), canvas = art.querySelector('canvas'); let program = null; tools.slide(art, slide);
                     try { program = tools.shader(canvas, source); } catch (error) { console.error('[AI.duino] Themes:', error); } if (!program) { canvas.remove(); art.firstElementChild.style.background = fallback; }
-                    const draw = () => program?.draw({ uEdge: edge(), uMain: rects.main ? rects.main.x + rects.main.w : innerWidth, ...values(), scale: Math.min(devicePixelRatio || 1, sharp) }); draw(); tools.onWake(draw); tools.on(window, 'resize', draw); if (source.includes('uEdge')) tools.onEdge(draw); if (source.includes('uMain')) { let was = 0; tools.onPlaces(({ main }) => { const now = main ? main.x + main.w : 0; if (now !== was) { was = now; draw(); } }); } return { art, canvas, draw };
+                    const draw = () => program?.draw({ uEdge: edge(), ...values(), scale: Math.min(devicePixelRatio || 1, sharp) }); draw(); tools.onWake(draw); tools.on(window, 'resize', draw); if (source.includes('uEdge')) tools.onEdge(draw); return { art, canvas, draw };
                 },
-                /** The background picture drawn with paint(g, width, height, edge), once for every window size. edge: where code ends */
-                drawing(paint) {
-                    const art = tools.picture('<div class="ai-picture"><canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>'), canvas = art.querySelector('canvas'), g = canvas.getContext('2d');
-                    const draw = () => { const s = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.round(innerWidth * s); canvas.height = Math.round(innerHeight * s); g.setTransform(s, 0, 0, s, 0, 0); g.save(); paint(g, innerWidth, innerHeight, edge()); g.restore(); }; draw(); tools.on(window, 'resize', draw); if (paint.length > 3) tools.onEdge(draw); return { art, canvas, g, draw };
+                /** The background picture drawn with paint(g, width, height, edge, right), once for every window size. edge: where code ends.
+                 *  right: where the sketch ends and Claude Code begins. Who asks for it is drawn again while Claude Code comes and goes, and can arrange and scale everything for the space that is left. */
+                drawing(paint, { slide } = {}) {
+                    const art = tools.picture('<div class="ai-picture"><canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>'), canvas = art.querySelector('canvas'), g = canvas.getContext('2d'); tools.slide(art, slide);
+                    const draw = () => { const s = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.round(innerWidth * s); canvas.height = Math.round(innerHeight * s); g.setTransform(s, 0, 0, s, 0, 0); g.save(); paint(g, innerWidth, innerHeight, edge(), right); g.restore(); };
+                    let right = rects.main ? rects.main.x + rects.main.w : innerWidth - 14, spare = 14, goal = right, going = null; draw(); tools.on(window, 'resize', draw); if (paint.length > 3) tools.onEdge(draw);
+                    if (paint.length > 4) {
+                        const move = to => { if (Math.abs(to - goal) < 2) return; goal = to; const from = right; let time = 0; going?.stop(); if (tools.calm) { right = goal; draw(); return; } going = tools.loop(step => { time = Math.min(1, time + step / .5); right = from + (goal - from) * (1 - (1 - time) ** 4); draw(); return time < 1; }); };
+                        // The side says it before it moves (aiduino-menu.js), so the picture moves with it
+                        let quiet = 0, later = 0; const settle = () => { const main = rects.main; if (!main || performance.now() < quiet) return; const now = main.x + main.w; if (now > innerWidth - 60) spare = innerWidth - now; move(now); };
+                        tools.on(window, 'aiduino-side', ({ detail }) => { quiet = performance.now() + 650; clearTimeout(later); later = setTimeout(settle, 700); move(innerWidth - spare - (detail ? detail + 4 : 0)); }); tools.onPlaces(settle); tools.onDispose(() => clearTimeout(later));
+                    }
+                    return { art, canvas, g, draw };
                 },
                 /** A canvas for lines and shapes, drawn again when the panels have moved. paint(g, places, width, height) gets points of the page. */
                 paint(name, how, paint) {

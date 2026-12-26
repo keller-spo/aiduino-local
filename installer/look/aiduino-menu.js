@@ -108,7 +108,7 @@
             setTimeout(() => { if (!closed() && panel.offsetWidth < 300) reach(); }, 1500);
 
             // It slides in and out, and the picture of the design makes room at the same time
-            const root = document.documentElement, still = () => root.classList.contains('ai-calm') || matchMedia('(prefers-reduced-motion: reduce)').matches, ease = 'cubic-bezier(.32, .72, 0, 1)', box = panel.querySelector(':scope > .p-BoxPanel'); room = () => root.style.setProperty('--side-w', `${closed() ? 0 : fitting ? Math.max(wide, panel.offsetWidth) : panel.offsetWidth}px`);
+            const root = document.documentElement, still = () => root.classList.contains('ai-calm') || matchMedia('(prefers-reduced-motion: reduce)').matches, ease = 'cubic-bezier(.32, .72, 0, 1)', box = panel.querySelector(':scope > .p-BoxPanel'); const tell = wide => { root.style.setProperty('--side-w', `${wide}px`); window.dispatchEvent(new CustomEvent('aiduino-side', { detail: wide })); }; room = () => tell(closed() ? 0 : fitting ? Math.max(wide, panel.offsetWidth) : panel.offsetWidth);
             let before = closed();
             new ResizeObserver(() => { if (!leaving) room(); }).observe(panel);
             new MutationObserver(() => {
@@ -122,7 +122,7 @@
             side.collapse = async () => {
                 if (leaving) return leaving;
                 if (closed() || still()) return collapse();
-                root.style.setProperty('--side-w', '0px');
+                tell(0);
                 const move = box.animate([{ transform: 'none' }, { transform: 'translateX(calc(100% + 24px))' }], { duration: 280, easing: 'cubic-bezier(.4, 0, .7, .2)', fill: 'forwards' });
                 return leaving = (async () => { try { await Promise.race([move.finished, new Promise(done => setTimeout(done, 400))]); await collapse(); } finally { leaving = null; move.cancel(); room(); } })();
             };

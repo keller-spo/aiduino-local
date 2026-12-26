@@ -1,1 +1,1 @@
-#ai-art { background: #35102b !important; } #ai-rh-butterfly { position: absolute; background: url(butterfly.webp) 50% / 100% 100% no-repeat; }
+#ai-art { background: #35102b !important; } #ai-rh-butterfly { transition: left .5s cubic-bezier(.32, .72, 0, 1), top .5s cubic-bezier(.32, .72, 0, 1), width .5s cubic-bezier(.32, .72, 0, 1), height .5s cubic-bezier(.32, .72, 0, 1); position: absolute; background: url(butterfly.webp) 50% / 100% 100% no-repeat; }
