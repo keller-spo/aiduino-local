@@ -26,7 +26,7 @@ Free, open source, no administrator rights needed. A fork of [AI.duino](https://
 | **Fix this** | One click sends a compile error and your code to the AI you use. | an AI |
 | **Claude Code** | The official extension by Anthropic as a tab on the right. | your own account with a paid plan, 18 or older |
 
-Claude Code and Local AI sit on the right and look the same in every theme. Close them, and only a small arrow at the edge stays.
+Claude Code and Local AI sit on the right and take the colours of your theme. Put them aside with the arrow, your chats stay, and a small arrow at the edge brings them back.
 
 ## 27 designs
 

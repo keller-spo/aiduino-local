@@ -50,6 +50,7 @@ html.ai-light * { backdrop-filter: none !important; text-shadow: none !important
 :where(html[data-ai-panel]) #theia-left-content-panel :is(.p-TabBar, .theia-view-container, .theia-sidebar-menu, .p-Widget.theia-TreeWidget, .theia-sidepanel-toolbar) { background: transparent !important; }
 :where(html[data-ai-panel]) .theia-notifications-container, :where(html[data-ai-panel]) .theia-notification-list { box-shadow: none !important; border: none !important; background: none !important; }
 :where(html[data-ai-terminal]) #theia-bottom-content-panel :is(.monaco-editor, .monaco-editor-background, .monaco-editor .margin) { background-color: transparent !important; }
+:where(html.ai-art #theia-main-content-panel .p-TabBar-toolbar) { border-radius: 6px; background: color-mix(in srgb, var(--theia-editor-background) 82%, transparent); }
 :where(html[data-ai-tabs]) .theia-app-centers .p-TabBar-tab { border: none; box-shadow: none; } :where(html[data-ai-tabs]) .p-TabBar.theia-app-left .p-TabBar-tab { border: none; box-shadow: none; }
 :where(html[data-ai-caret]) .monaco-editor .cursors-layer > .cursor { overflow: visible; }
 

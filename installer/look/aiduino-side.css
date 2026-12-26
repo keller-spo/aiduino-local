@@ -1,12 +1,12 @@
 /*
  * AI.duino Plus - The right side: Claude Code and Local AI (Apache License 2.0)
- * Always on, and always the same: no design changes it. Only light or dark follows the rest of the window.
+ * Always on, and always built the same. Only its colours follow the design.
  * The colours come from ide.js, which writes them as --theia-... into this panel.
  */
 #theia-right-content-panel {
     --theia-ui-font-family: 'Segoe UI', system-ui, 'Open Sans', sans-serif;
     --theia-ui-font-size1: 13px;
-    --side-gap: max(5px, var(--aiduino-gap, 5px)); padding: 0 0 0 var(--side-gap);
+    --side-gap: max(7px, calc(var(--aiduino-gap, 5px) - var(--side-near, 0px))); padding: 0 0 0 var(--side-gap);
     background: transparent;
     font-family: var(--theia-ui-font-family); font-weight: 400; letter-spacing: normal;
 }
@@ -18,14 +18,15 @@
     background: var(--theia-sideBar-background) !important;
     color: var(--theia-foreground);
 }
+html.ai-frame #theia-right-content-panel > .p-BoxPanel { border-color: color-mix(in srgb, var(--theia-foreground) 38%, var(--theia-sideBar-background)) !important; }
 #theia-right-side-panel, #theia-right-content-panel .theia-sidepanel-toolbar { border: none !important; background: transparent !important; }
 /* Pictures of a design may reach over the edge of the sketch, but not into this panel */
 html.ai-on #theia-right-content-panel { z-index: 14; }
 
 /* Claude Code | Local AI: the strip of icons on the right becomes tabs at the top.
    The IDE looks at the place of a tab element to find out what was clicked. So the element of
-   the other tab stands where its name is, and the element of the open tab, which closes the
-   panel, is the X in the corner. The name of the open tab is the title that the IDE writes. */
+   the other tab stands where its name is, and the element of the open tab, which puts the
+   panel aside, is the arrow in the corner. The name of the open tab is the title that the IDE writes. */
 #theia-right-content-panel { --aiduino-claude: 106px; }
 #theia-right-content-panel > .theia-app-sidebar-container {
     position: static !important;
@@ -68,10 +69,10 @@ html.ai-on #theia-right-content-panel { z-index: 14; }
 }
 #theia-right-content-panel .theia-app-right .p-TabBar-tab[id$="aiduino-claude"]:not(.p-mod-current)::before { content: 'Claude Code'; }
 #theia-right-content-panel:has(.p-TabBar-content > [id$="aiduino-claude"]) .theia-app-right .p-TabBar-tab[id$="aiduino-local-ai"]:not(.p-mod-current) { left: calc(18px + var(--side-gap) + var(--aiduino-claude)); }
-/* The X that closes the panel */
+/* The arrow that puts the panel aside. Nothing is closed, the chats stay as they are. */
 #theia-right-content-panel .theia-app-right .p-TabBar-tab.p-mod-current { right: 10px; width: 24px !important; }
 #theia-right-content-panel .theia-app-right .p-TabBar-tab.p-mod-current::before {
-    content: '\ea76';
+    content: '\eab6';
     font: normal 16px/1 codicon;
     color: var(--theia-icon-foreground);
 }
@@ -111,3 +112,17 @@ body:has(#theia-right-content-panel.theia-mod-collapsed .theia-app-right .p-TabB
 
 /* Local AI is switched off: no tab, and no arrow if nothing else is on the right */
 .p-TabBar-tab.aiduino-gone, body.aiduino-no-side #aiduino-pull { display: none !important; }
+
+/* A second button for Claude Code above the sketch would open it once more, as a file */
+#theia-main-content-panel .p-TabBar-toolbar .item:has(> [id^="claude-vscode.editor.openLast"]) { display: none !important; }
+
+/* Where panels can be made bigger or smaller: a thin line with a handle. The part of the IDE for this is 0 pixels wide and lies under the panels. */
+html.ai-frame .p-SplitPanel-handle { z-index: 15 !important; --edge: color-mix(in srgb, var(--theia-foreground) 58%, var(--theia-editor-background)); }
+html.ai-frame .p-SplitPanel-handle:not(.sash-hidden, .p-mod-hidden)::before, html.ai-frame .p-SplitPanel-handle:not(.sash-hidden, .p-mod-hidden)::after { content: ''; position: absolute; display: block; box-sizing: border-box; min-width: 0; min-height: 0; transform: none; transition: background-color .15s, box-shadow .15s; }
+html.ai-frame .p-SplitPanel[data-orientation="horizontal"] > .p-SplitPanel-handle:not(.sash-hidden)::after { top: 0; left: calc(var(--grab, 14px) * -1 + var(--grab-over, 0px)); width: var(--grab, 14px); height: 100%; cursor: ew-resize; background: none; }
+html.ai-frame .p-SplitPanel[data-orientation="horizontal"] > .p-SplitPanel-handle:not(.sash-hidden)::before { top: calc(50% - 26px); left: calc(var(--grab, 14px) * -.5 + var(--grab-over, 0px) - 2px); width: 4px; height: 52px; border-radius: 2px; pointer-events: none; background: var(--edge); box-shadow: 0 0 0 1.5px var(--theia-editor-background); z-index: 1; }
+html.ai-frame .p-SplitPanel-handle:has(+ #theia-right-content-panel) { --grab: max(12px, calc(var(--aiduino-gap, 5px) - var(--side-near, 0px))); --grab-over: var(--grab); }
+html.ai-frame .p-SplitPanel[data-orientation="vertical"] > .p-SplitPanel-handle:not(.sash-hidden)::after { left: 0; top: 0; width: 100%; height: max(10px, var(--aiduino-gap, 5px)); cursor: ns-resize; background: none; }
+html.ai-frame .p-SplitPanel[data-orientation="vertical"] > .p-SplitPanel-handle:not(.sash-hidden)::before { left: calc(50% - 26px); top: calc(max(10px, var(--aiduino-gap, 5px)) * var(--edge-at, .5) - 2px); width: 52px; height: 4px; border-radius: 2px; pointer-events: none; background: var(--edge); box-shadow: 0 0 0 1.5px var(--theia-editor-background); z-index: 1; }
+html.ai-frame .p-SplitPanel-handle:is(:hover, .p-mod-active)::before { background: var(--theia-focusBorder) !important; box-shadow: 0 0 0 1.5px var(--theia-editor-background), 0 0 0 4px color-mix(in srgb, var(--theia-focusBorder) 40%, transparent) !important; }
+html.ai-frame .p-SplitPanel-handle:has(+ #theia-right-content-panel.theia-mod-collapsed) { visibility: hidden; pointer-events: none; }

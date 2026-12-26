@@ -6,6 +6,11 @@
 * Changed: a download in the setup goes on where it was if the connection breaks
 * Added a box with the details of each step: addresses, speed, checksums, every file
 * Changed: the setup is a zip with Setup.bat again. Windows Defender took a test build of the .exe for a trojan (Bearfoos.B!ml, a guess of its learning model). Its content was the same as here, but a setup that you can read is better anyway
+* Changed: Claude Code and Local AI follow the colours of the design. Nothing has to be drawn for that, the colours are worked out and stay readable
+* Added a handle on every edge that can be moved, in all designs. The place to grab is 9 pixels wide or more, it was 0
+* Changed: an arrow puts Claude Code and Local AI aside instead of an X. Chats and half-written text stay, and the side comes back as wide as it was
+* Changed: "Claude Code" and "Local AI" at the bottom open and close their side. The button of Anthropic only showed a message here. The second Claude button above the sketch is gone
+* Changed Last Call, Chrome Lily, Silver Thorn and Garnet Blossom: smaller name of the sketch, solid buttons and board list, less empty space beside Claude Code
 * Fixed: the wheel in the setup jumped back all the time
 * Fixed: the tab of Local AI stayed on the right although Local AI was switched off
 

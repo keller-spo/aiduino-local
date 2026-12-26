@@ -95,6 +95,11 @@
             const shell = find(can('collapsePanel', 'expandPanel', 'revealWidget')), pull = document.createElement('button');
             pull.id = 'aiduino-pull'; pull.type = 'button'; pull.title = 'Open Claude Code and Local AI'; pull.setAttribute('aria-label', pull.title); pull.innerHTML = '<svg viewBox="0 0 8 14"><path d="M6.500 1.500 1.500 7l5 5.500"/></svg>';
             pull.addEventListener('click', () => shell.expandPanel('right')); document.body.append(pull);
+            // It comes back as wide as it was. The IDE gives it a size that is too small for a chat.
+            const panel = document.querySelector('#theia-right-content-panel'), closed = () => panel.classList.contains('theia-mod-collapsed'); let wide = 380, was = closed(); const fits = () => { const goal = wide; if (closed() || panel.offsetWidth >= goal - 2) return; shell.resize(goal, 'right'); requestAnimationFrame(() => { const less = goal - panel.offsetWidth; if (less > 2 && less < 80) shell.resize(goal + less, 'right'); wide = goal; }); };
+            new ResizeObserver(() => { if (!closed() && !was && panel.offsetWidth >= 300) wide = panel.offsetWidth; }).observe(panel);
+            new MutationObserver(() => { if (closed() === was) return; was = closed(); if (!was) for (const time of [0, 120]) setTimeout(fits, time); }).observe(panel, { attributes: true, attributeFilter: ['class'] });
+            setTimeout(() => { if (panel.offsetWidth < 300) fits(); }, 1500);
         } catch { /* the entries in the menus still open them */ }
 
         // Local AI is switched off: its tab goes away. If it was the only one, the whole right side and the arrow go too.
@@ -110,6 +115,16 @@
         };
         try { find(can('collapsePanel', 'expandPanel', 'revealWidget')).onDidAddWidget(() => setTimeout(tabs)); } catch { /* then only when it is switched */ }
         tabs();
+
+        // "Claude Code" and "Local AI" at the bottom open and close their tab on the right. The button of Anthropic looks for a place that Arduino IDE does not have, and says so every time.
+        document.addEventListener('click', event => {
+            const name = /(Claude Code|Local AI)\s*$/.exec(event.target.closest?.('#theia-statusBar .element')?.textContent ?? '')?.[1]; if (!name) return;
+            try {
+                const shell = find(can('collapsePanel', 'expandPanel', 'revealWidget')), side = shell.rightPanelHandler.tabBar, title = [...side.titles].find(one => (name === 'Local AI' ? /aiduino-local-ai/ : /aiduino-claude/).test(one.owner.id)); if (!title) return;
+                event.stopImmediatePropagation(); event.preventDefault();
+                if (side.currentTitle === title) shell.collapsePanel('right'); else { side.currentTitle = title; shell.activateWidget(title.owner.id); }
+            } catch (error) { console.error('[AI.duino] Button at the bottom:', error); }
+        }, true);
 
         const local = [...GROUP, '2_local'];
         menus.registerSubmenu(local, 'Local AI', { order: '2' });

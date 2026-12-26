@@ -54,14 +54,34 @@
         });
         known = preferences.get('workbench.colorTheme');
 
-        // ----- The right side: Claude Code and Local AI keep their own quiet colours, whatever the rest of the window wears. Only light or dark follows. -----
+        // ----- The right side: Claude Code and Local AI in the colours of the design. -----
+        // Nobody has to draw that for each design: the quiet colours of VS Code say how light or dark each part is, and the design says between which two colours. So everything stays as readable as it was.
         try {
             const quiet = Object.fromEntries(await Promise.all(['light', 'dark'].map(async type => [type, window.AIduinoColours.window(await themes.load(`vscode-${type}`))]))), name = id => id.replace(/\./g, '-');
-            const type = () => service.getCurrentTheme().type === 'light' ? 'light' : 'dark', styles = document.createElement('style'), paint = () => { styles.textContent = `#theia-right-content-panel { ${Object.entries(quiet[type()]).map(([id, color]) => `--theia-${name(id)}: ${color};`).join(' ')} }`; };
+            const rgb = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)), hex = parts => `#${parts.map(one => Math.round(Math.max(0, Math.min(255, one))).toString(16).padStart(2, '0')).join('')}`, light = ([r, g, b]) => .2126 * r + .7152 * g + .0722 * b, mix = (a, b, part) => a.map((one, i) => one + (b[i] - one) * part);
+            const type = () => service.getCurrentTheme().type === 'light' ? 'light' : 'dark'; let key = '', made = null;
+            function palette() {
+                const now = type(), plain = quiet[now], id = themes.source('ui'), look = id && !/^vscode-/.test(id) && themes.theme(id); if (!look) return plain;
+                if (key === `${id}|${now}|${themes.colours.key}`) return made;
+                const own = window.AIduinoColours.window(look), full = value => /^#[0-9a-f]{6}/i.test(value ?? ''), ground = rgb([own['sideBar.background'], own['editor.background'], plain['sideBar.background']].find(full)), text = rgb(themes.legible([own['foreground'], own['editor.foreground'], plain['foreground']].find(full).slice(0, 7), hex(ground), 7));
+                const low = light(rgb(plain['sideBar.background'])), high = light(rgb(plain['foreground'])), end = now === 'light' ? [255, 255, 255] : [0, 0, 0], accent = [own['focusBorder'], own['button.background']].find(full) ?? hex(text);
+                const result = {};
+                for (const [what, value] of Object.entries(plain)) {
+                    if (!full(value)) { result[what] = value; continue; }
+                    const color = rgb(value), rest = value.slice(7), grey = Math.max(...color) - Math.min(...color) < 34;
+                    if (!grey) { result[what] = /^(focusBorder|button\.|textLink|progressBar|badge\.|activityBarBadge|inputOption|list\.(active|focus|highlight)|tab\.|panelTitle)/.test(what) ? (/oreground/.test(what) ? themes.legible(accent.slice(0, 7), hex(ground)) : accent.slice(0, 7)) + rest : /oreground$/.test(what) && !rest ? themes.legible(value, hex(ground)) : value; continue; }
+                    const part = (light(color) - low) / (high - low);
+                    result[what] = hex(part < 0 ? mix(ground, end, Math.min(.35, -part * 2.5)) : part > 1 ? mix(text, end.map(one => 255 - one), Math.min(.5, part - 1)) : mix(ground, text, part)) + rest;
+                    if (/oreground$/.test(what) && !rest && !/^(button|badge|activityBarBadge|inputOption)/.test(what)) result[what] = themes.legible(result[what], hex(ground), /disabled|placeholder|inactive/i.test(what) ? 3.2 : 4.5);
+                }
+                if (full(result['button.background'])) result['button.foreground'] = themes.contrast('#ffffff', result['button.background'].slice(0, 7)) >= 4.5 ? '#ffffff' : '#101010';
+                key = `${id}|${now}|${themes.colours.key}`; return made = result;
+            }
+            const styles = document.createElement('style'), paint = () => { styles.textContent = `#theia-right-content-panel { ${Object.entries(palette()).map(([id, color]) => `--theia-${name(id)}: ${color};`).join(' ')} }`; };
             document.head.append(styles); paint(); service.onDidColorThemeChange?.(paint);
             // What is inside of them is a page of its own and gets its colours from here
             const pages = find(can('getThemeData', 'computeThemeData')), compute = pages.computeThemeData;
-            pages.computeThemeData = function () { const data = compute.call(this), now = type(); for (const [id, color] of Object.entries(quiet[now])) data.styles[`theia-${name(id)}`] = data.styles[`vscode-${name(id)}`] = color; return { ...data, activeThemeType: `vscode-${now}`, activeThemeName: `VS Code ${now === 'light' ? 'Light' : 'Dark'}` }; };
+            pages.computeThemeData = function () { const data = compute.call(this), now = type(); for (const [id, color] of Object.entries(palette())) data.styles[`theia-${name(id)}`] = data.styles[`vscode-${name(id)}`] = color; return { ...data, activeThemeType: `vscode-${now}`, activeThemeName: `VS Code ${now === 'light' ? 'Light' : 'Dark'}` }; };
             pages.reset?.();
         } catch (error) { console.error('[AI.duino] Themes: right side', error); }
 
