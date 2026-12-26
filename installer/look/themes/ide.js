@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - The bridge between the themes and Arduino IDE (Apache License 2.0)
+ * AI.duino Plus - The bridge between the themes and Arduino IDE (Apache License 2.0)
  *
  * Colour themes, editor options, verify and upload, the plotter window and the Themes tab.
  * Everything goes through the services of the IDE itself. Nothing is written into the settings of the user.
@@ -42,7 +42,7 @@
             const id = `${OURS}-${++number}`, old = drop;
             // Not with registerParsedTheme: that would keep the theme in the database of the IDE, which then finds it at the next start and takes it for a lost one
             const data = registry.register({ name: id, type, colors, tokenColors }, undefined, id, type === 'light' ? 'vs' : 'vs-dark');
-            drop = service.register({ id, label: 'AI.duino Themes', type: type === 'light' ? 'light' : 'dark', editorTheme: data.name });
+            drop = service.register({ id, label: 'AI.duino Plus Themes', type: type === 'light' ? 'light' : 'dark', editorTheme: data.name });
             mine = id; service.setCurrentTheme(id, false); old?.dispose();
         }
         // Somebody picks another colour theme in the preferences: then that one counts. Not in the first seconds, when the IDE is still reading its settings.
@@ -53,6 +53,17 @@
             if (mine && other && performance.now() - started > 20000) themes.change(mix => { mix.layers.ui = false; mix.layers.syntax = false; });
         });
         known = preferences.get('workbench.colorTheme');
+
+        // ----- The right side: Claude Code and Local AI keep their own quiet colours, whatever the rest of the window wears. Only light or dark follows. -----
+        try {
+            const quiet = Object.fromEntries(await Promise.all(['light', 'dark'].map(async type => [type, window.AIduinoColours.window(await themes.load(`vscode-${type}`))]))), name = id => id.replace(/\./g, '-');
+            const type = () => service.getCurrentTheme().type === 'light' ? 'light' : 'dark', styles = document.createElement('style'), paint = () => { styles.textContent = `#theia-right-content-panel { ${Object.entries(quiet[type()]).map(([id, color]) => `--theia-${name(id)}: ${color};`).join(' ')} }`; };
+            document.head.append(styles); paint(); service.onDidColorThemeChange?.(paint);
+            // What is inside of them is a page of its own and gets its colours from here
+            const pages = find(can('getThemeData', 'computeThemeData')), compute = pages.computeThemeData;
+            pages.computeThemeData = function () { const data = compute.call(this), now = type(); for (const [id, color] of Object.entries(quiet[now])) data.styles[`theia-${name(id)}`] = data.styles[`vscode-${name(id)}`] = color; return { ...data, activeThemeType: `vscode-${now}`, activeThemeName: `VS Code ${now === 'light' ? 'Light' : 'Dark'}` }; };
+            pages.reset?.();
+        } catch (error) { console.error('[AI.duino] Themes: right side', error); }
 
         // ----- Editors: font, cursor, selection. Options of the user are kept and come back. -----
         const editors = new Map(); let wanted = {};
@@ -162,14 +173,14 @@
             const id = 'aiduino-themes'; let widget = [...shell.getWidgets('main')].find(one => one.id === id);
             if (!widget) {
                 const node = document.createElement('div'); widget = new Widget({ node });
-                widget.id = id; widget.node.tabIndex = -1; widget.title.label = 'Themes'; widget.title.caption = 'Themes of AI.duino'; widget.title.closable = true; widget.title.iconClass = 'codicon codicon-symbol-color';
+                widget.id = id; widget.node.tabIndex = -1; widget.title.label = 'Themes'; widget.title.caption = 'Themes of AI.duino Plus'; widget.title.closable = true; widget.title.iconClass = 'codicon codicon-symbol-color';
                 widget.onActivateRequest = () => widget.node.focus({ preventScroll: true });
                 const gallery = window.AIduinoGallery(widget.node); widget.disposed.connect(() => gallery.dispose());
                 await shell.addWidget(widget, { area: 'main' });
             }
             await shell.activateWidget(id);
         };
-        commands.registerCommand({ id: 'aiduino.themes.open', label: 'AI.duino: Themes' }, { execute: () => themes.openGallery() });
+        commands.registerCommand({ id: 'aiduino.themes.open', label: 'AI.duino Plus: Themes' }, { execute: () => themes.openGallery() });
 
         await themes.connect({ colours, editor, measure, users: () => dataOf(usersTheme()) });
     };

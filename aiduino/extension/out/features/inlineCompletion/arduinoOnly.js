@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Keeps the local model on Arduino code
+ * AI.duino Plus - Keeps the local model on Arduino code
  *
  * Licensed under the Apache License, Version 2.0
  *

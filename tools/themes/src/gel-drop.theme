@@ -12,7 +12,7 @@
  *                              3. Letters fall into the water: every line you delete makes a ring on the surface of the picture.
  */
 AIduinoThemes.define({
-    id: 'gel-drop', name: 'Gel Drop', type: 'light', group: 'Retro OS', words: 'aqua gel pill pinstripe water blue wet 2001', mood: 'Wet blue pills on white pinstripes', parts: true,
+    id: 'gel-drop', name: 'Gel Drop', type: 'light', group: 'Old desktops', words: 'aqua gel pill pinstripe water blue wet 2001', mood: 'Wet blue pills on white pinstripes', parts: true,
     art: { text: 0, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Anonymous Pro', size: 1.08, line: 1.42 }, ui: { family: 'AI Quicksand' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'smooth' },

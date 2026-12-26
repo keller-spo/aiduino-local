@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - What the local model is told
+ * AI.duino Plus - What the local model is told
  *
  * Licensed under the Apache License, Version 2.0
  *

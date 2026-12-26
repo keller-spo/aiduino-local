@@ -21,5 +21,5 @@
 /* Status bar */
 #theia-statusBar { font-size: 11.5px; letter-spacing: .02em; } #theia-statusBar .area .element { padding: 0 9px; } #theia-statusBar .area.right .element + .element { box-shadow: inset 1px 0 0 #58a8ff40; }
 #theia-statusBar .element.hasCommand:hover { background: linear-gradient(180deg, #2f6bff, #0b2a93) !important; color: #fff !important; }
-.theia-sidepanel-title { background: linear-gradient(180deg, #2f6bff, #0b2a93) !important; color: #fff !important; border-radius: 0 !important; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 100%, 0 100%); padding-right: 18px !important; }
-#theia-left-content-panel .theia-sidepanel-title { background: none !important; clip-path: none; }
+#theia-left-content-panel .theia-sidepanel-title { background: linear-gradient(180deg, #2f6bff, #0b2a93) !important; color: #fff !important; border-radius: 0 !important; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 100%, 0 100%); padding-right: 18px !important; }
+#theia-left-content-panel #theia-left-content-panel .theia-sidepanel-title { background: none !important; clip-path: none; }

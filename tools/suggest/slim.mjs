@@ -1,4 +1,4 @@
-// AI.duino Local, Apache License 2.0
+// AI.duino Plus, Apache License 2.0
 // Leaves out rare entries, so that habits.json stays small
 import fs from 'node:fs'; const [,,inp,out,min,top,minc]=process.argv; const h=JSON.parse(fs.readFileSync(inp)); const used=new Set();
 for(const t of ['arg','operator','after','member']) for(const [k,row] of Object.entries(h.tables[t])){ const e=Object.entries(row), total=e.reduce((a,x)=>a+x[1],0); if(total<min){delete h.tables[t][k];continue} h.tables[t][k]=Object.fromEntries(e.slice(0,+top).filter(([n,c],i)=>i<3||c>=total*minc).map(([n,c])=>[n,+c.toFixed(total>20?0:1)])); }

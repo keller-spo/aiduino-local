@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Newer colours for older engines (Apache License 2.0)
+ * AI.duino Plus - Newer colours for older engines (Apache License 2.0)
  * Arduino IDE 2.3 has Chromium 124. Pages that need relative colours of mixed colours, such as
  * the new look of Claude Code, switch to a simpler design there. The engine can calculate them
  * in two steps: declare the custom properties in between as colours, then put finished colours

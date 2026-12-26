@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Find, start and install Ollama
+ * AI.duino Plus - Find, start and install Ollama
  *
  * Licensed under the Apache License, Version 2.0
  *
@@ -46,7 +46,7 @@ function program(platform = process.platform, env = process.env) {
 }
 
 /**
- * Ollama wants to start with Windows. If AI.duino Local has installed it, it only runs with Arduino IDE
+ * Ollama wants to start with Windows. If AI.duino Plus has installed it, it only runs with Arduino IDE
  * instead. Never done with an Ollama that somebody has installed himself.
  */
 async function onlyWithIde(env = process.env) {

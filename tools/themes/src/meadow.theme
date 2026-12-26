@@ -13,7 +13,7 @@
  * Photos: hills and a bank of clouds, from Unsplash, see CREDITS.md.
  */
 AIduinoThemes.define({
-    id: 'meadow', name: 'Meadow', type: 'light', group: 'Retro OS', words: 'xp 2001 blue green hill sky friendly glossy', mood: 'Blue enamel, a green hill, not a care in the world', parts: true,
+    id: 'meadow', name: 'Meadow', type: 'light', group: 'Old desktops', words: 'xp 2001 blue green hill sky friendly glossy', mood: 'Blue enamel, a green hill, not a care in the world', parts: true,
     art: { text: 0, dim: 0, ground: '#f4f7fb', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Source Code Pro', size: 1, line: 1.45 }, ui: { family: 'AI Varela Round' } },
     caret: { cursorStyle: 'line', cursorWidth: 2, cursorBlinking: 'phase' },

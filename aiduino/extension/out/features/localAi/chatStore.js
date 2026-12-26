@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Saved chats, sorted by sketch
+ * AI.duino Plus - Saved chats, sorted by sketch
  *
  * Licensed under the Apache License, Version 2.0
  *

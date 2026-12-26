@@ -1,1 +1,0 @@
-@keyframes wb-press { 0% { clip-path: inset(0 0 100% 0); filter: grayscale(1) contrast(1.4); } 45% { clip-path: inset(0); filter: grayscale(1) contrast(1.4); } 70% { filter: sepia(.6); } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: wb-press .42s ease-out; } .p-Menu, .monaco-editor .suggest-widget.visible { animation: wb-press .18s ease-out; }

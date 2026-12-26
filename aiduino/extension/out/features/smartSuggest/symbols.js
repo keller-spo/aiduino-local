@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Every name that makes sense at the cursor
+ * AI.duino Plus - Every name that makes sense at the cursor
  *
  * Licensed under the Apache License, Version 2.0
  *

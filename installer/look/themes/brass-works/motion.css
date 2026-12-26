@@ -1,1 +1,0 @@
-@keyframes bw-open { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: bw-open .28s cubic-bezier(.2, .7, .3, 1); } .p-Menu, .monaco-editor .suggest-widget.visible { animation: bw-open .14s cubic-bezier(.2, .7, .3, 1); }

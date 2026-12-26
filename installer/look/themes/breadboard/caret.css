@@ -1,2 +1,0 @@
-/* The bare end of a red wire, held over the next hole */
-.monaco-editor .cursors-layer > .cursor { width: 4px !important; border-radius: 2px; background: linear-gradient(180deg, #ff6a5e 0 68%, #d9dce1 68%) !important; box-shadow: 1px 2px 2px #0003; } .monaco-editor.focused .cursors-layer > .cursor { animation: bb-plug 1.3s cubic-bezier(.4, 0, .3, 1) infinite !important; } @keyframes bb-plug { 0%, 40% { transform: none; } 60%, 74% { transform: translateY(-4px); } 84% { transform: translateY(1px); } }

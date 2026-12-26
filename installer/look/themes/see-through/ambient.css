@@ -1,2 +1,0 @@
-/* See parts.js: one lamp on the board that beats slowly */
-#ai-st-lamps { z-index: -1 !important; } #ai-st-lamps i { position: absolute; width: 9px; height: 9px; margin: -4px; border-radius: 50%; background: #18402b; } #ai-st-lamps i.in { background: #eafff2; box-shadow: 0 0 8px 3px #7dffb0, 0 0 30px 9px #35d47870; } #ai-st-lamps i.red { background: #ffe9e4; box-shadow: 0 0 8px 3px #ff5b48, 0 0 30px 9px #ff5b4870; } #ai-st-lamps i.power { animation: st-power 3.4s ease-in-out infinite; } @keyframes st-power { 50% { background: #18402b; box-shadow: none; } }

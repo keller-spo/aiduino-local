@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Look at every .gguf model on Hugging Face
+ * AI.duino Plus - Look at every .gguf model on Hugging Face
  *
  * Licensed under the Apache License, Version 2.0
  *
@@ -51,7 +51,7 @@ async function ask(url, options = {}) {
         await turn();
         let answer;
         try {
-            answer = await fetch(url, { ...options, headers: { 'User-Agent': 'aiduino-local-scan', ...(TOKEN && { Authorization: `Bearer ${TOKEN}` }), ...options.headers }, signal: AbortSignal.timeout(90000) });
+            answer = await fetch(url, { ...options, headers: { 'User-Agent': 'aiduino-plus-scan', ...(TOKEN && { Authorization: `Bearer ${TOKEN}` }), ...options.headers }, signal: AbortSignal.timeout(90000) });
         } catch (error) {
             if (attempt >= TRIES) throw error;
             await wait(2000 * attempt);

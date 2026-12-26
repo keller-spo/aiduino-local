@@ -1,2 +1,0 @@
-/* Bubbles come up slowly in front of the picture */
-#ai-md-bubbles { z-index: -2 !important; overflow: hidden; } #ai-md-bubbles i { position: absolute; bottom: -60px; border-radius: 50%; background: radial-gradient(circle at 32% 26%, #fff 0 8%, transparent 16%), radial-gradient(closest-side, transparent 66%, #ffffff66 90%, #ffffffcc 97%, transparent); animation: md-up linear infinite; } @keyframes md-up { from { transform: translate(0, 0); } 50% { transform: translate(24px, -56vh); } to { transform: translate(-12px, -115vh); } }

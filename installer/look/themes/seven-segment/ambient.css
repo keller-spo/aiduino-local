@@ -1,2 +1,0 @@
-/* The clock and the line counter: parts.js */
-#ai-cd-clock .dot { animation: cd-dot 1s steps(1) infinite; } @keyframes cd-dot { 60% { color: #ff3b2e1c; text-shadow: none; } }

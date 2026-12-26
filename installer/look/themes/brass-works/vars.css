@@ -1,4 +1,0 @@
-@font-face { font-family: 'AI Playfair Display'; src: url(../fonts/playfair-display-600.woff2); font-weight: 600 700; font-display: block; }
-@font-face { font-family: 'AI Kaisei Tokumin'; src: url(../fonts/kaisei-tokumin-400.woff2); font-weight: 400; font-display: block; }
-@font-face { font-family: 'AI Kaisei Tokumin'; src: url(../fonts/kaisei-tokumin-700.woff2); font-weight: 700; font-display: block; }
-:root { --bw-brass: linear-gradient(180deg, #f7dfa0, #cf9a45 34%, #9a6a24 62%, #c9984a); --bw-copper: linear-gradient(180deg, #e9c08a, #b07a3a 45%, #7c4f1e 75%, #a8763a); --bw-dark: linear-gradient(180deg, #332b25, #1c1714 45%, #15110f 70%, #2a231e); }

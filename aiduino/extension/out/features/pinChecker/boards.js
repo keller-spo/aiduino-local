@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - What the pins of a board can do
+ * AI.duino Plus - What the pins of a board can do
  *
  * Licensed under the Apache License, Version 2.0
  *

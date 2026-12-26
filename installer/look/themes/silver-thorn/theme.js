@@ -12,7 +12,7 @@
  * Picture: supplied by the owner of this project, the sky around it was grown from it. See CREDITS.md.
  */
 AIduinoThemes.define({
-    id: 'silver-thorn', name: 'Silver Thorn', type: 'dark', group: 'Night', words: 'gothic goth black white chrome thorn star clouds halftone dither blackletter grunge cyber sigil', mood: 'Black thorns, chrome edges', parts: true,
+    id: 'silver-thorn', name: 'Silver Thorn', type: 'dark', group: 'Art', words: 'gothic goth black white chrome thorn star clouds halftone dither blackletter grunge cyber sigil', mood: 'Black thorns, chrome edges', parts: true,
     art: { text: 0, dim: 0, ground: '#000000', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Jetbrains Mono', size: 1.07, line: 1.53 }, ui: { family: 'AI Jetbrains Mono' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'blink' },

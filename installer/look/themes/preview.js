@@ -1,20 +1,20 @@
-/* AI.duino Local - Fills the small preview and plays a little scene in it while the mouse is on its card (Apache License 2.0) */
+/* AI.duino Plus - Fills the small preview and plays a little scene in it while the mouse is on its card (Apache License 2.0) */
 (() => {
     'use strict';
-    const themes = window.AIduinoThemes, $ = selector => document.querySelector(selector), CODE = [
+    const themes = window.AIduinoThemes, $ = selector => document.querySelector(selector), sheet = $('#aiduino-look'), ORIGINAL = { colors: { text: '#4e5b61', dim: '#5f6d73', lines: '#7f8c8d', line: '#dae3e3', editor: '#ffffff', frame: '#ecf1f1', panel: '#ffffff', raised: '#d5ecec', popup: '#ffffff', input: '#ffffff', terminal: '#000000', terminalText: '#ffffff', accent: '#008184', accentHover: '#005c5f', onAccent: '#ffffff', selection: '#7fcbcd66', caret: '#434f54', error: '#c4262e', warning: '#8a5a00', ok: '#1c7a3a', status: '#4e5b61' }, syntax: { text: '#434f54', comment: '#95a5a6', keyword: '#728e00', type: '#00979d', call: '#d35400', string: '#005c5f', number: '#005c5f', macro: '#728e00', name: '#434f54', mark: '#434f54' } }, CODE = [
         [['macro', '#include '], ['string', '<Servo.h>']], [], [['comment', '// blink, then wave']], [['type', 'const int '], ['name', 'LED '], ['mark', '= '], ['number', '13'], ['mark', ';']], [], [['type', 'void '], ['call', 'setup'], ['mark', '() {']],
         [['text', '  '], ['call', 'pinMode'], ['mark', '('], ['name', 'LED'], ['mark', ', '], ['name', 'OUTPUT'], ['mark', ');']], [['mark', '}']], [], [['type', 'void '], ['call', 'loop'], ['mark', '() {']],
         [['text', '  '], ['call', 'digitalWrite'], ['mark', '('], ['name', 'LED'], ['mark', ', '], ['name', 'HIGH'], ['mark', ');']], [['text', '  '], ['call', 'delay'], ['mark', '('], ['number', '250'], ['mark', ');']], [['mark', '}']]];
     let row = 20, step = 8;
     const ide = {
         colours(ui, syntax) {
-            const look = themes.theme(ui), code = themes.theme(syntax) ?? look; document.body.className = look?.type === 'light' ? 'theia-light vs' : 'theia-dark vs-dark'; if (!look) return;
+            const look = themes.theme(ui) ?? { type: 'light', ...ORIGINAL }, code = themes.theme(syntax) ?? look; document.body.className = look.type === 'light' ? 'theia-light vs' : 'theia-dark vs-dark'; document.documentElement.classList.toggle('original', !themes.theme(ui)); sheet.disabled = !themes.theme(ui);
             for (const [name, value] of Object.entries(window.AIduinoColours.window(look))) if (value) document.body.style.setProperty(`--theia-${name.replace(/\./g, '-')}`, value);
             for (const [name, value] of Object.entries(code.syntax)) document.body.style.setProperty(`--c-${name}`, value.split(' ')[0]);
         },
         async editor(ids) {
             const theme = themes.theme(ids.font), font = theme?.fonts?.code, size = Math.round(14 * (font?.size ?? 1) * 2) / 2; row = Math.round(size * (font?.line ?? 1.4)); const root = document.body.style;
-            root.setProperty('--size', `${size}px`); root.setProperty('--row', `${row}px`); root.setProperty('--font', `"${font?.family}", monospace`); if (font) await document.fonts.load(`16px "${font.family}"`).catch(() => { });
+            root.setProperty('--size', `${size}px`); root.setProperty('--row', `${row}px`); root.setProperty('--font', font ? `"${font.family}", monospace` : 'Consolas, Menlo, monospace'); if (font) await document.fonts.load(`16px "${font.family}"`).catch(() => { });
             const caret = $('.cursor'), block = themes.theme(ids.caret)?.caret?.cursorStyle === 'block', probe = document.createElement('span'); probe.textContent = '0000000000'; probe.style.cssText = 'position:absolute;visibility:hidden'; $('.view-lines').append(probe); step = probe.getBoundingClientRect().width / 10; probe.remove(); if (block) caret.style.width = `${step}px`; draw();
         }, measure() { }
     };
@@ -36,5 +36,5 @@
     }
     const leave = () => { playing++; draw(); if (window.AIduinoStage.busy.phase !== 'running') window.AIduinoStage.busy.set('idle', null); };
     addEventListener('message', async event => { const { mix, play } = event.data ?? {}; if (mix) await themes.show(mix); if (play === true) scene(); if (play === false) leave(); });
-    themes.preview = true; themes.connect(ide).then(() => { const id = decodeURIComponent(location.hash.slice(1)); return id ? themes.show({ base: id, layers: {}, art: {} }) : null; }).then(() => { draw(); window.AIduinoStage.code($('#theia-main-content-panel > .theia-editor'), 330); document.documentElement.classList.add('ready'); parent.postMessage({ aiduinoPreview: location.hash.slice(1) }, '*'); }).catch(error => console.error('[AI.duino] Preview:', error));
+    themes.preview = true; themes.connect(ide).then(() => { const id = decodeURIComponent(location.hash.slice(1)); return id && id !== 'original' ? themes.show({ base: id, layers: {}, art: {} }) : null; }).then(() => { draw(); window.AIduinoStage.code($('#theia-main-content-panel > .theia-editor'), 330); document.documentElement.classList.add('ready'); parent.postMessage({ aiduinoPreview: location.hash.slice(1) }, '*'); }).catch(error => console.error('[AI.duino] Preview:', error));
 })();

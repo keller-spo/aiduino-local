@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Remembers the choices of the user
+ * AI.duino Plus - Remembers the choices of the user
  *
  * Licensed under the Apache License, Version 2.0
  *

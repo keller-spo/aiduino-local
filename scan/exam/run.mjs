@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - One model takes the exam
+ * AI.duino Plus - One model takes the exam
  *
  * Licensed under the Apache License, Version 2.0
  *

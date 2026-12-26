@@ -13,7 +13,7 @@
  * Picture: supplied by the owner of this project, the sky around it was grown from it. See CREDITS.md.
  */
 AIduinoThemes.define({
-    id: 'silver-thorn', name: 'Silver Thorn', type: 'dark', group: 'Night', words: 'gothic goth black white chrome thorn star clouds halftone dither blackletter grunge cyber sigil', mood: 'Black thorns, chrome edges', parts: true,
+    id: 'silver-thorn', name: 'Silver Thorn', type: 'dark', group: 'Art', words: 'gothic goth black white chrome thorn star clouds halftone dither blackletter grunge cyber sigil', mood: 'Black thorns, chrome edges', parts: true,
     art: { text: 0, dim: 0, ground: '#000000', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Jetbrains Mono', size: 1.07, line: 1.53 }, ui: { family: 'AI Jetbrains Mono' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'blink' },
@@ -42,7 +42,7 @@ AIduinoThemes.define({
 <svg xmlns='http://www.w3.org/2000/svg' width='120' height='36' viewBox='0 0 120 36'><path d='M1 18L22 1H98L119 18L98 35H22Z' fill='#000' fill-opacity='.93'/><path d='M1 18L22 1H98L119 18' fill='none' stroke='#4a505b' stroke-width='1.200'/><path d='M119 18L98 35H22L1 18' fill='none' stroke='#b9c2cf' stroke-width='1.300'/></svg>
 === frame.css
 html.ai-frame { --aiduino-gap: 14px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 10px; --ai-out-right: 10px; --ai-out-bottom: 6px; --ai-out-ground: transparent; }
-html.ai-frame:not(.ai-art) body { background: #000 !important; } html.ai-frame :is(#theia-app-shell, #theia-left-right-split-panel, #theia-bottom-split-panel, #theia-right-content-panel, #theia-left-content-panel) { background: transparent !important; border: none !important; } #theia-right-content-panel.theia-mod-collapsed { opacity: 0; }
+html.ai-frame:not(.ai-art) body { background: #000 !important; } html.ai-frame :is(#theia-app-shell, #theia-left-right-split-panel, #theia-bottom-split-panel, #theia-right-content-panel, #theia-left-content-panel) { background: transparent !important; border: none !important; } 
 #ai-st-line > i { position: absolute; height: 5px; margin-top: -2px; clip-path: polygon(0 50%, 12% 0, 100% 50%, 12% 100%); background: linear-gradient(90deg, #aeb8c6, #e6ebf2 30%, #6f7783); } #ai-st-line > i + i { background: linear-gradient(90deg, #8a0f22, #ff2e4d); width: 0; opacity: 0; transition: width .4s ease-out, opacity .6s; } html:is(.ai-running, .ai-failure) #ai-st-line > i + i { opacity: 1; }
 %toolbar { position: relative; z-index: 13; min-height: 82px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } %toolleft, %toolright { height: 74px !important; margin: 5px 12px 0 !important; background: transparent !important; } #theia-left-right-split-panel { padding: 8px 10px 14px !important; }
 %statusbar { min-height: 34px !important; padding: 0 14px 4px 20px !important; background: transparent !important; } #theia-statusBar .area.right { flex: 0 0 auto !important; border-style: solid; border-color: transparent; border-width: 0 22px; border-image: var(--st-blade); height: 32px; } #theia-statusBar .area.left { flex: 1 1 auto !important; }

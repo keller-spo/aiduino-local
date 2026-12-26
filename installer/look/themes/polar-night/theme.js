@@ -12,7 +12,7 @@
  * Picture: own work. Lake, mountains and spruces are a 3D model, lit only by the aurora and a little moon.
  */
 AIduinoThemes.define({
-    id: 'polar-night', name: 'Polar Night', type: 'dark', group: 'Nature', words: 'aurora borealis northern lights snow frost winter arctic lake mountains spruce forest night', mood: 'Minus thirty and not a sound', parts: true,
+    id: 'polar-night', name: 'Polar Night', type: 'dark', group: 'Space and night', words: 'aurora borealis northern lights snow frost winter arctic lake mountains spruce forest night', mood: 'Minus thirty and not a sound', parts: true,
     art: { text: 0, dim: 0, ground: '#111622', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Azeret Mono', size: .94, line: 1.6 }, ui: { family: 'AI Jost' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'smooth' },

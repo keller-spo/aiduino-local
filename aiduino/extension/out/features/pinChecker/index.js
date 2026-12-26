@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Pin checker: marks mistakes with pins while you type
+ * AI.duino Plus - Pin checker: marks mistakes with pins while you type
  *
  * Licensed under the Apache License, Version 2.0
  */

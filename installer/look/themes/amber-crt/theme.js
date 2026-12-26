@@ -11,7 +11,7 @@
  *                              3. The text you select stays as an afterglow when you let go.
  */
 AIduinoThemes.define({
-    id: 'amber-crt', name: 'Night Shift', type: 'dark', group: 'Terminals and instruments', words: 'amber crt terminal industrial control room phosphor warm', mood: 'Unit 4, all night, coffee is cold', parts: true,
+    id: 'amber-crt', name: 'Night Shift', type: 'dark', group: 'Machines', words: 'amber crt terminal industrial control room phosphor warm', mood: 'Unit 4, all night, coffee is cold', parts: true,
     art: { text: 60, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Ibm Plex Mono', size: .98, line: 1.5 }, ui: { family: 'AI Vt323' } },
     caret: { cursorStyle: 'block', cursorBlinking: 'solid' }, selection: { text: '#1a0d00' },

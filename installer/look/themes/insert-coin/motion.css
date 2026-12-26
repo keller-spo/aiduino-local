@@ -1,1 +1,0 @@
-@keyframes ic-on { 0% { opacity: 0; filter: brightness(2.2); } 30% { opacity: 1; } 100% { filter: none; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: ic-on .3s ease-out; } .p-Menu, .monaco-editor .suggest-widget.visible { animation: ic-on .14s ease-out; }

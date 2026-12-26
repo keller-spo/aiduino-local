@@ -1,1 +1,0 @@
-#ai-rg-flash { z-index: 60 !important; background: #dcebff; opacity: 0; } #ai-rg-flash.on { animation: rg-bolt .7s linear; } @keyframes rg-bolt { 0% { opacity: 0; } 5% { opacity: .30; } 12% { opacity: .04; } 20% { opacity: .20; } 100% { opacity: 0; } }

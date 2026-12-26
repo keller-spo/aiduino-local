@@ -1,2 +1,0 @@
-/* The pen mark of a reader: a flat stroke under the place. It does not blink, the film is slow. */
-.monaco-editor .cursors-layer > .cursor { height: 3px !important; background: #1b1b1a !important; border: none !important; } .monaco-editor .cursors-layer > .cursor::before { content: ''; position: absolute; left: 0; bottom: 0; width: 1.500px; height: 17px; background: var(--sp-half); }

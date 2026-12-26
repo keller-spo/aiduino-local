@@ -11,7 +11,7 @@
  *                              3. An upload is shown as the square wave of the bytes that go out.
  */
 AIduinoThemes.define({
-    id: 'scope', name: 'Trigger', type: 'dark', group: 'Terminals and instruments', words: 'oscilloscope graticule waveform knobs lab instrument measurement', mood: 'Stable trigger, clean edges', parts: true,
+    id: 'scope', name: 'Trigger', type: 'dark', group: 'Machines', words: 'oscilloscope graticule waveform knobs lab instrument measurement', mood: 'Stable trigger, clean edges', parts: true,
     art: { text: 72, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Sometype Mono', size: 1, line: 1.5 }, ui: { family: 'AI Barlow Condensed' } },
     caret: { cursorStyle: 'line-thin', cursorBlinking: 'solid' },

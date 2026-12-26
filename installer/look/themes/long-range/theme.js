@@ -12,7 +12,7 @@
  * Photo: radio telescope under the Milky Way, from Unsplash, see CREDITS.md.
  */
 AIduinoThemes.define({
-    id: 'long-range', name: 'Long Range', type: 'dark', group: 'Sci-fi', words: 'radio telescope dish stars milky way night shift signal space antenna photo console', mood: 'Night shift. Somebody out there is sending', parts: true,
+    id: 'long-range', name: 'Long Range', type: 'dark', group: 'Machines', words: 'radio telescope dish stars milky way night shift signal space antenna photo console', mood: 'Night shift. Somebody out there is sending', parts: true,
     art: { text: 0, dim: 0, ground: '#0c1215', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Red Hat Mono', size: 1, line: 1.52 }, ui: { family: 'AI Exo 2' } },
     caret: { cursorStyle: 'line', cursorWidth: 4, cursorBlinking: 'smooth' },

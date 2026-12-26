@@ -1,2 +1,0 @@
-/* A block. It falls onto the line and stays. */
-.monaco-editor .cursors-layer > .cursor { background: #d8480c !important; color: #fff !important; box-shadow: 4px 5px 5px -1px #1c1b1980; } .monaco-editor.focused .cursors-layer > .cursor { animation: rc-drop 1.6s cubic-bezier(.7, 0, 1, .6) infinite !important; } @keyframes rc-drop { 0%, 62% { transform: none; } 72% { transform: translateY(-7px); } 84%, 100% { transform: none; } }

@@ -1,4 +1,4 @@
-// AI.duino Local, Apache License 2.0
+// AI.duino Plus, Apache License 2.0
 // Cuts test cases out of real sketches: the user types from top to bottom, and at some names we look at the list
 // Cases from real sketches: the user types from top to bottom, and at some names we look at the list.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import {createRequire} from 'node:module';

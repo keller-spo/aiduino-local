@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Run a sketch on a simulated Arduino
+ * AI.duino Plus - Run a sketch on a simulated Arduino
  *
  * Licensed under the Apache License, Version 2.0
  *

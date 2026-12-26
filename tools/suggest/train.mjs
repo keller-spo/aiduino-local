@@ -1,4 +1,4 @@
-// AI.duino Local, Apache License 2.0
+// AI.duino Plus, Apache License 2.0
 // Counts what follows what in the sketches, and learns how much each of these numbers says
 import fs from 'node:fs'; import {createRequire} from 'node:module'; const require=createRequire(import.meta.url); const X=new URL('../../aiduino/extension/out/features/smartSuggest/',import.meta.url).pathname;
 const {Ranker,placeAt,FEATURES,general}=require(X+'rank.js'); const {contextAt,declaredNames}=require(X+'symbols.js'); const fuzzy=require(X+'fuzzy.js');

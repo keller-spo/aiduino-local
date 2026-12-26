@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Switches the local AI on and off
+ * AI.duino Plus - Switches the local AI on and off
  *
  * Licensed under the Apache License, Version 2.0
  *

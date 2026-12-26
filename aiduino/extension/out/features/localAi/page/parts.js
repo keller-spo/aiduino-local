@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Parts that the chat page and the setup window share
+ * AI.duino Plus - Parts that the chat page and the setup window share
  *
  * Licensed under the Apache License, Version 2.0
  */

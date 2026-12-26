@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - The finished ranking, matched to one PC
+ * AI.duino Plus - The finished ranking, matched to one PC
  *
  * Licensed under the Apache License, Version 2.0
  *
@@ -18,7 +18,7 @@
 })(typeof self !== 'undefined' ? self : this, function (advisor, hub) {
     'use strict';
 
-    const ADDRESS = 'https://raw.githubusercontent.com/keller-spo/aiduino-local/main/ranking.json';
+    const ADDRESS = 'https://raw.githubusercontent.com/keller-spo/aiduino-plus/main/ranking.json';
     const GOOD = 30;            // points in the exam. Below that, most answers about sketches are wrong.
     const SUGGESTIONS = 0.4;    // what the suggestions count beside the chat
     const LINE = 30;            // words (tokens) of a suggestion

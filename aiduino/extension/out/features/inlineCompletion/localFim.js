@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Local fill-in-the-middle client
+ * AI.duino Plus - Local fill-in-the-middle client
  *
  * Licensed under the Apache License, Version 2.0
  *

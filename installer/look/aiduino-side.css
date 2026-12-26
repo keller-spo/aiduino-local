@@ -1,0 +1,109 @@
+/*
+ * AI.duino Plus - The right side: Claude Code and Local AI (Apache License 2.0)
+ * Always on, and always the same: no design changes it. Only light or dark follows the rest of the window.
+ * The colours come from ide.js, which writes them as --theia-... into this panel.
+ */
+#theia-right-content-panel {
+    --theia-ui-font-family: 'Segoe UI', system-ui, 'Open Sans', sans-serif;
+    --theia-ui-font-size1: 13px;
+    padding: 0 0 0 5px;
+    background: transparent;
+    font-family: var(--theia-ui-font-family);
+}
+#theia-right-content-panel > .p-BoxPanel {
+    border: 1px solid var(--theia-editorWidget-border, #80808040) !important;
+    border-radius: 8px;
+    overflow: hidden !important;
+    background: var(--theia-sideBar-background) !important;
+    color: var(--theia-foreground);
+}
+#theia-right-side-panel, #theia-right-content-panel .theia-sidepanel-toolbar { border: none !important; background: transparent !important; }
+/* Pictures of a design may reach over the edge of the sketch, but not into this panel */
+html.ai-on #theia-right-content-panel { z-index: 14; }
+
+/* Claude Code | Local AI: the strip of icons on the right becomes tabs at the top.
+   The IDE looks at the place of a tab element to find out what was clicked. So the element of
+   the other tab stands where its name is, and the element of the open tab, which closes the
+   panel, is the X in the corner. The name of the open tab is the title that the IDE writes. */
+#theia-right-content-panel { --aiduino-claude: 106px; }
+#theia-right-content-panel > .theia-app-sidebar-container {
+    position: static !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+}
+#theia-right-content-panel > .theia-app-sidebar-container,
+#theia-right-content-panel > .theia-app-sidebar-container *:not(.p-TabBar-tab) { position: static !important; overflow: visible !important; contain: none !important; }
+#theia-right-content-panel .theia-TabBar-hidden-content,
+#theia-right-content-panel .theia-sidebar-menu { display: none !important; }
+#theia-right-content-panel .theia-app-right .p-TabBar-tab {
+    position: absolute !important;
+    top: 5px;
+    height: 24px !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 6px;
+    background: none !important;
+    box-shadow: none !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 3 !important;
+}
+#theia-right-content-panel .theia-app-right .p-TabBar-tab:hover { background: var(--theia-toolbar-hoverBackground) !important; }
+#theia-right-content-panel .theia-app-right .p-TabBar-tab > * { display: none !important; }
+#theia-right-content-panel .theia-app-right .p-TabBar-tab::after { content: none !important; }
+#theia-right-content-panel .theia-app-right .p-TabBar-tab::before { position: static !important; border: none !important; }
+/* The other tab */
+#theia-right-content-panel .theia-app-right .p-TabBar-tab:not(.p-mod-current) { left: 23px; width: auto !important; padding: 0 10px !important; }
+#theia-right-content-panel .theia-app-right .p-TabBar-tab:not(.p-mod-current)::before {
+    content: 'Local AI';
+    font: 13px/24px var(--theia-ui-font-family);
+    color: var(--theia-tab-inactiveForeground, var(--theia-descriptionForeground));
+    white-space: nowrap;
+}
+#theia-right-content-panel .theia-app-right .p-TabBar-tab[id$="aiduino-claude"]:not(.p-mod-current)::before { content: 'Claude Code'; }
+#theia-right-content-panel:has(.p-TabBar-content > [id$="aiduino-claude"]) .theia-app-right .p-TabBar-tab[id$="aiduino-local-ai"]:not(.p-mod-current) { left: calc(23px + var(--aiduino-claude)); }
+/* The X that closes the panel */
+#theia-right-content-panel .theia-app-right .p-TabBar-tab.p-mod-current { right: 10px; width: 24px !important; }
+#theia-right-content-panel .theia-app-right .p-TabBar-tab.p-mod-current::before {
+    content: '\ea76';
+    font: normal 16px/1 codicon;
+    color: var(--theia-icon-foreground);
+}
+/* Closed: nothing is left but a small arrow at the edge of the window (made by aiduino-menu.js) */
+#theia-right-content-panel.theia-mod-collapsed { padding: 0; min-width: 1px !important; max-width: 1px !important; opacity: 0; pointer-events: none; }
+#theia-right-content-panel.theia-mod-collapsed .p-TabBar-tab { visibility: hidden; }
+#theia-right-content-panel.theia-mod-collapsed > .p-BoxPanel { border: none !important; min-width: 0 !important; max-width: 0 !important; }
+#aiduino-pull {
+    position: fixed; right: 0; top: 50%; width: 14px; height: 48px; margin-top: -24px; padding: 0; z-index: 20;
+    display: none; place-items: center; border: 0; border-radius: 7px 0 0 7px; background: transparent; color: var(--theia-foreground); opacity: .5; cursor: pointer; transition: opacity .15s, width .15s, background .15s;
+}
+body:has(#theia-right-content-panel.theia-mod-collapsed .theia-app-right .p-TabBar-content > .p-TabBar-tab) #aiduino-pull { display: grid; }
+#aiduino-pull:hover, #aiduino-pull:focus-visible { opacity: 1; width: 20px; background: var(--theia-editorWidget-background, #8884); outline: none; }
+#aiduino-pull:focus-visible { box-shadow: 0 0 0 2px var(--theia-focusBorder); }
+#aiduino-pull svg { width: 8px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 2px var(--theia-editor-background)); }
+#theia-right-side-panel { min-width: clamp(300px, 21vw, 410px); }
+
+/* The open tab */
+#theia-right-content-panel .theia-sidepanel-title {
+    flex: none;
+    text-transform: none;
+    font-size: 13px;
+    line-height: 24px;
+    height: 24px;
+    padding: 0 10px;
+    margin-left: 12px;
+    border-radius: 6px;
+    color: var(--theia-tab-activeForeground);
+    background: color-mix(in srgb, var(--theia-foreground) 11%, transparent);
+}
+#theia-right-content-panel:has(.p-TabBar-content > [id$="aiduino-local-ai"].p-mod-current):has(.p-TabBar-content > [id$="aiduino-claude"]) .theia-sidepanel-title {
+    margin-left: calc(12px + var(--aiduino-claude));
+}
+#theia-right-content-panel .theia-sidepanel-toolbar { padding-right: 34px; }
+#theia-right-content-panel .theia-sidepanel-toolbar .p-TabBar-toolbar { margin-left: auto; }
+#theia-right-content-panel .p-TabBar-toolbar .item:has(> #__more__) { display: none; }

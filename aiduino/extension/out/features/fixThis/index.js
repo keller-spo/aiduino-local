@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - "Fix this" after an error
+ * AI.duino Plus - "Fix this" after an error
  *
  * Licensed under the Apache License, Version 2.0
  *

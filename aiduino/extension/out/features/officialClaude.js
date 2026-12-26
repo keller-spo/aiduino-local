@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Place for the official Claude Code extension
+ * AI.duino Plus - Place for the official Claude Code extension
  *
  * Licensed under the Apache License, Version 2.0
  *
@@ -21,7 +21,7 @@ const isInstalled = () => Boolean(vscode.extensions.getExtension(EXTENSION));
 
 async function open() {
     if (!isInstalled()) {
-        vscode.window.showInformationMessage('The official Claude Code extension is not installed in Arduino IDE. The setup of AI.duino Local can add it.');
+        vscode.window.showInformationMessage('The official Claude Code extension is not installed in Arduino IDE. The setup of AI.duino Plus can add it.');
         return;
     }
     await vscode.commands.executeCommand(FOCUS);

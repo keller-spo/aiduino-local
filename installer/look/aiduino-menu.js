@@ -1,28 +1,20 @@
 /*
- * AI.duino Local - Two entries in the File menu of Arduino IDE (Apache License 2.0)
+ * AI.duino Plus - Two entries in the File menu of Arduino IDE (Apache License 2.0)
  * Added by the installer, before the program of Arduino IDE starts.
  *
- * File > Appearance        the themes (folder aiduino-themes) and the two plain styles
- * File > AI.duino Local    the local AI: start, stop, start with Arduino IDE, model
+ * File > Appearance        the original look, VS Code Light and Dark, and all designs (folder aiduino-themes)
+ * File > Local AI    the local AI: start, stop, start with Arduino IDE, model
  *
  * An extension cannot add anything to the menu bar. So this uses the services of Arduino IDE
  * itself (window.theia.container). If one of them is missing, nothing happens at all.
  */
 (() => {
     'use strict';
-    const script = document.currentScript, sheet = document.getElementById('aiduino-look');
+    const sheet = document.getElementById('aiduino-look');
     const FILE = ['menubar', '1_file'], GROUP = [...FILE, '2_z_aiduino'];
-    const LOOKS = [['arduino', 'Arduino Style'], ['vscode', 'VS Code Style']];
 
-    // ----- The look. The style sheet is always there and only switched on or off, so no restart is needed. -----
-    const read = name => { try { return localStorage.getItem(name); } catch { return null; } };
-    const write = (name, value) => { try { localStorage.setItem(name, value); } catch { /* only for this time then */ } };
-    // What was picked in the setup counts until somebody picks something here
-    if (read('aiduino.setup') !== script.dataset.setup) { write('aiduino.setup', script.dataset.setup); write('aiduino.look', script.dataset.look); }
-    let look = LOOKS.some(([id]) => id === read('aiduino.look')) ? read('aiduino.look') : script.dataset.look;
-    // A theme with a frame needs the panels with edges, whatever style is picked below it
-    const framed = () => document.documentElement.classList.contains('ai-frame');
-    const show = () => { if (sheet) sheet.disabled = look !== 'vscode' && !framed(); document.documentElement.dataset.aiduinoLook = look; };
+    // ----- The edges of the panels. Only with VS Code Light, VS Code Dark and designs with a frame: Arduino IDE keeps its own look until somebody picks something. -----
+    const show = () => { if (sheet) sheet.disabled = !(window.AIduinoThemes?.mix.base?.startsWith('vscode-') || document.documentElement.classList.contains('ai-frame')); };
     show();
 
     // ----- The themes. If a file is missing, Arduino IDE looks as usual. -----
@@ -85,14 +77,20 @@
             const engine = await themes;
             await engine.attach({ find, can, named, measure, commands });
             add([...appearance, '1_themes'], 'themes', 'Themes...', '0', () => engine.openGallery());
-            engine.list.forEach(({ id, name }, i) => add([...appearance, '2_pick'], `theme.${id}`, name, String(i + 1).padStart(3, '0'), () => engine.apply({ base: engine.mix.base === id ? null : id, layers: {}, art: {} }), { isToggled: () => engine.mix.base === id }));
-            add([...appearance, '2_pick'], 'theme.none', 'No Theme', '000', () => engine.apply({ base: null, layers: {}, art: {} }), { isToggled: () => !engine.active.size });
+            const pick = (id, label, order) => add([...appearance, '2_simple'], `theme.${id ?? 'none'}`, label, order, () => engine.apply({ base: id, layers: {}, art: {} }), { isToggled: () => engine.mix.base === id && (!!id || !engine.active.size) });
+            pick(null, 'Original Arduino IDE', '0'); pick('vscode-light', 'VS Code Light', '1'); pick('vscode-dark', 'VS Code Dark', '2');
             engine.on(what => { if (what === 'applied') bar.update(); });
         } catch (error) { console.error('[AI.duino] Themes:', error); }
-        LOOKS.forEach(([id, label], i) => add([...appearance, '3_style'], `look.${id}`, label, String(i), () => { look = id; write('aiduino.look', id); show(); measure(); bar.update(); }, { isToggled: () => look === id }));
+
+        // Claude Code and Local AI are closed: a small arrow at the edge opens them again
+        try {
+            const shell = find(can('collapsePanel', 'expandPanel', 'revealWidget')), pull = document.createElement('button');
+            pull.id = 'aiduino-pull'; pull.type = 'button'; pull.title = 'Open Claude Code and Local AI'; pull.setAttribute('aria-label', pull.title); pull.innerHTML = '<svg viewBox="0 0 8 14"><path d="M6.500 1.500 1.500 7l5 5.500"/></svg>';
+            pull.addEventListener('click', () => shell.expandPanel('right')); document.body.append(pull);
+        } catch { /* the entries in the menus still open them */ }
 
         const local = [...GROUP, '2_local'];
-        menus.registerSubmenu(local, 'AI.duino Local', { order: '2' });
+        menus.registerSubmenu(local, 'Local AI', { order: '2' });
         add([...local, '1_power'], 'start', 'Start Local AI', '1', extension('start'), { isEnabled: () => is('!aiduino.localAiOn') });
         add([...local, '1_power'], 'stop', 'Stop Local AI (Frees the Memory)', '2', extension('stop'), { isEnabled: () => is('aiduino.localAiOn') });
         add([...local, '2_options'], 'withIde', 'Start Local AI with Arduino IDE', '1', extension('toggleStartWithIde'), { isToggled: () => preferences?.get('aiduino.localAiStartWithIde', true) !== false, isEnabled: () => is('!aiduino.localAiHidden') });

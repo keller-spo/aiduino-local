@@ -1,1 +1,0 @@
-.p-TabBar.theia-app-left .p-TabBar-tabIcon:is(.fa, .codicon)::before { color: #333399; } .p-TabBar.theia-app-left .p-TabBar-tabIcon[class*="plugin-view-container-icon"] { background: #333399 !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon { filter: brightness(.55); }

@@ -1,4 +1,4 @@
-/* AI.duino Local - Gives the serial plotter the clothes of the theme (Apache License 2.0). The IDE writes the name of the theme into the address of the window. */
+/* AI.duino Plus - Gives the serial plotter the clothes of the theme (Apache License 2.0). The IDE writes the name of the theme into the address of the window. */
 (() => {
     'use strict';
     const id = new URLSearchParams(location.search).get('aiduino'); if (!/^[a-z0-9-]{1,40}$/.test(id ?? '')) return;

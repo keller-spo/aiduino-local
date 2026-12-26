@@ -1,4 +1,4 @@
-// AI.duino Local, Apache License 2.0
+// AI.duino Plus, Apache License 2.0
 // Shared by the other scripts, and the order as it was before
 import fs from 'node:fs'; import path from 'node:path'; import {createRequire} from 'node:module'; const require=createRequire(import.meta.url); const X=new URL('../../aiduino/extension/out/features/',import.meta.url).pathname;
 const {LibraryContext}=require(X+'inlineCompletion/libraryContext.js'); const {SymbolIndex,contextAt}=require(X+'smartSuggest/symbols.js'); const fuzzy=require(X+'smartSuggest/fuzzy.js');

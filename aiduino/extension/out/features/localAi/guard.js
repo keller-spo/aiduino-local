@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Keeps the local AI tied to Arduino IDE
+ * AI.duino Plus - Keeps the local AI tied to Arduino IDE
  *
  * Licensed under the Apache License, Version 2.0
  *

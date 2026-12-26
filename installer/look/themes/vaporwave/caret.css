@@ -1,2 +1,0 @@
-/* One cursor and two late copies */
-.monaco-editor .cursors-layer > .cursor { width: 2px !important; background: #d0399f !important; } .monaco-editor .cursors-layer > .cursor::before, .monaco-editor .cursors-layer > .cursor::after { content: ''; position: absolute; top: 3px; bottom: -3px; width: 2px; } .monaco-editor .cursors-layer > .cursor::before { left: 4px; background: #c49bff; } .monaco-editor .cursors-layer > .cursor::after { left: 8px; top: 6px; bottom: -6px; background: #7fe0e6; }

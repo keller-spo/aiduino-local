@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Find mistakes with pins
+ * AI.duino Plus - Find mistakes with pins
  *
  * Licensed under the Apache License, Version 2.0
  *

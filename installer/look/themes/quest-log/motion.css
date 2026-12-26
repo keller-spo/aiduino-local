@@ -1,1 +1,0 @@
-@keyframes ql-open { from { transform: scale(.7, .02); opacity: .4; } 45% { transform: scale(1, .02); opacity: 1; } to { transform: none; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: ql-open .32s cubic-bezier(.3, 0, .2, 1); } .p-Menu, .monaco-editor .suggest-widget.visible { animation: ql-open .15s cubic-bezier(.3, 0, .2, 1); }

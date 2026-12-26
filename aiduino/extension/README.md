@@ -9,7 +9,7 @@ An AI workspace for **Arduino IDE 2**. A fork of [AI.duino](https://github.com/N
 - **Fix this:** one click sends a compile error and your code to the helper you use.
 - **Five colour themes.**
 
-Install, settings and everything else: [README of the project](https://github.com/keller-spo/aiduino-local#readme). What changed: [CHANGELOG](https://github.com/keller-spo/aiduino-local/blob/main/CHANGELOG.md).
+Install, settings and everything else: [README of the project](https://github.com/keller-spo/aiduino-plus#readme). What changed: [CHANGELOG](https://github.com/keller-spo/aiduino-plus/blob/main/CHANGELOG.md).
 
 Works with Claude Code. Not made by Anthropic or Arduino.
 

@@ -1,1 +1,0 @@
-@keyframes lp-open { 0% { transform: scale(1, .04); } 34% { transform: scale(1, .35); } 67% { transform: scale(1, .72); } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: lp-open .2s steps(1); } .p-Menu, .monaco-editor .suggest-widget.visible { animation: lp-open .1s steps(1); }

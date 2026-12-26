@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Tools for the moving parts of a theme (Apache License 2.0)
+ * AI.duino Plus - Tools for the moving parts of a theme (Apache License 2.0)
  *
  * Every part gets its own set of tools. Whatever it makes with them (pictures, timers, listeners)
  * is gone as soon as the layer is switched off, so a theme cannot leave anything behind.
@@ -7,9 +7,10 @@
 (() => {
     'use strict';
     const root = document.documentElement, $ = selector => document.querySelector(selector);
+    // The panel on the right (Claude Code, Local AI) is missing here on purpose: no theme may draw around it
     const PANELS = {
         toolbar: '#theia-top-panel', side: '#theia-left-content-panel', main: '#theia-main-content-panel',
-        right: '#theia-right-content-panel > .p-BoxPanel', bottom: '#theia-bottom-content-panel', status: '#theia-statusBar'
+        bottom: '#theia-bottom-content-panel', status: '#theia-statusBar'
     };
 
     // ----- Where the panels are -----
@@ -23,8 +24,8 @@
         for (const [name, selector] of Object.entries(PANELS)) {
             const node = $(selector); if (!node) continue;
             if (!watched.has(node)) { watched.add(node); observer.observe(node); }
-            const box = node.getBoundingClientRect(), side = node.closest('#theia-right-content-panel');
-            if (box.width < 8 || box.height < 8 || node.classList.contains('p-mod-hidden') || side?.classList.contains('theia-mod-collapsed')) continue;
+            const box = node.getBoundingClientRect();
+            if (box.width < 8 || box.height < 8 || node.classList.contains('p-mod-hidden')) continue;
             // The bottom panel keeps the space above it inside of itself, as a border
             const top = name === 'bottom' ? parseFloat(getComputedStyle(node).borderTopWidth) || 0 : 0;
             next[name] = { x: box.x, y: box.y + top, w: box.width, h: box.height - top };

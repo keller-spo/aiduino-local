@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Read the errors in the output of Arduino IDE
+ * AI.duino Plus - Read the errors in the output of Arduino IDE
  *
  * Licensed under the Apache License, Version 2.0
  */

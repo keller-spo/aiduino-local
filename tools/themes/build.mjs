@@ -1,10 +1,11 @@
-// AI.duino Local - Builds the themes (Apache License 2.0)
+// AI.duino Plus - Builds the themes (Apache License 2.0)
 //
 //   node tools/themes/build.mjs            all themes
 //   node tools/themes/build.mjs crt-green  only this one
 //
 // One theme is one file: src/<id>.theme. It has sections that start with "=== name": theme.js (the manifest with the idea),
 // parts.js (what moves), and one style sheet for each layer. Pictures and fonts lie in installer/look/themes/<id>/.
+// The panel of Claude Code and Local AI on the right is never themed, so %right matches nothing. See aiduino-side.css.
 // The names of Arduino IDE are long, so the style sheets use short ones (%tab, %button, ...). They are listed below.
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url';
 
@@ -15,7 +16,7 @@ export const NAMES = {
     verify: '#arduino-verify-sketch--toolbar', upload: '#arduino-upload-sketch--toolbar', debug: '#arduino-start-debug', plot: '#toggle-serial-plotter', serial: '#toggle-serial-monitor', wverify: '.arduino-tool-item.item > .arduino-verify-sketch--toolbar', wupload: '.arduino-tool-item.item > .arduino-upload-sketch--toolbar', wdebug: '.arduino-tool-item.item > .arduino-start-debug', wplot: '.arduino-tool-item.item > .toggle-serial-plotter', wserial: '.arduino-tool-item.item > .toggle-serial-monitor',
     board: '.arduino-boards-toolbar-item-container', boardname: '.arduino-boards-toolbar-item--label', button: '.theia-button', mainbutton: '.theia-button.main', input: ':is(.theia-input, .theia-select)',
     bars: `:is(${M}, ${B}) .p-TabBar`, tabrow: '.theia-app-centers .theia-tabBar-tab-row', tab: C, tabon: `${C}.p-mod-current`, taboff: `${C}:not(.p-mod-current)`, tabname: '.theia-app-centers .p-TabBar-tabLabel', side: T, sideon: `${T}.p-mod-current`, sideoff: `${T}:not(.p-mod-current)`, sideicon: I, sidesign: `${I}:is(.fa, .codicon)::before`, sideplugin: `${I}[class*="plugin-view-container-icon"]`,
-    left: `:is(${L} > .p-Panel, ${L} > .p-BoxPanel)`, strip: `${L} > .theia-app-sidebar-container`, sidebody: `${L} > .p-Panel:not(.theia-app-sidebar-container)`, right: `${R} > .p-BoxPanel`, main: M, bottom: B, out: `${B} > .p-DockPanel-widget`, outtext: `${B} .monaco-editor .view-lines`, monitor: '.serial-monitor', title: '.theia-sidepanel-title',
+    left: `:is(${L} > .p-Panel, ${L} > .p-BoxPanel)`, strip: `${L} > .theia-app-sidebar-container`, sidebody: `${L} > .p-Panel:not(.theia-app-sidebar-container)`, right: '#ai-nothing', main: M, bottom: B, out: `${B} > .p-DockPanel-widget`, outtext: `${B} .monaco-editor .view-lines`, monitor: '.serial-monitor', title: `${L} .theia-sidepanel-title`,
     slider: '.monaco-scrollable-element > .scrollbar > .slider', sliderv: '.monaco-scrollable-element > .scrollbar.vertical > .slider', sliderh: '.monaco-scrollable-element > .scrollbar.horizontal > .slider', track: '.monaco-scrollable-element > .scrollbar.vertical', thumb: ':is(.ps__thumb-y, .ps__thumb-x)', minimap: '.minimap-slider .minimap-slider-horizontal', statusbar: '#theia-app-shell #theia-statusBar', stat: '#theia-app-shell #theia-statusBar .element', stathot: '#theia-app-shell #theia-statusBar .element.hasCommand:hover',
     caret: '.monaco-editor .cursors-layer > .cursor', selection: '.monaco-editor .selected-text', line: '.monaco-editor .current-line', lineleft: '.monaco-editor .margin-view-overlays .current-line-margin', number: '.monaco-editor .line-numbers.active-line-number', bracket: '.monaco-editor .bracket-match', code: `${M} .monaco-editor .view-lines`,
     list: S, listin: `${S} .tree`, row: `${S} .monaco-list .monaco-list-row`, rowon: `${S} .monaco-list .monaco-list-row.focused`, hit: `${S} .monaco-list .monaco-list-row .monaco-highlighted-label .highlight`, hiton: `${S} .monaco-list .monaco-list-row.focused .label-name .monaco-highlighted-label .highlight`, hint: ':is(.monaco-hover, .monaco-editor .suggest-details, .monaco-editor .parameter-hints-widget)',
@@ -80,5 +81,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         const backs = [theme.colors.editor, theme.colors.terminal ?? theme.colors.editor, ...(theme.art?.ground ? [theme.art.ground] : [])], fit = color => parts.includes('exact') ? color : readable(color, backs), [keyword, type, call, string, number, caret, selection] = parts;
         const text = key('text') && fit(key('text')); (sets[id] ??= []).push({ name, syntax: { keyword: fit(keyword), type: fit(type), call: fit(call), string: fit(string), number: fit(number), macro: fit(number), ...(text && { text, name: text, mark: text }), ...(key('comment') && { comment: fit(key('comment')) }) }, colors: { caret, selection } });
     }
-    fs.writeFileSync(path.join(out, 'list.js'), `/* AI.duino Local - All themes, in the order of the Themes tab. Written by tools/themes/build.mjs. The files of a theme are only loaded when it is needed. */\nAIduinoThemes.register([\n${lines.join(',\n')}\n], {\n${Object.entries(sets).map(([id, list]) => `    ${JSON.stringify(id)}: ${JSON.stringify(list)}`).join(',\n')}\n});\n`);
+    fs.writeFileSync(path.join(out, 'list.js'), `/* AI.duino Plus - All themes, in the order of the Themes tab. Written by tools/themes/build.mjs. The files of a theme are only loaded when it is needed. */\nAIduinoThemes.register([\n${lines.join(',\n')}\n], {\n${Object.entries(sets).map(([id, list]) => `    ${JSON.stringify(id)}: ${JSON.stringify(list)}`).join(',\n')}\n});\n`);
 }

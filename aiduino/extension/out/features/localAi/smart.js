@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - How smart is a model?
+ * AI.duino Plus - How smart is a model?
  *
  * Licensed under the Apache License, Version 2.0
  *

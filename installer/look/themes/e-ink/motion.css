@@ -1,2 +1,0 @@
-/* The film flips: black, then there */
-@keyframes ei-flip { 0% { filter: brightness(0); } 34% { filter: invert(1); } 67%, 100% { filter: none; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: ei-flip .36s steps(1); } .p-Menu, .monaco-editor .suggest-widget.visible { animation: ei-flip .15s steps(1); }

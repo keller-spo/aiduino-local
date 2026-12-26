@@ -11,7 +11,7 @@
  *                              3. The small print engraved in the metal is real: name of the sketch, lines, board.
  */
 AIduinoThemes.define({
-    id: 'y2k-chrome', name: 'Y2K Chrome', type: 'dark', group: '2000s', words: 'chrome liquid metal star blue sleek techno', mood: 'Liquid metal poured between the panels', parts: true,
+    id: 'y2k-chrome', name: 'Y2K Chrome', type: 'dark', group: '2000s and web', words: 'chrome liquid metal star blue sleek techno', mood: 'Liquid metal poured between the panels', parts: true,
     art: { text: 84, dim: 8, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Kode Mono', size: 1, line: 1.5, spacing: 0 }, ui: { family: 'AI Chakra Petch' } },
     caret: { cursorStyle: 'line', cursorWidth: 5, cursorBlinking: 'solid' },

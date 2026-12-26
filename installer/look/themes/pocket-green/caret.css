@@ -1,2 +1,0 @@
-/* Black, and its ghost on the mirror */
-.monaco-editor .cursors-layer > .cursor { background: var(--pg-3) !important; color: #c2cc78 !important; box-shadow: 3px 3px 0 #1a2a1450; } .monaco-editor.focused .cursors-layer > .cursor { animation: pg-blink 1s steps(1) infinite !important; } @keyframes pg-blink { 0% { opacity: 1; } 50% { opacity: .5; } 60% { opacity: .22; } }

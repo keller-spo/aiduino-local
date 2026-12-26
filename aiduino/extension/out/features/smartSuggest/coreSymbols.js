@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - The Arduino language, so the list works without a selected board
+ * AI.duino Plus - The Arduino language, so the list works without a selected board
  *
  * Licensed under the Apache License, Version 2.0
  *

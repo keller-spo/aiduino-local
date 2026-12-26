@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - What Claude Code sees of the open sketch
+ * AI.duino Plus - What Claude Code sees of the open sketch
  *
  * Licensed under the Apache License, Version 2.0
  *

@@ -1,0 +1,37 @@
+name: Windows check
+
+# Builds the setup, then does on a real Windows what a user does: Arduino IDE, the .exe, the first start, removing it again.
+on:
+  workflow_dispatch:
+  push:
+    branches: [windows-check]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis zip
+      - run: tools/release/build.sh release
+      - uses: actions/upload-artifact@v4
+        with: { name: release, path: release }
+
+  try:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: release, path: release }
+      - run: npm install --no-save playwright-core@1.49
+      - name: Try it like a user
+        shell: powershell
+        run: ./tools/release/windows-check.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures, path: pictures }

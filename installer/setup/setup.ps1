@@ -1,4 +1,4 @@
-# AI.duino Local - Setup window. Start it with Setup.bat. Apache License 2.0
+# AI.duino Plus - Setup window. Started by AI.duino Plus Setup.exe or Setup.bat. Apache License 2.0
 # Written for Windows PowerShell 5.1, which every Windows 10 and 11 has.
 #
 # The window is a page that this script serves to this computer only (127.0.0.1) and that
@@ -8,7 +8,8 @@ param(
     [string]$LocalData = $env:LOCALAPPDATA,
     [string]$Source = '',
     [string]$IdeFolder = '',
-    [string]$Test = ''      # file with other addresses, for the tests
+    [string]$Test = '',     # file with other addresses, for the tests
+    [switch]$Quiet          # started by the .exe: there is no console, the .exe says what an exit code means
 )
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -18,12 +19,12 @@ if (-not $Source) { $Source = Split-Path -Parent $here }
 if ($ExecutionContext.SessionState.LanguageMode -ne 'FullLanguage') {
     $plugins = "$UserFolder\.arduinoIDE\plugins"
     New-Item -ItemType Directory -Force -Path $plugins | Out-Null
-    Remove-Item -Path "$plugins\aiduino-local-*.vsix" -Force -ErrorAction SilentlyContinue
-    Copy-Item -Path "$Source\aiduino-local-*.vsix" -Destination $plugins -Force
+    Remove-Item -Path "$plugins\aiduino*.vsix" -Force -ErrorAction SilentlyContinue
+    Copy-Item -Path "$Source\aiduino-plus-*.vsix" -Destination $plugins -Force
     Write-Host ''
-    Write-Host ' This PC limits what scripts may do, so only AI.duino Local was installed.'
+    Write-Host ' This PC limits what scripts may do, so only AI.duino Plus was installed.'
     Write-Host ' Restart Arduino IDE. For Claude Code and local AI, ask your IT team.'
-    exit 0
+    exit $(if ($Quiet) { 20 } else { 0 })
 }
 
 . (Join-Path $here 'steps.ps1')
@@ -38,7 +39,7 @@ Set-Places $places
 
 $package = Find-Package
 if (-not $package) {
-    Write-Host ' aiduino-local-*.vsix is missing. Unpack the whole zip first, then start Setup again.' -ForegroundColor Yellow
+    Write-Host ' aiduino-plus-*.vsix is missing. Unpack the whole zip first, then start Setup again.' -ForegroundColor Yellow
     exit 1
 }
 
@@ -167,7 +168,7 @@ function Receive-Request($client) {
     $origin = [regex]::Match($head, '(?im)^Origin:\s*(\S+)').Groups[1].Value
     $status = '200 OK'; $answer = $null
     if (-not $fromHere -or ($origin -and $origin -ne "http://127.0.0.1:$port") -or $address.Query -cne "?key=$key") {
-        $status = '403 Forbidden'; $answer = @{ type = 'text/plain'; text = 'Start this from Setup.bat.' }
+        $status = '403 Forbidden'; $answer = @{ type = 'text/plain'; text = 'Start the setup again.' }
     } else {
         try { $answer = Get-Answer $first[0] $address.AbsolutePath ([Text.Encoding]::UTF8.GetString($bytes.ToArray(), $headEnd + 4, $length)) }
         catch { $status = '500 Error'; $answer = @{ json = @{ error = "$($_.Exception.Message)" } } }

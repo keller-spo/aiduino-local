@@ -12,7 +12,7 @@
  *                              3. An upload throws small sheets of paper from the computer to the board, one for every few percent.
  */
 AIduinoThemes.define({
-    id: 'gray-bevel', name: 'Gray Bevel', type: 'light', group: 'Retro OS', words: 'windows 95 98 grey classic bevel pixel office', mood: 'Four lines of light and shadow, and everything is a button', parts: true,
+    id: 'gray-bevel', name: 'Gray Bevel', type: 'light', group: 'Old desktops', words: 'windows 95 98 grey classic bevel pixel office', mood: 'Four lines of light and shadow, and everything is a button', parts: true,
     art: { text: 100, dim: 100, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Cousine', size: 1, line: 1.35 }, ui: { family: 'AI Pixelify Sans' } },
     caret: { cursorStyle: 'line', cursorWidth: 2, cursorBlinking: 'solid', cursorSmoothCaretAnimation: 'off' }, selection: { roundedSelection: false, text: '#ffffff' },

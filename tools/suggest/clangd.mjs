@@ -1,4 +1,4 @@
-// AI.duino Local, Apache License 2.0
+// AI.duino Plus, Apache License 2.0
 // The same cases with the engine inside Arduino IDE alone. CLANGD=path, AVR headers from avr-libc
 // The engine inside Arduino IDE (clangd 14), with a selected Uno and a sketch without errors before the cursor
 import fs from 'node:fs'; import path from 'node:path'; import {spawn} from 'node:child_process'; import {test,cases} from './bench.mjs';

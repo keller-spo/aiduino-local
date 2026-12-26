@@ -540,13 +540,6 @@ async function activate(context) {
             // Silent catch
         }
     );
-    
-    // Show welcome message if needed
-    if (uiTools.shouldShowWelcome(getDependencies())) {
-        setTimeout(async () => {
-            await uiTools.showWelcomeMessage(getDependencies());
-        }, 2000);
-    }
 }
 
 /**

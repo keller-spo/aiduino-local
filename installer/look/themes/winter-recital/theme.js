@@ -12,7 +12,7 @@
  * Picture: own work, painted stroke by stroke by tools/themes/art/winter-recital.
  */
 AIduinoThemes.define({
-    id: 'winter-recital', name: 'Winter Recital', type: 'dark', group: 'Night', words: 'christmas tree piano candles snow winter gouache painting library cozy red cream garland music', mood: 'Your code lights up the tree', parts: true,
+    id: 'winter-recital', name: 'Winter Recital', type: 'dark', group: 'Art', words: 'christmas tree piano candles snow winter gouache painting library cozy red cream garland music', mood: 'Your code lights up the tree', parts: true,
     art: { text: 0, dim: 0, ground: '#2f2d2d', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Ibm Plex Mono', size: 1.07, line: 1.44 }, ui: { family: 'AI Libre Bodoni' } },
     caret: { cursorStyle: 'line', cursorWidth: 5, cursorBlinking: 'solid' },

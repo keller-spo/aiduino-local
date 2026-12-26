@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - What is in this computer?
+ * AI.duino Plus - What is in this computer?
  *
  * Licensed under the Apache License, Version 2.0
  *

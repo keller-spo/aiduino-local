@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Local AI: the chat page
+ * AI.duino Plus - Local AI: the chat page
  *
  * Licensed under the Apache License, Version 2.0
  *
@@ -462,7 +462,7 @@
         const elsewhere = [...new Set(state.models.filter(model => model.engine !== 'ollama').map(model => model.server))];
         box.append(el('p.soft', { style: 'margin-top:22px' }, elsewhere.length ? `${elsewhere.join(' and ')} is running too. Its models are in the list at the top.`
             : 'You use LM Studio? Start its server, and its models show up in the list at the top.'),
-            el('h2', null, 'No thanks?'), el('p.soft', null, 'Then this tab goes away and nothing is started on this PC. Claude Code, the smart suggestion list, the pin checker and the themes work without it. You can bring it back in the File menu: AI.duino Local.'),
+            el('h2', null, 'No thanks?'), el('p.soft', null, 'Then this tab goes away and nothing is started on this PC. Claude Code, the smart suggestion list, the pin checker and the themes work without it. You can bring it back in the File menu: Local AI.'),
             el('button.button', { type: 'button', onclick: () => send({ type: 'noThanks' }) }, 'Do not use local AI'));
         const typing = document.activeElement;
         $('setup').replaceChildren(box);

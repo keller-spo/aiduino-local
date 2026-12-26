@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Put the models of the scan in order
+ * AI.duino Plus - Put the models of the scan in order
  *
  * Licensed under the Apache License, Version 2.0
  *

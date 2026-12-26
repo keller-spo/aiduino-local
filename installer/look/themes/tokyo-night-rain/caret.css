@@ -1,2 +1,0 @@
-/* A tube that flickers now and then */
-.monaco-editor .cursors-layer > .cursor { width: 3px !important; border-radius: 2px; background: #ffd3e2 !important; box-shadow: 0 0 5px #ff5a96, 0 0 14px #ff5a96, 0 0 30px #ff5a9690; } .monaco-editor.focused .cursors-layer > .cursor { animation: tk-tube 3.1s steps(1) infinite !important; } @keyframes tk-tube { 0%, 60% { opacity: 1; } 61% { opacity: .2; } 63% { opacity: 1; } 66% { opacity: .35; } 68% { opacity: 1; } }

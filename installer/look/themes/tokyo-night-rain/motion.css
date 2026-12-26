@@ -1,1 +1,0 @@
-@keyframes tk-shutter { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(-60px -60px -60px -60px); } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: tk-shutter .3s steps(11); } .p-Menu, .monaco-editor .suggest-widget.visible { animation: tk-shutter .14s steps(7); }

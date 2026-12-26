@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - What the libraries of a sketch really offer
+ * AI.duino Plus - What the libraries of a sketch really offer
  *
  * Licensed under the Apache License, Version 2.0
  *

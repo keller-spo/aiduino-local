@@ -1,2 +1,0 @@
-/* A lamp on the board that shines through */
-.monaco-editor .cursors-layer > .cursor { background: #7dffb066 !important; border-radius: 3px; box-shadow: inset 0 0 0 1.500px #7dffb0; color: transparent !important; } .monaco-editor.focused .cursors-layer > .cursor::after { content: ''; position: absolute; right: -4px; top: -4px; width: 7px; height: 7px; border-radius: 50%; background: #eafff2; box-shadow: 0 0 6px 2px #7dffb0; animation: st-lamp 1.2s steps(1) infinite; } @keyframes st-lamp { 60% { opacity: .15; } }

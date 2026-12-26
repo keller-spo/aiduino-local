@@ -1,2 +1,0 @@
-/* The hand of a watch: thin, gold, with a point */
-.monaco-editor .cursors-layer > .cursor { width: 4px !important; background: linear-gradient(90deg, #9a6a24, #fff0c0 45%, #cf9a45) !important; clip-path: polygon(50% -4%, 100% 58%, 72% 100%, 28% 100%, 0 58%); } .monaco-editor.focused .cursors-layer > .cursor { animation: bw-tick 1s steps(1) infinite !important; } @keyframes bw-tick { 0% { opacity: 1; } 60% { opacity: .3; } }

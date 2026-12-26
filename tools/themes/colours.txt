@@ -1,75 +1,30 @@
 # Colour sets of the themes. One line for each set, the first one of every theme (its own colours) is not listed.
 #   theme | Name | words types functions quotes numbers cursor selection [text=] [comment=] [exact]
 # build.mjs makes a colour a bit lighter or darker if it cannot be read on the background of the theme, unless the line says exact.
-abyss | Coral | #ff8f7a #ffc89a #ffe0a0 #ff9ecb #ffd36e #ff8f7a #6a2f3c
-abyss | Plankton | #7cf0b4 #b4f5d8 #d8ff9a #8ae6ff #f0ff8a #a8ffb0 #14604a
-abyss | Moonlight | #b8c8ff #dfe6ff #ffffff #a8d8ff #d0bcff #e8eeff #2c3c78
 amber-crt | Green | #c8ffb0 #9dff8a #d8ffc8 #7ce86a #b8ff9a #9dff7a #4fa83c text=#8af070 comment=#58a848
 amber-crt | White | #ffffff #e8f0ff #ffffff #c8d8f0 #dfe8ff #ffffff #7c8ca8 text=#d8e0ee comment=#8a94a8
 amber-crt | Red | #ffb0a0 #ff9a88 #ffc8bc #ff7a5c #ffb088 #ff7058 #b04030 text=#ff8a70 comment=#c06050
-blueprint | Pencil | #ffd9a0 #ffffff #ffe9c8 #ffcf8a #ffe0b0 #ffd080 #ffe0a8
-blueprint | Red pen | #ffb0a8 #ffffff #ffd0c8 #ffc4b8 #ffb8a0 #ff8a7a #ffc8c0
-blueprint | Mint | #a8ffd8 #d8fff0 #ffffff #b8f8c8 #c8ffe8 #8affd0 #b8ffe0
-brass-works | Verdigris | #7fe0c4 #a8f0dc #d8fff0 #b8e0a0 #ffd08a #7fe8c8 #1c5a50
-brass-works | Oxblood | #ff8a7a #ffc0a0 #ffe0b8 #e8b070 #ffa8a8 #ff7a68 #6e1f1c
-brass-works | Steel | #a8c8e8 #d8e8f8 #ffffff #c0d0c0 #e8d0a8 #c8dcf0 #3a4c60
-breadboard | Resistor | #a04a10 #7a5a08 #b02a20 #2a6a30 #6a3a90 #b05a18 #ffd8a8
-breadboard | Jumper | #1a5ac8 #0a7a6a #c0281c #a05a00 #6a3ac0 #1a6ae0 #b8d4ff
-breadboard | Graphite | #1a1c20 #4a505a #2a2e34 #5a6470 #3a4048 #2a2e34 #c8ccd4
 crt-green | Amber | #ffe2ab #ffcf80 #fff0d0 #ffb060 #ffdc7a #ffc04a #a86a18 text=#ffc058 comment=#c08838
 crt-green | Ice | #e0f8ff #a8ecff #f0fcff #88dcff #c8f4ff #a0f0ff #2f88a0 text=#7ce0ff comment=#4aa8c8
 crt-green | Paper White | #ffffff #e4ece8 #ffffff #c4d4cc #dce8e0 #ffffff #7a8a84 text=#d4e0da comment=#8a9a92
 deep-field | Nebula | #ff8ac0 #d0a0ff #ffb0e0 #ffc890 #a8b8ff #ff9ad0 #6a2f78
 deep-field | Ice Giant | #8ad8ff #b8f0ff #e0faff #9af0d8 #c0c8ff #9ae8ff #1f4f88
 deep-field | Red Dwarf | #ff9a7a #ffc4a0 #ffe0b8 #ffb0a8 #ffd080 #ff8a68 #702a2c
-desk-lamp | Matcha | #b8d880 #d8e8a0 #f0f0b8 #e8c890 #a8e0c0 #c8e888 #46582c
-desk-lamp | Rainy Night | #8ac4f0 #b0d8f0 #d8ecff #a8d0c0 #d0b8f0 #98ccf8 #2c4870
-desk-lamp | Strawberry | #ff9ab0 #ffc0b8 #ffd8c8 #ffb890 #f0a8e0 #ff98a8 #783848
-e-ink | Blue Pen | #14307a #28487a #1a3a8a #3a5a90 #1a3a8a #1f48b8 #14307a
-e-ink | Red Pen | #8a1a14 #7a3a28 #a02018 #8a4a38 #a02018 #c02a20 #8a1a14
-e-ink | Marker | #1a1a1a #3a3a30 #1a1a1a #5a5a10 #1a1a1a #c8a800 #e8d040
 form-school | Blue First | #1f4a9e #a8201a #1a1814 #8a5200 #a8201a #1f4a9e #a8c4f0
 form-school | Yellow First | #7a5600 #a8201a #1a1814 #1f4a9e #7a5600 #e0a800 #f8d670
 form-school | Ink | #1a1814 #4a463c #1a1814 #5a564a #1a1814 #1a1814 #d8d0b8
-front-panel | Teal | #0e6a6a #2a5a8a #0a5a50 #7a5010 #6a3a8a #0e7a7a #a8d8d0
-front-panel | Mauve | #7a2f6a #8a3a50 #5a3a9a #8a4a10 #a02f5a #8a3a78 #e0c0d8
-front-panel | Rust | #9a3a10 #7a4a08 #8a2a20 #4a5a10 #7a2a4a #a8481a #f0c8a0
 gel-drop | Tangerine | #c04a00 #a05800 #b02a10 #7a5a00 #a0307a #f07818 #ffd8b0
 gel-drop | Lime | #3a7a00 #0e7a50 #1a6a20 #7a6a00 #0a6a8a #58b010 #d0f0a0
 gel-drop | Grape | #6a2ac0 #9a2aa0 #4a3ad0 #b02a70 #2a5ac0 #8a48e0 #e0c8ff
 glass | Emerald | #0a6a3a #0a6a6a #2a6a10 #8a5a00 #3a4ac0 #10885a #a8e8c8
 glass | Rose | #b0205a #8a2a9a #c03040 #9a5000 #6a3ac0 #d83a78 #ffc4dc
 glass | Graphite | #2a3a4a #4a5a6a #1a2a3a #5a4a3a #3a4a6a #3a5068 #c8d4e0
-grand-lobby | Red Carpet | #ff8a80 #ffc0a8 #fff0dc #f0c070 #ffa8b8 #e83a48 #6e1420
-grand-lobby | Emerald | #6ae0a8 #a8f0d0 #f0fff4 #d8e08a #8ae0e0 #4ae0a0 #125a3c
-grand-lobby | Champagne | #f8e0a0 #f0d8c0 #fffaf0 #e8c8a0 #fff0b8 #ffe8a8 #5a4a20
 gray-bevel | Teal | #006a6a #004a8a #2a2a8a #7a4a00 #6a006a #008080 #008080
 gray-bevel | Plum | #6a0a6a #3a3a9a #8a0a4a #7a4a00 #2a5a2a #800080 #800080
 gray-bevel | Rainy Day | #1a3a6a #3a5a7a #2a4a8a #4a5a6a #5a3a6a #2a4a7a #6a8ab0
-green-gold | Copper | #ff9a6a #ffc8a0 #ffe8d0 #e8c070 #ffb0a0 #ff9a60 #7a3a1c
-green-gold | Solder | #d8e0e8 #a8c8e0 #ffffff #c8d0c0 #e8d8b0 #e8f0f8 #48586a
-green-gold | Mint Mask | #8affc0 #b8f8e0 #f0fff8 #d0f0a0 #ffe08a #8affc8 #1a5a44
-insert-coin | Player Two | #6ab0ff #8ae8ff #ffffff #a8f0c0 #d0b0ff #4ab8ff #1a4a9a
-insert-coin | High Score | #ffd040 #ffb060 #fff4b0 #ff9a70 #ffe880 #ffd83a #7a5200
-insert-coin | Game Over | #ff7a7a #ffa8a0 #ffe0d8 #ffc080 #ff9ab8 #ff5a5a #7a1a24
-jelly-pink | Blueberry | #3a48c0 #0a6a8a #7a30b0 #a0306a #2a5a9a #5a68e8 #ccd4ff
-jelly-pink | Peach | #b84010 #a05000 #c02a50 #7a5a00 #9a3a7a #f07a50 #ffd4c0
-jelly-pink | Mint | #0a7a5a #0a6a7a #a0287a #5a6a00 #7a3ab0 #18b088 #c0f4e0
-kapow | Villain | #5a2a9a #1a6a3a #16130f #8a3a00 #a02060 #6a38c0 #d8c0ff
-kapow | Hero | #1048a8 #b01820 #16130f #8a5a00 #1a6a7a #1a58d0 #ffe060
-kapow | Black Ink | #16130f #4a443a #16130f #5a5246 #2a261f #16130f #d8d0b8
-level-one | Desert | #ffb070 #ffe0a0 #fff4c8 #ff9a78 #ffd060 #ffc850 #7a4a10
-level-one | Ice Cave | #8ae0ff #c0f4ff #ffffff #a8ffe8 #d0d0ff #a8f0ff #2a6ab0
-level-one | Lava | #ff8a6a #ffc080 #ffe8a0 #ffa0a0 #ffb0d0 #ff7848 #8a2a1a
-lock-on | Friendly | #6af0a0 #a8f8d0 #f0fff8 #c8f08a #8ae0ff #58f098 #125a3c
-lock-on | Red Alert | #ff8a80 #ffb8a8 #ffe8e0 #ffd080 #ffa0b8 #ff5a50 #7a1c1c
-lock-on | Night Vision | #c0ff80 #a0f0a0 #f0ffd8 #80e8a0 #e0ff70 #a8ff50 #2c6020
 long-range | Aurora | #7cf0c0 #a0e8ff #e0fff0 #c8b8ff #ffd890 #80ffc8 #145a50
 long-range | Mars | #ff9a78 #ffc8a0 #ffe8d0 #f0b070 #ffb0a8 #ff8a60 #6a301c
 long-range | Moon | #d0d8e8 #e8eef8 #ffffff #b8c8d8 #c8c8f0 #f0f4ff #404c60
-low-poly | Lava | #ff9a80 #ffc890 #ffe8b0 #ffa8b0 #ffd070 #ff8a50 #7a2c40
-low-poly | Forest | #a0e890 #c8f0b0 #f0ffd8 #ffe090 #90e8d8 #a8f078 #2c6048
-low-poly | Ice | #a0d8ff #c8f0ff #ffffff #b0ffe8 #d0c8ff #b0f0ff #30609a
 meadow | Olive | #4a6a00 #2a6a4a #7a5a00 #9a3a10 #6a4a8a #6a9a10 #dcecb0
 meadow | Silver | #3a4a6a #4a5a7a #2a3a5a #6a4a3a #5a4a7a #5a7098 #d0d8e8
 meadow | Poppy | #b8281c #a04a08 #8a2050 #3a6a1a #7a3a9a #e04830 #ffcfc4
@@ -79,57 +34,21 @@ medieval-night | Silver | #d0d4e0 #e4e8f0 #ffffff #c8c0a8 #c0c8e0 #e8ecf8 #454c6
 garnet-blossom | Green Glass | #9fe0b8 #f6cf7c #e8f0c8 #ffb3a7 #ffd08a #a9d6bf #1f5a40
 garnet-blossom | Honey | #ffcf7a #ffe6b0 #fff3d6 #e8b48a #ffb060 #ffc95c #6a4a14
 garnet-blossom | Rose | #ff9eb4 #ffc8d0 #fff0ec #e8c8a0 #ffb08a #ffb3c0 #7a1a3a
-morning-dew | Sky | #0a5ab0 #0a6a8a #3a4ac0 #8a5a00 #7a3a9a #1a88e0 #b8dcff
-morning-dew | Sunrise | #b0480a #8a5a00 #b02a4a #4a6a00 #7a3a8a #f08a30 #ffdcb0
-morning-dew | Violet | #6a34b0 #8a2a8a #4a4ac0 #a0405a #2a6a8a #9058e0 #e0d0ff
-neon-undercity | Toxic | #b0ff40 #60ffb0 #f0ffa0 #ffe040 #60f0ff #b8ff30 #3c6a10
-neon-undercity | Chrome | #a8c8ff #d0e0ff #ffffff #b8d8e8 #d8c8ff #d8e8ff #40507a
-neon-undercity | Red Light | #ff6a80 #ff9ab8 #ffe0e8 #ffb070 #ff90e0 #ff4868 #7a1438
-pocket-green | Grape | #2a1450 #3a2060 #2a1450 #482a5a #2a1450 #3a1a78 #2a1450 text=#2a1a40 comment=#483060
-pocket-green | Berry | #4a0a1e #5a1428 #4a0a1e #5a2a18 #4a0a1e #7a1030 #4a0a1e text=#3a1018 comment=#5a2a2c
-pocket-green | Teal | #04303a #0a3a44 #04303a #1a4038 #04303a #084a58 #04303a text=#0a2a30 comment=#244a48
 polar-night | Sunrise | #ffb090 #ffd0a8 #ffe8c8 #ffc0b8 #ffe090 #ffb888 #6a3c40
 polar-night | Violet | #d0a8ff #e4c8ff #f4e8ff #a8d8ff #ffb8e8 #d8b0ff #4a3c88
 polar-night | Clear Ice | #a8e4ff #d0f4ff #ffffff #b8f0e0 #c8d4ff #c8f4ff #2a5c7c
-quest-log | Fire Magic | #ff9a78 #ffc890 #ffe8b0 #ffb0a0 #ffd870 #ff9050 #7e2f38
-quest-log | Healing | #90f0b0 #c0f8d0 #f0fff0 #ffe8a0 #a0e8f0 #98ffb8 #2a6a5c
-quest-log | Silver | #d8dcf4 #e8ecff #ffffff #c8d8e8 #d0c8f0 #f0f2ff #505688
-rain-glass | Neon Sign | #ff90c0 #90e0ff #ffe0f0 #ffd088 #c8b0ff #ff88b8 #6a2c58
-rain-glass | Blue Hour | #90c0ff #b8dcff #e8f4ff #a8e8e0 #c8c0ff #a0d0ff #2c4c88
-rain-glass | Taxi | #ffd050 #ffe8a0 #fff8d8 #ffb870 #d8e8a0 #ffc828 #6a5010
-raw-concrete | Blue Steel | #1a4a7a #2a5a5a #1c1b19 #5a5010 #5a2a6a #2a6ab0 #2a3a50
-raw-concrete | Moss | #3a5a10 #1a5a48 #1c1b19 #7a4a08 #6a2a50 #5a8018 #34401c
-raw-concrete | Hazard | #6a5000 #7a3a08 #1c1b19 #3a5a1a #8a1a1a #e0a800 #3a3833
 rhinestone | Sapphire | #90b8ff #b8d8ff #ffffff #ffd0b0 #c8b8ff #a8c8ff #a8c8ff
 rhinestone | Emerald | #90f0c0 #c0f8e0 #ffffff #ffe0a0 #b0e8ff #a0ffd0 #a0f0c8
 rhinestone | Gold | #ffd880 #ffe8b8 #ffffff #ffb8a0 #f0d0ff #ffe090 #ffdc90
 rose-window | Cobalt | #80b0ff #a8d0ff #e8f0ff #ffd080 #c0b0ff #80a8ff #2a448e
 rose-window | Emerald | #70e0a0 #a8f0c8 #f0fff0 #f8d078 #a0d8ff #70f0a8 #1c5e40
 rose-window | Candlelight | #ffc870 #ffe0a8 #fff4d8 #ffb090 #ffd8c0 #ffd080 #6a4a18
-safe-room | Rust | #e8946a #e8b890 #f0dcc0 #d0b870 #e0a090 #e89868 #6a3a24
-safe-room | Cold Light | #a0c0d0 #c0d8e0 #e8f0f0 #b8c8a8 #c0b8d8 #c0dce8 #3a4c58
-safe-room | Moss | #a8c880 #c0d8a0 #e0e8c0 #c8b880 #a0c8b0 #b8d888 #44582c
 scene-kid | Black Heart | #ff5a6a #ff9aa8 #ffffff #ffb870 #ff80d0 #ff4058 #ff4058
 scene-kid | Electric Blue | #40b8ff #70f0ff #ffffff #a0ffd0 #b0a0ff #30b0ff #30b0ff
 scene-kid | Orange Crush | #ffa040 #ffd060 #ffffff #ff9080 #ffe870 #ff9028 #ff9028
 scope | Channel B | #7ab8ff #a0e8ff #ffffff #ffd890 #c8b0ff #58a8ff #1c4a88
 scope | Channel C | #ff9ad8 #ffc0e8 #ffffff #a8f0c0 #ffd080 #ff78c8 #702c5c
 scope | Green Trace | #90ff90 #b8ffd0 #f0fff0 #ffe890 #a0e8ff #78ff80 #1c6a38
-see-through | Ice Blue | #90d0ff #b0f0ff #f0faff #c0f8d8 #d0c8ff #90e8ff #b0e0ff
-see-through | Fire Orange | #ffb080 #ffd8a0 #fff0e0 #ffa8a0 #ffe080 #ffa058 #ffc8a0
-see-through | Atomic Green | #a8f080 #c8ffb0 #f4ffe8 #ffe890 #a0f0f0 #a0ff60 #c0f0a0
-seven-segment | Green | #80ff90 #b0ffc0 #f0fff4 #d0f080 #a0ffd8 #50ff70 #50ff70 text=#c8f0d0 comment=#6aa878
-seven-segment | Blue | #80c0ff #b0e0ff #f0f8ff #a0f0e8 #c0c0ff #50a8ff #50a8ff text=#c8dcf4 comment=#7090b8
-seven-segment | White | #ffffff #e0e4ea #ffffff #d8d0c0 #c8d4e0 #ffffff #ffffff text=#e0e0e0 comment=#909090
-silver-ridge | Teal | #006a6a #1a4a8a #2a2a9a #7a4a00 #7a1a6a #008a8a #a8e0e0
-silver-ridge | Magenta | #a0107a #6a2aa0 #b01a3a #7a4a00 #1a5a8a #d01a9a #ffc0ec
-silver-ridge | Mono | #000000 #3a3a3a #000000 #4a4a4a #1a1a1a #000000 #c8c8c8
-skin-player | Blue Screen | #60b0ff #90e0ff #e8f4ff #b0f0d0 #c0b8ff #48a8ff #48a8ff
-skin-player | Orange | #ffa040 #ffd080 #fff0d8 #ffb090 #ffe060 #ff9020 #ff9020
-skin-player | Violet | #c090ff #e0c0ff #f8f0ff #ffb0d8 #a0d0ff #b880ff #b880ff
-soft | Light | light
-soft | Arduino | arduino
-soft | Arduino Dark | arduino-dark
 squiggle | Lagoon | #0a6a8a #1a6a4a #4a3ac0 #b04a10 #a0205a #18a8c8 #b0e8f4
 squiggle | Lemon | #8a5a00 #a03a10 #5a3ac0 #1a6a4a #b0205a #e8b800 #ffe88a
 squiggle | Black and White | #1c1826 #4a4658 #1c1826 #5a5668 #2a2638 #1c1826 #d8d0e0
@@ -139,21 +58,11 @@ synthwave | Midnight | #90a0ff #b0d8ff #f0f4ff #d0b0ff #a0f0ff #98a8ff #3440a8
 tape-deck | Olive Shag | #55610a #2f6040 #6a4a08 #8a3a10 #7a2f50 #7a8a18 #d8dc98
 tape-deck | Teal Lounge | #0a6068 #2a5a80 #7a4a10 #a03a18 #6a2f6a #188a90 #a8dcd8
 tape-deck | Cherry | #a8201c #8a4a10 #7a1f40 #4a6010 #5a3a80 #d03028 #f8c0a8
-teletype | Red Ribbon | #a81c14 #7a2f18 #1c1a16 #a81c14 #7a2f18 #c0241a #f0c0a8
-teletype | Carbon Blue | #1f3a7a #2a4a6a #16306a #3a4a7a #1f3a7a #2a4a9a #b8c8ec
-teletype | Worn Out | #4a463c #5a5548 #3a362e #5a5548 #4a463c #5a5548 #d8ccac text=#3a362e comment=#6a6454
-tokyo-night-rain | Vending Blue | #70b8ff #a0e8ff #f0f8ff #b0f0c0 #c8b8ff #60b0ff #20488e
-tokyo-night-rain | Lantern | #ffa060 #ffd090 #fff0d0 #ff9a90 #ffe080 #ff9048 #7e3818
-tokyo-night-rain | Matcha | #b0e080 #d0f0b0 #f8ffe8 #ffd8a0 #a0e8d8 #b0f070 #3c6428
 under-construction | Cyan | #40f0ff #a0f8ff #ffffff #ffff80 #a0ffb0 #00ffff #007a9a
 under-construction | Lime | #80ff40 #c0ff90 #ffffff #ffe060 #80f0ff #60ff20 #1a7a1a
 under-construction | Red Alert | #ff7070 #ffb0a0 #ffffff #ffd860 #ffa0e0 #ff4040 #9a1010
-vaporwave | Pool | #0a6a9a #0a6a6a #3a4ac0 #a03a6a #7a5000 #1a98d0 #b0e4f8
-vaporwave | Sunset | #b83a20 #a05000 #b02a70 #5a4ac0 #1a6a6a #f07050 #ffd0b8
-vaporwave | Marble | #4a4058 #5a5a70 #2a2438 #6a4a5a #3a4a60 #7a6a90 #dcd4e8
-woodblock | Pine | #2a5a30 #1f5a5a #1a4a28 #7a4a10 #6a2a40 #3a7a48 #c0d8b8
-woodblock | Plum | #7a2a5a #5a3a80 #5a1a48 #8a4a10 #2a4a7a #a0407a #e4c4d8
-woodblock | Sumi Ink | #1c2233 #3c424f #1c2233 #4c525c #2c3240 #1c2233 #cfccc0
 y2k-chrome | Pink Chrome | #ff90d0 #ffb8f0 #ffffff #ffd890 #c8c0ff #ff80d0 #a02f88
 y2k-chrome | Lime Chrome | #c0ff50 #e0ffa0 #ffffff #90f0d0 #ffe070 #c8ff38 #4a7a10
 y2k-chrome | Silver | #c8d8f4 #e4ecff #ffffff #b8d0e8 #d0d0f8 #ffffff #5068a0
+vscode-dark | Classic | #569cd6 #4ec9b0 #dcdcaa #ce9178 #b5cea8 #aeafad #264f78 text=#d4d4d4 comment=#6a9955
+vscode-light | Classic | #0000ff #267f99 #795e26 #a31515 #098658 #000000 #add6ff text=#1f1f1f comment=#008000

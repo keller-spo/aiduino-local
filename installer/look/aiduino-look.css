@@ -1,6 +1,6 @@
 /*
- * AI.duino Local - Panels with edges for Arduino IDE (Apache License 2.0)
- * Added by the installer. The colours come from the theme that is selected.
+ * AI.duino Plus - Panels with edges for Arduino IDE (Apache License 2.0)
+ * On with VS Code Light, VS Code Dark and every design with a frame. The colours come from the theme that is selected.
  */
 :root {
     --aiduino-gap: 5px;
@@ -13,12 +13,10 @@
 #theia-app-shell { background: var(--aiduino-frame); }
 #theia-left-right-split-panel { padding: 0 var(--aiduino-gap) 2px; background: var(--aiduino-frame); }
 #theia-bottom-split-panel { padding-left: var(--aiduino-gap); }
-#theia-right-content-panel { padding-left: var(--aiduino-gap); background: var(--aiduino-frame); }
 
-/* The panels: side bar, sketch, Claude Code */
+/* The panels: side bar and sketch. The right side has its own file: aiduino-side.css. */
 #theia-left-content-panel,
-#theia-main-content-panel,
-#theia-right-content-panel > .p-BoxPanel {
+#theia-main-content-panel {
     border: 1px solid var(--aiduino-line) !important;
     border-radius: var(--aiduino-radius);
     overflow: hidden !important;
@@ -26,7 +24,6 @@
 #theia-left-content-panel > .p-Panel { border: none !important; }
 #theia-left-content-panel > .p-BoxPanel { border-left: 1px solid var(--aiduino-line) !important; }
 #theia-left-content-panel.theia-mod-collapsed > .p-BoxPanel { border: none !important; }
-#theia-right-side-panel, #theia-right-content-panel .theia-sidepanel-toolbar { border: none !important; }
 
 /* Output and serial monitor. The space above is a border, because the IDE mixes up the padding at the top and at the left of this panel. */
 #theia-bottom-content-panel {
@@ -44,81 +41,3 @@
     pointer-events: none;
     z-index: 5;
 }
-
-/* Claude Code | Local AI: the strip of icons on the right becomes tabs at the top.
-   The IDE looks at the place of a tab element to find out what was clicked. So the element of
-   the other tab stands where its name is, and the element of the open tab, which closes the
-   panel, is the X in the corner. The name of the open tab is the title that the IDE writes. */
-#theia-right-content-panel { --aiduino-claude: 106px; }
-#theia-right-content-panel > .theia-app-sidebar-container {
-    position: static !important;
-    min-width: 0 !important;
-    max-width: 0 !important;
-}
-#theia-right-content-panel > .theia-app-sidebar-container,
-#theia-right-content-panel > .theia-app-sidebar-container *:not(.p-TabBar-tab) { position: static !important; overflow: visible !important; contain: none !important; }
-#theia-right-content-panel .theia-TabBar-hidden-content,
-#theia-right-content-panel .theia-sidebar-menu { display: none !important; }
-#theia-right-content-panel .theia-app-right .p-TabBar-tab {
-    position: absolute !important;
-    top: 5px;
-    height: 24px !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border: none !important;
-    border-radius: 6px;
-    background: none !important;
-    box-shadow: none !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    z-index: 3 !important;
-}
-#theia-right-content-panel .theia-app-right .p-TabBar-tab:hover { background: var(--theia-toolbar-hoverBackground) !important; }
-#theia-right-content-panel .theia-app-right .p-TabBar-tab > * { display: none !important; }
-#theia-right-content-panel .theia-app-right .p-TabBar-tab::after { content: none !important; }
-#theia-right-content-panel .theia-app-right .p-TabBar-tab::before { position: static !important; border: none !important; }
-/* The other tab */
-#theia-right-content-panel .theia-app-right .p-TabBar-tab:not(.p-mod-current) { left: 23px; width: auto !important; padding: 0 10px !important; }
-#theia-right-content-panel .theia-app-right .p-TabBar-tab:not(.p-mod-current)::before {
-    content: 'Local AI';
-    font: 13px/24px var(--theia-ui-font-family);
-    color: var(--theia-tab-inactiveForeground, var(--theia-descriptionForeground));
-    white-space: nowrap;
-}
-#theia-right-content-panel .theia-app-right .p-TabBar-tab[id$="aiduino-claude"]:not(.p-mod-current)::before { content: 'Claude Code'; }
-#theia-right-content-panel:has(.p-TabBar-content > [id$="aiduino-claude"]) .theia-app-right .p-TabBar-tab[id$="aiduino-local-ai"]:not(.p-mod-current) { left: calc(23px + var(--aiduino-claude)); }
-/* The X that closes the panel */
-#theia-right-content-panel .theia-app-right .p-TabBar-tab.p-mod-current { right: 10px; width: 24px !important; }
-#theia-right-content-panel .theia-app-right .p-TabBar-tab.p-mod-current::before {
-    content: '\ea76';
-    font: normal 16px/1 codicon;
-    color: var(--theia-icon-foreground);
-}
-#theia-right-content-panel.theia-mod-collapsed .p-TabBar-tab { display: none; }
-#theia-right-content-panel.theia-mod-collapsed { padding: 0; min-width: 1px !important; max-width: 1px !important; }
-#theia-right-content-panel.theia-mod-collapsed > .p-BoxPanel { border: none !important; min-width: 0 !important; max-width: 0 !important; }
-#theia-right-side-panel { min-width: clamp(300px, 21vw, 410px); }
-
-/* The open tab */
-#theia-right-content-panel .theia-sidepanel-title {
-    flex: none;
-    text-transform: none;
-    font-size: 13px;
-    line-height: 24px;
-    height: 24px;
-    padding: 0 10px;
-    margin-left: 12px;
-    border-radius: 6px;
-    color: var(--theia-tab-activeForeground);
-    background: color-mix(in srgb, var(--theia-foreground) 11%, transparent);
-}
-#theia-right-content-panel:has(.p-TabBar-content > [id$="aiduino-local-ai"].p-mod-current):has(.p-TabBar-content > [id$="aiduino-claude"]) .theia-sidepanel-title {
-    margin-left: calc(12px + var(--aiduino-claude));
-}
-#theia-right-content-panel .theia-sidepanel-toolbar { padding-right: 34px; }
-#theia-right-content-panel .theia-sidepanel-toolbar .p-TabBar-toolbar { margin-left: auto; }
-#theia-right-content-panel .p-TabBar-toolbar .item:has(> #__more__) { display: none; }

@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Local AI in its own window
+ * AI.duino Plus - Local AI in its own window
  *
  * Licensed under the Apache License, Version 2.0
  *

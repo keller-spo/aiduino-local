@@ -1,4 +1,4 @@
-// AI.duino Local, Apache License 2.0
+// AI.duino Plus, Apache License 2.0
 // The order with habits.json
 import fs from 'node:fs'; import {run,today,makeIndex,test} from './bench.mjs'; import {createRequire} from 'node:module'; const require=createRequire(import.meta.url); const X=new URL('../../aiduino/extension/out/features/smartSuggest/',import.meta.url).pathname;
 const {Ranker}=require(X+'rank.js'); const fuzzy=require(X+'fuzzy.js'); const {declaredNames}=require(X+'symbols.js');

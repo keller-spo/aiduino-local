@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Typo-tolerant matching for the suggestion list
+ * AI.duino Plus - Typo-tolerant matching for the suggestion list
  *
  * Licensed under the Apache License, Version 2.0
  *

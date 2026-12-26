@@ -13,7 +13,7 @@
  * Picture: AI-generated, supplied by the owner of this project, see CREDITS.md. Everything around it is own work.
  */
 AIduinoThemes.define({
-    id: 'medieval-night', name: 'Medieval Night', type: 'dark', group: 'Night', words: 'knight armour castle sunset red sword steel brass leather dark fantasy gothic middle ages painting meadow', mood: 'One last look at the castle', parts: true,
+    id: 'medieval-night', name: 'Medieval Night', type: 'dark', group: 'Art', words: 'knight armour castle sunset red sword steel brass leather dark fantasy gothic middle ages painting meadow', mood: 'One last look at the castle', parts: true,
     art: { text: 0, dim: 0, ground: '#2a1210', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Ibm Plex Mono', size: 1, line: 1.5 }, ui: { family: 'AI Grenze' } },
     caret: { cursorStyle: 'line', cursorWidth: 2, cursorBlinking: 'solid' },

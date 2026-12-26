@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Colours of a theme for Arduino IDE (Apache License 2.0)
+ * AI.duino Plus - Colours of a theme for Arduino IDE (Apache License 2.0)
  * A manifest names about 20 colours. Here they become the few hundred names that the IDE knows.
  */
 (() => {
@@ -37,6 +37,8 @@
                 'toolbar.hoverBackground': a(c.accent, .16), 'widget.border': c.line,
                 // Names that only Arduino IDE has
                 'arduino.toolbar.button.background': c.accent, 'arduino.toolbar.button.hoverBackground': c.accentHover ?? c.accent, 'arduino.toolbar.button.secondary.background': c.frame, 'arduino.toolbar.button.secondary.hoverBackground': c.raised, 'arduino.toolbar.dropdown.background': c.input ?? c.frame, 'arduino.toolbar.dropdown.border': c.line, 'arduino.toolbar.dropdown.borderActive': c.accent, 'arduino.toolbar.dropdown.label': c.text, 'arduino.toolbar.dropdown.iconSelected': c.accent, 'arduino.toolbar.dropdown.option.backgroundHover': a(c.accent, .16), 'arduino.toolbar.dropdown.option.backgroundSelected': c.raised, 'arduino.toolbar.toggleBackground': c.raised, 'arduino.foreground': c.accent, 'arduino.output.foreground': c.terminalText ?? c.text, 'arduino.output.background': c.terminal ?? c.editor,
+                'titleBar.activeBackground': c.frame, 'titleBar.activeForeground': c.text, 'titleBar.inactiveBackground': c.frame, 'titleBar.inactiveForeground': c.dim, 'titleBar.border': CLEAR, 'menubar.selectionBackground': c.raised, 'menubar.selectionForeground': c.selected ?? c.text,
+                'arduino.toolbar.button.secondary.label': c.text, 'arduino.branding.primary': c.accent, 'arduino.branding.secondary': c.accent, 'tab.hoverBackground': a(c.accent, .12), 'secondaryButton.hoverBackground': c.line, 'statusBar.debuggingBackground': c.raised, 'statusBar.debuggingForeground': c.selected ?? c.text, 'notificationCenterHeader.background': c.popup ?? c.frame, 'settings.headerForeground': c.text, 'peekViewEditor.background': c.editor, 'peekViewResult.background': c.popup ?? c.frame, 'quickInputList.focusBackground': c.raised, 'quickInputList.focusForeground': c.selected ?? c.text,
                 ...more
             };
         },

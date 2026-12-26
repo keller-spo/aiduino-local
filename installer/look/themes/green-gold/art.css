@@ -1,2 +1,0 @@
-#ai-art { background: #0b0b0c !important; } #ai-art > .ai-picture { background-image: url(art.webp); }
-#ai-gg-lamp { position: absolute; inset: 0; background: linear-gradient(112deg, transparent 38%, #ffe9b060 48%, #fff4d090 50%, #ffe9b060 52%, transparent 62%) 160% 0 / 260% 100% no-repeat; mix-blend-mode: color-dodge; animation: gg-lamp 19s ease-in-out infinite; } @keyframes gg-lamp { 0%, 55% { background-position: 160% 0; } 90%, 100% { background-position: -60% 0; } }

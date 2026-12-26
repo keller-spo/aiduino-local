@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - One machine examines its share of the models
+ * AI.duino Plus - One machine examines its share of the models
  *
  * Licensed under the Apache License, Version 2.0
  *

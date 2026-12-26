@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Theme engine for Arduino IDE (Apache License 2.0)
+ * AI.duino Plus - Theme engine for Arduino IDE (Apache License 2.0)
  *
  * A theme is a folder with a manifest (theme.js), one style sheet for each layer and its own art.
  * Every layer can be off (then Arduino IDE looks as usual there) or come from another theme.
@@ -223,8 +223,8 @@
         option(name, value) { options[name] = value; write('aiduino.themes.options', options); settings(); stage().refresh(); tell('options'); },
         collection: { get: () => read('aiduino.themes.saved', []), set: value => { write('aiduino.themes.saved', value); tell('saved'); } },
         favourites: { get: () => read('aiduino.themes.favourites', []), set: value => { write('aiduino.themes.favourites', value); tell('favourites'); } },
-        exportMix(value) { const mix = clean(value); delete mix.art.own; return JSON.stringify({ app: 'AI.duino themes', version: 1, ...mix, colours: colours.for(mix) }, null, 2); },
-        importMix(text) { const value = JSON.parse(text); if (value?.app !== 'AI.duino themes') throw new Error('This is not a mix from the Themes tab.'); return { ...clean(value), ...(value.colours && typeof value.colours === 'object' && { colours: value.colours }) }; },
+        exportMix(value) { const mix = clean(value); delete mix.art.own; return JSON.stringify({ app: 'AI.duino Plus themes', version: 1, ...mix, colours: colours.for(mix) }, null, 2); },
+        importMix(text) { const value = JSON.parse(text); if (!['AI.duino Plus themes', 'AI.duino themes'].includes(value?.app)) throw new Error('This is not a mix from the Themes tab.'); return { ...clean(value), ...(value.colours && typeof value.colours === 'object' && { colours: value.colours }) }; },
         on(listener) { listeners.add(listener); return () => listeners.delete(listener); },
         /** Called by ide.js when Arduino IDE is ready */
         async connect(bridge) {

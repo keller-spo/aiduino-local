@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Which models can this computer run safely?
+ * AI.duino Plus - Which models can this computer run safely?
  *
  * Licensed under the Apache License, Version 2.0
  *

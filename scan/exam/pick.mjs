@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Who goes on to the second round?
+ * AI.duino Plus - Who goes on to the second round?
  *
  * Licensed under the Apache License, Version 2.0
  *

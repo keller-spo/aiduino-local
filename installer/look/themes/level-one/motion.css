@@ -1,1 +1,0 @@
-@keyframes l1-pop { 0% { clip-path: inset(48% 48%); } 33% { clip-path: inset(30% 20%); } 66% { clip-path: inset(8% 4%); } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: l1-pop .25s steps(1); } .p-Menu, .monaco-editor .suggest-widget.visible { animation: l1-pop .1s steps(1); }

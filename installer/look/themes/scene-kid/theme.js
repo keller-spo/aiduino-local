@@ -11,7 +11,7 @@
  *                              3. The song line at the bottom writes your mood from the state of your sketch.
  */
 AIduinoThemes.define({
-    id: 'scene-kid', name: 'Scene Kid', type: 'dark', group: '2000s', words: 'neon emo checkerboard zebra scribble black pink lime rawr', mood: 'rawr means I love you in dinosaur', parts: true,
+    id: 'scene-kid', name: 'Scene Kid', type: 'dark', group: '2000s and web', words: 'neon emo checkerboard zebra scribble black pink lime rawr', mood: 'rawr means I love you in dinosaur', parts: true,
     art: { text: 84, dim: 8, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Commit Mono', size: 1, line: 1.5 }, ui: { family: 'AI Gaegu' } },
     caret: { cursorStyle: 'line', cursorWidth: 4, cursorBlinking: 'solid' }, selection: { text: '#0a0a0a' },

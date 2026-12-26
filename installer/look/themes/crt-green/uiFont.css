@@ -1,3 +1,3 @@
 :root, body { --theia-ui-font-family: var(--crt-font) !important; --theia-ui-font-size0: 13px !important; --theia-ui-font-size1: 17px !important; --theia-ui-font-size2: 19px !important; --theia-ui-font-size3: 22px !important; }
 body, #theia-app-shell, #theia-statusBar, #theia-statusBar *:not(.codicon), .theia-input, .theia-select, input, select, button { font-family: var(--crt-font) !important; } #theia-statusBar .element, #theia-statusBar .element span:not(.codicon) { font-size: 16px !important; } .theia-notification-message, .dialogContent, .theia-input, .theia-select, .arduino-select, .p-Menu { font-size: 17px !important; line-height: 1.15 !important; }
-.theia-sidepanel-title, .theia-view-container-part-title { font-size: 18px !important; text-transform: uppercase !important; }
+#theia-left-content-panel .theia-sidepanel-title, .theia-view-container-part-title { font-size: 18px !important; text-transform: uppercase !important; }

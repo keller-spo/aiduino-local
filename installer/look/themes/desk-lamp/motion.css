@@ -1,1 +1,0 @@
-@keyframes dl-lay { from { transform: translateY(-34px) rotate(3deg) scale(1.05); opacity: 0; } to { transform: none; opacity: 1; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: dl-lay .34s cubic-bezier(.2, .8, .3, 1); } .p-Menu, .monaco-editor .suggest-widget.visible { animation: dl-lay .15s cubic-bezier(.2, .8, .3, 1); }

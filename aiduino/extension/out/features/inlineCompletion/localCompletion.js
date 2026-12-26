@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Ghost text from a model on this computer
+ * AI.duino Plus - Ghost text from a model on this computer
  *
  * Licensed under the Apache License, Version 2.0
  *

@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Local AI: tab on the right, tab above the sketch, own window
+ * AI.duino Plus - Local AI: tab on the right, tab above the sketch, own window
  *
  * Licensed under the Apache License, Version 2.0
  */

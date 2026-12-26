@@ -12,7 +12,7 @@
  * Picture: made by the owner of this project with ChatGPT. See CREDITS.md.
  */
 AIduinoThemes.define({
-    id: 'chrome-dragon', name: 'Chrome Dragon', type: 'dark', group: 'Night', words: 'dragon chrome airbrush red star blue sky metal tattoo y2k silver', mood: 'Black chrome, one red star', parts: true,
+    id: 'chrome-dragon', name: 'Chrome Dragon', type: 'dark', group: 'Art', words: 'dragon chrome airbrush red star blue sky metal tattoo y2k silver', mood: 'Black chrome, one red star', parts: true,
     art: { text: 0, dim: 0, ground: '#0a1c3a', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Geist Mono', size: 1.04, line: 1.51 }, ui: { family: 'AI Instrument Sans' } },
     caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'blink' },

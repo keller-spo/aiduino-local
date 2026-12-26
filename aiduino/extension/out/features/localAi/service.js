@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Local AI: the part behind the chat page
+ * AI.duino Plus - Local AI: the part behind the chat page
  *
  * Licensed under the Apache License, Version 2.0
  *

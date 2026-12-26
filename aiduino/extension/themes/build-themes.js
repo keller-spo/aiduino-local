@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Theme generator
+ * AI.duino Plus - Theme generator
  *
  * Licensed under the Apache License, Version 2.0
  *
@@ -17,35 +17,35 @@ const path = require('path');
 // comment/keyword/type/fn/num/string/ident: code, accent: buttons and active tab, onAccent: text on it
 const PALETTES = [
     {
-        id: 'midnight-peach', label: 'AI.duino Midnight Peach', type: 'dark',
+        id: 'midnight-peach', label: 'AI.duino Plus Midnight Peach', type: 'dark',
         bg: '#141414', frame: '#0c0c0c', raised: '#262525', line: '#2f2e2e', fg: '#cecbcc', dim: '#8a8889', gutter: '#515050',
         comment: '#6b6a6a', keyword: '#a29fa0', type_: '#f6c89f', fn: '#f6c89f', num: '#f6c89f',
         string: '#8efbe5', ident: '#ffffff', accent: '#f6c89f', onAccent: '#101010',
         error: '#ec8683', warning: '#f6b963', ok: '#8efbe5'
     },
     {
-        id: 'arduino-deep-teal', label: 'AI.duino Deep Teal', type: 'dark',
+        id: 'arduino-deep-teal', label: 'AI.duino Plus Deep Teal', type: 'dark',
         bg: '#0f2023', frame: '#0a1719', raised: '#143034', line: '#1c3d42', fg: '#d3e4e4', dim: '#86a5a7', gutter: '#456467',
         comment: '#6b8a8c', keyword: '#4fd1c5', type_: '#7fdbca', fn: '#ffcb6b', num: '#f78c6c',
         string: '#c3e88d', ident: '#e6f1f1', accent: '#12b5bc', onAccent: '#04181a',
         error: '#ff7a7a', warning: '#ffcb6b', ok: '#7fdbca'
     },
     {
-        id: 'solder-glow', label: 'AI.duino Solder Glow', type: 'dark',
+        id: 'solder-glow', label: 'AI.duino Plus Solder Glow', type: 'dark',
         bg: '#1c1611', frame: '#130f0b', raised: '#2b211a', line: '#3a2d23', fg: '#e8dccf', dim: '#a8937f', gutter: '#6a5847',
         comment: '#8c7763', keyword: '#ff8f5a', type_: '#ffc861', fn: '#ffd9a0', num: '#e8a3c0',
         string: '#b5c98a', ident: '#f7ede2', accent: '#ff9d4d', onAccent: '#1f1206',
         error: '#ff7566', warning: '#ffc861', ok: '#b5c98a'
     },
     {
-        id: 'violet-signal', label: 'AI.duino Violet Signal', type: 'dark',
+        id: 'violet-signal', label: 'AI.duino Plus Violet Signal', type: 'dark',
         bg: '#191827', frame: '#100f1a', raised: '#26243a', line: '#322f4b', fg: '#dcd9ee', dim: '#9691b5', gutter: '#5b577a',
         comment: '#7c779c', keyword: '#c49bff', type_: '#7cc7ff', fn: '#8ee6c9', num: '#ffb38a',
         string: '#f2a7d0', ident: '#f0eefb', accent: '#b18cff', onAccent: '#150f26',
         error: '#ff7d92', warning: '#ffd280', ok: '#8ee6c9'
     },
     {
-        id: 'bench-paper', label: 'AI.duino Bench Paper', type: 'light',
+        id: 'bench-paper', label: 'AI.duino Plus Bench Paper', type: 'light',
         bg: '#fdfcfa', frame: '#efece4', raised: '#ebe8e0', line: '#d9d5ca', fg: '#33332f', dim: '#66645c', gutter: '#a09d92',
         comment: '#76746a', keyword: '#8b3a8f', type_: '#00686d', fn: '#1f5fa8', num: '#a34a00',
         string: '#3d6b1f', ident: '#26261f', accent: '#00797e', onAccent: '#ffffff',

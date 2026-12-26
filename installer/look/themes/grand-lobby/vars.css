@@ -1,3 +1,0 @@
-@font-face { font-family: 'AI Limelight'; src: url(../fonts/limelight-400.woff2); font-weight: 400; font-display: block; }
-@font-face { font-family: 'AI Federo'; src: url(../fonts/federo-400.woff2); font-weight: 400; font-display: block; }
-:root { --gl-brass: linear-gradient(180deg, #f9e8b4, #dcb35c 45%, #a57a2a 60%, #ecc97a); --gl-step: polygon(0 12px, 6px 12px, 6px 6px, 12px 6px, 12px 0, calc(100% - 12px) 0, calc(100% - 12px) 6px, calc(100% - 6px) 6px, calc(100% - 6px) 12px, 100% 12px, 100% calc(100% - 12px), calc(100% - 6px) calc(100% - 12px), calc(100% - 6px) calc(100% - 6px), calc(100% - 12px) calc(100% - 6px), calc(100% - 12px) 100%, 12px 100%, 12px calc(100% - 6px), 6px calc(100% - 6px), 6px calc(100% - 12px), 0 calc(100% - 12px)); }

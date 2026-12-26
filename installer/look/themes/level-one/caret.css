@@ -1,1 +1,0 @@
-.monaco-editor .cursors-layer > .cursor { background: #ffd87a !important; color: #1a0f2c !important; } .monaco-editor.focused .cursors-layer > .cursor { animation: l1-blink .9s steps(1) infinite !important; } @keyframes l1-blink { 0% { opacity: 1; } 60% { opacity: 0; } }

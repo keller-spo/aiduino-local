@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Put the results of all machines together
+ * AI.duino Plus - Put the results of all machines together
  *
  * Licensed under the Apache License, Version 2.0
  *

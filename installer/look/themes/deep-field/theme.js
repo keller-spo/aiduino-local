@@ -11,7 +11,7 @@
  *                              3. The moon in the status line has the real phase of tonight.
  */
 AIduinoThemes.define({
-    id: 'deep-field', name: 'Deep Field', type: 'dark', group: 'Sci-fi', words: 'space nebula stars planet orbit galaxy cosmos telescope', mood: 'The light left before you were born', parts: true,
+    id: 'deep-field', name: 'Deep Field', type: 'dark', group: 'Space and night', words: 'space nebula stars planet orbit galaxy cosmos telescope', mood: 'The light left before you were born', parts: true,
     art: { text: 70, dim: 0, blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Geist Mono', size: .98, line: 1.52 }, ui: { family: 'AI Sora' } },
     caret: { cursorStyle: 'line', cursorWidth: 2, cursorBlinking: 'smooth' },

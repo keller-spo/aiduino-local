@@ -1,8 +1,8 @@
 {
   "name": "aiduino-local",
-  "displayName": "AI.duino Local",
-  "description": "Fork of AI.duino for Arduino IDE 2: ghost text from a local model, Claude Code chat with safer defaults, and extra themes.",
-  "version": "4.2.0",
+  "displayName": "AI.duino Plus",
+  "description": "A chat and suggestions from models on your own PC, a pin checker and typo-proof suggestions for Arduino IDE 2. A fork of AI.duino.",
+  "version": "5.0.0",
   "license": "Apache-2.0",
   "publisher": "aiduino-local",
   "icon": "icons/aiduino.png",
@@ -103,183 +103,183 @@
       {
         "command": "aiduino.quickMenu",
         "title": "🤖 AI.duino",
-        "category": "AI.duino",
+        "category": "AI.duino Plus",
         "icon": "$(robot)"
       },
       {
         "command": "aiduino.switchModel",
         "title": "Switch AI Model",
-        "category": "AI.duino",
+        "category": "AI.duino Plus",
         "icon": "$(sync)"
       },
       {
         "command": "aiduino.setApiKey",
         "title": "Enter API Key",
-        "category": "AI.duino",
+        "category": "AI.duino Plus",
         "icon": "$(key)"
       },
       {
         "command": "aiduino.improveCode",
         "title": "Improve Code",
-        "category": "AI.duino",
+        "category": "AI.duino Plus",
         "icon": "$(symbol-method)"
       },
       {
         "command": "aiduino.explainCode",
         "title": "Explain Code",
-        "category": "AI.duino",
+        "category": "AI.duino Plus",
         "icon": "$(comment-discussion)"
       },
       {
         "command": "aiduino.addComments",
         "title": "Add Comments",
-        "category": "AI.duino",
+        "category": "AI.duino Plus",
         "icon": "$(edit)"
       },
       {
         "command": "aiduino.explainError",
         "title": "Explain Error",
-        "category": "AI.duino",
+        "category": "AI.duino Plus",
         "icon": "$(error)"
       },
       {
         "command": "aiduino.explainCopiedError",
         "title": "Explain Copied Error",
-        "category": "AI.duino"
+        "category": "AI.duino Plus"
       },
       {
         "command": "aiduino.askAI",
         "title": "Ask AI",
-        "category": "AI.duino",
+        "category": "AI.duino Plus",
         "icon": "$(comment-discussion)"
       },
       {
         "command": "aiduino.openChatPanel",
         "title": "Open AI Chat Panel",
-        "category": "AI.duino",
+        "category": "AI.duino Plus",
         "icon": "$(comment-discussion)"
       },
       {
         "command": "aiduino.debugHelp",
         "title": "Debug Help",
-        "category": "AI.duino",
+        "category": "AI.duino Plus",
         "icon": "$(bug)"
       },
       {
         "command": "aiduino.runCustomAgent",
         "title": "Run Custom Agent",
-        "category": "AI.duino",
+        "category": "AI.duino Plus",
         "icon": "$(robot)"
       },
       {
         "command": "aiduino.analyzeCode",
         "title": "Analyze Code (Offline)",
-        "category": "AI.duino"
+        "category": "AI.duino Plus"
       },
       {
         "command": "aiduino.manageCustomAgents",
         "title": "Manage Custom Agents",
-        "category": "AI.duino",
+        "category": "AI.duino Plus",
         "icon": "$(robot)"
       },
       {
         "command": "aiduino.switchLanguage",
         "title": "Switch Language",
-        "category": "AI.duino",
+        "category": "AI.duino Plus",
         "icon": "$(globe)"
       },
       {
         "command": "aiduino.editPrompts",
         "title": "Edit Prompts",
-        "category": "AI.duino",
+        "category": "AI.duino Plus",
         "icon": "$(edit)"
       },
       {
         "command": "aiduino.showTokenStats",
         "title": "Show Token Statistics",
-        "category": "AI.duino",
+        "category": "AI.duino Plus",
         "icon": "$(graph)"
       },
       {
         "command": "aiduino.about",
         "title": "About AI.duino...",
-        "category": "AI.duino",
+        "category": "AI.duino Plus",
         "icon": "$(info)"
       },
       {
         "command": "aiduino.toggleInlineCompletion",
         "title": "Toggle Inline Completion",
-        "category": "AI.duino",
+        "category": "AI.duino Plus",
         "icon": "$(wand)"
       },
       {
         "command": "aiduino.openSettings",
         "title": "Open Settings",
-        "category": "AI.duino"
+        "category": "AI.duino Plus"
       },
       {
         "command": "aiduino.openHelp",
         "title": "Help",
-        "category": "AI.duino",
+        "category": "AI.duino Plus",
         "icon": "$(question)"
       },
       {
         "command": "aiduino.localCompletionStatus",
-        "title": "AI.duino: Check local ghost text model"
+        "title": "AI.duino Plus: Check local ghost text model"
       },
       {
         "command": "aiduino.openClaudeCode",
-        "title": "AI.duino: Open Claude Code on the right"
+        "title": "AI.duino Plus: Open Claude Code on the right"
       },
       {
         "command": "aiduino.localAi.open",
         "title": "Open Local AI",
-        "category": "AI.duino"
+        "category": "AI.duino Plus"
       },
       {
         "command": "aiduino.localAi.openWindow",
         "title": "Open Local AI in Its Own Window",
-        "category": "AI.duino"
+        "category": "AI.duino Plus"
       },
       {
         "command": "aiduino.localAi.openTab",
         "title": "Open Local AI as a Tab",
-        "category": "AI.duino"
+        "category": "AI.duino Plus"
       },
       {
         "command": "aiduino.localAi.newChat",
         "title": "New Chat with Local AI",
-        "category": "AI.duino"
+        "category": "AI.duino Plus"
       },
       {
         "command": "aiduino.localAi.setup",
         "title": "Set Up Local AI",
-        "category": "AI.duino"
+        "category": "AI.duino Plus"
       },
       {
         "command": "aiduino.localAi.start",
         "title": "Start Local AI",
-        "category": "AI.duino"
+        "category": "AI.duino Plus"
       },
       {
         "command": "aiduino.localAi.stop",
         "title": "Stop Local AI and Free the Memory",
-        "category": "AI.duino"
+        "category": "AI.duino Plus"
       },
       {
         "command": "aiduino.localAi.toggleStartWithIde",
         "title": "Start Local AI with Arduino IDE: On or Off",
-        "category": "AI.duino"
+        "category": "AI.duino Plus"
       },
       {
         "command": "aiduino.localAi.toggleUse",
         "title": "Use Local AI: On or Off",
-        "category": "AI.duino"
+        "category": "AI.duino Plus"
       },
       {
         "command": "aiduino.fixThis",
         "title": "Fix the Last Compile Error",
-        "category": "AI.duino"
+        "category": "AI.duino Plus"
       }
     ],
     "keybindings": [
@@ -625,31 +625,31 @@
     "themes": [
       {
         "id": "aiduino-midnight-peach",
-        "label": "AI.duino Midnight Peach",
+        "label": "AI.duino Plus Midnight Peach",
         "uiTheme": "vs-dark",
         "path": "./themes/midnight-peach-color-theme.json"
       },
       {
         "id": "aiduino-arduino-deep-teal",
-        "label": "AI.duino Deep Teal",
+        "label": "AI.duino Plus Deep Teal",
         "uiTheme": "vs-dark",
         "path": "./themes/arduino-deep-teal-color-theme.json"
       },
       {
         "id": "aiduino-solder-glow",
-        "label": "AI.duino Solder Glow",
+        "label": "AI.duino Plus Solder Glow",
         "uiTheme": "vs-dark",
         "path": "./themes/solder-glow-color-theme.json"
       },
       {
         "id": "aiduino-violet-signal",
-        "label": "AI.duino Violet Signal",
+        "label": "AI.duino Plus Violet Signal",
         "uiTheme": "vs-dark",
         "path": "./themes/violet-signal-color-theme.json"
       },
       {
         "id": "aiduino-bench-paper",
-        "label": "AI.duino Bench Paper",
+        "label": "AI.duino Plus Bench Paper",
         "uiTheme": "vs",
         "path": "./themes/bench-paper-color-theme.json"
       }

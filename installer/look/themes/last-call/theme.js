@@ -12,7 +12,7 @@
  * Picture: the right half was made by the owner of this project, the rest of the room is own work. See CREDITS.md.
  */
 AIduinoThemes.define({
-    id: 'last-call', name: 'Last Call', type: 'dark', group: 'Night', words: 'bar night cocktail whisky martini lemon blue yellow city rooftop noir elegant illustration', mood: 'Two drinks, nobody there yet', parts: true,
+    id: 'last-call', name: 'Last Call', type: 'dark', group: 'Art', words: 'bar night cocktail whisky martini lemon blue yellow city rooftop noir elegant illustration', mood: 'Two drinks, nobody there yet', parts: true,
     art: { text: 0, dim: 0, ground: '#080a26', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI Jetbrains Mono', size: 1.04, line: 1.51 }, ui: { family: 'AI Jost' } },
     caret: { cursorStyle: 'line', cursorWidth: 2, cursorBlinking: 'blink' },

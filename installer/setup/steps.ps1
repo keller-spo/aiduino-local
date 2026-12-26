@@ -1,4 +1,4 @@
-# AI.duino Local - What the setup does. Apache License 2.0
+# AI.duino Plus - What the setup does. Apache License 2.0
 # Written for Windows PowerShell 5.1, which every Windows 10 and 11 has.
 # Nothing here needs administrator rights: everything goes into the folders of the user.
 
@@ -16,10 +16,11 @@ $ClaudeInfo = 'https://open-vsx.org/api/Anthropic/claude-code/{0}/latest'
 $ClaudeTested = 'https://open-vsx.org/api/Anthropic/claude-code/{0}/2.1.355'
 $CodeApi = [version]'1.96.0'    # what Arduino IDE offers to extensions
 $HubSite = 'https://huggingface.co'
-$RankingUrl = 'https://raw.githubusercontent.com/keller-spo/aiduino-local/main/ranking.json'
+$RankingUrl = 'https://raw.githubusercontent.com/keller-spo/aiduino-plus/main/ranking.json'
 $OllamaSetup = 'https://ollama.com/download/OllamaSetup.exe'
 $OllamaUrl = 'http://127.0.0.1:11434'
-$Mark = 'AI.duino Local'
+$Mark = 'AI.duino Plus'
+$OldMark = 'AI.duino Local'      # the name of this project before version 5
 
 function Join-All { [IO.Path]::Combine([string[]]$args) }
 
@@ -45,6 +46,40 @@ function Find-Ide {
     foreach ($place in $places) {
         if ($place -and (Test-Path -LiteralPath (Join-All $place 'resources' 'app' 'package.json'))) { return $place }
     }
+    # Unpacked from the .zip into any folder: then a shortcut or the running program knows where it is
+    foreach ($program in @(Get-LinkTargets) + @(Get-Process -Name 'Arduino IDE' -ErrorAction SilentlyContinue | ForEach-Object { try { $_.Path } catch { } })) {
+        if ("$program" -notmatch '[\\/]Arduino IDE\.exe$') { continue }
+        $place = Split-Path -Parent $program
+        if (Test-Path -LiteralPath (Join-All $place 'resources' 'app' 'package.json')) { return $place }
+    }
+}
+
+# Where the shortcuts on the desktop, in the start menu and in the taskbar point to
+function Get-LinkTargets {
+    try {
+        $shell = New-Object -ComObject WScript.Shell
+        $folders = @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('CommonDesktopDirectory'), [Environment]::GetFolderPath('StartMenu'), [Environment]::GetFolderPath('CommonStartMenu'), (Join-All "$env:APPDATA" 'Microsoft' 'Internet Explorer' 'Quick Launch')) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }
+        foreach ($link in Get-ChildItem -LiteralPath $folders -Recurse -Filter '*Arduino*.lnk' -ErrorAction SilentlyContinue) { $shell.CreateShortcut($link.FullName).TargetPath }
+    } catch { }
+}
+
+# The old Arduino IDE 1. It cannot be extended, but the user should know why it does not count.
+function Find-OldIde {
+    foreach ($folder in "${env:ProgramFiles(x86)}", "$env:ProgramFiles") { if ($folder -and (Test-Path -LiteralPath (Join-All $folder 'Arduino' 'arduino.exe'))) { return $true } }
+    return $false
+}
+
+# What is there of this project: the version, or if it is the original AI.duino, which uses the same commands
+function Find-Addon {
+    $files = @(foreach ($folder in $Plugins, (Join-All $Settings 'extensions')) { Get-ChildItem -LiteralPath $folder -Filter 'aiduino*.vsix' -ErrorAction SilentlyContinue })
+    $own = $files | Where-Object { $_.Name -match '^aiduino-(plus|local)-\d' } | Sort-Object LastWriteTime | Select-Object -Last 1
+    $other = $files | Where-Object { $_.Name -notmatch '^aiduino-(plus|local)-\d' } | Select-Object -First 1
+    @{
+        version = "$(if ($own) { [regex]::Match($own.BaseName, '\d+(\.\d+)+').Value })"
+        name = "$(if ($own -and $own.Name -match '^aiduino-local-') { $OldMark } else { $Mark })"
+        otherThere = [bool]$other
+        original = "$(if ($other) { [regex]::Match($other.BaseName, '\d+(\.\d+)+').Value })"
+    }
 }
 
 function Test-Writable($folder) {
@@ -52,7 +87,7 @@ function Test-Writable($folder) {
     try { [IO.File]::WriteAllText($file, ''); [IO.File]::Delete($file); return $true } catch { return $false }
 }
 
-function Find-Package { Get-ChildItem -LiteralPath $Source -Filter 'aiduino-local-*.vsix' | Sort-Object LastWriteTime | Select-Object -Last 1 }
+function Find-Package { Get-ChildItem -LiteralPath $Source -Filter 'aiduino-plus-*.vsix' | Sort-Object LastWriteTime | Select-Object -Last 1 }
 
 function Find-ClaudeInCode {
     $folder = Join-All $UserFolder '.vscode' 'extensions'
@@ -112,11 +147,10 @@ function Get-Facts {
     $version = if ($ide) { ([IO.File]::ReadAllText((Join-All $ide 'resources' 'app' 'package.json')) | ConvertFrom-Json).version }
     $code = Find-ClaudeInCode
     $groups = try { (& whoami /groups 2>$null) -join "`n" } catch { '' }
-    $installed = Get-ChildItem -LiteralPath $Plugins -Filter 'aiduino-local-*.vsix' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
     @{
-        package = (Find-Package).BaseName
-        installed = "$(if ($installed) { $installed.BaseName -replace '^aiduino-local-', '' })"
-        ide = @{ found = [bool]$ide; folder = "$ide"; version = "$version"; writable = [bool]($ide -and (Test-Writable (Join-All $ide 'resources' 'app'))) }
+        package = (Find-Package).BaseName -replace '^aiduino-plus-', ''
+        addon = Find-Addon
+        ide = @{ old = Find-OldIde; found = [bool]$ide; folder = "$ide"; version = "$version"; writable = [bool]($ide -and (Test-Writable (Join-All $ide 'resources' 'app'))) }
         claude = @{ installed = "$(Get-ClaudeVersion (Join-All $Plugins 'anthropic.claude-code'))"; code = "$(if ($code) { [regex]::Match($code.Name, '\d+\.\d+\.\d+').Value })" }
         ollama = [bool]((Find-Ollama) -or (Get-OllamaVersion))
         boards = Test-Path -LiteralPath (Join-All $LocalData 'Arduino15' 'packages' 'arduino' 'hardware' 'avr')
@@ -138,7 +172,7 @@ function Say($text, $done = 0, $total = 0) {
 
 function Open-Web($url) {
     $request = [Net.HttpWebRequest]::Create($url)
-    $request.UserAgent = 'AI.duino-Local-Setup'
+    $request.UserAgent = 'AI.duino-Plus-Setup'
     if (([uri]$url).IsLoopback) { $request.Proxy = $null }
     elseif ($request.Proxy) { $request.Proxy.Credentials = [Net.CredentialCache]::DefaultNetworkCredentials }    # networks of schools
     return $request
@@ -259,7 +293,7 @@ function Install-Ide {
 
 function Install-Addon {
     $package = Find-Package
-    if (-not $package) { throw 'aiduino-local-*.vsix is missing. Unpack the whole zip first, then start Setup again.' }
+    if (-not $package) { throw 'aiduino-plus-*.vsix is missing. Unpack the whole zip first, then start Setup again.' }
     $old = Join-All $Settings 'old-aiduino'
     New-Item -ItemType Directory -Force -Path $Plugins, $old | Out-Null
     foreach ($folder in (Join-All $Settings 'extensions'), $Plugins) {
@@ -269,7 +303,7 @@ function Install-Addon {
     $deployed = Join-All $Settings 'deployedPlugins'
     if (Test-Path -LiteralPath $deployed) { Get-ChildItem -LiteralPath $deployed -Directory -Filter 'aiduino*' | Remove-Item -Recurse -Force }
     Copy-Item -LiteralPath $package.FullName -Destination $Plugins
-    return $package.BaseName -replace '^aiduino-local-', 'Version '
+    return $package.BaseName -replace '^aiduino-plus-', 'Version '
 }
 
 function Install-Boards {
@@ -516,13 +550,13 @@ function Save-Handover([hashtable]$values) {
 
 # ----- The File menu, the look and the themes: four small changes in the program folder of Arduino IDE, each with a backup -----
 
-function Get-LookChanges($style = 'vscode') {
+function Get-LookChanges {
     $app = Join-All $IdeFolder 'resources' 'app'
     $compat = [IO.File]::ReadAllText((Join-All $Source 'look' 'webview-compat.js')) | ConvertTo-Json -Compress
     @(
-        # The style sheet with the edges of the panels
+        # The right side for Claude Code and Local AI, the edges of the panels (off at first) and the entries in the File menu
         @{ File = Join-All $app 'lib' 'frontend' 'index.html'; Edits = @(
-            , @('<title>Arduino IDE</title>', "<title>Arduino IDE</title><!-- $Mark -->`n  <link rel=`"stylesheet`" href=`"./aiduino-look.css`" id=`"aiduino-look`"><script src=`"./aiduino-menu.js`" data-look=`"$style`" data-setup=`"$([DateTime]::UtcNow.Ticks)`"></script>")) }
+            , @('<title>Arduino IDE</title>', "<title>Arduino IDE</title><!-- $Mark -->`n  <link rel=`"stylesheet`" href=`"./aiduino-look.css`" id=`"aiduino-look`"><link rel=`"stylesheet`" href=`"./aiduino-side.css`"><script src=`"./aiduino-menu.js`"></script>")) }
         # Colours that this version of the browser engine cannot calculate by itself
         @{ File = Join-All $app 'lib' 'webview' 'pre' 'main.js'; Edits = @(
             @('!function(){"use strict";const e=()=>document.getElementById("active-frame")', "/* $Mark */window.AIDUINO_COMPAT=$compat;!function(){`"use strict`";const e=()=>document.getElementById(`"active-frame`")"),
@@ -560,17 +594,19 @@ function Copy-Themes {
     }
 }
 
+function Test-Changed($text) { return $text.Contains($Mark) -or $text.Contains($OldMark) }
+
 # The text as Arduino delivered it: from the backup if the file is already changed
 function Get-Original($file) {
     $text = [IO.File]::ReadAllText($file)
-    if ($text.Contains($Mark)) { return [IO.File]::ReadAllText("$file.original") }
+    if (Test-Changed $text) { return [IO.File]::ReadAllText("$file.original") }
     return $text
 }
 
-# Both styles are installed. File > Appearance switches between them, $style is the first one.
-function Install-Look($style) {
+# Arduino IDE keeps its own look. All others wait in File > Appearance.
+function Install-Look {
     $results = @()
-    foreach ($change in Get-LookChanges $style) {
+    foreach ($change in Get-LookChanges) {
         if (-not (Test-Path -LiteralPath $change.File)) {
             if ($change.Optional) { continue }
             throw 'It does not fit this version of Arduino IDE. Everything else works without it.'
@@ -593,9 +629,9 @@ function Install-Look($style) {
         [IO.File]::WriteAllText("$($result.File).original", $result.Original)
         [IO.File]::WriteAllText($result.File, $result.Text)
     }
-    foreach ($name in 'aiduino-look.css', 'aiduino-menu.js') { Copy-Item -LiteralPath (Join-All $Source 'look' $name) -Destination (Join-All $IdeFolder 'resources' 'app' 'lib' 'frontend') -Force }
+    foreach ($name in 'aiduino-look.css', 'aiduino-side.css', 'aiduino-menu.js') { Copy-Item -LiteralPath (Join-All $Source 'look' $name) -Destination (Join-All $IdeFolder 'resources' 'app' 'lib' 'frontend') -Force }
     Copy-Themes
-    return "$(if ($style -eq 'vscode') { 'VS Code style' } else { 'Arduino style' }). The themes are in the File menu: Appearance."
+    return 'In the File menu: Appearance'
 }
 
 function Remove-Look {
@@ -603,10 +639,10 @@ function Remove-Look {
         $backup = "$($change.File).original"
         if (-not (Test-Path -LiteralPath $backup)) { continue }
         # After an update of Arduino IDE the file is new, then the backup is outdated
-        if ([IO.File]::ReadAllText($change.File).Contains($Mark)) { Copy-Item -LiteralPath $backup -Destination $change.File -Force }
+        if (Test-Changed ([IO.File]::ReadAllText($change.File))) { Copy-Item -LiteralPath $backup -Destination $change.File -Force }
         Remove-Item -LiteralPath $backup
     }
-    foreach ($name in 'aiduino-look.css', 'aiduino-menu.js') {
+    foreach ($name in 'aiduino-look.css', 'aiduino-side.css', 'aiduino-menu.js') {
         $file = Join-All $IdeFolder 'resources' 'app' 'lib' 'frontend' $name
         if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file }
     }
@@ -620,7 +656,7 @@ function Remove-Addon {
         if (Test-Path -LiteralPath $folder) { Get-ChildItem -LiteralPath $folder -Filter 'aiduino*.vsix' | Remove-Item -Force }
     }
     foreach ($entry in (Join-All $Settings 'deployedPlugins'), $Settings) {
-        if (Test-Path -LiteralPath $entry) { Get-ChildItem -LiteralPath $entry -Directory -Filter 'aiduino-local*' | Remove-Item -Recurse -Force }
+        if (Test-Path -LiteralPath $entry) { Get-ChildItem -LiteralPath $entry -Directory | Where-Object { $_.Name -match '^aiduino-(plus|local)' } | Remove-Item -Recurse -Force }
     }
     return 'Removed'
 }
@@ -639,15 +675,15 @@ function Invoke-Setup($choices) {
     $script:OwnOllama = $false
     $plan = @()
     if ($choices.remove) {
-        $plan += , @('look', 'The look and the File menu', { if ($IdeFolder) { Remove-Look }; 'Arduino IDE is as before' })
+        $plan += , @('look', 'Themes', { if ($IdeFolder) { Remove-Look }; 'Arduino IDE is as before' })
         if ($choices.claude) { $plan += , @('claude', 'Claude Code', { Remove-Claude }) }
-        $plan += , @('addon', 'AI.duino Local', { Remove-Addon })
+        $plan += , @('addon', 'AI.duino Plus', { Remove-Addon })
         $choices = @{}
     }
     if ($choices.ide) { $plan += , @('ide', 'Arduino IDE', { Install-Ide }) }
-    if ($choices.Count -or $choices -isnot [hashtable]) { $plan += , @('addon', 'AI.duino Local', { $text = Install-Addon; Save-Handover @{ enabled = [bool]$choices.useLocal; start = [bool]$choices.start }; $text }) }
+    if ($choices.Count -or $choices -isnot [hashtable]) { $plan += , @('addon', 'AI.duino Plus', { $text = Install-Addon; Save-Handover @{ enabled = [bool]$choices.useLocal; start = [bool]$choices.start }; $text }) }
     if ($choices.boards) { $plan += , @('boards', 'Board files', { Install-Boards }) }
-    if ($choices.look) { $plan += , @('look', 'Look and File menu', { Install-Look $choices.look }) }
+    if ($choices.look) { $plan += , @('look', 'Themes', { Install-Look }) }
     if ($choices.claude) { $plan += , @('claude', 'Claude Code', { Install-Claude }) }
     if ($choices.model) { $plan += , @('model', "Local AI: $($choices.model.name)", { Install-Model $choices.model }) }
     if ($choices.helper) { $plan += , @('helper', "Suggestions while you type: $($choices.helper.name)", { Install-Helper $choices.helper }) }

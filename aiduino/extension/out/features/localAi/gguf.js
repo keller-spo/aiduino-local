@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Read what a .gguf model file says about itself
+ * AI.duino Plus - Read what a .gguf model file says about itself
  *
  * Licensed under the Apache License, Version 2.0
  *

@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Smarter suggestion list ("Editor Quick Suggestions")
+ * AI.duino Plus - Smarter suggestion list ("Editor Quick Suggestions")
  *
  * Licensed under the Apache License, Version 2.0
  *

@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - What all themes need, without any look of its own (Apache License 2.0)
+ * AI.duino Plus - What all themes need, without any look of its own (Apache License 2.0)
  */
 
 /* Nodes of a theme never catch a click. Parts that can be used (like a knob) switch it on for themselves. */
@@ -11,7 +11,7 @@ html.ai-art body { background: transparent !important; }
 #ai-art { z-index: -3 !important; background-size: cover; background-position: center; overflow: hidden; }
 #ai-art, #ai-art > .ai-picture { background-size: cover; background-position: center right; }
 #ai-art > .ai-picture { position: absolute; inset: calc(var(--ai-art-blur, 0px) * -2); filter: blur(var(--ai-art-blur, 0px)); opacity: var(--ai-art-opacity, 1); }
-html.ai-art :is(#theia-app-shell, #theia-left-right-split-panel, #theia-bottom-split-panel, #theia-right-content-panel) { background: transparent !important; }
+html.ai-art :is(#theia-app-shell, #theia-left-right-split-panel, #theia-bottom-split-panel) { background: transparent !important; }
 html.ai-art #theia-main-content-panel { background: transparent !important; }
 /* The picture makes room for the code: dark behind the text, open beside it. ide.js measures where the text ends. */
 @property --ai-code-end { syntax: '<length>'; inherits: true; initial-value: 900px; }
@@ -47,7 +47,7 @@ html.ai-light * { backdrop-filter: none !important; text-shadow: none !important
 :where(html[data-ai-buttons]) .arduino-tool-item.item { display: flex !important; align-items: center; justify-content: center; margin: 0 3px; background: none; overflow: visible !important; }
 :where(html[data-ai-buttons]) .arduino-tool-item.item > div { display: flex !important; align-items: center; justify-content: center; }
 :where(html[data-ai-buttons]) .arduino-tool-item .arduino-tool-icon { margin: 0; -webkit-mask-position: center; mask-position: center; }
-:where(html[data-ai-panel]) #theia-left-content-panel :is(.p-TabBar, .theia-view-container, .theia-sidebar-menu, .p-Widget.theia-TreeWidget, .theia-sidepanel-toolbar), :where(html[data-ai-panel]) #theia-right-content-panel .theia-sidepanel-toolbar { background: transparent !important; }
+:where(html[data-ai-panel]) #theia-left-content-panel :is(.p-TabBar, .theia-view-container, .theia-sidebar-menu, .p-Widget.theia-TreeWidget, .theia-sidepanel-toolbar) { background: transparent !important; }
 :where(html[data-ai-panel]) .theia-notifications-container, :where(html[data-ai-panel]) .theia-notification-list { box-shadow: none !important; border: none !important; background: none !important; }
 :where(html[data-ai-terminal]) #theia-bottom-content-panel :is(.monaco-editor, .monaco-editor-background, .monaco-editor .margin) { background-color: transparent !important; }
 :where(html[data-ai-tabs]) .theia-app-centers .p-TabBar-tab { border: none; box-shadow: none; } :where(html[data-ai-tabs]) .p-TabBar.theia-app-left .p-TabBar-tab { border: none; box-shadow: none; }

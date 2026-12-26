@@ -1,1 +1,0 @@
-@keyframes pl-late { from { transform: translate(-26px, -26px); opacity: 0; } to { transform: none; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: pl-late .8s cubic-bezier(.1, .9, .2, 1); } .p-Menu, .monaco-editor .suggest-widget.visible { animation: pl-late .3s cubic-bezier(.1, .9, .2, 1); }

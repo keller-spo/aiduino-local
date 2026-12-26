@@ -1,4 +1,0 @@
-@font-face { font-family: 'AI Exo 2'; src: url(../fonts/exo-2-500.woff2); font-weight: 500; font-display: block; }
-@font-face { font-family: 'AI Exo 2'; src: url(../fonts/exo-2-700.woff2); font-weight: 700; font-display: block; }
-:root { --st-shell: 126, 86, 214; --st-deep: 58, 30, 120; --st-dome: radial-gradient(70% 40% at 50% 18%, #ffffff99, transparent), radial-gradient(60% 46% at 50% 104%, rgba(255,255,255,.45), transparent), rgba(var(--st-shell), .72); }
-:root[data-st="1"] { --st-shell: 40, 150, 170; --st-deep: 8, 66, 84; } :root[data-st="2"] { --st-shell: 226, 96, 34; --st-deep: 120, 40, 8; } :root[data-st="3"] { --st-shell: 96, 168, 40; --st-deep: 34, 78, 10; } :root[data-st="4"] { --st-shell: 214, 50, 96; --st-deep: 104, 12, 42; }

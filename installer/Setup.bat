@@ -1,5 +1,5 @@
 @echo off
-title AI.duino Local Setup
+title AI.duino Plus Setup
 if not exist "%~dp0setup\setup.ps1" (
   echo.
   echo  Unpack the whole zip first: right click it, "Extract All". Then start Setup.bat again.

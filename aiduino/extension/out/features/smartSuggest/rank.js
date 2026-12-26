@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - What comes next? Puts the likely names on top of the suggestion list
+ * AI.duino Plus - What comes next? Puts the likely names on top of the suggestion list
  *
  * Licensed under the Apache License, Version 2.0
  *

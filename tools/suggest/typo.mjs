@@ -1,4 +1,4 @@
-// AI.duino Local, Apache License 2.0
+// AI.duino Plus, Apache License 2.0
 // Typing mistakes
 import fs from 'node:fs'; import {makeIndex,test,cases} from './bench.mjs'; import {createRequire} from 'node:module'; const require=createRequire(import.meta.url); const X=new URL('../../aiduino/extension/out/features/smartSuggest/',import.meta.url).pathname;
 const {Ranker}=require(X+'rank.js'); const fuzzy=require(X+'fuzzy.js'); const {declaredNames,contextAt}=require(X+'symbols.js');

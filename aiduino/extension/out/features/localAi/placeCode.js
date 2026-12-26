@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Put code from the chat into the sketch
+ * AI.duino Plus - Put code from the chat into the sketch
  *
  * Licensed under the Apache License, Version 2.0
  *

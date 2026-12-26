@@ -1,4 +1,4 @@
-// AI.duino Local - Models that are too big for the exam machines (Apache License 2.0)
+// AI.duino Plus - Models that are too big for the exam machines (Apache License 2.0)
 //
 // The machines on GitHub have 16 GB of memory, so files above 12.5 GB could not take part in the exam.
 // Their points are ESTIMATED from public tests and marked like that everywhere. How:

@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Selected board and open sketch, as Arduino IDE knows them
+ * AI.duino Plus - Selected board and open sketch, as Arduino IDE knows them
  *
  * Licensed under the Apache License, Version 2.0
  *

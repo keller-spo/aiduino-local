@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Find models on Hugging Face
+ * AI.duino Plus - Find models on Hugging Face
  *
  * Licensed under the Apache License, Version 2.0
  *

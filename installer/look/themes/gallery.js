@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - The Themes tab (Apache License 2.0)
+ * AI.duino Plus - The Themes tab (Apache License 2.0)
  * Cards with a small living Arduino IDE in every theme, and below them all layers with their switches.
  */
 window.AIduinoGallery = node => {
@@ -8,15 +8,15 @@ window.AIduinoGallery = node => {
     if (!document.querySelector('link[data-ai-gallery]')) { const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = `${themes.home}gallery.css`; link.dataset.aiGallery = '1'; document.head.append(link); }
     const make = (tag, props = {}, ...children) => { const e = document.createElement(tag); for (const [name, value] of Object.entries(props)) name.startsWith('on') ? e.addEventListener(name.slice(2), value) : name in e && name !== 'list' ? e[name] = value : e.setAttribute(name, value); e.append(...children); return e; };
     const copy = value => JSON.parse(JSON.stringify(value)), nameOf = id => themes.list.find(theme => theme.id === id)?.name ?? id;
-    let word = '', group = 'All'; const views = new Map();
+    const plain = themes.list.filter(theme => theme.group === 'Simple'), designs = themes.list.filter(theme => theme.group !== 'Simple'); let word = '', group = 'All'; const views = new Map();
 
     node.innerHTML = ''; const inside = make('div', { className: 'aig-in' }), root = make('div', { className: 'aig' }, inside); node.append(root);
 
     // ----- Top -----
-    const back = make('button', { className: 'b', textContent: 'Go back one step', title: 'The look before the last change', onclick: () => themes.revert() }), stock = make('button', { className: 'b', textContent: 'No theme', title: 'Arduino IDE as it comes, or the style that is picked in the File menu', onclick: () => themes.apply({ base: null, layers: {}, art: {} }) });
+    const back = make('button', { className: 'b', textContent: 'Go back one step', title: 'The look before the last change', onclick: () => themes.revert() });
     const search = make('input', { type: 'search', placeholder: 'Search themes', ariaLabel: 'Search themes', oninput: () => { word = search.value.trim().toLowerCase(); cards(); } }), chips = make('div', { className: 'aig-find' }, search), grid = make('div', { className: 'aig-cards' });
-    for (const name of ['All', 'Favourites', ...new Set(themes.list.map(theme => theme.group))]) chips.append(make('button', { className: 'aig-chip', textContent: name, ariaPressed: String(name === group), onclick: event => { group = name; for (const chip of chips.querySelectorAll('.aig-chip')) chip.ariaPressed = String(chip === event.currentTarget); cards(); } }));
-    inside.append(make('div', { className: 'aig-top' }, make('h1', { textContent: 'Themes' }), back, stock), chips, grid);
+    for (const name of ['All', 'Favourites', ...new Set(designs.map(theme => theme.group))]) chips.append(make('button', { className: 'aig-chip', textContent: name, ariaPressed: String(name === group), onclick: event => { group = name; for (const chip of chips.querySelectorAll('.aig-chip')) chip.ariaPressed = String(chip === event.currentTarget); cards(); } }));
+    const simple = make('div', { className: 'aig-cards aig-simple' }); inside.append(make('div', { className: 'aig-top' }, make('h1', { textContent: 'Themes' }), back), simple, make('h2', { textContent: `${designs.length} designs` }), chips, grid);
 
     // ----- Cards. The previews are only alive while they can be seen. -----
     const scale = view => { const frame = view.querySelector('iframe'); if (frame) frame.style.transform = `scale(${view.clientWidth / 960})`; };
@@ -24,19 +24,21 @@ window.AIduinoGallery = node => {
     const seen = new IntersectionObserver(entries => { for (const { target, isIntersecting } of entries) { const frame = target.querySelector('iframe'); if (isIntersecting && !frame) { const next = make('iframe', { src: `${themes.home}preview.html#${target.dataset.id}`, tabIndex: -1, title: '' }); target.prepend(next); scale(target); } else if (!isIntersecting && frame) frame.remove(); } }, { root, rootMargin: '300px' }); undo.push(() => seen.disconnect());
     const ready = event => { const id = event.data?.aiduinoPreview; if (id && views.has(id)) views.get(id).querySelector('iframe')?.classList.add('ready'); }; addEventListener('message', ready); undo.push(() => removeEventListener('message', ready));
     function card(theme) {
-        const view = make('div', { className: 'aig-view' }); view.dataset.id = theme.id; views.set(theme.id, view);
+        const view = make('div', { className: 'aig-view' }); view.dataset.id = theme.id ?? 'original'; views.set(view.dataset.id, view);
         const say = play => view.querySelector('iframe')?.contentWindow?.postMessage({ play }, '*'); let timer = 0;
         const heart = make('button', { className: 'aig-heart', textContent: '♥', title: 'Favourite', onclick: event => { event.stopPropagation(); const now = themes.favourites.get(); themes.favourites.set(now.includes(theme.id) ? now.filter(id => id !== theme.id) : [...now, theme.id]); } });
         const use = () => themes.apply({ base: theme.id, layers: {}, art: {} });
         const one = make('div', { className: 'aig-card', tabIndex: 0, title: `Use ${theme.name}`, onclick: use, onkeydown: event => { if (event.target === one && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); use(); } }, onpointerenter: () => { timer = setTimeout(() => say(true), 250); }, onpointerleave: () => { clearTimeout(timer); say(false); } }, view, heart, make('div', { className: 'aig-name' }, make('b', { textContent: theme.name }), make('i')), make('p', { textContent: theme.mood }));
-        one.setAttribute('role', 'button'); one.dataset.id = theme.id; size.observe(view); seen.observe(view); return one;
+        one.setAttribute('role', 'button'); one.dataset.id = view.dataset.id; if (theme.id === null || theme.group === 'Simple') heart.remove(); size.observe(view); seen.observe(view); return one;
     }
-    const all = new Map(themes.list.map(theme => [theme.id, card(theme)]));
+    const all = new Map(designs.map(theme => [theme.id, card(theme)]));
+    // The three simple ones on top: Arduino IDE as it comes, and the look of VS Code in light and dark
+    const easy = new Map([{ id: null, name: 'Original Arduino IDE', mood: 'The look you know' }, ...plain].map(theme => [theme.id, card(theme)])); simple.append(...easy.values());
     function cards() {
-        const liked = themes.favourites.get(), shown = themes.list.filter(theme => (group === 'All' || (group === 'Favourites' ? liked.includes(theme.id) : theme.group === group)) && (!word || `${theme.name} ${theme.mood} ${theme.words} ${theme.group} ${theme.type}`.toLowerCase().includes(word)));
+        const liked = themes.favourites.get(), shown = designs.filter(theme => (group === 'All' || (group === 'Favourites' ? liked.includes(theme.id) : theme.group === group)) && (!word || `${theme.name} ${theme.mood} ${theme.words} ${theme.group} ${theme.type}`.toLowerCase().includes(word)));
         const wanted = shown.map(theme => all.get(theme.id)); for (const child of [...grid.children]) if (!wanted.includes(child)) child.remove(); wanted.forEach((child, i) => { if (grid.children[i] !== child) grid.insertBefore(child, grid.children[i] ?? null); });
         if (!wanted.length) grid.append(make('div', { className: 'aig-none', textContent: group === 'Favourites' && !word ? 'No favourites yet. Click the heart on a theme.' : 'Nothing found.' }));
-        for (const [id, one] of all) { const on = themes.mix.base === id, own = on && Object.keys(themes.mix.layers).length > 0; one.classList.toggle('on', on); one.querySelector('.aig-name i').textContent = on ? (own ? 'in use, changed' : 'in use') : ''; one.querySelector('.aig-heart').ariaPressed = String(liked.includes(id)); }
+        for (const [id, one] of [...easy, ...all]) { const on = themes.mix.base === id, own = on && Object.keys(themes.mix.layers).length > 0; one.classList.toggle('on', on); one.querySelector('.aig-name i').textContent = on ? (own ? 'in use, changed' : 'in use') : ''; if (id && all.has(id)) one.querySelector('.aig-heart').ariaPressed = String(liked.includes(id)); }
         back.disabled = !themes.before;
     }
 
@@ -56,9 +58,9 @@ window.AIduinoGallery = node => {
 
     // ----- Make it your own -----
     const rows = new Map(), layers = make('div', { className: 'aig-two' }), note = make('p', { className: 'aig-note', style: 'margin:0 0 8px' }); note.style.margin = '0 0 8px';
-    const change = edit => themes.change(edit), carriers = id => themes.list;
+    const change = edit => themes.change(edit), carriers = () => themes.list;
     for (const [id, label] of themes.LAYERS) {
-        const toggle = make('button', { className: 'aig-switch', onclick: () => change(mix => { const from = mix.layers[id], on = !!themes.source(id); if (on) mix.layers[id] = false; else if (id === 'sounds') mix.layers[id] = true; else if (mix.base) delete mix.layers[id]; else mix.layers[id] = from || themes.list[0].id; if (id === 'sounds' && on) delete mix.layers[id]; }) }); toggle.setAttribute('role', 'switch'); toggle.setAttribute('aria-label', label);
+        const toggle = make('button', { className: 'aig-switch', onclick: () => change(mix => { const from = mix.layers[id], on = !!themes.source(id); if (on) mix.layers[id] = false; else if (id === 'sounds') mix.layers[id] = true; else if (mix.base) delete mix.layers[id]; else mix.layers[id] = from || (themes.list.find(theme => !theme.only) ?? themes.list[0]).id; if (id === 'sounds' && on) delete mix.layers[id]; }) }); toggle.setAttribute('role', 'switch'); toggle.setAttribute('aria-label', label);
         const from = make('select', { ariaLabel: `${label} from`, onchange: () => change(mix => { if (from.value === 'own') { if (id === 'sounds') mix.layers[id] = true; else delete mix.layers[id]; } else mix.layers[id] = from.value; }) });
         rows.set(id, { toggle, from }); layers.append(make('div', { className: 'aig-row' }, make('span', { textContent: label }), from, toggle));
     }
@@ -76,7 +78,7 @@ window.AIduinoGallery = node => {
         make('h2', { textContent: 'Your mixes' }), make('div', { className: 'aig-bar' }, name, make('button', { className: 'b main', textContent: 'Save this mix', onclick: keep }), make('button', { className: 'b', textContent: 'Export', onclick: give }), make('button', { className: 'b', textContent: 'Import', onclick: () => file.click() }), file, message), saved);
 
     function state() {
-        const base = themes.mix.base; note.textContent = base ? `Switch parts of ${nameOf(base)} off, or take them from another theme.` : 'Pick a theme above, or take single parts from any theme.';
+        const base = themes.mix.base; note.textContent = base ? `Switch parts of ${nameOf(base)} off, or take them from another theme.` : 'Pick a design above, or take single parts from any of them.';
         for (const [id, { toggle, from }] of rows) {
             const now = themes.source(id); toggle.setAttribute('aria-checked', String(!!now)); from.innerHTML = '';
             if (base) from.append(new Option(nameOf(base), 'own')); for (const theme of carriers(id)) if (theme.id !== base && !(theme.only && !theme.only.includes(id))) from.append(new Option(theme.name, theme.id)); from.value = now && now !== base ? now : base ? 'own' : from.options[0]?.value; from.style.visibility = now ? '' : 'hidden';

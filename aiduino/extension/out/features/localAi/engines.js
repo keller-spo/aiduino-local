@@ -1,5 +1,5 @@
 /*
- * AI.duino Local - Talk to Ollama and LM Studio
+ * AI.duino Plus - Talk to Ollama and LM Studio
  *
  * Licensed under the Apache License, Version 2.0
  *

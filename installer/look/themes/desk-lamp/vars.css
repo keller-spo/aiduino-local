@@ -1,5 +1,0 @@
-@font-face { font-family: 'AI Outfit'; src: url(../fonts/outfit-400.woff2); font-weight: 400; font-display: block; }
-@font-face { font-family: 'AI Outfit'; src: url(../fonts/outfit-600.woff2); font-weight: 600 700; font-display: block; }
-@font-face { font-family: 'AI Kalam'; src: url(../fonts/kalam-400.woff2); font-weight: 400; font-display: block; }
-@font-face { font-family: 'AI Kalam'; src: url(../fonts/kalam-700.woff2); font-weight: 700; font-display: block; }
-:root { --dl-tape: linear-gradient(90deg, #ffffff18, transparent 8% 92%, #00000020), repeating-linear-gradient(90deg, #ffffff10 0 1px, transparent 1px 4px), #dcc48ee0; }

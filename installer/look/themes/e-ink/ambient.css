@@ -1,2 +1,0 @@
-/* The ghost of the page before */
-#ai-ei-ghost { z-index: -1 !important; opacity: .07; font: 400 20px/30px 'AI Libertinus Mono', monospace; color: #1b1b1a; white-space: pre; overflow: hidden; } #ai-ei-ghost p { position: absolute; margin: 0; }
