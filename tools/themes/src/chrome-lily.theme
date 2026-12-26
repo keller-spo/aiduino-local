@@ -1,0 +1,111 @@
+=== theme.js
+/*
+ * Chrome Lily
+ * Era and references: posters and record sleeves of today, laid out with much air, one red and one object.
+ * Materials: polished chrome, ink, a clean morning sky.
+ * Shapes: hairlines and circles. There are no boxes.
+ * Frame: one line of ink on top of each area. The lily grows up through all of them.
+ * Letters: Instrument Serif Italic for names, Instrument Sans for the window, JetBrains Mono for code.
+ * Movement: the lily sways a little, light glints on the metal.
+ * Nobody else would think of:  1. The big red number is the line you are in.
+ *                              2. While something runs it is the true percentage, and the flower closes and opens with it.
+ *                              3. The flower is the only thing in the window that is not flat.
+ * Picture: own work, modelled and rendered in Blender by tools/themes/art/chrome-lily.
+ */
+AIduinoThemes.define({
+    id: 'chrome-lily', name: 'Chrome Lily', type: 'light', group: 'Art', words: 'chrome metal flower lily poster editorial red blue sky minimal serif modern number', mood: 'It opens when your code works', parts: true,
+    art: { text: 0, dim: 0, ground: '#e6eff3', blur: 0, opacity: 100 },
+    fonts: { code: { family: 'AI Jetbrains Mono', size: 1, line: 1.57 }, ui: { family: 'AI Instrument Sans' } },
+    caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'blink' },
+    colors: {
+        text: '#0d1a33', dim: '#43546f', lines: '#4a5c79', line: '#b9c8d4', editor: '#e6eff3', frame: '#e6eff3', panel: '#f3f7f8', raised: '#0d1a33', popup: '#f3f7f8', input: '#f3f7f8', terminal: '#e6eff3', terminalText: '#0d1a33',
+        accent: '#0d1a33', accentHover: '#2a3d63', onAccent: '#ffffff', link: '#0b4aa8', selected: '#ffffff', selectedHint: '#ff9a80', selection: '#ffc3b5', caret: '#ff3410', error: '#b32000', warning: '#7f4500', ok: '#0b4aa8', status: '#0d1a33'
+    },
+    syntax: { text: '#0d1a33', comment: '#4a5c79', keyword: '#b32000', type: '#0b4aa8', call: '#0d1a33 bold', string: '#7f4500', number: '#7f4500', macro: '#b32000', name: '#0d1a33', mark: '#0d1a33' }
+});
+=== vars.css
+@font instrument-sans 500 600;
+@font-face { font-family: 'AI Instrument Serif'; src: url(serif.woff2); font-display: block; } @font-face { font-family: 'AI Instrument Serif'; font-style: italic; src: url(serif-italic.woff2); font-display: block; }
+:root { --cl-ink: #0d1a33; --cl-red: #ff3410; --cl-paper: #f3f7f8; --cl-name: italic 400 30px/1.15 'AI Instrument Serif'; }
+=== art.css
+#ai-art { background: linear-gradient(112deg, #f3f7f8 0%, #e6eff3 40%, #bcd6e6 72%, #7fb0d6 100%) !important; } #ai-art > .ai-picture { background: none; } #ai-art::after { content: ''; position: absolute; inset: 0; background: url(svg:grain); mix-blend-mode: overlay; opacity: .30; }
+.cl-number { position: absolute; right: 9.15vh; top: 9.15vh; height: 60.5vh; display: flex; align-items: flex-end; font: 400 75.6vh/.80 'AI Instrument Serif'; letter-spacing: -.055em; color: var(--cl-red); font-variant-numeric: lining-nums; } .cl-number[data-n="3"] { font-size: 58vh; } .cl-number[data-n="4"] { font-size: 45vh; } .cl-number[data-n="5"] { font-size: 36vh; }
+.cl-lily { position: absolute; right: 0; bottom: 0; height: 100vh; aspect-ratio: 760 / 1005; transform-origin: 56% 100%; } @keyframes cl-sway { from { transform: rotate(-.42deg); } to { transform: rotate(.42deg); } } .cl-lily > div { position: absolute; inset: 0; filter: drop-shadow(0 30px 26px #1b3a6455); } .cl-lily > div > div { position: absolute; inset: 0; background: url(lily.webp) 0 0 / 100% 100%; }
+.cl-lily > div > i { position: absolute; left: 3.9474%; top: 13.9303%; width: 68.4211%; height: 45.7711%; background: url(bloom.webp) 100% 100% / 400% 600%; opacity: 0; } .cl-lily.bloom > div > i { opacity: 1; } .cl-lily.bloom > div > div { mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) 12.5% 25.688% / 68.4211% 45.7711% no-repeat; mask-composite: exclude; }
+.cl-lily > b { position: absolute; width: var(--s); aspect-ratio: 1; transform: translate(-50%, -50%) rotate(14deg); background: radial-gradient(closest-side, #fff, #fff0 9%), radial-gradient(50% 1.1% at 50% 50%, #fff, #fff0), radial-gradient(1.1% 50% at 50% 50%, #fff, #fff0), radial-gradient(closest-side, #ffffff70, #fff0 42%); opacity: 0; animation: cl-glint 13s var(--d) ease-in-out infinite; } @keyframes cl-glint { 0%, 58% { opacity: 0; scale: .6; } 70% { opacity: 1; scale: 1; } 84%, 100% { opacity: 0; scale: .75; } } .cl-lily.bloom > b { display: none; }
+%code { text-shadow: 0 0 3px #f3f7f8, 0 0 5px #f3f7f8cc; }
+=== grain.svg
+<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 2.2 -.6'/></filter><rect width='300' height='300' filter='url(#n)'/></svg>
+=== codeFont.css
+@font jetbrains-mono 400 700;
+%code { font-variant-ligatures: none; }
+=== uiFont.css
+:root, body { --theia-ui-font-family: 'AI Instrument Sans', 'Segoe UI', sans-serif !important; --theia-ui-font-size1: 14.500px !important; --theia-ui-font-size0: 13px !important; } body { font-weight: 500; }
+=== frame.css
+html.ai-frame { --aiduino-gap: 14px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 12px; --ai-out-right: 12px; --ai-out-bottom: 4px; --ai-out-ground: transparent; }
+html.ai-frame:not(.ai-art) body { background: linear-gradient(112deg, #f3f7f8 0%, #e6eff3 40%, #bcd6e6 72%, #7fb0d6 100%) !important; } html.ai-frame :is(#theia-app-shell, #theia-left-right-split-panel, #theia-bottom-split-panel, #theia-right-content-panel, #theia-left-content-panel) { background: transparent !important; border: none !important; } #theia-right-content-panel.theia-mod-collapsed { opacity: 0; }
+#ai-cl-lines > i { position: absolute; height: 1.500px; background: var(--cl-ink); }
+%toolbar { position: relative; z-index: 13; min-height: 76px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } %toolleft, %toolright { height: 46px !important; margin: 15px 10px 0 !important; background: transparent !important; } #theia-left-right-split-panel { padding: 8px 12px 13px !important; }
+%statusbar { min-height: 38px !important; padding: 0 22px !important; background: transparent !important; } #theia-statusBar .area { flex: 0 0 auto !important; } #theia-statusBar .area.right { margin-left: 14px; }
+@media (max-height: 820px) { %toolbar { min-height: 62px !important; } %toolleft, %toolright { margin-top: 8px !important; } #theia-left-right-split-panel { padding-bottom: 8px !important; } %statusbar { min-height: 32px !important; } }
+=== panel.css
+%strip { background: transparent !important; } .theia-sidebar-menu .codicon { background: transparent !important; } %sidebody { background: transparent !important; } %sidebody :is(#theia-left-side-panel, .p-TabBar, .theia-view-container, .theia-debug-container, .theia-sidepanel-toolbar) { background: transparent !important; } %right { background: #f3f7f8ec !important; }
+%dialog { border: 1.500px solid var(--cl-ink) !important; border-radius: 0 !important; background: var(--cl-paper) !important; box-shadow: 0 18px 34px #1b3a6440 !important; padding: 14px 18px !important; } %dialogtitle { background: transparent !important; color: var(--cl-ink) !important; font: var(--cl-name) !important; text-transform: none !important; overflow: visible !important; } %dialogbody, %dialogend { background: transparent !important; padding: 10px 14px !important; margin: 0 !important; } %behind { background: #dbe8efb0 !important; }
+%note { background: var(--cl-paper) !important; border: 1.500px solid var(--cl-ink) !important; border-radius: 0; box-shadow: 0 18px 34px #1b3a6440; margin: 8px; } %menu { border: 1.500px solid var(--cl-ink) !important; border-radius: 0 !important; background: var(--cl-paper) !important; box-shadow: 0 18px 34px #1b3a6440 !important; }
+=== tabs.css
+%bars { min-height: 46px !important; border: none !important; background: transparent !important; } %tabrow { padding: 0 24px 0 14px; box-sizing: border-box; align-items: center; } %tab { height: 44px !important; min-height: 0 !important; margin: 0; padding: 0 10px !important; background: none !important; border: none !important; box-shadow: none !important; } %tabname { font: var(--cl-name) !important; padding: 0 3px; overflow: visible !important; } %taboff * { color: #5d6d86 !important; } %taboff:hover *, %tabon * { color: var(--cl-ink) !important; } %tabon::after { content: none !important; } .theia-app-centers .p-TabBar-tab.theia-mod-dirty .p-TabBar-tabCloseIcon { color: var(--cl-red) !important; }
+%side { height: 56px !important; margin: 0; background: none !important; } %sideon { background: radial-gradient(circle at 50% 50%, var(--cl-ink) 21.500px, transparent 22px) !important; box-shadow: none !important; } %sideoff:hover { background: radial-gradient(circle at 50% 50%, #0d1a3314 21.500px, transparent 22px) !important; }
+%title { font: var(--cl-name) !important; text-transform: none !important; color: var(--cl-ink) !important; overflow: visible !important; transform: translateY(9px); } #theia-left-content-panel .theia-left-side-panel.theia-sidepanel-toolbar { overflow: visible !important; } #theia-left-content-panel .arduino-list-widget > .filterable-list-container { box-sizing: border-box; padding-top: 16px; }
+%track { background: transparent !important; } %sliderv { width: 3px !important; left: 10px !important; } %slider, %thumb, *::-webkit-scrollbar-thumb { border-radius: 0 !important; background: var(--cl-ink) !important; } %slider:hover, *::-webkit-scrollbar-thumb:hover { background: var(--cl-red) !important; } %minimap { background: #0d1a3318 !important; }
+%stat { padding: 0 14px; } %stat, %stat span:not(.codicon, .fa) { font-family: 'AI Instrument Sans', sans-serif !important; font-size: 14.500px; } %stathot { background: #0d1a3314 !important; }
+=== buttons.css
+%tool { width: 54px !important; height: 46px !important; } %toolin { width: 42px !important; height: 42px !important; border-radius: 50% !important; border: 1.500px solid var(--cl-ink) !important; box-sizing: border-box; background: transparent !important; box-shadow: none !important; transition: background .2s, transform .12s; } %icon { background-color: var(--cl-ink) !important; } %wupload { background: var(--cl-red) !important; border-color: var(--cl-red) !important; } %upload { background-color: #fff !important; } %wplot, %wserial { background: var(--cl-paper) !important; } %toolon:hover > div, %toolset > div { background: var(--cl-ink) !important; } %toolon:hover > div > div, %toolset > div > div { background-color: #fff !important; } %toolon:hover > .arduino-upload-sketch--toolbar { background: #d92500 !important; border-color: #d92500 !important; } %toolon:active > div { transform: scale(.94); } %tooloff > div { opacity: .32; }
+%button { min-height: 36px; padding: 0 20px !important; border: 1.500px solid var(--cl-ink) !important; border-radius: 18px !important; font: 600 14px 'AI Instrument Sans', sans-serif !important; text-transform: none !important; color: var(--cl-ink) !important; background: transparent !important; transition: background .2s; } %mainbutton, %button:hover { color: #fff !important; background: var(--cl-ink) !important; } %mainbutton:hover { background: #d92500 !important; border-color: #d92500 !important; } %button:active { transform: scale(.97); } %button:disabled { opacity: .4; } %button:focus-visible, %tool:focus-visible { outline: 2px solid var(--cl-red) !important; outline-offset: 3px; }
+%board { height: 40px !important; margin-left: 12px; border: none !important; border-bottom: 1.500px solid var(--cl-ink) !important; border-radius: 0 !important; background: transparent !important; padding: 0 4px 0 2px !important; } %board:hover { background: #0d1a330d !important; } %input { border: none !important; border-bottom: 1.500px solid var(--cl-ink) !important; border-radius: 0 !important; background-color: transparent !important; padding: 4px 2px !important; min-height: 34px; outline: none !important; } %input:focus { border-color: var(--cl-red) !important; } select.theia-select { font: 500 14.500px 'AI Instrument Sans', sans-serif !important; appearance: none; background: url(svg:chevron) right 5px center / 13px no-repeat !important; } .theia-select option { background: var(--cl-paper); }
+=== chevron.svg
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path d='M2 4.500l5 5 5-5' fill='none' stroke='#0d1a33' stroke-width='1.600' stroke-linecap='round'/></svg>
+=== icons.css
+%sidesign { color: var(--cl-ink) !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon { color: #fff !important; } %sideplugin { background: var(--cl-ink) !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon[class*="plugin-view-container-icon"] { background: #fff !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon:is(.fa, .codicon)::before { color: #fff !important; }
+=== caret.css
+%caret { width: 2.500px !important; background: var(--cl-red) !important; }
+=== selection.css
+%selection { border-radius: 0; background: #ff341038 !important; } %line { border: none !important; background: linear-gradient(90deg, #ff341026, #ff341014 30%, transparent 52%) !important; } %lineleft { border: none !important; background: #ff341026 !important; } %number { color: #b32000 !important; font-weight: 700; } %bracket { border: none !important; background: transparent !important; box-shadow: 0 1.500px 0 var(--cl-red); }
+=== suggest.css
+%list { border: 1.500px solid var(--cl-ink) !important; border-radius: 0 !important; background: var(--cl-paper) !important; box-shadow: 0 18px 34px #1b3a6440 !important; } %listin { background: transparent !important; } %row { border-radius: 0 !important; box-shadow: 0 1px 0 #0d1a331c; } %rowon { background: var(--cl-ink) !important; } %rowon :is(.label-name, .details-label, .codicon) { color: #fff !important; } %hit { color: #b32000 !important; } %hiton { color: #ff9a80 !important; } %hint { border: 1.500px solid var(--cl-ink) !important; border-radius: 0 !important; background: var(--cl-paper) !important; box-shadow: 0 12px 26px #1b3a6440 !important; }
+=== terminal.css
+%out, %bottom .editor-container { background: transparent !important; } %outtext { text-shadow: 0 0 3px #f3f7f8, 0 0 6px #f3f7f8; } %monitor { background: #f3f7f8b8; } %monitor .head { background: #f3f7f8; padding: 6px 10px; border-bottom: 1.500px solid var(--cl-ink); }
+=== plotter.css
+body, body.dark { background: linear-gradient(112deg, #f3f7f8 0%, #e6eff3 40%, #bcd6e6 100%) !important; } .chart-container { border-top: 1.500px solid #0d1a33; background: #f3f7f8c0; } button:not(.scroll-button):not(.clear-button) { border: 1.500px solid #0d1a33 !important; border-radius: 18px !important; background: #f3f7f8 !important; color: #0d1a33 !important; }
+=== motion.css
+@keyframes cl-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } } %cards { animation: cl-in .3s ease-out; } %menu, %list.visible { animation: cl-in .14s ease-out; }
+=== upload.css
+#ai-cl-job { inset: auto auto 76px min(872px, calc(100% - 780px)) !important; width: 290px; box-sizing: border-box; padding: 14px 18px 15px; background: var(--cl-paper); border: 1.500px solid var(--cl-ink); box-shadow: 0 18px 34px #1b3a6440; opacity: 0; transform: translateY(8px); transition: .3s; } #ai-cl-job.on { opacity: 1; transform: none; } #ai-cl-job b { display: block; font: italic 400 27px/1 'AI Instrument Serif'; color: var(--cl-ink); } #ai-cl-job p { margin: 6px 0 0; font: 500 14.500px/1.2 'AI Instrument Sans', sans-serif; color: #43546f; } #ai-cl-job.bad { border-color: #b32000; } #ai-cl-job.bad b { color: #b32000; } @media (max-width: 1500px) { #ai-cl-job { inset: auto calc(76vh + 12px) 60px auto !important; } }
+=== ambient.css
+/* A breath of wind. It turns at the foot of the stem. */
+.cl-lily { animation: cl-sway 11s ease-in-out infinite alternate; } @media (prefers-reduced-motion: reduce) { .cl-lily { animation: none; } .cl-lily > b { animation: none; opacity: .9; } }
+=== extras.css
+%empty::before { content: 'Blank page'; position: absolute; left: 5%; top: 34%; font: italic 400 72px/1 'AI Instrument Serif'; color: var(--cl-ink); }
+#ai-cl-hello { background: linear-gradient(112deg, #f3f7f8 0%, #e6eff3 40%, #bcd6e6 72%, #7fb0d6 100%); animation: cl-off .6s 1.2s ease-in forwards; } #ai-cl-hello b { position: absolute; left: 5%; top: 40%; font: italic 400 clamp(60px, 8vw, 150px)/1 'AI Instrument Serif'; color: var(--cl-red); animation: cl-in .7s ease-out both; } @keyframes cl-off { to { opacity: 0; visibility: hidden; } }
+=== parts.js
+(() => {
+    'use strict';
+    const part = (layer, build) => AIduinoThemes.part('chrome-lily', layer, build);
+    part('art', tools => {
+        const art = tools.picture('<div class="ai-picture"><div class="cl-number" data-n="1"></div><div class="cl-lily"><div><div></div><i></i></div><b style="left:14%;top:39%;--s:17%;--d:-9s"></b><b style="left:56.6%;top:18.8%;--s:14%;--d:-4.500s"></b><b style="left:42%;top:92%;--s:10%;--d:-1s"></b></div></div>');
+        const number = art.querySelector('.cl-number'), lily = art.querySelector('.cl-lily'), flower = lily.querySelector('i'); let line = 1, runs = false, now = 1, goal = 1, closing = false, moving = null;
+        const show = n => { if (number.textContent === String(n)) return; number.textContent = n; number.dataset.n = String(n).length; };
+        // The line of the cursor in the open sketch
+        const look = () => { const one = window.monaco?.editor?.getEditors?.().find(e => { const node = e.getDomNode(); return node?.offsetParent && node.closest('#theia-main-content-panel'); }); line = one?.getPosition()?.lineNumber ?? 1; if (!runs) show(line); };
+        look(); const bar = document.querySelector('#theia-statusBar'); if (bar) tools.watch(bar, { childList: true, characterData: true, subtree: true }, look); tools.every(900, look); tools.on(document, 'keyup', look, true); tools.on(document, 'mouseup', () => setTimeout(look, 30), true);
+        const paint = () => { const k = Math.round(now * 23); flower.style.backgroundPosition = `${(k % 4) * 100 / 3}% ${Math.floor(k / 4) * 20}%`; };
+        const move = () => { if (moving?.going) return; moving = tools.loop(step => { const to = closing ? 0 : goal, way = to - now; now += Math.sign(way) * Math.min(Math.abs(way), step * (closing ? 1.55 : 1.3)); paint(); if (closing && now <= 0) closing = false; if (!closing && now === goal) { if (!runs) lily.classList.remove('bloom'); return false; } return true; }); };
+        // It closes when something starts, opens with the true progress, and is open again at the end, whatever the end was
+        tools.onBusy(({ phase, progress }) => {
+            if (phase === 'running') { if (!runs) { runs = true; closing = true; lily.classList.add('bloom'); } goal = Math.max(0, Math.min(1, progress ?? 0)); show(progress === null || progress === undefined ? line : Math.round(progress * 100)); move(); }
+            else if (runs) { runs = false; closing = false; goal = 1; if (phase === 'success') { show(100); tools.after(1400, () => { if (!runs) show(line); }); } else show(line); move(); }
+        });
+    });
+    part('frame', tools => { const lines = tools.layerNode('cl-lines', { z: 12, html: '<i></i>'.repeat(4) }); tools.onPlaces(places => ['side', 'main', 'bottom', 'right'].forEach((name, i) => { const r = places[name], node = lines.children[i]; node.style.display = r ? '' : 'none'; if (r) Object.assign(node.style, { left: `${r.x}px`, top: `${r.y - 1}px`, width: `${r.w}px` }); })); });
+    part('upload', tools => { const about = () => [document.title.split(' | ')[0].trim(), document.querySelector('.arduino-boards-toolbar-item--label')?.textContent.trim()].filter(one => one && !/^select/i.test(one)).join(', '); tools.job('cl-job', { verify: 'Checking the sketch', upload: 'Uploading', good: ['No errors', 'Upload finished'], bad: 'Something is wrong' }, '<b data-name></b><p></p>', ({ phase }, box) => { if (phase !== 'idle') box.querySelector('p').textContent = phase === 'failure' ? 'Output says what it is' : about(); }); });
+    part('extras', tools => { tools.splash('cl-hello', 1900, '<b>Chrome Lily</b>'); });
+})();

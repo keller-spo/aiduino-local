@@ -7,7 +7,7 @@
  * Letters: Jost for the window, Azeret Mono for code.
  * Movement: floats, settles, never bounces.
  * Nobody else would think of:  1. Snow piles up on the panels while you do not type. Typing shakes it off.
- *                              2. The aurora moves as slowly as a real one, and colours the snow and the buttons.
+ *                              2. One gust of wind runs through the spruces, the falling snow and the lake. The aurora folds, changes its colours, and the lake mirrors it.
  *                              3. It flares up when the compiler is happy, and almost goes out when not.
  * Picture: own work. Lake, mountains and spruces are a 3D model, lit only by the aurora and a little moon.
  */

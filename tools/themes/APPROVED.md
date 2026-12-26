@@ -21,3 +21,6 @@ Confirmed by the owner. Do not change the look of these themes.
 - Squiggle: as it was in round one (25 Dec 2026)
 - Garnet Blossom: from the pack of another chat, built into the IDE (25 Dec 2026)
 - Medieval Night: knight, castle and meadow, quiet borders (25 Dec 2026). The picture is AI-generated, see CREDITS.md
+- Chrome Lily: from the pack of another chat (26 Dec 2026)
+- Afterglow: from the pack of another chat, stands still on purpose (26 Dec 2026)
+- Winter Recital: from the pack of another chat (26 Dec 2026)

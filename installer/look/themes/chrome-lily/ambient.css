@@ -1,0 +1,2 @@
+/* A breath of wind. It turns at the foot of the stem. */
+.cl-lily { animation: cl-sway 11s ease-in-out infinite alternate; } @media (prefers-reduced-motion: reduce) { .cl-lily { animation: none; } .cl-lily > b { animation: none; opacity: .9; } }

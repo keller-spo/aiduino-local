@@ -1,0 +1,4 @@
+@font-face { font-family: 'AI Libre Bodoni'; src: url(../fonts/libre-bodoni-500.woff2); font-weight: 500; font-display: block; }
+@font-face { font-family: 'AI Libre Bodoni'; src: url(../fonts/libre-bodoni-700.woff2); font-weight: 700; font-display: block; }
+@font-face { font-family: 'AI Libre Bodoni'; font-weight: 500; font-style: italic; src: url(italic.woff2); font-display: block; }
+:root { --wr-line: #6b4a42; --wr-paint: linear-gradient(#1f1c1da6, #1f1c1da6), url(ground.webp) -80px -120px; }

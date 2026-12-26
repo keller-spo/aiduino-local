@@ -1,0 +1,125 @@
+=== theme.js
+/*
+ * Winter Recital
+ * Era and references: gouache paintings, a library hall at dusk on Christmas evening. Someone has just left the piano. The cat has not.
+ * Materials: matte paint in charcoal, coral, slate blue and cream, sealing wax, note paper, piano keys.
+ * Shapes: brush strokes. No line is quite straight.
+ * Frame: a brushed line around each panel, a garland on top of the sketch, a keyboard below it.
+ * Letters: Libre Bodoni for the window, IBM Plex Mono for code.
+ * Movement: snow outside, candles that breathe.
+ * Nobody else would think of:  1. Every letter you type presses a key of the piano.
+ *                              2. While it compiles, the lamps of the garland light up one after the other with the true progress.
+ *                              3. While it uploads, the tree lights up from the bottom. The star comes last.
+ * Picture: own work, painted stroke by stroke by tools/themes/art/winter-recital.
+ */
+AIduinoThemes.define({
+    id: 'winter-recital', name: 'Winter Recital', type: 'dark', group: 'Night', words: 'christmas tree piano candles snow winter gouache painting library cozy red cream garland music', mood: 'Your code lights up the tree', parts: true,
+    art: { text: 0, dim: 0, ground: '#2f2d2d', blur: 0, opacity: 100 },
+    fonts: { code: { family: 'AI Ibm Plex Mono', size: 1.07, line: 1.44 }, ui: { family: 'AI Libre Bodoni' } },
+    caret: { cursorStyle: 'line', cursorWidth: 5, cursorBlinking: 'solid' },
+    colors: {
+        text: '#f3dfc4', dim: '#c6b2a4', lines: '#c6b2a4', line: '#4a3a36', editor: '#2f2d2d', frame: '#2b2828', panel: '#262324', raised: '#8c3a34', popup: '#242122', input: '#201d1e', terminal: '#262324', terminalText: '#f3dfc4',
+        accent: '#efc08c', accentHover: '#f6d0a0', onAccent: '#3a201d', link: '#f6c993', selected: '#ffeccd', selectedHint: '#ffd9a6', selection: '#7a312c', caret: '#f6d0a0', error: '#f7947c', warning: '#eea676', ok: '#b9c2d4', status: '#c6b2a4'
+    },
+    syntax: { text: '#f3dfc4', comment: '#c6b2a4 italic', keyword: '#f7947c', type: '#b3bccd', call: '#efc08c', string: '#e2ae99', number: '#eea676', macro: '#f7947c', name: '#f3dfc4', mark: '#f3dfc4' }
+});
+=== vars.css
+@font libre-bodoni 500 700;
+@font-face { font-family: 'AI Libre Bodoni'; font-weight: 500; font-style: italic; src: url(italic.woff2); font-display: block; }
+:root { --wr-line: #6b4a42; --wr-paint: linear-gradient(#1f1c1da6, #1f1c1da6), url(ground.webp) -80px -120px; }
+=== art.css
+#ai-art { background: transparent !important; } #ai-art > .ai-picture { background-image: url(art.webp); }
+#ai-wr-off { position: absolute; inset: 0; background: url(art-lights-off.webp) 0 0 / 100% 100%; opacity: 0; transition: opacity .8s; clip-path: inset(0 0 calc(34% + 61% * var(--p, 0)) 0); } #ai-wr-off.on { opacity: 1; }
+#ai-wr-snow { position: absolute; inset: 0; width: 100%; height: 100%; mask: url(window-mask.webp) 0 0 / 100% 100%; } .wr-light { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; mix-blend-mode: screen; background: radial-gradient(#8a55483d, #8a554814 50%, transparent 70%); }
+%code { text-shadow: 0 0 3px #2a2727, 0 1px 2px #1f1c1d; }
+=== codeFont.css
+@font ibm-plex-mono 400 500;
+=== uiFont.css
+:root, body { --theia-ui-font-family: 'AI Libre Bodoni', 'Georgia', serif !important; --theia-ui-font-size1: 15px !important; --theia-ui-font-size0: 13.500px !important; } body { font-weight: 500; }
+=== frame.css
+html.ai-frame { --aiduino-gap: 38px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 14px; --ai-out-right: 10px; --ai-out-bottom: 6px; }
+html.ai-frame body { background: transparent !important; } html.ai-frame :is(#theia-app-shell, #theia-left-right-split-panel, #theia-bottom-split-panel, #theia-right-content-panel) { background: transparent !important; border: none !important; } #theia-right-content-panel > .theia-app-sidebar-container { border: none !important; background: transparent !important; }
+#ai-wr-ground { background: #2b2828 url(ground.webp) 0 0 / max(100%, 1920px) auto; } #ai-wr-ground > i { position: absolute; background: #1c191a; border-radius: 4px 7px 3px 6px; }
+#ai-wr-frame > div { position: absolute; box-sizing: border-box; border: 8px solid transparent; border-image: url(frame.webp) 14 stretch; } #ai-wr-garland { overflow: visible; } #ai-wr-garland > div { position: absolute; height: 64px; background: url(garland.webp) 0 0 / 100% 100%; } #ai-wr-garland i { position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #4d3d39; transition: .35s; } #ai-wr-garland i.l { background: #ffe6bd; box-shadow: 0 0 0 3px #b8655a99, 0 0 0 6px #5b3d3999; }
+#ai-wr-keys > div { position: absolute; height: 24px; background: #1f1c1d; overflow: hidden; } #ai-wr-keys i { position: absolute; top: 2px; width: 15px; height: 20px; border-radius: 0 0 2px 2px; background: linear-gradient(180deg, #d9a478 0 5px, #efc79a 5px 17px, #b98562 17px); box-shadow: inset -1.500px 0 #7b524b; transition: .18s; } #ai-wr-keys i.b { width: 9px; height: 12px; background: linear-gradient(180deg, #232021 9px, #4d3f3e 9px); box-shadow: none; z-index: 1; } #ai-wr-keys i.d { transform: translateY(2px); background: #e8694a; }
+%toolbar { position: relative; z-index: 14; min-height: 78px !important; border: none !important; background: transparent !important; } #arduino-toolbar-container { background: transparent !important; } %toolleft, %toolright { height: 54px !important; margin: 12px 20px 0 !important; background: transparent !important; } #theia-left-right-split-panel { padding: 12px 10px 16px 14px !important; }
+%statusbar { min-height: 38px !important; padding: 0 22px 4px !important; background: transparent !important; }
+@media (max-height: 820px) { %toolbar { min-height: 68px !important; } %toolleft, %toolright { margin-top: 6px !important; } #theia-left-right-split-panel { padding-bottom: 12px !important; } %statusbar { min-height: 32px !important; } }
+=== panel.css
+%strip { background: linear-gradient(#1f1c1d99, #1f1c1d99), var(--wr-paint) !important; box-shadow: 2px 0 0 #3d3230; z-index: 1; } .theia-sidebar-menu .codicon { background: transparent !important; } %sidebody, %right { background: var(--wr-paint) !important; } %sidebody :is(#theia-left-side-panel, .p-TabBar, .theia-view-container, .theia-debug-container, .theia-sidepanel-toolbar) { background: transparent !important; }
+%dialog { position: relative; border: none !important; border-radius: 0 !important; background: linear-gradient(#1f1c1dc0, #1f1c1dc0), #242122 url(ground.webp) !important; box-shadow: 0 0 0 4px #1c191a, 0 22px 50px #000b !important; padding: 16px 20px !important; } %dialog::after { content: ''; position: absolute; inset: 0; border: 8px solid transparent; border-image: url(frame.webp) 14 stretch; pointer-events: none; } %dialogtitle { background: transparent !important; color: #f6d0a0 !important; font: 700 19px 'AI Libre Bodoni', serif !important; text-transform: none !important; } %dialogbody, %dialogend { background: transparent !important; padding: 10px 14px !important; margin: 0 !important; } %behind { background: #1c191ab8 !important; }
+%note { background: #242122 !important; border: 2px solid var(--wr-line) !important; border-radius: 3px 4px 2px 4px; box-shadow: 0 0 0 3px #1f1c1d, 0 14px 30px #0009; margin: 10px; } %menu { border: 2px solid var(--wr-line) !important; border-radius: 3px 4px 2px 4px !important; background: #242122 !important; box-shadow: 0 0 0 3px #1f1c1d, 0 14px 30px #0009 !important; }
+=== tabs.css
+/* Note paper */
+%bars { background: linear-gradient(#1f1c1d99, #1f1c1d99), var(--wr-paint) !important; border: none !important; box-shadow: inset 0 -2px 0 var(--wr-line); } %tabrow { padding: 0 20px 0 8px; box-sizing: border-box; } %tab { height: 32px !important; min-height: 0 !important; margin: 0 2px 0 0; padding: 0 2px !important; background: none !important; box-shadow: none !important; border-style: solid !important; border-color: transparent !important; border-width: 0 20px !important; border-image: none !important; } %tabname { font-size: 15.500px !important; font-weight: 700; } %taboff * { color: #c6b2a4 !important; } %taboff:hover * { color: #f6d0a0 !important; } %tabon { border-image: url(tab.webp) 0 40 0 40 fill / 0 20px stretch !important; } %tabon * { color: #3a201d !important; } %tabon::after { content: none !important; }
+%side { height: 54px !important; background: none !important; } %sideon { background: url(row.webp) 60% 50% / 200% 90% no-repeat !important; box-shadow: none !important; } %sideoff:hover { filter: brightness(1.35); } %title { font: 700 18px 'AI Libre Bodoni', serif !important; text-transform: none !important; color: #f3dfc4 !important; }
+%track { background: transparent !important; } %sliderv { width: 7px !important; left: 4px !important; } %slider, %thumb, *::-webkit-scrollbar-thumb { border-radius: 3px 2px 4px 2px !important; background: var(--wr-line) !important; } %slider:hover, *::-webkit-scrollbar-thumb:hover { background: #d85c49 !important; } %minimap { background: #efc08c22 !important; }
+%stat { padding: 0 14px; } %stat, %stat span:not(.codicon, .fa) { font-family: 'AI Libre Bodoni', serif !important; font-size: 15px; } %stathot { background: #7a312c90 !important; }
+=== buttons.css
+/* Seals of wax */
+%tool { width: 58px !important; height: 54px !important; } %toolin { width: 52px !important; height: 52px !important; background: url(seal-dark.webp) center / 52px no-repeat !important; transition: transform .25s; } %wverify, %wupload { background-image: url(seal-red.webp) !important; } %icon { background-color: #f0c795 !important; } %verify, %upload { background-color: #ffe6c4 !important; } %tooloff > div { opacity: .5; } %toolon:hover > div { transform: translateY(-1px) rotate(-3deg); } %toolon:active > div { transform: scale(.95); } %toolset > div { filter: brightness(1.45); }
+%button { min-height: 34px; padding: 0 20px !important; border: 2px solid var(--wr-line) !important; border-radius: 3px 2px 4px 2px !important; font: 700 15px 'AI Libre Bodoni', serif !important; text-transform: none !important; color: #f3dfc4 !important; background: #232021 !important; } %mainbutton { color: #ffeccd !important; border-color: transparent !important; background: url(row.webp) center / 100% 118% no-repeat !important; } %button:hover { filter: brightness(1.2); } %button:active { transform: translateY(1px); } %button:disabled { opacity: .5; } %button:focus-visible, %tool:focus-visible { outline: 2px solid #f6d0a0 !important; outline-offset: 3px; }
+%board { height: 38px !important; margin-left: 12px; border: 2px solid var(--wr-line) !important; border-radius: 3px 2px 4px 2px !important; background: #232021 !important; padding: 0 12px !important; } %board:hover { background: #2c2728 !important; } %board .caret { color: #f3dfc4 !important; } %input { border: 2px solid #4a3a36 !important; border-radius: 2px !important; background-color: #201d1e !important; padding: 3px 9px !important; min-height: 31px; outline: none !important; } %input:focus { border-color: #b8655a !important; } select.theia-select { font: 500 15px 'AI Libre Bodoni', serif !important; appearance: none; background: #201d1e url(svg:chevron) right 7px center / 12px no-repeat !important; } .theia-select option { background: #201d1e; }
+=== chevron.svg
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'><path d='M2 4.500h10l-5 6z' fill='#c6b2a4'/></svg>
+=== icons.css
+%sidesign { color: #c6b2a4 !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon { color: #f6d0a0 !important; } %sideplugin { background: #c6b2a4 !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon[class*="plugin-view-container-icon"] { background: #f6d0a0 !important; }
+=== caret.css
+/* A small candle */
+%caret { width: 5px !important; overflow: visible !important; border-radius: 1px; background: linear-gradient(transparent 5px, #0000 5px), linear-gradient(90deg, #fff0cf, #d99a5e) !important; clip-path: none; } .monaco-editor .cursors-layer > .cursor::before { content: ''; position: absolute; left: -1px; top: -7px; width: 7px; height: 10px; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; background: radial-gradient(circle at 50% 75%, #fffbe0 20%, #ffc05a 55%, #ff6a1f); box-shadow: 0 0 0 2px #8a554855; } .monaco-editor.focused .cursors-layer > .cursor::before { animation: wr-flame 3s ease-in-out infinite; } @keyframes wr-flame { 0%, 100% { opacity: .8; } 23% { opacity: .5; } 41% { opacity: .95; } 66% { opacity: .6; } 82% { opacity: 1; } }
+=== selection.css
+%selection { border-radius: 2px 3px 2px 4px; background: #7a312cd0 !important; } %line { border: none !important; background: linear-gradient(90deg, #7a312c59, #7a312c33 24%, transparent 40%) !important; } %lineleft { border: none !important; background: linear-gradient(90deg, transparent, #7a312c59) !important; } %number { color: #f6d0a0 !important; font-weight: 500; } %bracket { border: none !important; background: #efc08c28 !important; box-shadow: inset 0 0 0 1px #efc08c90; }
+=== suggest.css
+%list { border: 2px solid var(--wr-line) !important; border-radius: 3px 4px 2px 4px !important; background: #242122 !important; box-shadow: 0 0 0 3px #1f1c1d, 0 14px 30px #000a !important; } %listin { background: transparent !important; } %row { border-radius: 0 !important; } %rowon { background: url(row.webp) 0 50% / 100% 130% no-repeat !important; } %rowon :is(.label-name, .details-label, .codicon) { color: #ffeccd !important; } %list .details-label { font: italic 500 14px 'AI Libre Bodoni', serif !important; opacity: 1 !important; } %hit { color: #f6c993 !important; } %hiton { color: #ffd9a6 !important; } %hint { border: 2px solid var(--wr-line) !important; border-radius: 3px 4px 2px 4px !important; background: #242122 !important; box-shadow: 0 0 0 3px #1f1c1d, 0 12px 26px #000a !important; }
+=== terminal.css
+%out, %bottom .editor-container { background: transparent !important; } html.ai-frame { --ai-out-ground: linear-gradient(#1f1c1da6, #1f1c1da6), url(ground.webp) -80px -120px; } %monitor .head { background: #1f1c1d; padding: 6px 10px; border-bottom: 2px solid var(--wr-line); }
+=== plotter.css
+body, body.dark { background: linear-gradient(#1f1c1d90, #1f1c1d90), url(ground.webp) !important; } .chart-container { border: 2px solid #6b4a42; background: #242122e0; } button:not(.scroll-button):not(.clear-button) { border: 2px solid #6b4a42 !important; border-radius: 3px !important; background: #8c3a34 !important; color: #ffeccd !important; }
+=== motion.css
+@keyframes wr-in { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } } %cards { animation: wr-in .35s ease-out; } %menu, %list.visible { animation: wr-in .14s ease-out; }
+=== upload.css
+#ai-wr-job { inset: auto 48px 80px auto !important; padding: 13px 22px 14px; background: #242122; border: 2px solid var(--wr-line); border-radius: 3px 4px 2px 4px; box-shadow: 0 0 0 3px #1f1c1d, 0 16px 34px #000a; opacity: 0; transform: translateY(6px); transition: .35s; min-width: 210px; } #ai-wr-job.on { opacity: 1; transform: none; } #ai-wr-job b { display: block; font: 700 19px/1.2 'AI Libre Bodoni', serif; color: #f6d0a0; } #ai-wr-job.bad b { color: #f7947c; } #ai-wr-job i { font: italic 500 15px/1.3 'AI Libre Bodoni', serif; color: #c6b2a4; }
+=== ambient.css
+/* The candles breathe */
+.wr-light { animation: wr-flame 5.500s ease-in-out infinite; }
+=== extras.css
+body, .theia-ApplicationShell { cursor: url(svg:mouse) 2 2, default; } %empty::before { content: 'The bench is free'; position: absolute; left: 7%; top: 42%; font: 700 40px 'AI Libre Bodoni', serif; color: #f3dfc4; }
+#ai-wr-hello { background: #2b2828 url(art.webp) 60% 40% / cover; animation: wr-off .7s 1.3s ease-in forwards; } #ai-wr-hello::before { content: ''; position: absolute; inset: 0; background: #1c191a; animation: wr-off 1.1s ease-out forwards; } #ai-wr-hello b { position: absolute; left: 6%; top: 42%; font: 700 clamp(40px, 4.8vw, 84px)/1.1 'AI Libre Bodoni', serif; color: #f3dfc4; animation: wr-in 1s .2s both; } @keyframes wr-off { to { opacity: 0; } }
+=== mouse.svg
+<svg xmlns='http://www.w3.org/2000/svg' width='26' height='28'><path d='M2 2l1.500 20 5-4.600 3.800 8 3.800-1.800-3.800-7.800 7-.8z' fill='#f3dfc4' stroke='#1c191a' stroke-width='2' stroke-linejoin='round'/></svg>
+=== parts.js
+(() => {
+    'use strict';
+    const part = (layer, build) => AIduinoThemes.part('winter-recital', layer, build); let photo = null;
+    part('art', tools => { photo = tools.photo({ x: .5, y: .09 }); tools.onDispose(() => { photo = null; }); });
+
+    part('frame', tools => {
+        const names = ['side', 'right', 'bottom', 'main'], cells = names.map(name => `<div class="${name}"></div>`).join(''), ground = tools.layerNode('wr-ground', { under: true, z: -4, html: '<i></i>'.repeat(4) }), frame = tools.layerNode('wr-frame', { z: 12, html: cells });
+        const garland = tools.layerNode('wr-garland', { z: 13, html: `<div>${Array.from({ length: 54 }, (_, i) => `<i style="left:${1.6 + i * 1.812}%;top:${(34 + 9 * Math.sin(i * 1.9) + 8 * Math.sin(i * .7)).toFixed(1)}px"></i>`).join('')}</div>` }).firstElementChild, lamps = [...garland.children], keys = tools.layerNode('wr-keys', { z: 12, html: '<div></div>' }).firstElementChild; let count = 0;
+        const put = (node, r, more) => { node.style.display = r ? '' : 'none'; if (r) Object.assign(node.style, { left: `${r.x - more}px`, top: `${r.y - more}px`, width: `${r.w + 2 * more}px`, height: `${r.h + 2 * more}px` }); };
+        tools.onPlaces(places => {
+            names.forEach((name, i) => { put(frame.children[i], places[name], 8); put(ground.children[i], places[name], 9); }); const m = places.main, b = places.bottom; garland.style.display = m ? '' : 'none'; keys.style.display = m && b ? '' : 'none'; if (!m) return;
+            Object.assign(garland.style, { left: `${m.x - 22}px`, top: `${m.y - 47}px`, width: `${m.w + 44}px` }); if (!b) return; Object.assign(keys.style, { left: `${m.x}px`, width: `${m.w}px`, top: `${m.y + m.h + (b.y - m.y - m.h) / 2 - 12}px` });
+            const n = Math.ceil(m.w / 15.15); if (n === count) return; count = n; let all = ''; for (let i = 0; i < n; i++) { all += `<i style="left:${(i * 15.15).toFixed(2)}px"></i>`; if (i % 7 !== 2 && i % 7 !== 6) all += `<i class="b" style="left:${(i * 15.15 + 10.6).toFixed(2)}px"></i>`; } keys.innerHTML = all;
+        });
+        // Each letter is one key
+        tools.on(window, 'keydown', event => { if (event.ctrlKey || event.metaKey || event.altKey || !event.target.closest?.('.monaco-editor') || !(event.key.length === 1 || ['Enter', 'Backspace', 'Tab'].includes(event.key))) return; const key = keys.children[(event.key.charCodeAt(0) * 37) % (keys.children.length || 1)]; if (!key) return; key.classList.add('d'); tools.after(260, () => key.classList.remove('d')); }, true);
+        // The lamps are the true progress. After success they stay on for a moment.
+        const light = p => lamps.forEach((lamp, i) => lamp.classList.toggle('l', i < p * lamps.length)); tools.onBusy(({ phase, progress }) => light(phase === 'running' ? progress ?? 0 : phase === 'success' ? 1 : 0));
+    });
+
+    part('ambient', tools => {
+        if (!photo) return; for (const [x, y, w, h, late] of [[57.7, 10.2, 24.1, 33.9, 0], [41.4, 40, 17.8, 28.2, 3.4], [96, 39, 17.8, 28.2, 2.1]]) photo.over(`<div class="wr-light" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;animation-delay:-${late}s"></div>`);
+        if (tools.calm || tools.light) return; const canvas = document.createElement('canvas'), g = canvas.getContext('2d'); canvas.id = 'ai-wr-snow'; let W = 1, H = 1; photo.over('', size => { W = canvas.width = Math.round(size.w); H = canvas.height = Math.round(size.h); }).append(canvas);
+        const flakes = Array.from({ length: 150 }, () => ({ x: .44 + Math.random() * .53, y: Math.random() * .52, r: .7 + Math.random() ** 3 * 2, v: 9 + Math.random() * 13, p: Math.random() * 7 })); let time = 0;
+        tools.every(40, () => { time += .04; const k = W / 1576; g.clearRect(0, 0, W, H); g.fillStyle = '#f0c8a4'; for (const f of flakes) { f.y += f.v * .04 * (.6 + f.r * .5) / 886; f.x -= .2 / 1576; if (f.y > .5) { f.y = .045; f.x = .455 + Math.random() * .52; } g.globalAlpha = Math.min(1, .35 + f.r * .2); g.beginPath(); g.arc(f.x * W + Math.sin(time / 1.8 + f.p) * 5 * k, f.y * H, f.r * k, 0, 7); g.fill(); } });
+    });
+
+    part('upload', tools => {
+        const off = photo?.over('<div id="ai-wr-off"></div>').firstElementChild; let sending = false;
+        tools.onBusy(({ phase, kind, progress }) => { if (!off) return; const what = kind ?? tools.busy.kind ?? tools.busy.what; if (phase === 'running') { if (what === 'upload' && !sending) { sending = true; off.classList.add('on'); } if (sending) off.style.setProperty('--p', progress ?? 0); } else { sending = false; if (phase === 'success') off.style.setProperty('--p', 1.09); off.classList.remove('on'); } });
+        tools.job('wr-job', { verify: 'Lighting the garland', upload: 'Lighting the tree', good: ['The sketch is fine', 'The star is lit'], bad: 'It went dark' }, '<b data-name></b><i></i>', ({ phase, progress }, box) => { if (phase !== 'idle') box.querySelector('i').textContent = phase === 'failure' ? 'Output says why' : phase === 'success' ? 'Done' : progress === null || progress === undefined ? 'Working on it' : `${Math.round(progress * 100)} %`; });
+    });
+    part('sounds', tools => { const notes = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880], piano = (p, v, d = 0) => { tools.tone(p, .9, v, 'triangle', d); tools.tone(p * 2, .4, v * .3, 'sine', d); }; tools.on(window, 'keydown', event => { if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && event.target.closest?.('.monaco-editor')) piano(notes[event.key.charCodeAt(0) % notes.length], .010); }, true); tools.onBusy(({ phase }) => { if (phase === 'success') [262, 330, 392, 523].forEach((p, i) => piano(p, .028, i * .05)); }); });
+    part('extras', tools => { tools.splash('wr-hello', 2000, '<b>Winter Recital</b>'); });
+})();

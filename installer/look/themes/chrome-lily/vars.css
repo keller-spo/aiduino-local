@@ -1,0 +1,4 @@
+@font-face { font-family: 'AI Instrument Sans'; src: url(../fonts/instrument-sans-500.woff2); font-weight: 500; font-display: block; }
+@font-face { font-family: 'AI Instrument Sans'; src: url(../fonts/instrument-sans-600.woff2); font-weight: 600 700; font-display: block; }
+@font-face { font-family: 'AI Instrument Serif'; src: url(serif.woff2); font-display: block; } @font-face { font-family: 'AI Instrument Serif'; font-style: italic; src: url(serif-italic.woff2); font-display: block; }
+:root { --cl-ink: #0d1a33; --cl-red: #ff3410; --cl-paper: #f3f7f8; --cl-name: italic 400 30px/1.15 'AI Instrument Serif'; }

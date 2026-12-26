@@ -1,0 +1,4 @@
+#ai-art { background: transparent !important; } #ai-art > .ai-picture { background-image: url(art.webp); }
+#ai-wr-off { position: absolute; inset: 0; background: url(art-lights-off.webp) 0 0 / 100% 100%; opacity: 0; transition: opacity .8s; clip-path: inset(0 0 calc(34% + 61% * var(--p, 0)) 0); } #ai-wr-off.on { opacity: 1; }
+#ai-wr-snow { position: absolute; inset: 0; width: 100%; height: 100%; mask: url(window-mask.webp) 0 0 / 100% 100%; } .wr-light { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; mix-blend-mode: screen; background: radial-gradient(#8a55483d, #8a554814 50%, transparent 70%); }
+#theia-main-content-panel .monaco-editor .view-lines { text-shadow: 0 0 3px #2a2727, 0 1px 2px #1f1c1d; }

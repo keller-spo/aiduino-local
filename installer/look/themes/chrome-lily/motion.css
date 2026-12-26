@@ -1,0 +1,1 @@
+@keyframes cl-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } } :is(.theia-notification-list-item-container, .dialogBlock) { animation: cl-in .3s ease-out; } .p-Menu, .monaco-editor .suggest-widget.visible { animation: cl-in .14s ease-out; }

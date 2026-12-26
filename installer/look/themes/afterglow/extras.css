@@ -1,0 +1,2 @@
+#theia-main-content-panel:not(:has(> .p-DockPanel-widget))::before { content: 'Nothing is open'; position: absolute; left: 6%; top: 40%; font: 400 24px 'AI Jetbrains Mono', monospace; color: #8fa8a2; }
+#ai-ag-hello { background: #11131b url(art.webp) left center / cover; animation: ag-off .7s .9s ease-in forwards; } #ai-ag-hello::before { content: ''; position: absolute; inset: 0; background: #0c0f15; animation: ag-off .9s ease-out forwards; } @keyframes ag-off { to { opacity: 0; } }

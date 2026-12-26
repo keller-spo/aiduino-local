@@ -1,0 +1,1 @@
+#theia-bottom-content-panel > .p-DockPanel-widget, #theia-bottom-content-panel .editor-container { background: transparent !important; } html.ai-frame { --ai-out-ground: linear-gradient(#1f1c1da6, #1f1c1da6), url(ground.webp) -80px -120px; } .serial-monitor .head { background: #1f1c1d; padding: 6px 10px; border-bottom: 2px solid var(--wr-line); }

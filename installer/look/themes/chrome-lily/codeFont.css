@@ -1,0 +1,3 @@
+@font-face { font-family: 'AI Jetbrains Mono'; src: url(../fonts/jetbrains-mono-400.woff2); font-weight: 400; font-display: block; }
+@font-face { font-family: 'AI Jetbrains Mono'; src: url(../fonts/jetbrains-mono-700.woff2); font-weight: 700; font-display: block; }
+#theia-main-content-panel .monaco-editor .view-lines { font-variant-ligatures: none; }
