@@ -26,3 +26,5 @@ Confirmed by the owner. Do not change the look of these themes.
 - Winter Recital: from the pack of another chat (26 Dec 2026)
 - Silver Thorn: from the pack of another chat, stands still on purpose (26 Dec 2026)
 - Last Call: from the pack of another chat (26 Dec 2026)
+- Polar Night: the living version with moving aurora, wind and snow (26 Dec 2026)
+- Chrome Dragon: from the pack of another chat, does not react to compile and upload on purpose (26 Dec 2026)

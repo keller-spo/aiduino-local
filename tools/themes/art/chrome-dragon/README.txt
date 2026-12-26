@@ -1,0 +1,1 @@
+Run in order: 1, 2, 3, 4. tools.py holds the enlarger; the model file is downloaded separately (link in credits.txt). Paths point to /home/claude/cd, adjust them. code_sample.py is read by 4_build.py as page.py.

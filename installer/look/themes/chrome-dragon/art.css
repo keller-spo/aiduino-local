@@ -1,0 +1,5 @@
+/* The sky of the picture, going on to the left into night */
+#ai-art { background: linear-gradient(90deg, #050d1f 0%, #06122af7 28%, #081a38e0 48%, #0c274e85 62%, #123c6e00 77%), linear-gradient(#123c6e 0%, #164070 14%, #1b4876 26%, #265680 38%, #386a8d 50%, #4e809d 62%, #6696ac 74%, #7da7ba 87%, #93b2c4 100%) !important; } #ai-art > .ai-picture { display: none; }
+#ai-art::after { content: ''; position: absolute; inset: 0; mix-blend-mode: overlay; opacity: .36; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 2.2 -.6'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"); }
+#ai-cd-dragon { overflow: hidden; } #ai-cd-dragon > div { position: absolute; background: url(dragon.webp) 0 0 / 100% 100%; }
+#theia-main-content-panel .monaco-editor .view-lines { text-shadow: 0 1px 3px #050d1fcc; }

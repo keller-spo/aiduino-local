@@ -1,0 +1,111 @@
+=== theme.js
+/*
+ * Chrome Dragon
+ * Era and references: airbrushed tank art, chrome tattoos, sports car dashboards around 2001.
+ * Materials: black chrome, red enamel, dark glass, evening sky.
+ * Shapes: round chrome rods and stars with long thin rays.
+ * Frame: a rod of black chrome around every area. The dragon climbs over it.
+ * Letters: Michroma for names, Instrument Sans for the window, Geist Mono for code.
+ * Movement: the dragon floats a little, light runs over his chrome, single glints. He reacts to nothing, on purpose.
+ * Nobody else would think of:  1. The dragon leaves the code window: over the frame, over Output, almost out of the window.
+ *                              2. The frames and buttons are made of the same chrome as he is.
+ *                              3. Upload sits in front of a small copy of his star. It turns when you point at it.
+ * Picture: made by the owner of this project with ChatGPT. See CREDITS.md.
+ */
+AIduinoThemes.define({
+    id: 'chrome-dragon', name: 'Chrome Dragon', type: 'dark', group: 'Night', words: 'dragon chrome airbrush red star blue sky metal tattoo y2k silver', mood: 'Black chrome, one red star', parts: true,
+    art: { text: 0, dim: 0, ground: '#0a1c3a', blur: 0, opacity: 100 },
+    fonts: { code: { family: 'AI Geist Mono', size: 1.04, line: 1.51 }, ui: { family: 'AI Instrument Sans' } },
+    caret: { cursorStyle: 'line', cursorWidth: 3, cursorBlinking: 'blink' },
+    colors: {
+        text: '#f2f6f9', dim: '#b7c9d8', lines: '#91abc2', line: '#3d5470', editor: '#0a1c3a', frame: '#081530', panel: '#071124', raised: '#d81802', popup: '#071124', input: '#071124', terminal: '#081730', terminalText: '#dbe6ee',
+        accent: '#db1a04', accentHover: '#e8260c', onAccent: '#ffffff', link: '#8fd0f5', selected: '#ffffff', selectedHint: '#ffffff', selection: '#8a1a20', caret: '#fc1e06', error: '#ff9a85', warning: '#f3d24a', ok: '#8fd0f5', status: '#f2f6f9'
+    },
+    syntax: { text: '#f2f6f9', comment: '#a3bacd', keyword: '#ff9a85', type: '#8fd0f5', call: '#ffffff', string: '#f3d24a', number: '#f3d24a', macro: '#ff9a85', name: '#f2f6f9', mark: '#f2f6f9' }
+});
+=== vars.css
+@font michroma 400;
+@font instrument-sans 500 600;
+:root { --cd-ink: #050912; --cd-red: #fc1e06; --cd-name: 400 13px/1.3 'AI Michroma', sans-serif; --cd-rim: 0 0 0 1.500px #c4d3df, 0 0 0 3px #050912; --cd-pop: 0 0 0 1.500px #c4d3df, 0 0 0 3px #050912, 0 18px 34px #020818b0; --cd-hot: linear-gradient(#e8341a, #d81802 50%, #b01000 52%, #d61f08); }
+=== art.css
+/* The sky of the picture, going on to the left into night */
+#ai-art { background: linear-gradient(90deg, #050d1f 0%, #06122af7 28%, #081a38e0 48%, #0c274e85 62%, #123c6e00 77%), linear-gradient(#123c6e 0%, #164070 14%, #1b4876 26%, #265680 38%, #386a8d 50%, #4e809d 62%, #6696ac 74%, #7da7ba 87%, #93b2c4 100%) !important; } #ai-art > .ai-picture { display: none; }
+#ai-art::after { content: ''; position: absolute; inset: 0; mix-blend-mode: overlay; opacity: .36; background: url(svg:grain); }
+#ai-cd-dragon { overflow: hidden; } #ai-cd-dragon > div { position: absolute; background: url(dragon.webp) 0 0 / 100% 100%; }
+%code { text-shadow: 0 1px 3px #050d1fcc; }
+=== grain.svg
+<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 2.2 -.6'/></filter><rect width='300' height='300' filter='url(#n)'/></svg>
+=== codeFont.css
+@font geist-mono 400 600;
+=== uiFont.css
+:root, body { --theia-ui-font-family: 'AI Instrument Sans', 'Segoe UI', sans-serif !important; --theia-ui-font-size1: 14.500px !important; --theia-ui-font-size0: 13px !important; } body { font-weight: 500; }
+=== frame.css
+html.ai-frame { --aiduino-gap: 28px; --aiduino-radius: 0px; --aiduino-line: transparent; --ai-out-left: 8px; --ai-out-right: 8px; --ai-out-bottom: 6px; --ai-out-ground: transparent; }
+html.ai-frame:not(.ai-art) body { background: linear-gradient(100deg, #050d1f 28%, #0c274e 62%, #265680) !important; } html.ai-frame :is(#theia-app-shell, #theia-left-right-split-panel, #theia-bottom-split-panel, #theia-right-content-panel, #theia-left-content-panel) { background: transparent !important; border: none !important; } #theia-right-content-panel.theia-mod-collapsed { opacity: 0; }
+/* A chrome rod with dark glass in it. The editor has no glass, there the sky goes on. */
+.cd-box { position: absolute; } .cd-box::after { content: ''; position: absolute; inset: 0; border: 26px solid transparent; border-image: url(frame.webp) 52 / 26px stretch; filter: drop-shadow(0 6px 8px #02081866); } .cd-box:not(.main)::before { content: ''; position: absolute; inset: 5px; border-radius: 18px; background: linear-gradient(100deg, #050c1cf0, #081730e6 60%, #0a2144d9); } .cd-box.right::before { background: #071124f5 !important; }
+%toolbar { position: relative; z-index: 13; min-height: 80px !important; border: none !important; background: transparent !important; overflow: visible !important; } #arduino-toolbar-container { background: transparent !important; overflow: visible !important; } %toolleft, %toolright { height: 60px !important; margin: 10px 14px 0 !important; background: transparent !important; overflow: visible !important; } #theia-left-right-split-panel { padding: 11px 30px 15px !important; }
+%statusbar { min-height: 44px !important; padding: 0 22px 6px !important; background: transparent !important; } #theia-statusBar .area { flex: 0 0 auto !important; } #theia-statusBar .area.right { margin-left: 8px; }
+@media (max-height: 820px) { %toolbar { min-height: 68px !important; } %toolleft, %toolright { margin-top: 4px !important; } #theia-left-right-split-panel { padding: 10px 22px 13px !important; } %statusbar { min-height: 34px !important; padding-bottom: 2px !important; } html.ai-frame { --aiduino-gap: 24px; } }
+=== panel.css
+%strip, %sidebody { background: transparent !important; } .theia-sidebar-menu .codicon { background: transparent !important; } %sidebody :is(#theia-left-side-panel, .p-TabBar, .theia-view-container, .theia-debug-container, .theia-sidepanel-toolbar) { background: transparent !important; } %right { background: transparent !important; }
+%dialog { border: none !important; border-radius: 14px !important; background: #071124 !important; box-shadow: var(--cd-pop) !important; padding: 14px 18px !important; } %dialogtitle { background: transparent !important; color: #f2f6f9 !important; font: 400 16px/1.4 'AI Michroma', sans-serif !important; text-transform: none !important; } %dialogbody, %dialogend { background: transparent !important; padding: 10px 14px !important; margin: 0 !important; } %behind { background: #040a18b8 !important; }
+%note { border: none !important; border-radius: 12px !important; background: #071124 !important; box-shadow: var(--cd-pop) !important; margin: 12px; } %menu { border: none !important; border-radius: 10px !important; background: #071124 !important; box-shadow: var(--cd-pop) !important; }
+=== tabs.css
+%bars { min-height: 46px !important; border: none !important; background: transparent !important; } %tabrow { padding: 0 24px 0 6px; box-sizing: border-box; align-items: center; } %tab { height: 40px !important; min-height: 0 !important; margin: 0 6px 0 0; padding: 0 12px !important; background: none !important; border: none !important; box-shadow: none !important; position: relative; } %tabname { font: var(--cd-name) !important; letter-spacing: .02em; overflow: visible !important; } %taboff * { color: #b7c9d8 !important; } %tabon *, %taboff:hover * { color: #fff !important; }
+%tabon::after { content: '' !important; position: absolute !important; inset: auto -26px 1px 3px !important; width: auto !important; height: 5px !important; border: none !important; background: var(--cd-red) !important; clip-path: polygon(0 50%, 10% 0, 100% 50%, 10% 100%); } %bottom %tabon::after { background: #c4d3df !important; height: 3px !important; inset: auto -20px 3px 3px !important; }
+%side { height: 57px !important; background: none !important; } %sideon { background: url(button-red.webp) center / 50px no-repeat !important; box-shadow: none !important; } %sideoff:hover { filter: brightness(1.5); }
+%title { font: var(--cd-name) !important; text-transform: none !important; color: #f2f6f9 !important; overflow: visible !important; transform: translateY(8px); } #theia-left-content-panel .theia-left-side-panel.theia-sidepanel-toolbar { overflow: visible !important; } #theia-left-content-panel .arduino-list-widget > .filterable-list-container { box-sizing: border-box; padding-top: 16px; }
+%track { background: transparent !important; } %sliderv { width: 5px !important; left: 5px !important; background: linear-gradient(90deg, #fff, #8fa5b8 40%, #0b1322 70%, #5b7186) !important; box-shadow: 0 0 0 1px var(--cd-ink); } %slider, %thumb, *::-webkit-scrollbar-thumb { border-radius: 3px !important; background-color: #8fa5b8 !important; } %slider:hover, *::-webkit-scrollbar-thumb:hover { filter: brightness(1.2); } %minimap { background: #c4d3df1c !important; }
+%stat { padding: 0 14px; } %stat, %stat span:not(.codicon, .fa) { font-family: 'AI Instrument Sans', sans-serif !important; font-size: 14.500px; } %stathot { background: #fc1e0640 !important; }
+=== buttons.css
+%tool { width: 62px !important; height: 60px !important; overflow: visible !important; } %toolin { position: relative; width: 54px !important; height: 54px !important; box-sizing: border-box; border: none !important; border-radius: 50% !important; background: url(button.webp) center / 54px no-repeat !important; box-shadow: none !important; filter: drop-shadow(0 5px 6px #02081880); transition: filter .2s, transform .12s; overflow: visible !important; } %icon { position: relative; z-index: 2; width: 22px !important; height: 22px !important; -webkit-mask-size: 25px !important; mask-size: 25px !important; background-color: #fff !important; }
+.arduino-tool-item:has(.arduino-upload-sketch--toolbar) { margin: 0 14px 0 12px !important; } %wupload { background: none !important; } %wupload::before { content: ''; position: absolute; inset: -15px; background: url(star-big.webp) 0 0 / 100%; transition: rotate .5s, scale .5s; } %wupload::after { content: ''; position: absolute; inset: 0; z-index: 1; background: url(button-red.webp) 0 0 / 100%; } %wupload:hover::before { rotate: 45deg; scale: 1.08; }
+%toolon:hover > div, %toolset > div { filter: brightness(1.28) drop-shadow(0 5px 6px #02081880); } %toolon:active > div { transform: translateY(1px) scale(.95); } %tooloff > div { opacity: .42; }
+%button { min-height: 34px; padding: 0 20px !important; border: none !important; border-radius: 17px !important; font: 600 14px 'AI Instrument Sans', sans-serif !important; text-transform: none !important; color: #f2f6f9 !important; background: linear-gradient(#1a2f50, #050b17 48%, #0c1f3c) !important; box-shadow: var(--cd-rim) !important; margin: 3px 5px; } %mainbutton { color: #fff !important; background: var(--cd-hot) !important; } %button:hover { filter: brightness(1.2); } %button:active { transform: translateY(1px); } %button:disabled { opacity: .45; } %button:focus-visible, %tool:focus-visible { outline: 2px solid #e2be0a !important; outline-offset: 3px; }
+%board { height: 40px !important; margin-left: 10px; border: none !important; border-radius: 20px !important; background: linear-gradient(#0b1930, #050b17 48%, #0c1f3c) !important; box-shadow: var(--cd-rim) !important; padding: 0 16px !important; box-sizing: border-box; } %board:hover { filter: brightness(1.25); } %board .caret { color: #b7c9d8 !important; } %input { border: 1px solid #8fa9c066 !important; border-radius: 9px !important; background-color: #02081699 !important; padding: 4px 11px !important; min-height: 34px; box-sizing: border-box; outline: none !important; } %input:focus { border-color: #fc1e06 !important; } select.theia-select { font: 500 14.500px 'AI Instrument Sans', sans-serif !important; appearance: none; background: #02081699 url(svg:chevron) right 10px center / 13px no-repeat !important; } .theia-select option { background: #071124; }
+=== chevron.svg
+<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14'><path d='M2 4.500L7 9.500L12 4.500' fill='none' stroke='#b7c9d8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>
+=== icons.css
+%sidesign { color: #b7c9d8 !important; } %sideplugin { background: #b7c9d8 !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon, .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon:is(.fa, .codicon)::before { color: #ffffff !important; } .p-TabBar.theia-app-left .p-TabBar-tab.p-mod-current .p-TabBar-tabIcon[class*="plugin-view-container-icon"] { background: #ffffff !important; }
+=== caret.css
+%caret { width: 3px !important; background: var(--cd-red) !important; box-shadow: 0 0 6px #fc1e06; }
+=== selection.css
+%selection { border-radius: 0; background: #fc1e0680 !important; } %line { border: none !important; background: linear-gradient(90deg, #fc1e0659, #fc1e062e 26%, transparent 50%) !important; } %lineleft { border: none !important; background: #fc1e0659 !important; } %number { color: #fff !important; font-weight: 600; } %bracket { border: none !important; background: transparent !important; box-shadow: 0 1.500px 0 #f3d24a; }
+=== suggest.css
+%list { border: none !important; border-radius: 10px !important; background: #071124 !important; box-shadow: var(--cd-pop) !important; overflow: hidden; } %listin { background: transparent !important; } %row { border-radius: 0 !important; } %rowon { background: var(--cd-hot) !important; } %rowon :is(.label-name, .details-label, .codicon) { color: #fff !important; } %hit { color: #ffb09f !important; font-weight: 600; } %hiton { color: #fff !important; } %list .details-label { font-family: 'AI Instrument Sans', sans-serif !important; font-size: 13px !important; font-weight: 500 !important; opacity: 1 !important; } %hint { border: none !important; border-radius: 10px !important; background: #071124 !important; box-shadow: var(--cd-pop) !important; }
+=== terminal.css
+%out, %bottom .editor-container { background: transparent !important; } %outtext .view-line > span { background: #081730b8; box-shadow: 0 0 5px 3px #081730b8; } %monitor { background: #071124d0; } %monitor .head { background: #071124; padding: 6px 10px; border-bottom: 1px solid #8fa9c066; }
+=== plotter.css
+body, body.dark { background: linear-gradient(#071124b0, #071124b0), url(art.webp) right center / cover !important; } .chart-container { border-radius: 14px; box-shadow: 0 0 0 1.500px #c4d3df, 0 0 0 3px #050912; background: #071124e0; } button:not(.scroll-button):not(.clear-button) { border: 1.500px solid #c4d3df !important; border-radius: 17px !important; background: #071124 !important; color: #f2f6f9 !important; }
+=== motion.css
+%cards, %menu, %list.visible { animation: none; }
+=== upload.css
+/* No show while the IDE compiles or uploads: the owner wants it that way. The IDE's own message and Output say it. */
+=== ambient.css
+/* He floats, light runs over the chrome, five glints where the picture has them */
+#ai-cd-life { position: absolute; inset: 0; } #ai-cd-dragon:has(#ai-cd-life) > div { animation: cd-float 13s ease-in-out infinite alternate; will-change: transform; } @keyframes cd-float { from { transform: translateY(-.35%); } to { transform: translateY(.35%); } }
+#ai-cd-life > i { position: absolute; inset: 0; overflow: hidden; mask: url(gleam-mask.webp) 0 0 / 100% 100%; mix-blend-mode: screen; } #ai-cd-life > i::before { content: ''; position: absolute; left: -60%; top: -10%; width: 42%; height: 120%; rotate: 18deg; background: linear-gradient(90deg, #fff0, #dbeeff5c 45%, #ffffff80 50%, #dbeeff5c 55%, #fff0); animation: cd-sweep 17s ease-in-out infinite; } @keyframes cd-sweep { 0%, 55% { transform: translateX(0); } 80%, 100% { transform: translateX(420%); } }
+#ai-cd-life > b { position: absolute; width: var(--s); aspect-ratio: 1; transform: translate(-50%, -50%) rotate(16deg); background: radial-gradient(closest-side, #fff, #fff0 8%), radial-gradient(50% .9% at 50% 50%, #eaf6ff, #eaf6ff00), radial-gradient(.9% 50% at 50% 50%, #eaf6ff, #eaf6ff00), radial-gradient(closest-side, #cfe8ff66, #cfe8ff00 40%); opacity: 0; animation: cd-glint 15s var(--d) ease-in-out infinite; } @keyframes cd-glint { 0%, 60% { opacity: 0; scale: .5; } 70% { opacity: 1; scale: 1; } 82%, 100% { opacity: 0; scale: .7; } }
+@media (prefers-reduced-motion: reduce) { #ai-cd-dragon:has(#ai-cd-life) > div, #ai-cd-life > i::before, #ai-cd-life > b { animation: none; } }
+=== extras.css
+%empty::before { content: 'No sketch open'; position: absolute; left: 6%; top: 40%; font: 400 30px 'AI Michroma', sans-serif; color: #f2f6f9; }
+#ai-cd-hello { background: #050d1f url(art.webp) right center / cover; animation: cd-off .7s 1.2s ease-in forwards; } #ai-cd-hello::before { content: ''; position: absolute; inset: 0; background: #050d1f; animation: cd-off 1s ease-out forwards; } #ai-cd-hello b { position: absolute; left: 5%; top: 44%; font: 400 clamp(34px, 3.6vw, 70px)/1.2 'AI Michroma', sans-serif; color: #f2f6f9; } @keyframes cd-off { to { opacity: 0; } }
+=== parts.js
+(() => {
+    'use strict';
+    const part = (layer, build) => AIduinoThemes.part('chrome-dragon', layer, build); let dragon = null;
+    const put = (node, x, y, w, h) => Object.assign(node.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+    part('art', tools => {
+        tools.picture('<div class="ai-picture"></div>');
+        // Over the frames, under every letter. He is as tall as the window and holds on to the right edge of the editor.
+        const layer = tools.layerNode('cd-dragon', { under: true, z: -2, html: '<div></div>' }); dragon = layer.firstElementChild; tools.onDispose(() => { dragon = null; });
+        tools.onPlaces(({ main: m }) => { layer.style.display = m ? '' : 'none'; if (!m) return; const s = Math.min(innerHeight, innerWidth * .56, (m.w + 60) * .82), w = s * .9851; put(dragon, m.x + m.w + 31 + s * .03 - w, (innerHeight - s) * .3 - s * .1303, w, w * 2818 / 2200); });
+    });
+    part('frame', tools => {
+        const names = ['side', 'main', 'bottom', 'right'], boxes = tools.layerNode('cd-boxes', { under: true, z: -3, html: names.map(name => `<div class="cd-box ${name}"></div>`).join('') });
+        tools.onPlaces(places => names.forEach((name, i) => { const r = places[name], node = boxes.children[i]; node.style.display = r ? '' : 'none'; if (r) put(node, r.x - 9, r.y - 9, r.w + 18, r.h + 18); }));
+    });
+    part('ambient', tools => { if (!dragon) return; const life = document.createElement('div'); life.id = 'ai-cd-life'; life.innerHTML = '<i></i><b style="left:47.73%;top:18.45%;--s:14%;--d:-2s"></b><b style="left:69.27%;top:26.12%;--s:15%;--d:-7s"></b><b style="left:42.73%;top:49.89%;--s:13%;--d:-11s"></b><b style="left:66%;top:57.84%;--s:11%;--d:-4.500s"></b><b style="left:41.82%;top:32.36%;--s:9%;--d:-13s"></b>'; dragon.append(life); tools.onDispose(() => life.remove()); });
+    part('extras', tools => { tools.splash('cd-hello', 1900, '<b>Chrome Dragon</b>'); });
+})();
