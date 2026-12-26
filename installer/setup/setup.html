@@ -104,7 +104,7 @@ const NAME = 'AI.duino Plus';
 let facts, pc, picks, why, helper = null, offer = null, live = { looking: false }, search = null, asking = 0;
 let steps = [], at = 0, touched = false, more = false;
 const filters = { known: false, pictures: false, uncensored: false };
-const want = { mode: 'install', ide: false, boards: false, claude: false, model: null, file: null, helper: true, open: true, start: true, none: false };
+const want = { mode: 'install', ide: false, boards: false, claude: false, model: null, file: null, helper: true, open: true, start: true, none: false, keep: false };
 
 /** Hugging Face directly, or through the setup if this browser cannot reach it */
 let direct = true;
@@ -227,7 +227,7 @@ async function findPicks() {
     }
     if (want.helper) offer = helper;
     // Do not take away what somebody has picked himself, unless a filter has removed it
-    if (!own && !want.file && !want.none && !(touched && !want.model)) want.model = picks.find(model => touched && model.id === want.model?.id) || picks[0] || null;
+    if (!own && !want.file && !want.none && !want.keep && !(touched && !want.model)) want.model = picks.find(model => touched && model.id === want.model?.id) || picks[0] || null;
     redraw();
 }
 const redraw = () => { if (steps[at] === localAi) localAi(); else if (steps[at] === ready) ready(); };
@@ -237,12 +237,15 @@ function filter(name, value) {
     if (name === 'helper') want.helper = value; else { filters[name] = value; if (want.model && filters.uncensored !== Boolean(want.model.uncensored)) { want.model = null; touched = false; } }
     findPicks().then(() => search?.again());
 }
-const choose = (model, file = null) => { want.none = false; want.model = model; want.file = file; touched = true; localAi(); };
+const choose = (model, file = null) => { want.none = want.keep = false; want.model = model; want.file = file; touched = true; localAi(); };
 /** No thanks: nothing about local AI is installed, and the tab does not show up either */
-const decline = () => { want.none = true; want.model = want.file = null; touched = true; localAi(); };
+const decline = () => { want.none = true; want.keep = false; want.model = want.file = null; touched = true; localAi(); };
+
+/** An update does not have to touch the models that are there */
+const leave = () => { want.keep = true; want.none = false; want.model = want.file = null; touched = true; localAi(); };
 
 /** The small model for suggestions comes along with a model for the chat, or alone on a weak PC */
-const second = () => Boolean(!want.none && want.helper && helper && !want.file && helper.id !== want.model?.id && (want.model || why === 'weak'));
+const second = () => Boolean(!want.none && !want.keep && want.helper && helper && !want.file && helper.id !== want.model?.id && (want.model || why === 'weak'));
 
 function searchPart() {
     search ??= searchBox({
@@ -276,6 +279,7 @@ function localAi() {
         none ? el('div.hint', null, el('p', null, el('b', null, why === 'disk' ? 'There is not enough free space on the disk for a model' : 'This PC is too weak for local AI')),
             el('p', null, why === 'disk' ? 'Free some space and start Setup again, or go on without it.' : `Even the smallest model would leave too little memory for Windows. ${online}`)) : '',
         weak ? el('div.hint', null, el('p', null, el('b', null, 'Good enough for suggestions while you type, too weak for a good chat')), el('p', null, online)) : '',
+        mine() ? el('div.list.quiet', { role: 'radiogroup', 'aria-label': 'Local AI', style: 'margin-bottom:14px' }, el('label.item', null, el('input', { type: 'radio', name: 'model', checked: want.keep, onchange: leave }), el('div', null, el('b', null, 'Keep it as it is'), el('small', null, 'Your models and your choices stay.')))) : '',
         none ? '' : filterRow(filters, filter),
         none ? '' : el(`div.list${live.looking ? '.waits' : ''}`, { role: 'radiogroup', 'aria-label': 'Model for the chat' },
             other && modelRow(want.model, 'Your choice'),
@@ -298,11 +302,11 @@ function localAi() {
 const noThanks = text => el('label.item', null, el('input', { type: 'radio', name: 'model', checked: want.none, onchange: decline }), el('div', null, el('b', null, 'No thanks'), el('small', null, text)));
 
 /** A weak PC: only the small one, and it is the first choice */
-const modelLess = () => el('label.item', null, el('input', { type: 'radio', name: 'model', checked: !want.none && !want.model, onchange: () => { want.helper = true; choose(null); } }),
+const modelLess = () => el('label.item', null, el('input', { type: 'radio', name: 'model', checked: !want.none && !want.keep && !want.model, onchange: () => { want.helper = true; choose(null); } }),
     el('div', null, el('b', null, 'Suggestions while you type'), el('small', null, `${offer.name}, a small model. ${size(offer.sizeGB)} download.`)));
 
 function helperPart() {
-    if (want.file || want.none) return '';
+    if (want.file || want.none || want.keep) return '';
     if (!offer) return want.model && advisor.canSuggest(want.model) ? el('div.item', null, el('span.mark.done', null, icon('check')), el('div', null, el('b', null, 'Suggestions while you type'), el('small', null, 'The same model writes them, because there is room for one at a time.')))
         : filters.uncensored && picks.length ? el('div.item', null, el('div', null, el('small', null, 'There is no uncensored model for suggestions while you type that fits beside it.'))) : '';
     return el('label.item', null, el('input', { type: 'checkbox', checked: want.helper, onchange: event => filter('helper', event.target.checked) }),
@@ -350,7 +354,8 @@ function ready() {
     if (want.model) line(`Local AI: ${want.model.name}`, second() || !advisor.canSuggest(want.model) ? 'For the chat' : 'For the chat and for suggestions while you type', want.model.sizeGB);
     if (want.file) line(`Local AI: ${want.file.name}`, 'Your own file. Ollama makes a copy of it.');
     if (second()) line(`Local AI: ${helper.name}`, 'For suggestions while you type', helper.sizeGB);
-    if (want.none) line('No local AI', 'You can turn it on later');
+    if (want.keep) line('Local AI', 'Stays as it is');
+    else if (want.none) line('No local AI', 'You can turn it on later');
     else if (want.model || want.file || second()) line('Local AI starts', want.start ? 'Together with Arduino IDE, and ends with it' : 'Only when you start it');
     if (needsOllama()) line('Ollama', 'The free program that runs the models. Needs about 4 GB on the disk.', 1.2);
     const sum = (want.ide ? 0.153 : 0) + (want.boards ? 0.05 : 0) + (want.model?.sizeGB || 0) + (second() ? helper.sizeGB : 0) + (needsOllama() ? 1.2 : 0), extra = want.claude && !claude.code;
@@ -363,7 +368,7 @@ function ready() {
 async function install() {
     const { model, file } = want;
     const answer = await call('install', want.mode === 'remove' ? { remove: true, claude: Boolean(want.dropClaude) } : {
-        useLocal: !want.none, start: want.start, ide: want.ide, boards: want.boards, claude: want.claude, look: lookFits(),
+        useLocal: want.keep ? null : !want.none, start: want.start, ide: want.ide, boards: want.boards, claude: want.claude, look: lookFits(),
         model: model && { id: model.id, name: model.name, chat: true, suggest: !second() && advisor.canSuggest(model), repo: model.repo || '', parts: model.parts || [] },
         helper: second() ? { id: helper.id, name: helper.name, repo: helper.repo || '', parts: helper.parts || [] } : null,
         file: file && { path: file.path, chat: file.chat, suggest: file.suggest }
@@ -448,8 +453,8 @@ async function begin() {
     pc = { ramGB: raw.ramGB, cores: raw.cores, cpu: advisor.shortCpu(raw.cpu), gpus: nvidia.length ? nvidia : [].concat(raw.cards || []).map(advisor.rateCard), unified: false, diskGB: raw.diskGB, ollama: facts.ollama };
     ({ picks, helper, why } = advisor.recommend(pc, MODELS));
     offer = helper;
-    Object.assign(want, { none: false, start: true, mode: 'install', ide: !facts.ide.found, claude: Boolean(facts.claude.code && !facts.claude.installed), boards: !facts.boards && !facts.admin, model: picks[0] || null, file: null, helper: true });
-    if (why && why !== 'weak') want.none = true;      // nothing runs here
+    Object.assign(want, { none: false, keep: Boolean(mine()), start: true, mode: 'install', ide: !facts.ide.found, claude: Boolean(facts.claude.code && !facts.claude.installed), boards: !facts.boards && !facts.admin, model: mine() ? null : picks[0] || null, file: null, helper: true });
+    if (why && why !== 'weak' && !want.keep) want.none = true;      // nothing runs here
     search = null; more = touched = false; at = 0;
     plan();
     welcome();

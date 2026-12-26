@@ -681,7 +681,7 @@ function Invoke-Setup($choices) {
         $choices = @{}
     }
     if ($choices.ide) { $plan += , @('ide', 'Arduino IDE', { Install-Ide }) }
-    if ($choices.Count -or $choices -isnot [hashtable]) { $plan += , @('addon', 'AI.duino Plus', { $text = Install-Addon; Save-Handover @{ enabled = [bool]$choices.useLocal; start = [bool]$choices.start }; $text }) }
+    if ($choices.Count -or $choices -isnot [hashtable]) { $plan += , @('addon', 'AI.duino Plus', { $text = Install-Addon; if ($null -ne $choices.useLocal) { Save-Handover @{ enabled = [bool]$choices.useLocal; start = [bool]$choices.start } }; $text }) }
     if ($choices.boards) { $plan += , @('boards', 'Board files', { Install-Boards }) }
     if ($choices.look) { $plan += , @('look', 'Themes', { Install-Look }) }
     if ($choices.claude) { $plan += , @('claude', 'Claude Code', { Install-Claude }) }
