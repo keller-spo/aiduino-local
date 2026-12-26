@@ -89,40 +89,8 @@
 
     part('panel', tools => { for (const name of ['crt-glass', 'crt-level', 'crt-haze']) tools.layerNode(name, { z: 28 }); });
 
-    // ----- The robot arm of light -----
-    part('art', tools => {
-        const art = tools.picture('<div class="ai-picture"><div id="ai-crt-burn"></div><canvas id="ai-crt-arm"></canvas></div>'), canvas = art.querySelector('canvas'), g = canvas.getContext('2d');
-        art.querySelector('#ai-crt-burn').textContent = ['ROBOT SERVICE UNIT        REV 3.1', '================================', 'AXIS 1  TURN ........ OK', 'AXIS 2  SHOULDER .... OK', 'AXIS 3  ELBOW ....... OK', 'HAND ................ OK', '', '12 PARTS PLACED   0 LOST', '', 'READY.'].join('\n');
-        const now = { x: 120, y: 60, z: 90 }, goal = { ...now }; let w = 0, h = 0, going = null, grip = 1, gripGoal = 1;
-        const size = () => { w = Math.min(innerWidth * .62, 1150); h = Math.min(innerHeight * .92, 940); const s = Math.min(devicePixelRatio || 1, 1.5); canvas.width = w * s; canvas.height = h * s; canvas.style.width = `${w}px`; canvas.style.height = `${h}px`; g.setTransform(s, 0, 0, s, 0, 0); };
-        const U = 118, F = 104;
-        function draw() {
-            g.clearRect(0, 0, w, h); const zoom = Math.min(w / 520, h / 400), cx = w * .60, cy = h * .80, tilt = .36, C = Math.cos(tilt), S = Math.sin(tilt);
-            const at = ([x, y, z]) => { const d = 1 / (1 + (z * C - y * S) * -.00055); return [cx + x * zoom * d, cy - (y * C + z * S) * zoom * d]; };
-            const paths = [], line = (...points) => paths.push(points.map(at)), ring = (cx0, y, cz, r, n = 28) => line(...Array.from({ length: n + 1 }, (_, i) => [cx0 + Math.cos(i / n * 6.2832) * r, y, cz + Math.sin(i / n * 6.2832) * r]));
-            const dim = []; for (let i = -6; i <= 6; i++) { dim.push([[i * 40, 0, -240], [i * 40, 0, 240]].map(at), [[-240, 0, i * 40], [240, 0, i * 40]].map(at)); }
-            const yaw = Math.atan2(now.z, now.x), reach = Math.hypot(now.x, now.z) - 26, dy = now.y - 62, D = Math.min(U + F - 2, Math.max(30, Math.hypot(reach, dy))), base = Math.atan2(dy, reach), bend = Math.acos(Math.max(-1, Math.min(1, (U * U + D * D - F * F) / (2 * U * D)))), a = base + bend;
-            const side = (r, y, off) => [Math.cos(yaw) * r - Math.sin(yaw) * off, y, Math.sin(yaw) * r + Math.cos(yaw) * off];
-            const E = [Math.cos(a) * U, 62 + Math.sin(a) * U], T = [Math.cos(base) * D, 62 + Math.sin(base) * D];
-            ring(0, 0, 0, 52); ring(0, 12, 0, 52); for (let i = 0; i < 12; i++) { const c = Math.cos(i * .5236) * 52, s = Math.sin(i * .5236) * 52; line([c, 0, s], [c, 12, s]); } ring(0, 12, 0, 36); ring(0, 44, 0, 30); for (let i = 0; i < 8; i++) { const q = i * .7854 + yaw; line([Math.cos(q) * 36, 12, Math.sin(q) * 36], [Math.cos(q) * 30, 44, Math.sin(q) * 30]); }
-            const joint = ([r, y], size, off) => { for (const o of [-off, off]) line(...Array.from({ length: 15 }, (_, i) => side(r + Math.cos(i / 14 * 6.2832) * size, y + Math.sin(i / 14 * 6.2832) * size, o))); for (let i = 0; i < 6; i++) line(side(r + Math.cos(i * 1.047) * size, y + Math.sin(i * 1.047) * size, -off), side(r + Math.cos(i * 1.047) * size, y + Math.sin(i * 1.047) * size, off)); };
-            const beam = (P, Q, t1, t2, off) => { const l = Math.hypot(Q[0] - P[0], Q[1] - P[1]) || 1, nx = -(Q[1] - P[1]) / l, ny = (Q[0] - P[0]) / l; for (const o of [-off, off]) { line(side(P[0] + nx * t1, P[1] + ny * t1, o), side(Q[0] + nx * t2, Q[1] + ny * t2, o)); line(side(P[0] - nx * t1, P[1] - ny * t1, o), side(Q[0] - nx * t2, Q[1] - ny * t2, o)); const n = 5, z = []; for (let i = 0; i <= n; i++) { const s = i / n, t = (t1 + (t2 - t1) * s) * (i % 2 ? 1 : -1); z.push(side(P[0] + (Q[0] - P[0]) * s + nx * t, P[1] + (Q[1] - P[1]) * s + ny * t, o)); } line(...z); } };
-            joint([0, 62], 20, 19); beam([0, 62], E, 15, 11, 13); joint(E, 15, 16); beam(E, T, 10, 6, 9); joint(T, 8, 10);
-            const o = 5 + grip * 13; for (const k of [-1, 1]) { line(side(T[0], T[1], 0), side(T[0] + 9, T[1] - 4, k * o), side(T[0] + 26, T[1] - 4, k * o), side(T[0] + 36, T[1] - 4, k * (o - 5))); line(side(T[0] + 9, T[1] + 5, k * o), side(T[0] + 26, T[1] + 5, k * o), side(T[0] + 36, T[1] + 1, k * (o - 5))); }
-            const hand = side(T[0] + 34, T[1], 0), foot = [hand[0], 0, hand[2]]; g.setLineDash([3, 6]); g.lineWidth = 1; g.strokeStyle = `rgba(${GREEN},.30)`; g.beginPath(); g.moveTo(...at(hand)); g.lineTo(...at(foot)); g.stroke(); g.setLineDash([]); ring(foot[0], 0, foot[2], 12, 16);
-            const stroke = list => { g.beginPath(); for (const points of list) points.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };
-            g.lineJoin = g.lineCap = 'round'; g.lineWidth = 1; g.strokeStyle = `rgba(${GREEN},.13)`; stroke(dim); g.lineWidth = 5.5; g.strokeStyle = `rgba(${GREEN},.13)`; stroke(paths); g.lineWidth = 1.35; g.strokeStyle = `rgba(${GREEN},.86)`; stroke(paths);
-            g.fillStyle = `rgba(${GREEN},.6)`; g.font = '18px "AI VT323"'; const [tx, ty] = at(hand); g.fillText(`X${String(Math.round(hand[0])).padStart(5)} Y${String(Math.round(hand[1])).padStart(4)}`, tx - 30, ty - 46);
-        }
-        const run = () => { if (going?.going || tools.light) return; let wait = 0; going = tools.loop(step => {
-            wait += step; if (wait < 1 / 32) return true; const k = 1 - Math.exp(-wait * 5.5); wait = 0; let left = 0;
-            for (const axis of ['x', 'y', 'z']) { const d = goal[axis] - now[axis]; now[axis] += d * k; left += Math.abs(d); } grip += (gripGoal - grip) * k * 1.6; draw(); return left > .6 || Math.abs(gripGoal - grip) > .02 || tools.busy.phase === 'running'; }); };
-        const point = (x, y) => { const px = x / innerWidth, py = y / innerHeight; goal.x = -125 + px * 290; goal.y = Math.max(6, 215 - py * 215); goal.z = 70 + 60 * Math.sin(px * 3); if (!tools.calm) run(); };
-        size(); draw(); tools.on(window, 'resize', () => { size(); draw(); }); document.fonts.load('18px "AI VT323"').then(draw).catch(() => { });
-        let last = 0; tools.on(window, 'pointermove', event => { if (event.timeStamp - last > 60) { last = event.timeStamp; point(event.clientX, event.clientY); } }, { passive: true });
-        const typed = () => { const caret = document.querySelector('#theia-main-content-panel .monaco-editor.focused .cursors-layer > .cursor')?.getBoundingClientRect(); if (caret) { point(caret.x, caret.y); gripGoal = gripGoal ? 0 : 1; } }; tools.on(window, 'keydown', () => requestAnimationFrame(typed), true);
-        tools.onBusy(busy => { if (busy.phase === 'running') { goal.x = 60 + 120 * Math.sin((busy.progress ?? 0) * 25); goal.y = 40 + 60 * Math.abs(Math.cos((busy.progress ?? 0) * 25)); goal.z = 110; gripGoal = gripGoal ? 0 : 1; if (!tools.calm) run(); } });
-    });
+    // ----- Clouds in a room of lines: a still picture, the tube around it does the living -----
+    part('art', tools => { tools.photo({ y: .47 }); });
 
     // ----- What the cursor leaves behind on the glass -----
     part('caret', tools => {

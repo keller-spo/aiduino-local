@@ -6,13 +6,13 @@
  * Frame: a molded monitor around the whole window, lit from above, with the glow of the screen on its inner lip.
  * Letters: VT323, white on black turned around for everything that is chosen.
  * Movement: nothing slides. Things are drawn, flip to inverse, and fade out slowly.
- * Nobody else would think of:  1. A robot arm of light stands in the background. Its hand follows your cursor while you type.
+ * Nobody else would think of:  1. The picture is a place inside the tube: clouds drawn dot by dot float through a room of lines and mirror in the floor.
  *                              2. The knobs work: turn them for brightness and lines. The switch really switches the theme off, with the dot in the middle.
  *                              3. The tube remembers: the cursor leaves a trail, and errors glow orange, as on the rare tubes that could change colour with the strength of the beam.
  */
 AIduinoThemes.define({
-    id: 'crt-green', name: 'Phosphor', type: 'dark', group: 'Terminals and instruments', words: 'crt green monitor terminal retro scanlines', mood: 'An old green monitor that still smells of warm dust', parts: true,
-    art: { text: 72, dim: 0, blur: 0, opacity: 100 },
+    id: 'crt-green', name: 'Phosphor', type: 'dark', group: 'Terminals and instruments', words: 'crt green monitor terminal retro scanlines clouds wireframe grid', mood: 'An old green monitor that still smells of warm dust', parts: true,
+    art: { text: 0, dim: 0, ground: '#020b05', blur: 0, opacity: 100 },
     fonts: { code: { family: 'AI VT323', size: 1.3, line: 1.17 }, ui: { family: 'AI VT323' } },
     caret: { cursorStyle: 'block', cursorBlinking: 'solid', cursorSmoothCaretAnimation: 'off' }, selection: { roundedSelection: false, text: '#02120a' },
     colors: {

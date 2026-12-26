@@ -11,7 +11,7 @@ Confirmed by the owner. Do not change the look of these themes.
 - Clearlight: as it was in round one (25 Dec 2026)
 - Gel Drop: as it was in round one (25 Dec 2026)
 - Gray Bevel: as it was in round one (25 Dec 2026)
-- Phosphor: frame, buttons and colours final; the terminal art behind the code is being remade (25 Dec 2026)
+- Phosphor: clouds in a room of lines (26 Dec 2026)
 - Night Shift: as it was in round one (25 Dec 2026)
 - Trigger: as it was in round one (25 Dec 2026)
 - Deep Field: as it was in round one (25 Dec 2026)

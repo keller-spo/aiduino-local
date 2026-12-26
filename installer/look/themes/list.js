@@ -1,7 +1,7 @@
 /* AI.duino Local - All themes, in the order of the Themes tab. Written by tools/themes/build.mjs. The files of a theme are only loaded when it is needed. */
 AIduinoThemes.register([
     {"id":"y2k-chrome","name":"Y2K Chrome","group":"2000s","type":"dark","words":"chrome liquid metal star blue sleek techno","mood":"Liquid metal poured between the panels"},
-    {"id":"crt-green","name":"Phosphor","group":"Terminals and instruments","type":"dark","words":"crt green monitor terminal retro scanlines","mood":"An old green monitor that still smells of warm dust"},
+    {"id":"crt-green","name":"Phosphor","group":"Terminals and instruments","type":"dark","words":"crt green monitor terminal retro scanlines clouds wireframe grid","mood":"An old green monitor that still smells of warm dust"},
     {"id":"glass","name":"Clearlight","group":"Retro OS","type":"light","words":"vista aero glass blur windows light","mood":"Glass, sky and a light that follows your mouse"},
     {"id":"tokyo-night-rain","name":"Tokyo at Night","group":"Night","type":"dark","words":"tokyo japan rain neon signs lantern street city wet alley ramen","mood":"Last train gone. One more compile"},
     {"id":"medieval-night","name":"Medieval Night","group":"Night","type":"dark","words":"knight armour castle sunset red sword steel brass leather dark fantasy gothic middle ages painting meadow","mood":"One last look at the castle"},
