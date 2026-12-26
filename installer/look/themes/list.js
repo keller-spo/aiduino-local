@@ -9,6 +9,7 @@ AIduinoThemes.register([
     {"id":"chrome-lily","name":"Chrome Lily","group":"Art","type":"light","words":"chrome metal flower lily poster editorial red blue sky minimal serif modern number","mood":"It opens when your code works"},
     {"id":"afterglow","name":"Afterglow","group":"Art","type":"dark","words":"gradient grain glow orange red teal heat disc eclipse abstract modern dark minimal","mood":"The last heat after the lamp goes out"},
     {"id":"winter-recital","name":"Winter Recital","group":"Night","type":"dark","words":"christmas tree piano candles snow winter gouache painting library cozy red cream garland music","mood":"Your code lights up the tree"},
+    {"id":"silver-thorn","name":"Silver Thorn","group":"Night","type":"dark","words":"gothic goth black white chrome thorn star clouds halftone dither blackletter grunge cyber sigil","mood":"Black thorns, chrome edges"},
     {"id":"abyss","name":"Abyss","group":"Nature","type":"dark","words":"deep sea ocean jellyfish glow bioluminescence plankton water coral","mood":"Dark, but not empty"},
     {"id":"amber-crt","name":"Night Shift","group":"Terminals and instruments","type":"dark","words":"amber crt terminal industrial control room phosphor warm","mood":"Unit 4, all night, coffee is cold"},
     {"id":"blueprint","name":"Blueprint","group":"Terminals and instruments","type":"dark","words":"drafting technical drawing grid cyanotype engineering lines","mood":"Measure twice, upload once"},

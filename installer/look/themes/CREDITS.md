@@ -12,6 +12,7 @@ Every picture was made for this project. No wallpapers, logos, characters or pic
 - **Chrome Lily**: own work, modelled and rendered with [Blender](https://www.blender.org) (tool only), see [`tools/themes/art/chrome-lily`](../../../tools/themes/art/chrome-lily).
 - **Afterglow**: own work, calculated, see [`tools/themes/art/afterglow`](../../../tools/themes/art/afterglow).
 - **Winter Recital**: own work, painted by scripts, see [`tools/themes/art/winter-recital`](../../../tools/themes/art/winter-recital).
+- **Silver Thorn**: the clouds are a picture supplied by the owner of this project, the sky around it was grown from pieces of it. Thorns, stars and layout are own work, see [`tools/themes/art/silver-thorn`](../../../tools/themes/art/silver-thorn).
 - **Medieval Night**: knight, castle and meadow come from an AI-generated picture, supplied by the owner of this project. The tool and who generated it are not recorded. It was turned, widened, enlarged with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (BSD 3-Clause) and [LaMa](https://github.com/advimman/lama) (Apache-2.0), neither of them part of this project, and coloured. Frames, buttons, seal, shield, etching and leather are own work, see [`tools/themes/art/medieval-night`](../../../tools/themes/art/medieval-night).
 
 Styles of the past were an inspiration, for example old desktops, terminals, comics, Japanese prints or the art of the twenties. Nothing was copied from a certain work or program. Apache License 2.0, like the rest of this repository.
@@ -76,6 +77,7 @@ All fonts come from [Fontsource](https://fontsource.org) and are cut down to the
 | Outfit | OFL-1.1 | Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts) |
 | Overpass Mono | OFL-1.1 | Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass) |
 | Patrick Hand | OFL-1.1 | Copyright (c) 2010-2012 Patrick Wagesreiter (mail@patrickwagesreiter.at) |
+| Pirata One | OFL-1.1 | Copyright (c) 2012, Rodrigo Fuenzalida (hello@rfuenzalida.com), Nicolas Massi (www.taip.com.ar / abc.taip.com.ar / nmass |
 | Pixelify Sans | OFL-1.1 | Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans) |
 | Press Start 2P | OFL-1.1 | Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P" |
 | Quicksand | OFL-1.1 | Copyright 2019 The Quicksand Project Authors (https://github.com/andrew-paglinawan/QuicksandFamily.git), with Reserved F |

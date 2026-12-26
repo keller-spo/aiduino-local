@@ -1,0 +1,1 @@
+@keyframes st-in { from { opacity: 0; } } :is(.theia-notification-list-item-container, .dialogBlock), .p-Menu, .monaco-editor .suggest-widget.visible { animation: st-in .12s ease-out; }
