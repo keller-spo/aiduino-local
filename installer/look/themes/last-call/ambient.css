@@ -1,0 +1,2 @@
+/* The yellow light breathes */
+#ai-lc-light { position: absolute; inset: 0; background: url(light.webp) 0 0 / 100% 100%; mix-blend-mode: screen; opacity: .02; animation: lc-breath 22s ease-in-out infinite; } @keyframes lc-breath { 0%, 100% { opacity: .02; } 50% { opacity: .26; } } html.ai-running #ai-lc-light { animation: none; opacity: calc(.02 + var(--lc-p, 0) * .24); transition: opacity .5s; } html.ai-failure #ai-lc-light { animation: none; opacity: 0; } @media (prefers-reduced-motion: reduce) { #ai-lc-light { animation: none; } }

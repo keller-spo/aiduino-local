@@ -13,6 +13,7 @@ Every picture was made for this project. No wallpapers, logos, characters or pic
 - **Afterglow**: own work, calculated, see [`tools/themes/art/afterglow`](../../../tools/themes/art/afterglow).
 - **Winter Recital**: own work, painted by scripts, see [`tools/themes/art/winter-recital`](../../../tools/themes/art/winter-recital).
 - **Silver Thorn**: the clouds are a picture supplied by the owner of this project, the sky around it was grown from pieces of it. Thorns, stars and layout are own work, see [`tools/themes/art/silver-thorn`](../../../tools/themes/art/silver-thorn).
+- **Last Call**: the right half is an AI-generated picture that the owner of this project made himself, enlarged with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (BSD 3-Clause, not part of this project). The rest of the room, light and layout are own work, see [`tools/themes/art/last-call`](../../../tools/themes/art/last-call).
 - **Medieval Night**: knight, castle and meadow come from an AI-generated picture, supplied by the owner of this project. The tool and who generated it are not recorded. It was turned, widened, enlarged with [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) (BSD 3-Clause) and [LaMa](https://github.com/advimman/lama) (Apache-2.0), neither of them part of this project, and coloured. Frames, buttons, seal, shield, etching and leather are own work, see [`tools/themes/art/medieval-night`](../../../tools/themes/art/medieval-night).
 
 Styles of the past were an inspiration, for example old desktops, terminals, comics, Japanese prints or the art of the twenties. Nothing was copied from a certain work or program. Apache License 2.0, like the rest of this repository.
@@ -33,6 +34,7 @@ All fonts come from [Fontsource](https://fontsource.org) and are cut down to the
 | Baloo 2 | OFL-1.1 | Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2) |
 | Bangers | OFL-1.1 | Copyright 2010 The Bangers Project Authors (https://github.com/googlefonts/bangers) |
 | Barlow Condensed | OFL-1.1 | Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow) BarlowCondensed-ThinItalic.ttf: Copyright 2017 |
+| Bodoni Moda | OFL-1.1 | Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni) |
 | Bungee | OFL-1.1 | Copyright 2023 The Bungee Project Authors (https://github.com/djrrb/Bungee) |
 | Chakra Petch | OFL-1.1 | Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git) ChakraPetch-LightItalic.ttf |
 | Chivo Mono | OFL-1.1 | Copyright 2018 The Chivo Project Authors (https://github.com/Omnibus-Type/Chivo) ChivoMono-Italic[wght].ttf: Copyright 2 |

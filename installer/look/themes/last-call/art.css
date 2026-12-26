@@ -1,0 +1,2 @@
+#ai-art { background: transparent !important; } #ai-art > .ai-picture { background-image: url(art.webp); } #ai-art > .ai-picture::after { content: ''; position: absolute; inset: 0; background: #02031a; opacity: 0; transition: opacity 1.4s; } html.ai-failure #ai-art > .ai-picture::after { opacity: .30; }
+#theia-main-content-panel .monaco-editor .view-lines { text-shadow: 0 0 3px #05061a, 0 0 5px #05061a; }

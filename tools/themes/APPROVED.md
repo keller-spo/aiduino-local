@@ -25,3 +25,4 @@ Confirmed by the owner. Do not change the look of these themes.
 - Afterglow: from the pack of another chat, stands still on purpose (26 Dec 2026)
 - Winter Recital: from the pack of another chat (26 Dec 2026)
 - Silver Thorn: from the pack of another chat, stands still on purpose (26 Dec 2026)
+- Last Call: from the pack of another chat (26 Dec 2026)

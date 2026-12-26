@@ -1,0 +1,2 @@
+/* The light in the whisky. It lies over everything and only adds light. */
+#ai-lc-glow { mix-blend-mode: screen; overflow: hidden; } #ai-lc-glow i { position: absolute; background: url(whisky.webp) 0 0 / 100% 100%; opacity: 0; transition: opacity .9s; }
