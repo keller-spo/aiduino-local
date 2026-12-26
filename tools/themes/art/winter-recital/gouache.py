@@ -63,7 +63,7 @@ def wobble(o,seed=6):
     r=np.random.default_rng(seed)
     def n(sc):
         a=cv2.resize(r.standard_normal((int(H/sc)+3,int(W/sc)+3),dtype='f4'),(W,H),interpolation=cv2.INTER_CUBIC);return a
-    dx=n(120)*2.3+n(34)*1.25+n(13)*.55;dy=n(120)*2.3+n(34)*1.25+n(13)*.55
+    dx=n(130)*2.0+n(46)*.80;dy=n(130)*2.0+n(46)*.80
     return cv2.remap(o,xx+dx,yy+dy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
 def flakes(o,m):
     A=L();R=random.Random(3)

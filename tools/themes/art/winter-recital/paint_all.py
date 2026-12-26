@@ -209,16 +209,23 @@ def field():
     st=np.where(fl|sk,.30,.20);sz=np.full((H,W),1.,'f4');d0=1;sz=np.where(is_(BOOK,IVORY,EBONY,PAPER,GA,GB,GC,RIB)>0,.25,sz);sz=np.where((t>.5)|((abs(xx-1476)<240)&(yy<440)),.3,sz)
     d=np.full((H,W),1.,'f4');d=np.where(is_(PAPER,IVORY,EBONY)>0,1.7,d);d=np.where(t>.5,1.25,d);d=np.where(is_(BOOK,BOARD)>0,1.7,d);return np.stack([a,st,sz,d],2).astype('f4')
 def finish(o,q,wob=True):
+    """painted at twice the size, so the marks stay sharp when it comes down"""
     o=np.clip(o,0,1).astype('f4')
     if wob:o=wobble(o)
-    np.ascontiguousarray(o).tofile('p.raw');(field() if wob else np.dstack([np.full((H,W),math.pi/2),np.ones((H,W)),np.ones((H,W)),np.ones((H,W))]).astype('f4')).tofile('d.raw');subprocess.run('./brush p.raw d.raw q.raw 2560 1440 3',shell=True,check=True)
-    t=np.fromfile('q.raw','f4').reshape(H,W,3)
-    if wob: # the last look with a small brush: only where there is something to say
-        g=cv2.cvtColor(o,cv2.COLOR_RGB2GRAY);e=np.abs(g-cv2.GaussianBlur(g,(0,0),2.5))/(.10+cv2.GaussianBlur(g,(0,0),8));e=np.clip(cv2.GaussianBlur(e,(0,0),2.5)*1.5-.10,0,.46)[...,None];t=t*(1-e)+cv2.GaussianBlur(o,(0,0),.7)*e
+    # settle ragged pixels into clean edges before the brush starts
+    s=cv2.bilateralFilter(o,5,.10,1.6);W2,H2=W*2,H*2;b=cv2.resize(s,(W2,H2),interpolation=cv2.INTER_CUBIC);b=np.clip(b+.55*(b-cv2.GaussianBlur(b,(0,0),2.2)),0,1)
+    f=field() if wob else np.dstack([np.full((H,W),math.pi/2),np.ones((H,W)),np.ones((H,W)),np.ones((H,W))]).astype('f4')
+    np.ascontiguousarray(b).tofile('p.raw');np.ascontiguousarray(cv2.resize(f,(W2,H2),interpolation=cv2.INTER_NEAREST)).tofile('d.raw');subprocess.run(f'./brush p.raw d.raw q.raw {W2} {H2} 3',shell=True,check=True)
+    t=np.fromfile('q.raw','f4').reshape(H2,W2,3)
+    if wob:
+        g=cv2.cvtColor(b,cv2.COLOR_RGB2GRAY);e=np.abs(g-cv2.GaussianBlur(g,(0,0),4))/(.10+cv2.GaussianBlur(g,(0,0),14));e=np.clip(cv2.GaussianBlur(e,(0,0),3)*1.7-.08,0,.60)[...,None];t=t*(1-e)+b*e
+    t=cv2.resize(t,(W,H),interpolation=cv2.INTER_AREA)
+    if wob: # clarity: big shapes apart, then a crisp edge
+        l=t.mean(2);L1=cv2.GaussianBlur(l,(0,0),26);L2=cv2.GaussianBlur(l,(0,0),1.3);d=.20*(l-L1)+.75*np.clip(l-L2,-.10,.10);k=(l+d*ss(700,1100,xx)+d*.35*(1-ss(700,1100,xx)))/np.maximum(l,.02);t=t*np.clip(k,.55,1.6)[...,None]
     r=np.random.default_rng(1);n=cv2.GaussianBlur(r.standard_normal((H,W),dtype='f4'),(0,0),1.0)*1.8;wv=np.sin(yy*1.55)*.55*(.6+.4*np.sin(xx*.21))+np.sin(xx*1.55)*.45*(.6+.4*np.sin(yy*.17));l=t.mean(2)
-    t=t*(1+(wv*.030+n*.034)*(.55+.6*l))[...,None]
+    t=t*(1+(wv*.010+n*.014)*(.55+.6*l))[...,None]
     d=t.mean(2,keepdims=True);sat=t.max(2,keepdims=True)-t.min(2,keepdims=True);w=np.clip(1-sat/.055,0,1)*(d<.30)*(t[...,2:3]<=t[...,1:2]+.012);t=t*(1-w)+d*np.array([1.045,.985,.975],'f4')*w
-    t=np.clip(t,0,1);return t*(1-.030)+np.array([.030,.026,.027],'f4')*(1-t)
+    t=np.clip(t,0,1);return t*(1-.022)+np.array([.022,.019,.020],'f4')*(1-t)
 def quiet(o):
     """behind the code the brightest marks are held back, the drawing stays"""
     m=1-ss(944,970,xx);l=(np.where(o<=.04045,o/12.92,((np.clip(o,0,1)+.055)/1.055)**2.4)*np.array([.2126,.7152,.0722],'f4')).sum(2);a,b=.031,.0075
@@ -229,8 +236,8 @@ def picture(hole=False):
     if hole:o=o*(1-gl[...,None])+gl[...,None]*np.array([0,1,0],'f4')
     o=o;o=branches(o);cA=L();cat(cA,1752,741,1.2);o=lay(o,cA.arr()[1][...,0],INK,.05,NF,.4)
     o,off=tree_layer(o);out=[]
-    st=R.getstate()
-    for v in((o,) if hole else (o,off)):
+    st=R.getstate();import sys;fast=len(sys.argv)>1
+    for v in((o,) if hole or fast else (o,off)):
         R.setstate(st);v=silhouettes(v)
         lid=[(x,y) for x,y in LIDPTS if x<1270 or x>1590]+[p for p in LIDPTS if 1440<p[0]<1530 or 1540<p[0]<1580];v=foliage(v,lid,30,2,.45,.16,.2)
         v=cord(v);v=chandelier2(v)
