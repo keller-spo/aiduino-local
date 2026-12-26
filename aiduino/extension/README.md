@@ -7,7 +7,7 @@ An AI workspace for **Arduino IDE 2**. A fork of [AI.duino](https://github.com/N
 - **Suggestions that survive typos:** `digtalWr` still finds `digitalWrite`.
 - **Pin checker:** marks pins that are used twice, cannot dim or do not exist.
 - **Fix this:** one click sends a compile error and your code to the helper you use.
-- **Five colour themes.**
+- **Five colour themes** for the window and the code. The big designs come with the setup.
 
 Install, settings and everything else: [README of the project](https://github.com/keller-spo/aiduino-plus#readme). What changed: [CHANGELOG](https://github.com/keller-spo/aiduino-plus/blob/main/CHANGELOG.md).
 
