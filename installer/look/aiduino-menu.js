@@ -44,6 +44,14 @@
     const named = name => key => typeof key === 'symbol' && key.description === name;
 
     async function start() {
+        // The place for Claude Code on the right counts only if this extension is read before the one of Anthropic. Otherwise the order is luck: whoever was unpacked first.
+        try {
+            const [support] = [...container._bindingDictionary._map.keys()].filter(can('loadContributions', 'syncPlugins'));
+            let kind = support.prototype; while (!Object.hasOwn(kind, 'loadContributions')) kind = Object.getPrototypeOf(kind);
+            const load = kind.loadContributions;
+            kind.loadContributions = function (...all) { const list = this.contributions, sorted = [...list].sort(([a], [b]) => /^aiduino/.test(b) - /^aiduino/.test(a)); list.clear(); for (const [id, one] of sorted) list.set(id, one); return load.apply(this, all); };
+        } catch (error) { console.error('[AI.duino] Order of the extensions:', error); }
+
         // Arduino IDE has no View menu, so the names of the tabs would stand beside "Tools" as if they were menus
         const all = find(can('registerMenuAction', 'registerSubmenu', 'getMenu')), register = all.registerMenuAction;
         all.registerMenuAction = (path, item) => path[1] === '4_view' && ['AI.duino', 'Claude Code', 'Local AI'].includes(item.label) ? { dispose() { } } : register.call(all, path, item);

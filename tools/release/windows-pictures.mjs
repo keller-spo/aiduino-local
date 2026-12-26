@@ -17,7 +17,9 @@ if (what === 'setup') {
     const send = (method, params = {}) => new Promise(resolve => { open.set(++number, resolve); socket.send(JSON.stringify({ id: number, method, params })); });
     const run = async code => { const { result } = await send('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true }); if (result?.exceptionDetails) console.log('  ', result.exceptionDetails.exception?.description?.slice(0, 300)); return result?.result?.value; };
     const picture = async file => writeFileSync(`pictures/${file}.png`, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'));
-    await send('Runtime.enable'); await wait(60000); await picture('ide-1-first-start');
+    await send('Runtime.enable'); await send('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false });
+    for (let i = 0; i < 40 && await run("document.querySelectorAll('.theia-app-right .p-TabBar-content > .p-TabBar-tab').length") < 2; i++) await wait(4000);
+    await wait(20000); await picture('ide-1-first-start');
     const state = await run("({ base: window.AIduinoThemes?.mix.base, on: document.documentElement.className, off: document.getElementById('aiduino-look')?.disabled, count: window.AIduinoThemes?.list.length, tabs: document.querySelectorAll('.theia-app-right .p-TabBar-content > .p-TabBar-tab').length, pull: !!document.getElementById('aiduino-pull') })");
     console.log('  ', JSON.stringify(state)); check('Arduino IDE keeps its own look', state.base === null && state.off && !/ai-on/.test(state.on)); check('all themes are there', state.count === 29); check('Claude Code and Local AI are on the right', state.tabs === 2); check('the small arrow is there', state.pull);
     await run("[...document.querySelectorAll('.theia-notification-list-item .codicon-close, .dialogBlock .codicon-close')].forEach(node => node.click())"); await wait(1500); await picture('ide-2-quiet');
