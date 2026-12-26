@@ -1,4 +1,4 @@
-AI.duino Plus 5.0.0
+AI.duino Plus 5.1.0
 
 1. Unpack the whole zip first (right click, "Extract All").
 2. Close Arduino IDE.
@@ -9,7 +9,7 @@ You need no administrator rights. If your school or company blocks Setup.bat, as
 
 To remove it, run the setup again and pick "Remove it".
 
-Without the setup: copy aiduino-plus-5.0.0.vsix into the folder .arduinoIDE\plugins in your user folder
+Without the setup: copy aiduino-plus-5.1.0.vsix into the folder .arduinoIDE\plugins in your user folder
 (create "plugins" if it is missing) and start Arduino IDE.
 
 Works with Claude Code. Not made by Anthropic or Arduino.

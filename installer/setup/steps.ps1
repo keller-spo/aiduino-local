@@ -245,7 +245,7 @@ function New-TempFolder {
 function Remove-Folder($folder) { if ($folder -and [IO.Directory]::Exists($folder)) { [IO.Directory]::Delete($folder, $true) } }
 
 # Unpack a zip, or only one folder of it. Names that would leave the target are refused.
-function Expand-Zip($file, $target, $folder, $text) {
+function Expand-Zip($file, $target, $folder, $text, $without) {
     $zip = [IO.Compression.ZipFile]::OpenRead($file)
     try {
         $root = [IO.Path]::GetFullPath($target).TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
@@ -254,7 +254,7 @@ function Expand-Zip($file, $target, $folder, $text) {
         foreach ($entry in $entries) {
             if ($count++ % 25 -eq 0) { Assert-Going; Say $text $count $entries.Count }
             $name = $entry.FullName.Substring($folder.Length)
-            if (-not $name) { continue }
+            if (-not $name -or ($without -and $name -match $without)) { continue }
             $path = [IO.Path]::GetFullPath([IO.Path]::Combine($root, $name))
             if (-not $path.StartsWith($root)) { throw 'The downloaded file is broken.' }
             if ($name -match '[\\/]$') { [void][IO.Directory]::CreateDirectory($path); continue }
@@ -333,7 +333,8 @@ function Install-PortableIde {
             $zip = Join-All $temp 'arduino-ide.zip'
             Save-Web $IdeFiles.zip.Url $zip 'Downloading from Arduino' $IdeFiles.zip.Sha256
             Remove-Folder $new
-            Expand-Zip $zip $new '' 'Unpacking. A USB stick takes a while'
+            # Files of a debugger for Linux, macOS and 32 bit have the longest paths of all. Without them the folder can be unpacked in more places, because Windows stops at 260 characters.
+            Expand-Zip $zip $new '' 'Unpacking. A USB stick takes a while' '[\\/]binary_modules[\\/][^\\/]+[\\/](linux|darwin|win32[\\/]ia32)[\\/]|[\\/]binary_modules[\\/].+[\\/]tar-stream[\\/]|[\\/]@serialport[\\/]bindings[\\/]build[\\/]Release[\\/](\.deps|obj)[\\/]'
             $program = Get-ChildItem -LiteralPath $new -Recurse -Filter 'Arduino IDE.exe' | Select-Object -First 1
             if (-not $program) { throw 'The downloaded file is broken.' }
             Remove-Folder $IdeFolder
@@ -350,6 +351,7 @@ function Install-PortableIde {
         'AI.duino Plus, portable copy', '',
         'Start:   double-click "Start AI.duino Plus".',
         'Move:    close Arduino IDE, then copy this whole folder to a stick or another PC. Zip it first, that is much faster.',
+        '         Unpack it in a short place like the desktop, because Windows stops at names of 260 characters.',
         'Sketches and libraries are in "Sketches", everything else is in "data".', '',
         'If you signed in to Claude Code here, your sign-in is in "data" too. Do not give this folder to others, and sign out if you lose sight of it.',
         'Some boards need a driver on the PC they are plugged into (many copies with a CH340 chip).',

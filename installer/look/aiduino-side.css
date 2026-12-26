@@ -108,3 +108,6 @@ body:has(#theia-right-content-panel.theia-mod-collapsed .theia-app-right .p-TabB
 #theia-right-content-panel .theia-sidepanel-toolbar { padding-right: 34px; }
 #theia-right-content-panel .theia-sidepanel-toolbar .p-TabBar-toolbar { margin-left: auto; }
 #theia-right-content-panel .p-TabBar-toolbar .item:has(> #__more__) { display: none; }
+
+/* Local AI is switched off: no tab, and no arrow if nothing else is on the right */
+.p-TabBar-tab.aiduino-gone, body.aiduino-no-side #aiduino-pull { display: none !important; }

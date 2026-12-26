@@ -14,6 +14,7 @@ Please open an [issue](https://github.com/keller-spo/aiduino-plus/issues) and sa
 ## How it works on your PC
 
 - The setup asks for no administrator rights and writes only into your own user folder.
+- A portable copy keeps everything in its own folder, also API keys and the sign-in of Claude Code. Whoever has the folder has them too.
 - Downloads are checked: Arduino IDE and Claude Code by their checksum, Ollama by its signature.
 - The setup window and the window of Local AI are pages that only your own PC can open. Each has a random key in its address.
 - Three files of Arduino IDE are changed for the themes. A copy of the originals is kept and put back when you remove AI.duino Plus.

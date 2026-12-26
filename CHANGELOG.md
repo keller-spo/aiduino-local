@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.1.0
+* Added to the setup: "Make a portable copy". Arduino IDE, themes, board files, settings, libraries and sketches in one folder that runs from a USB stick or on another PC. Only temporary files land on that PC
+* Fixed: the tab of Local AI stayed on the right although Local AI was switched off
+
 ## 5.0.0 (AI.duino Plus)
 * Changed the name: AI.duino Local is now AI.duino Plus. Settings, chats and models stay
 * Changed: Arduino IDE keeps its own look after the setup. Everything else is a choice in File > Appearance

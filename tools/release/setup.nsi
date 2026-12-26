@@ -1,6 +1,6 @@
 ; AI.duino Plus - One .exe around the setup. Apache License 2.0
 ; It asks for no administrator rights: it unpacks into the temporary folder of the user, opens the setup window and cleans up.
-; Built by build.sh: makensis -DVERSION=5.0.0 -DFILES=... -DOUT=... setup.nsi
+; Built by build.sh: makensis -DVERSION=5.1.0 -DFILES=... -DOUT=... setup.nsi
 Unicode true
 !define NAME "AI.duino Plus"
 Name "${NAME} Setup"

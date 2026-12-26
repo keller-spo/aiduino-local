@@ -2,7 +2,7 @@
   "name": "aiduino-local",
   "displayName": "AI.duino Plus",
   "description": "A chat and suggestions from models on your own PC, a pin checker and typo-proof suggestions for Arduino IDE 2. A fork of AI.duino.",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "license": "Apache-2.0",
   "publisher": "aiduino-local",
   "icon": "icons/aiduino.png",

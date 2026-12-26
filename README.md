@@ -42,12 +42,12 @@ Every part can come from another design: mix them, change the colours, use your 
 
 ### Windows
 
-1. Download **AI.duino-Plus-Setup-5.0.0.exe** from [Releases](https://github.com/keller-spo/aiduino-plus/releases/latest).
+1. Download **AI.duino-Plus-Setup-5.1.0.exe** from [Releases](https://github.com/keller-spo/aiduino-plus/releases/latest).
 2. Close Arduino IDE, start the setup and go through it with Next.
 
 ![The setup](docs/setup.webp)
 
-It looks at your PC first. What is there already is not installed again, and Local AI is only offered if your PC can run it. Everything goes into your own user folder.
+It looks at your PC first. What is there already is not installed again, and Local AI is only offered if your PC can run it. Everything goes into your own user folder, or into one folder that you can [take with you](#portable-everything-in-one-folder).
 
 Windows may say that it does not know this program, because it is not signed. Click "More info", then "Run anyway". If your school or company does not allow that, ask the IT team.
 
@@ -64,9 +64,21 @@ Windows may say that it does not know this program, because it is not signed. Cl
 Arduino IDE and Claude Code are checked by their checksum, Ollama by its signature. The themes change three files of Arduino IDE, or four with the serial plotter, and keep a copy of the originals. After an update of Arduino IDE they are gone until you run the setup again.
 </details>
 
+### Portable: everything in one folder
+
+For a USB stick, or a PC where you cannot install anything:
+
+1. Start the setup and pick **Make a portable copy**. Nothing on this PC changes.
+2. Zip the folder "AI.duino Plus Portable", copy the zip to the other PC and unpack it there, for example on the desktop.
+3. Double-click **Start AI.duino Plus** in the folder.
+
+Arduino IDE, the themes, the files for Uno, Nano and Mega, your settings, libraries and sketches are all inside, and it runs on 64 bit Windows. Only temporary files, like a sketch that you did not save, land on the other PC. Local AI is not, the models are too big. Claude Code is a choice: your sign-in is then kept in the folder, so do not give it to others and sign out on a stick that you could lose.
+
+At a school or company, ask first if you may run your own programs. If they are blocked, only the IT team can allow it.
+
 ### Linux, or by hand
 
-Copy `aiduino-plus-5.0.0.vsix` from [Releases](https://github.com/keller-spo/aiduino-plus/releases/latest) to `~/.arduinoIDE/plugins` (Windows: `C:\Users\<you>\.arduinoIDE\plugins`), create the folder if it is missing, and start Arduino IDE. If the original AI.duino is there, delete its `aiduino*.vsix` first. The setup window and the themes are only for Windows so far.
+Copy `aiduino-plus-5.1.0.vsix` from [Releases](https://github.com/keller-spo/aiduino-plus/releases/latest) to `~/.arduinoIDE/plugins` (Windows: `C:\Users\<you>\.arduinoIDE\plugins`), create the folder if it is missing, and start Arduino IDE. If the original AI.duino is there, delete its `aiduino*.vsix` first. The setup window and the themes are only for Windows so far.
 
 ## Local AI
 

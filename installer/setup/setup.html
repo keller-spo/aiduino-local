@@ -211,7 +211,7 @@ function where() {
 const older = (a, b) => { const [x, y] = [a, b].map(version => version.split('.').map(Number)); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); return false; };
 
 function parts() {
-    frame({ title: 'What should be in it?', under: 'Arduino IDE keeps everything in this folder and nothing on the PC it runs on.' }, el('div.list', null,
+    frame({ title: 'What should be in it?', under: 'Settings and saved sketches stay in this folder. The PC it runs on only gets temporary files.' }, el('div.list', null,
         row('ide', `Arduino IDE ${facts.lookVersion}`, ['The official version from Arduino, with their ', link('licence', 'https://github.com/arduino/arduino-ide/blob/main/LICENSE.txt'), '.'], '200 MB', { fixed: true }),
         row('addon', `${NAME} with all themes`, 'Works without AI and without an account', '', { fixed: true }),
         row('boards', 'Files for Uno, Nano and Mega', 'Then you can upload without an internet connection.', '50 MB'),

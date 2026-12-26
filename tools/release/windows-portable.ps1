@@ -12,6 +12,7 @@ Open-Setup; $f = Ask 'facts'; "  places: $($f.places | ConvertTo-Json -Compress)
 Ask 'install' @{ portable = $first; useLocal = $false; start = $false; boards = $true; claude = $true; look = $true } | Out-Null
 $s = Wait-Work; $s.steps | ForEach-Object { Check "$($_.name): $($_.text)" ($_.status -eq 'done') }; Close-Setup
 $all = Get-ChildItem $first -Recurse -File -Force; "  $($all.Count) files, $([math]::Round(($all | Measure-Object Length -Sum).Sum / 1e9, 2)) GB, longest path $(($all | ForEach-Object { $_.FullName.Length } | Measure-Object -Maximum).Maximum)"
+$long = @($all | Sort-Object { $_.FullName.Length } -Descending | Select-Object -First 5 | ForEach-Object { $_.FullName.Substring($first.Length + 1) }); $long | ForEach-Object { "  $($_.Length)  $_" }; Check 'no path in the folder is longer than 175' ($long[0].Length -le 175)
 "  tools: $((Get-ChildItem "$first\data\Arduino15\packages\*\tools" -ErrorAction SilentlyContinue | Get-ChildItem).Name -join ', ')"
 
 # What was running, what stood on the screen and what Arduino IDE itself said

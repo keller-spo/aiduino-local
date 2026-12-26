@@ -97,6 +97,20 @@
             pull.addEventListener('click', () => shell.expandPanel('right')); document.body.append(pull);
         } catch { /* the entries in the menus still open them */ }
 
+        // Local AI is switched off: its tab goes away. If it was the only one, the whole right side and the arrow go too.
+        const tabs = () => {
+            try {
+                const shell = find(can('collapsePanel', 'expandPanel', 'revealWidget')), side = shell.rightPanelHandler.tabBar, off = !is('!aiduino.localAiHidden');
+                const all = [...side.titles], mine = all.filter(title => /aiduino-local-ai/.test(title.owner.id)), rest = all.filter(title => !mine.includes(title)), empty = off && !rest.length;
+                for (const title of mine) { const kinds = title.className.split(' ').filter(kind => kind && kind !== 'aiduino-gone'); title.className = [...kinds, ...off ? ['aiduino-gone'] : []].join(' '); }
+                document.body.classList.toggle('aiduino-no-side', empty);
+                if (!off || !mine.includes(side.currentTitle)) return;
+                if (empty) shell.collapsePanel('right'); else side.currentTitle = rest[0];
+            } catch (error) { console.error('[AI.duino] Tab of Local AI:', error); }
+        };
+        try { find(can('collapsePanel', 'expandPanel', 'revealWidget')).onDidAddWidget(() => setTimeout(tabs)); } catch { /* then only when it is switched */ }
+        tabs();
+
         const local = [...GROUP, '2_local'];
         menus.registerSubmenu(local, 'Local AI', { order: '2' });
         add([...local, '1_power'], 'start', 'Start Local AI', '1', extension('start'), { isEnabled: () => is('!aiduino.localAiOn') });
@@ -107,7 +121,7 @@
         bar.update();
 
         const changed = new Set(['aiduino.localAiOn', 'aiduino.localAiHidden']);
-        keys?.onDidChange?.(event => { if (event.affects(changed)) bar.update(); });
+        keys?.onDidChange?.(event => { if (event.affects(changed)) { bar.update(); tabs(); } });
         preferences?.onPreferenceChanged?.(event => { if (/^aiduino\.localAi/.test(event.preferenceName)) bar.update(); });
     }
 })();
