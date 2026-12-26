@@ -10,7 +10,7 @@
  * Nobody else would think of:  1. The brass on top of the editor heats up from left to right. The hot end is the true progress.
  *                              2. Upload is a seal of wax.
  *                              3. The sun behind the castle goes dim when the compiler finds a mistake.
- * Picture: given by the owner of this project. Where it comes from has to be cleared before this theme is published, see CREDITS.md.
+ * Picture: AI-generated, supplied by the owner of this project, see CREDITS.md. Everything around it is own work.
  */
 AIduinoThemes.define({
     id: 'medieval-night', name: 'Medieval Night', type: 'dark', group: 'Night', words: 'knight armour castle sunset red sword steel brass leather dark fantasy gothic middle ages painting meadow', mood: 'One last look at the castle', parts: true,

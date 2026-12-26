@@ -1,0 +1,4 @@
+@font-face { font-family: 'AI Grenze'; src: url(../fonts/grenze-500.woff2); font-weight: 500; font-display: block; }
+@font-face { font-family: 'AI Grenze'; src: url(../fonts/grenze-600.woff2); font-weight: 600 700; font-display: block; }
+@font-face { font-family: 'AI Grenze Gotisch'; src: url(../fonts/grenze-gotisch-600.woff2); font-weight: 600 700; font-display: block; }
+:root { --mn-ox: linear-gradient(90deg, #8e2620, #5a1814 70%, #3a100e); --mn-edge: 0 0 0 1px #8a5a2c, 0 0 0 4px #0b0606, 0 0 0 5px #5a3a1e, 0 16px 38px #000d; --mn-brass: linear-gradient(180deg, #f6d08c, #c98a3e 45%, #7d5524 78%, #a87a42); --mn-slot: url(slot.webp) 12 fill / 6px stretch; }
