@@ -12,7 +12,7 @@ if (what === 'setup') {
     if (portable) spawn('cmd.exe', ['/d', '/s', '/c', `""${where}" ${options.join(' ')}"`], { detached: true, stdio: 'ignore', windowsVerbatimArguments: true }).unref(); else spawn(where, options, { detached: true, stdio: 'ignore' }).unref();
     // Straight to the browser engine of Arduino IDE, without a library
     let target = null; for (let i = 0; i < 90 && !target; i++) { await wait(2000); try { target = (await (await fetch('http://127.0.0.1:9333/json')).json()).find(one => one.type === 'page' && /index\.html/.test(one.url) && /sketch/.test(one.url)); } catch { } }
-    if (!target) { console.log('  WRONG   Arduino IDE did not open'); process.exit(1); }
+    if (!target) { console.log('  WRONG   Arduino IDE did not open'); try { console.log((await (await fetch('http://127.0.0.1:9333/json')).text())); } catch (error) { console.log('  no answer', error.cause?.code); } process.exit(1); }
     const socket = new WebSocket(target.webSocketDebuggerUrl), open = new Map(), errors = []; let number = 0; await new Promise(resolve => { socket.onopen = resolve; });
     socket.onmessage = event => { const message = JSON.parse(event.data); if (message.id) { open.get(message.id)?.(message); open.delete(message.id); } else if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') { const text = message.params.args.map(one => one.value ?? one.description ?? '').join(' '); if (/AI\.duino/.test(text)) errors.push(text.slice(0, 300)); } };
     const send = (method, params = {}) => new Promise(resolve => { open.set(++number, resolve); socket.send(JSON.stringify({ id: number, method, params })); });
