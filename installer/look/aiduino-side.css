@@ -6,10 +6,11 @@
 #theia-right-content-panel {
     --theia-ui-font-family: 'Segoe UI', system-ui, 'Open Sans', sans-serif;
     --theia-ui-font-size1: 13px;
-    padding: 0 0 0 5px;
+    --side-gap: max(5px, var(--aiduino-gap, 5px)); padding: 0 0 0 var(--side-gap);
     background: transparent;
-    font-family: var(--theia-ui-font-family);
+    font-family: var(--theia-ui-font-family); font-weight: 400; letter-spacing: normal;
 }
+#theia-right-content-panel .p-Widget:focus { outline: none !important; }
 #theia-right-content-panel > .p-BoxPanel {
     border: 1px solid var(--theia-editorWidget-border, #80808040) !important;
     border-radius: 8px;
@@ -58,7 +59,7 @@ html.ai-on #theia-right-content-panel { z-index: 14; }
 #theia-right-content-panel .theia-app-right .p-TabBar-tab::after { content: none !important; }
 #theia-right-content-panel .theia-app-right .p-TabBar-tab::before { position: static !important; border: none !important; }
 /* The other tab */
-#theia-right-content-panel .theia-app-right .p-TabBar-tab:not(.p-mod-current) { left: 23px; width: auto !important; padding: 0 10px !important; }
+#theia-right-content-panel .theia-app-right .p-TabBar-tab:not(.p-mod-current) { left: calc(18px + var(--side-gap)); width: auto !important; padding: 0 10px !important; }
 #theia-right-content-panel .theia-app-right .p-TabBar-tab:not(.p-mod-current)::before {
     content: 'Local AI';
     font: 13px/24px var(--theia-ui-font-family);
@@ -66,7 +67,7 @@ html.ai-on #theia-right-content-panel { z-index: 14; }
     white-space: nowrap;
 }
 #theia-right-content-panel .theia-app-right .p-TabBar-tab[id$="aiduino-claude"]:not(.p-mod-current)::before { content: 'Claude Code'; }
-#theia-right-content-panel:has(.p-TabBar-content > [id$="aiduino-claude"]) .theia-app-right .p-TabBar-tab[id$="aiduino-local-ai"]:not(.p-mod-current) { left: calc(23px + var(--aiduino-claude)); }
+#theia-right-content-panel:has(.p-TabBar-content > [id$="aiduino-claude"]) .theia-app-right .p-TabBar-tab[id$="aiduino-local-ai"]:not(.p-mod-current) { left: calc(18px + var(--side-gap) + var(--aiduino-claude)); }
 /* The X that closes the panel */
 #theia-right-content-panel .theia-app-right .p-TabBar-tab.p-mod-current { right: 10px; width: 24px !important; }
 #theia-right-content-panel .theia-app-right .p-TabBar-tab.p-mod-current::before {

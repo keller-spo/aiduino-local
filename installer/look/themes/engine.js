@@ -131,6 +131,8 @@
         const wall = document.getElementById('ai-own-wall'); if (mineOwn && !active.has('art')) { if (!wall) { const node = document.createElement('div'); node.id = 'ai-own-wall'; node.innerHTML = '<div id="ai-art" class="ai-node"><div class="ai-picture"></div></div>'; document.body.append(node); } } else wall?.remove();
         if (changed.length) { ide?.measure(); stage().measure(); }
         tell('shown');
+        // On slow computers the letters and the edges come a moment later, and then the panels have to fit once more
+        if (changed.length) for (const time of [450, 1600]) setTimeout(() => { if (mine === turn) { ide?.measure(); stage().measure(); } }, time);
         return true;
     }
     /** Sliders and the switches for everything */
