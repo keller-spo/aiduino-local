@@ -48,7 +48,12 @@ Close-Setup
 Check 'temporary files are gone' (-not (Get-ChildItem $env:TEMP -Directory -Filter 'ns*.tmp' | Where-Object { Test-Path "$($_.FullName)\setup-files" }))
 
 '--- First start of Arduino IDE'
-node tools/release/windows-pictures.mjs ide "$ide\Arduino IDE.exe"; if ($LASTEXITCODE) { $bad++ }
+node tools/release/windows-pictures.mjs ide "$ide\Arduino IDE.exe"; if ($LASTEXITCODE) {
+    $bad++
+    Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $b = [Windows.Forms.SystemInformation]::VirtualScreen; $m = New-Object Drawing.Bitmap $b.Width, $b.Height; [Drawing.Graphics]::FromImage($m).CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size); $m.Save("$PWD\pictures\desktop.png")
+    Get-Process | Where-Object { $_.Name -match 'rduino' } | Select-Object Name, Id, MainWindowTitle | Format-Table | Out-String
+    Get-ChildItem "$home2\.arduinoIDE", "$env:APPDATA\arduino-ide" -Recurse -Filter '*.log' -ErrorAction SilentlyContinue | ForEach-Object { "== $($_.FullName)"; Get-Content $_.FullName -Tail 40 }
+}
 Get-Process 'Arduino IDE', 'arduino-language-server', 'arduino-cli', 'clangd' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 3
 
 '--- Remove'
