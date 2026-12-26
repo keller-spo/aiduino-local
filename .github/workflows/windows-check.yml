@@ -1,6 +1,6 @@
 name: Windows check
 
-# Builds the setup, then does on a real Windows what a user does: Arduino IDE, the .exe, the first start, removing it again.
+# Builds the setup, then does on a real Windows what a user does: Arduino IDE, the setup, the first start, removing it again.
 on:
   workflow_dispatch:
   push:
@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis zip
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq zip
       - run: tools/release/build.sh release
       - uses: actions/upload-artifact@v4
         with: { name: release, path: release }
@@ -28,6 +28,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: release, path: release }
+      - name: What Windows Defender says about the files
+        shell: powershell
+        continue-on-error: true
+        run: |
+          Get-MpComputerStatus | Select-Object AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled, AntivirusSignatureVersion | Format-List
+          $tool = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"; & $tool -SignatureUpdate | Select-Object -Last 2
+          Expand-Archive release\*.zip scan; & $tool -Scan -ScanType 3 -File "$PWD\release" -DisableRemediation; "release: $LASTEXITCODE"; & $tool -Scan -ScanType 3 -File "$PWD\scan" -DisableRemediation; "unpacked: $LASTEXITCODE"; exit 0
       - run: npm install --no-save playwright-core@1.49
       - name: Try it like a user
         shell: powershell

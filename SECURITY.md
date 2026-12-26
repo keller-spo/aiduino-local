@@ -20,4 +20,4 @@ Please open an [issue](https://github.com/keller-spo/aiduino-plus/issues) and sa
 - Three files of Arduino IDE are changed for the themes. A copy of the originals is kept and put back when you remove AI.duino Plus.
 - API keys for online models are in `~/.aiduino`, readable only for you.
 - Claude Code asks before it changes files or runs a command, unless you switch on `aiduino.claudeCodeFullAccess`.
-- The `.exe` is not signed, because a certificate costs money every year. Windows warns about that. Compare it with `SHA256SUMS.txt` of the release, or build it yourself with `tools/release/build.sh`.
+- The setup is a folder with plain scripts that you can read, no packed program. It is not signed, because a certificate costs money every year, so Windows may warn. Compare the zip with `SHA256SUMS.txt` of the release, or build it yourself with `tools/release/build.sh`.

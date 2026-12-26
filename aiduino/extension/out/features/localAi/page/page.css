@@ -152,7 +152,8 @@ textarea::placeholder { color: var(--soft); }
 .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .3s; }
 .bar.open i { width: 30%; animation: slide 1.4s infinite ease-in-out; }
 @keyframes slide { from { margin-left: -30%; } to { margin-left: 100%; } }
-.job .row { margin: 0; color: var(--soft); font-size: 12px; }
+.job .row { margin: 0; color: var(--soft); font-size: 12px; font-variant-numeric: tabular-nums; }
+.job .row.head { color: inherit; font-size: inherit; }
 .note { border-radius: 10px; padding: 8px 12px; margin: 14px 0 0; background: color-mix(in srgb, var(--good) 14%, var(--bg)); }
 table { width: 100%; border-collapse: collapse; }
 td { padding: 7px 8px 7px 0; border-top: 1px solid var(--line); vertical-align: top; }

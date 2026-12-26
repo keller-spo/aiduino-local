@@ -1,7 +1,7 @@
 # AI.duino Plus - The setup on a real Windows, with the real Arduino IDE. Runs in .github/workflows/windows-check.yml. Apache License 2.0
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
 New-Item -ItemType Directory -Force pictures | Out-Null
-$setup = (Get-ChildItem release\*.exe)[0].FullName; $home2 = $env:USERPROFILE; $ide = "$env:LOCALAPPDATA\Programs\Arduino IDE"; $bad = 0
+Expand-Archive (Get-ChildItem release\*.zip)[0].FullName "$env:TEMP\unpacked" -Force; $setup = "$env:TEMP\unpacked\AI.duino Plus\Setup.bat"; if (-not (Test-Path -LiteralPath $setup)) { throw 'No Setup.bat in the zip' }; $home2 = $env:USERPROFILE; $ide = "$env:LOCALAPPDATA\Programs\Arduino IDE"; $bad = 0
 function Check($what, $ok) { if ($ok) { "  ok      $what" } else { "  WRONG   $what"; $script:bad++ } }
 
 # The setup window is a page on this computer. Its address stands in the command line of the browser that shows it.
@@ -15,7 +15,7 @@ function Open-Setup {
     throw 'The setup window did not open'
 }
 function Ask($route, $body) { if ($null -eq $body) { Invoke-RestMethod "$at$route`?key=$key" } else { Invoke-RestMethod "$at$route`?key=$key" -Method Post -ContentType 'application/json' -Body ($body | ConvertTo-Json -Depth 5) } }
-function Wait-Work { for ($i = 0; $i -lt 400; $i++) { Start-Sleep 1; $s = Ask 'state'; if ($s.finished) { return $s } }; throw 'too long' }
+function Wait-Work { for ($i = 0; $i -lt 1200; $i++) { Start-Sleep -Milliseconds 500; $s = Ask 'state'; $now = $s.steps | Where-Object { $_.status -eq 'doing' }; $say = "$($now.name): $($now.text) $($now.file)"; if ($now -and $say -ne $last) { $last = $say; Write-Host "  ... $say $($now.done) / $($now.total)" }; if ($s.finished) { return $s } }; throw 'too long' }
 function Close-Setup { Ask 'close' @{} | Out-Null; Start-Sleep 4; Get-Process msedge, chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue }
 
 '--- A PC without Arduino IDE'

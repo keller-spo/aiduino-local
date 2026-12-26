@@ -425,7 +425,7 @@ class LocalAi {
                     if (text !== started.text) Object.assign(started, { time: Date.now(), done, text });
                     const perSecond = (done - started.done) / Math.max(1, (Date.now() - started.time) / 1000);
                     const left = total > done && perSecond > 0 && Date.now() - started.time > 3000 ? (total - done) / perSecond : null;
-                    Object.assign(job, { done, total, text, left });
+                    Object.assign(job, { done, total, text, left, rate: total > done && Date.now() - started.time > 2000 ? perSecond : 0 });
                     this.send({ type: 'job', job });
                 }
             });

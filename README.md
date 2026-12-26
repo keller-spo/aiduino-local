@@ -42,8 +42,8 @@ Every part can come from another design: mix them, change the colours, use your 
 
 ### Windows
 
-1. Download **AI.duino-Plus-Setup-5.1.0.exe** from [Releases](https://github.com/keller-spo/aiduino-plus/releases/latest).
-2. Close Arduino IDE, start the setup and go through it with Next.
+1. Download **AI.duino-Plus-5.1.0.zip** from [Releases](https://github.com/keller-spo/aiduino-plus/releases/latest). Right-click it, "Extract All".
+2. Close Arduino IDE, double-click **Setup.bat** in the folder and go through it with Next.
 
 ![The setup](docs/setup.webp)
 
@@ -157,7 +157,7 @@ node --test aiduino/extension/test/*.test.js installer/look/test/*.test.js
 tools/release/build.sh release
 ```
 
-The second line makes the `.exe`, the `.zip` and the `.vsix` (Linux, needs `node`, `zip` and `nsis`). [windows-check.yml](.github/workflows/windows-check.yml) tries the setup on a real Windows.
+The second line makes the `.zip` and the `.vsix` (Linux, needs `node` and `zip`). [windows-check.yml](.github/workflows/windows-check.yml) tries the setup on a real Windows.
 
 | Folder | What is in it |
 | --- | --- |

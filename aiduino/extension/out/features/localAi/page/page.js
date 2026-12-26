@@ -372,8 +372,8 @@
         if (known) bar.firstChild.style.width = `${share}%`;
         const old = place.querySelector('.bar i');
         if (old && known) { bar.firstChild.style.width = old.style.width; requestAnimationFrame(() => { bar.firstChild.style.width = `${share}%`; }); }
-        place.replaceChildren(el('div.job', null, el('b', null, job.title), bar,
-            el('div.row', null, el('span', null, [job.text + (known && job.total > 1e6 ? ` ${size(job.done / 1e9)} of ${size(job.total / 1e9)}` : ''), left].filter(Boolean).join(', ')), el('span.space'),
+        place.replaceChildren(el('div.job', null, el('div.row.head', null, el('b', null, job.title), el('span.space'), known ? el('b', null, `${Math.floor(share)}%`) : ''), bar,
+            el('div.row', null, el('span', null, [job.text + (known && job.total > 1e6 ? ` ${size(job.done / 1e9)} of ${size(job.total / 1e9)}` : ''), job.rate > 1e4 ? `${(job.rate / 1e6).toFixed(1)} MB/s` : '', left].filter(Boolean).join(', ')), el('span.space'),
                 el('button.button', { type: 'button', onclick: () => send({ type: 'stopJob' }) }, 'Stop'))));
     }
 

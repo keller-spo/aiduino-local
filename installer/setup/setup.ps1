@@ -59,7 +59,7 @@ function Get-Page($key) {
     return $page
 }
 
-$State = [hashtable]::Synchronized(@{ steps = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList)); current = 0; running = $false; finished = $false; stop = $false; error = '' })
+$State = [hashtable]::Synchronized(@{ log = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList)); steps = [Collections.ArrayList]::Synchronized((New-Object Collections.ArrayList)); current = 0; running = $false; finished = $false; stop = $false; error = '' })
 $key = -join ((1..2) | ForEach-Object { [guid]::NewGuid().ToString('N') })
 $listener = New-Object Net.Sockets.TcpListener ([Net.IPAddress]::Loopback), 0
 $listener.Start()
@@ -112,14 +112,17 @@ function Get-Answer($method, $route, $body) {
     switch ("$method $route") {
         'GET /' { return @{ type = 'text/html; charset=utf-8'; text = Get-Page $key } }
         'GET /facts' { $facts = Get-Facts; $facts.open = [bool](Get-Process -Name 'Arduino IDE' -ErrorAction SilentlyContinue); return @{ json = $facts } }
-        'GET /state' {
-            return @{ json = @{ steps = @($State.steps | ForEach-Object { @{ id = $_.id; name = $_.name; status = $_.status; text = $_.text; done = $_.done; total = $_.total } }); running = $State.running; finished = $State.finished; error = $State.error } }
+        # The window asks with the number of lines that it has already, and gets the newest of the others
+        { $_ -in 'GET /state', 'POST /state' } {
+            $count = $State.log.Count; $from = if ($body) { [int]($body | ConvertFrom-Json).after } else { $count }
+            $log = @(for ($i = [math]::Max($from, $count - 120); $i -lt $count; $i++) { $State.log[$i] })
+            return @{ json = @{ steps = @($State.steps | ForEach-Object { @{ id = $_.id; name = $_.name; status = $_.status; text = $_.text; done = $_.done; total = $_.total; file = $_.file; number = $_.number } }); running = $State.running; finished = $State.finished; error = $State.error; log = $log; logged = $count } }
         }
         'POST /install' {
             if ($State.running) { return @{ json = @{ ok = $true } } }
             $choices = $body | ConvertFrom-Json
             if (-not $choices.portable -and (Get-Process -Name 'Arduino IDE' -ErrorAction SilentlyContinue)) { return @{ json = @{ open = $true } } }
-            $State.steps.Clear(); $State.finished = $false; $State.stop = $false; $State.error = ''; $State.running = $true
+            $State.steps.Clear(); $State.log.Clear(); $State.finished = $false; $State.stop = $false; $State.error = ''; $State.running = $true
             Start-Work $choices
             return @{ json = @{ ok = $true } }
         }

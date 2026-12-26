@@ -2,6 +2,11 @@
 
 ## 5.1.0
 * Added to the setup: "Make a portable copy". Arduino IDE, themes, board files, settings, libraries and sketches in one folder that runs from a USB stick or on another PC. Only temporary files land on that PC
+* Changed the progress in the setup: total and file in percent, the name of the file, speed and time left, and it says when the connection waits. Board files show their progress too
+* Changed: a download in the setup goes on where it was if the connection breaks
+* Added a box with the details of each step: addresses, speed, checksums, every file
+* Changed: the setup is a zip with Setup.bat again. Windows Defender took a test build of the .exe for a trojan (Bearfoos.B!ml, a guess of its learning model). Its content was the same as here, but a setup that you can read is better anyway
+* Fixed: the wheel in the setup jumped back all the time
 * Fixed: the tab of Local AI stayed on the right although Local AI was switched off
 
 ## 5.0.0 (AI.duino Plus)

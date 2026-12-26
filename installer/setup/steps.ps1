@@ -194,10 +194,15 @@ function Get-Facts {
 
 function Assert-Going { if ($State.stop) { throw 'Stopped.' } }
 
-function Say($text, $done = 0, $total = 0) {
+# What the window shows: what is done right now, how much of it, and with which file
+function Say($text, $done = 0, $total = 0, $file = '') {
     $step = $State.steps[$State.current]
-    $step.text = $text; $step.done = $done; $step.total = $total
+    if ("$text$file" -ne "$($step.text)$($step.file)") { Log "> $("$text $file".Trim())" }
+    $step.text = $text; $step.done = $done; $step.total = $total; $step.file = $file
 }
+
+# The lines in the dark box: what really happens, one after the other. Each knows its step.
+function Log($line) { [void]$State.log.Add("$($State.current)|$line") }
 
 function Open-Web($url) {
     $request = [Net.HttpWebRequest]::Create($url)
@@ -212,27 +217,56 @@ function Get-WebText($url) {
     try { return (New-Object IO.StreamReader $response.GetResponseStream()).ReadToEnd() } finally { $response.Close() }
 }
 
-function Copy-WithProgress($from, $to, $total, $text, $before = 0) {
+function Copy-WithProgress($from, $to, $total, $text, $before = 0, $file = '') {
     $buffer = New-Object byte[] 1048576
-    $done = 0; $shown = [DateTime]::MinValue
+    $done = 0; $shown = [DateTime]::MinValue; $culture = [Globalization.CultureInfo]::InvariantCulture
     while (($count = $from.Read($buffer, 0, $buffer.Length)) -gt 0) {
         Assert-Going
         $to.Write($buffer, 0, $count); $done += $count
-        if (([DateTime]::UtcNow - $shown).TotalMilliseconds -gt 200) { $shown = [DateTime]::UtcNow; Say $text ($before + $done) $total }
+        if (([DateTime]::UtcNow - $shown).TotalMilliseconds -gt 200) { 
+            $now = [DateTime]::UtcNow; $all = $before + $done; Say $text $all $total $file
+            if ($shown -ne [DateTime]::MinValue) { Log ([string]::Format($culture, '  {0,8:0.0} MB of {1:0.0} MB  {2,3:0}%  {3,6:0.0} MB/s', $all / 1e6, $total / 1e6, $(if ($total) { [math]::Floor(100 * $all / $total) } else { 0 }), ($all - $last) / 1e6 / ($now - $shown).TotalSeconds)) }
+            $shown = $now; $last = $all
+        }
     }
     return $done
 }
 
+# If the connection breaks or nothing arrives for half a minute, the download goes on where it was
 function Save-Web($url, $file, $text, $sha256) {
-    $response = (Open-Web $url).GetResponse()
+    $name = [Uri]::UnescapeDataString(([uri]$url).Segments[-1]); $total = [long]0; $tries = 0
+    Say $text 0 0 $name
+    $target = [IO.File]::Create($file)
     try {
-        $target = [IO.File]::Create($file)
-        try { $done = Copy-WithProgress $response.GetResponseStream() $target $response.ContentLength $text } finally { $target.Close() }
-        if ($response.ContentLength -gt 0 -and $done -ne $response.ContentLength) { throw 'The download stopped too early. Try again.' }
-    } finally { $response.Close() }
+        while ($true) {
+            $before = $target.Length; $response = $null
+            try {
+                $request = Open-Web $url; $request.Timeout = 30000; $request.ReadWriteTimeout = 30000
+                if ($before) { $request.AddRange([long]$before) }
+                Log "  GET $url$(if ($before) { " from byte $before" })"
+                $response = $request.GetResponse()
+                Log "  $([int]$response.StatusCode) $($response.StatusCode), $($response.ResponseUri.Host), $($response.ContentLength) bytes"
+                if ($before -and [int]$response.StatusCode -ne 206) { $target.SetLength(0); $before = 0 }
+                if ($response.ContentLength -gt 0) { $total = $before + $response.ContentLength }
+                [void](Copy-WithProgress $response.GetResponseStream() $target $total $text $before $name)
+                if ($total -gt 0 -and $target.Length -ne $total) { throw 'The download stopped too early. Try again.' }
+                break
+            } catch {
+                Assert-Going
+                $web = $_.Exception; while ($web -and -not ($web -is [Net.WebException])) { $web = $web.InnerException }
+                if ($web -and $web.Response -or (Friendly $_.Exception) -eq 'The disk is full.') { throw }
+                if ($target.Length -gt $before) { $tries = 0 }
+                $tries++; Log "  $((Friendly $_.Exception))"
+                if ($tries -gt $(if ($target.Length) { 6 } else { 2 })) { throw }
+                Say 'Connection lost, trying again:' $target.Length $total $name
+                for ($i = 0; $i -lt 4 * $tries; $i++) { Assert-Going; Start-Sleep -Milliseconds 500 }
+            } finally { if ($response) { $response.Close() } }
+        }
+    } finally { $target.Close() }
     if ($sha256) {
-        Say 'Checking the download'
-        if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $sha256.Trim()) { throw 'The downloaded file is not the right one, so it was not used. Try again on another network.' }
+        Say 'Checking' 0 0 $name
+        $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash; Log "  SHA-256 expected $("$sha256".Trim().ToLower())"; Log "  SHA-256 found    $($hash.ToLower())"
+        if ($hash -ne $sha256.Trim()) { throw 'The downloaded file is not the right one, so it was not used. Try again on another network.' }
     }
 }
 
@@ -260,9 +294,23 @@ function Expand-Zip($file, $target, $folder, $text, $without) {
             if ($name -match '[\\/]$') { [void][IO.Directory]::CreateDirectory($path); continue }
             $parent = [IO.Path]::GetDirectoryName($path)
             if ($made.Add($parent)) { [void][IO.Directory]::CreateDirectory($parent) }
-            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $path, $true)
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $path, $true); Log "  $name"
         }
     } finally { $zip.Dispose() }
+}
+
+# Copy a folder and say how far it is
+function Copy-Folder($from, $to, $text) {
+    $root = (Get-Item -LiteralPath $from).FullName.TrimEnd('\', '/'); $files = @(Get-ChildItem -LiteralPath $root -Recurse -File -Force)
+    $total = [long]($files | Measure-Object Length -Sum).Sum; $done = [long]0; $shown = [DateTime]::MinValue
+    [void][IO.Directory]::CreateDirectory($to)
+    foreach ($file in $files) {
+        Assert-Going
+        if ($file.Length -gt 5e6 -or ([DateTime]::UtcNow - $shown).TotalMilliseconds -gt 200) { $shown = [DateTime]::UtcNow; Say $text $done $total $file.Name }
+        $target = [IO.Path]::Combine($to, $file.FullName.Substring($root.Length + 1))
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))
+        [IO.File]::Copy($file.FullName, $target, $true); Log "  $($file.FullName.Substring($root.Length + 1))"; $done += $file.Length
+    }
 }
 
 # Turn an error into a sentence that helps
@@ -289,7 +337,7 @@ function Install-Ide {
     $temp = New-TempFolder
     try {
         $exe = Join-All $temp 'arduino-ide.exe'
-        Save-Web $IdeFiles.exe.Url $exe 'Downloading from Arduino' $IdeFiles.exe.Sha256
+        Save-Web $IdeFiles.exe.Url $exe 'Downloading' $IdeFiles.exe.Sha256
         Say "Go through Arduino's own installer. Pick `"Only for me`"."
         $started = $false
         try {
@@ -303,7 +351,7 @@ function Install-Ide {
 
         # The installer may not start here, unpacking may still be allowed
         $zip = Join-All $temp 'arduino-ide.zip'
-        Save-Web $IdeFiles.zip.Url $zip 'Downloading the version without installer' $IdeFiles.zip.Sha256
+        Save-Web $IdeFiles.zip.Url $zip 'Downloading' $IdeFiles.zip.Sha256
         $new = Join-All $temp 'ide'
         Expand-Zip $zip $new '' 'Unpacking'
         $program = Get-ChildItem -LiteralPath $new -Recurse -Filter 'Arduino IDE.exe' | Select-Object -First 1
@@ -331,7 +379,7 @@ function Install-PortableIde {
         $temp = New-TempFolder; $new = "$IdeFolder.new"
         try {
             $zip = Join-All $temp 'arduino-ide.zip'
-            Save-Web $IdeFiles.zip.Url $zip 'Downloading from Arduino' $IdeFiles.zip.Sha256
+            Save-Web $IdeFiles.zip.Url $zip 'Downloading' $IdeFiles.zip.Sha256
             Remove-Folder $new
             # Files of a debugger for Linux, macOS and 32 bit have the longest paths of all. Without them the folder can be unpacked in more places, because Windows stops at 260 characters.
             Expand-Zip $zip $new '' 'Unpacking. A USB stick takes a while' '[\\/]binary_modules[\\/][^\\/]+[\\/](linux|darwin|win32[\\/]ia32)[\\/]|[\\/]binary_modules[\\/].+[\\/]tar-stream[\\/]|[\\/]@serialport[\\/]bindings[\\/]build[\\/]Release[\\/](\.deps|obj)[\\/]'
@@ -381,18 +429,42 @@ function Install-Addon {
     return $package.BaseName -replace '^aiduino-plus-', 'Version '
 }
 
+# The board tool of Arduino writes how far each download is: "arduino:avr-gcc@7.3.0 12.00 MiB / 35.89 MiB   33.44%"
+function Invoke-BoardTool($tool, $options) {
+    $start = New-Object Diagnostics.ProcessStartInfo $tool, (($options | ForEach-Object { if ($_ -match '\s') { "`"$_`"" } else { $_ } }) -join ' ')
+    $start.UseShellExecute = $false; $start.CreateNoWindow = $true; $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true
+    Say 'Asking Arduino for the list of boards'
+    Log "> arduino-cli $($start.Arguments)"; $process = [Diagnostics.Process]::Start($start); $step = $State.steps[$State.current]
+    try {
+        $errors = $process.StandardError.ReadToEndAsync(); $buffer = New-Object char[] 4096; $rest = ''; $all = ''; $unit = @{ B = 1; KiB = 1KB; MiB = 1MB; GiB = 1GB }
+        while ($true) {
+            $reading = $process.StandardOutput.ReadAsync($buffer, 0, $buffer.Length)
+            while (-not $reading.Wait(300)) { Assert-Going }
+            if (-not $reading.Result) { break }
+            $lines = ($rest + (New-Object string $buffer, 0, $reading.Result)) -split '[\r\n]+'
+            $rest = $lines[-1]
+            # The last one may be cut off, but its numbers count if they are complete
+            foreach ($line in $lines) {
+                if ($line -match '\S' -and $line -ne $said) { $said = $line; Log "  $line" }
+                if ($line -match '^(?:Downloading index: )?(\S+) ([\d.]+) ([KMG]?i?B) / ([\d.]+) ([KMG]?i?B) +[\d.]+%') {
+                    $culture = [Globalization.CultureInfo]::InvariantCulture
+                    if ($step.file -ne $Matches[1]) { $step.number++ }
+                    Say 'Downloading' ([double]::Parse($Matches[2], $culture) * $unit[$Matches[3]]) ([double]::Parse($Matches[4], $culture) * $unit[$Matches[5]]) $Matches[1]
+                } elseif ($line -match '^Installing (\S+?)(\.\.\.)?$') { Say 'Unpacking' 0 0 $Matches[1] }
+                if ($line -match '\S') { $all = $line }
+            }
+        }
+        $process.WaitForExit()
+        if ($process.ExitCode) { $problem = "$($errors.Result)".Trim(); throw $(if ($problem) { ($problem -split "`n")[-1] } else { $all }) }
+    } finally { if (-not $process.HasExited) { try { $process.Kill() } catch { } } }
+}
+
 function Install-Boards {
     $tool = Join-All $IdeFolder 'resources' 'app' 'lib' 'backend' 'resources' $(if ($script:BoardTool) { $BoardTool } else { 'arduino-cli.exe' })
     $config = Join-All $Settings 'arduino-cli.yaml'
     $options = if (Test-Path -LiteralPath $config) { @('--config-file', $config) } else { @() }
-    foreach ($command in @('core', 'update-index'), @('core', 'install', 'arduino:avr', '--skip-post-install')) {
-        Say $(if ($command[1] -eq 'install') { 'Installing the files for Uno, Nano and Mega' } else { 'Asking Arduino for the list of boards' })
-        $before = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-        $output = & $tool @command @options 2>&1 | Out-String
-        $ErrorActionPreference = $before
-        if ($LASTEXITCODE) { throw ($output.Trim() -split "`n")[-1] }
-        Assert-Going
-    }
+    Invoke-BoardTool $tool (@('core', 'update-index') + $options)
+    Invoke-BoardTool $tool (@('core', 'install', 'arduino:avr', '--skip-post-install') + $options)
     return 'Uno, Nano and Mega are ready'
 }
 
@@ -405,8 +477,7 @@ function Install-Claude {
     $temp = $null
     try {
         if ($own) {
-            Say 'Copying it from your VS Code, about 350 MB'
-            Copy-Item -LiteralPath $own.FullName -Destination $new -Recurse
+            Copy-Folder $own.FullName $new 'Copying from your VS Code:'
         } else {
             Say 'Looking for the current version'
             $platform = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') { 'win32-arm64' } else { 'win32-x64' }
@@ -418,7 +489,7 @@ function Install-Claude {
             if (-not $hash) { throw 'The download page of Claude Code did not answer as expected. Try again later.' }
             $temp = New-TempFolder
             $file = Join-All $temp 'claude.vsix'
-            Save-Web $info.files.download $file 'Downloading Claude Code' $hash
+            Save-Web $info.files.download $file 'Downloading' $hash
             Expand-Zip $file $new 'extension/' 'Unpacking Claude Code'
         }
         $version = Get-ClaudeVersion $new
@@ -454,8 +525,8 @@ function Install-Ollama {
     $temp = New-TempFolder
     try {
         $file = Join-All $temp 'OllamaSetup.exe'
-        Save-Web $OllamaSetup $file 'Downloading Ollama, the program that runs the model'
-        Say 'Checking the download'
+        Save-Web $OllamaSetup $file 'Downloading'
+        Say 'Checking' 0 0 'OllamaSetup.exe'
         $signature = Get-AuthenticodeSignature -LiteralPath $file
         if ($signature.Status -ne 'Valid' -or "$($signature.SignerCertificate.Subject)" -notmatch '\bOllama\b') { throw 'The downloaded file is not signed by Ollama, so it was not started. Get it from ollama.com yourself.' }
         Say 'Installing Ollama'
@@ -489,6 +560,7 @@ function Send-Ollama($route, $body, [scriptblock]$onLine) {
             if (-not $line) { continue }
             $part = $line | ConvertFrom-Json
             if ($part.PSObject.Properties['error']) { throw $part.error }
+            if ($part.status -ne $last -and $part.status) { Log "  ollama: $($part.status)" }
             $last = $part.status
             if ($onLine) { & $onLine $part }
         }
@@ -522,7 +594,7 @@ function Save-Direct($model) {
                 while (($count = $reading.Read($buffer, 0, $buffer.Length)) -gt 0) {
                     Assert-Going
                     $target.Write($buffer, 0, $count); $at += $count
-                    if (([DateTime]::UtcNow - $shown).TotalMilliseconds -gt 200) { $shown = [DateTime]::UtcNow; Say 'Downloading the model' ($done + $at) $total }
+                    if (([DateTime]::UtcNow - $shown).TotalMilliseconds -gt 200) { $shown = [DateTime]::UtcNow; Say 'Downloading' ($done + $at) $total $part.path }
                 }
             } catch {
                 Assert-Going
@@ -559,8 +631,8 @@ function Get-ModelByOllama($model) {
             $layers[$part.digest] = @($(if ($part.PSObject.Properties['completed']) { $part.completed } else { 0 }), $part.total)
             $done = 0; $total = 0
             foreach ($layer in $layers.Values) { $done += $layer[0]; $total += $layer[1] }
-            Say 'Downloading the model' $done $total
-        } elseif ($part.status -match 'verif|writing') { Say 'Checking the download' }
+            Say 'Downloading' $done $total $model.id
+        } elseif ($part.status -match 'verif|writing') { Say 'Checking' 0 0 $model.id }
     }
 }
 
@@ -581,12 +653,12 @@ function Install-Helper($model) {
 function Install-ModelFile($file) {
     Install-Ollama
     $path = $file.path; $size = (Get-Item -LiteralPath $path).Length
-    Say 'Reading the file' 0 $size
+    Say 'Reading' 0 $size ([IO.Path]::GetFileName($path))
     $sha = [Security.Cryptography.SHA256]::Create()
     $reading = [IO.File]::OpenRead($path)
     try {
         $hashing = New-Object Security.Cryptography.CryptoStream ([IO.Stream]::Null), $sha, ([Security.Cryptography.CryptoStreamMode]::Write)
-        [void](Copy-WithProgress $reading $hashing ($size * 2) 'Reading the file')
+        [void](Copy-WithProgress $reading $hashing ($size * 2) 'Reading' 0 ([IO.Path]::GetFileName($path)))
         $hashing.FlushFinalBlock()
     } finally { $reading.Close() }
     $digest = 'sha256:' + (-join ($sha.Hash | ForEach-Object { $_.ToString('x2') }))
@@ -602,7 +674,7 @@ function Install-ModelFile($file) {
         $reading = [IO.File]::OpenRead($path)
         try {
             $stream = $request.GetRequestStream()
-            [void](Copy-WithProgress $reading $stream ($size * 2) 'Copying it to Ollama' $size)
+            [void](Copy-WithProgress $reading $stream ($size * 2) 'Copying to Ollama:' $size ([IO.Path]::GetFileName($path)))
             $stream.Close()
             $request.GetResponse().Close()
         } finally { $reading.Close() }
@@ -769,7 +841,7 @@ function Invoke-Setup($choices) {
     if ($choices.model) { $plan += , @('model', "Local AI: $($choices.model.name)", { Install-Model $choices.model }) }
     if ($choices.helper) { $plan += , @('helper', "Suggestions while you type: $($choices.helper.name)", { Install-Helper $choices.helper }) }
     if ($choices.file) { $plan += , @('model', "Local AI: $([IO.Path]::GetFileName($choices.file.path))", { Install-ModelFile $choices.file }) }
-    foreach ($entry in $plan) { [void]$State.steps.Add([hashtable]::Synchronized(@{ id = $entry[0]; name = $entry[1]; status = 'waiting'; text = ''; done = 0; total = 0 })) }
+    foreach ($entry in $plan) { [void]$State.steps.Add([hashtable]::Synchronized(@{ id = $entry[0]; name = $entry[1]; status = 'waiting'; text = ''; done = 0; total = 0; file = ''; number = 0 })) }
     $State.running = $true
     $missing = $false
     for ($i = 0; $i -lt $plan.Count; $i++) {
@@ -781,9 +853,9 @@ function Invoke-Setup($choices) {
         $step.status = 'doing'
         try {
             $text = & $plan[$i][2]
-            $step.text = "$(@($text)[-1])"; $step.status = 'done'
+            $step.text = "$(@($text)[-1])"; Log "  $($step.text)"; $step.status = 'done'
         } catch {
-            $step.text = Friendly $_.Exception
+            $step.text = Friendly $_.Exception; Log "! $($step.text)"
             $step.status = if ($State.stop) { 'skipped' } else { 'failed' }
             if ($step.id -eq 'ide') { $missing = $true }
         }

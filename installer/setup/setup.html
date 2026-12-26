@@ -57,7 +57,19 @@ label.item:has(input:checked) { border-color: var(--accent); background: color-m
 .mark.done { color: var(--good); } .mark.failed { color: var(--bad); }
 .mark.doing { border: 2px solid var(--hover); border-top-color: var(--accent); border-radius: 50%; animation: turn .9s linear infinite; }
 @keyframes turn { to { transform: rotate(360deg); } }
-.item .bar { margin: 9px 0 3px; }
+.item .bar { margin: 9px 0 5px; }
+.item .bar.open { display: block; }
+.bar i { transition: width .45s linear; }
+.bar[hidden], small[hidden] { display: none !important; }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.total { margin: 0 2px 18px; } .total .top { color: var(--soft); font-size: 13px; } .total .top b { color: var(--text); font-size: 15px; } .total .bar { margin: 6px 0 0; }
+.percent, .total b, .facts { font-variant-numeric: tabular-nums; } .item .percent { color: var(--accent); font-weight: 600; }
+.fold { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s ease, opacity .3s, margin .3s; }
+.now .fold { grid-template-rows: 1fr; opacity: 1; margin: 9px 0 4px; }
+.log { min-height: 0; max-height: 138px; overflow: hidden auto; background: #10191a; color: #a9bcbc; border-radius: 10px; font: 11.5px/1.55 "Cascadia Mono", Consolas, "Liberation Mono", monospace; scrollbar-width: thin; scrollbar-color: #3b4d4e transparent; }
+.now .log { height: 138px; padding: 9px 12px; }
+.log div { white-space: pre-wrap; overflow-wrap: anywhere; } .log .do { color: #4fd1c5; } .log .bad { color: #ff9d8a; }
+.item small { overflow-wrap: anywhere; } .item .facts.slow { color: #8a5300; }
 .quiet .item { padding: 11px 16px; }
 /* All rows in one box: a summary, nothing to pick */
 .sum { gap: 0; border: 1px solid var(--line); border-radius: 14px; }
@@ -402,6 +414,7 @@ function ready() {
 
 async function install() {
     const { model, file } = want;
+    logged = 0;
     const answer = await call('install', portable() ? { portable: target(want.place), useLocal: false, start: false, boards: want.boards, claude: want.claude, look: true } : want.mode === 'remove' ? { remove: true, claude: Boolean(want.dropClaude) } : {
         useLocal: want.keep ? null : !want.none, start: want.start, ide: want.ide, boards: want.boards, claude: want.claude, look: lookFits(),
         model: model && { id: model.id, name: model.name, chat: true, suggest: !second() && advisor.canSuggest(model), repo: model.repo || '', parts: model.parts || [] },
@@ -412,38 +425,104 @@ async function install() {
     follow();
 }
 
-let speed = {};
-function progress(step) {
-    const part = step.total > 1e6 ? `: ${size(step.done / 1e9)} of ${size(step.total / 1e9)}` : '';
-    if (speed.text !== step.id + step.text) speed = { text: step.id + step.text, time: Date.now(), done: step.done };
-    const rate = (step.done - speed.done) / Math.max(1, Date.now() - speed.time);
-    const left = step.total > 1e6 && rate > 0 && Date.now() - speed.time > 4000 ? (step.total - step.done) / rate / 60000 : null;
-    const bar = el(`div.bar${step.total > 0 ? '' : '.open'}`, { role: 'progressbar', 'aria-label': step.name }, el('i'));
-    if (step.total > 0) bar.firstChild.style.width = `${Math.min(100, step.done / step.total * 100)}%`;
-    return [el('small', null, step.text + part + (left === null ? '' : left < 1 ? ', less than a minute left' : `, about ${Math.round(left)} min left`)), bar];
+// How much each part counts for the total, roughly in MB
+const weight = step => ({ ide: 260, addon: 4, boards: 90, look: 8, claude: 170 })[step.id] ?? (step.id === 'helper' ? helper?.sizeGB : want.model?.sizeGB || want.file?.sizeGB || 2) * 1000;
+/** How far a part is, 0 to 1. Unpacking and checking come after the download. */
+function share(step) {
+    if (step.status !== 'doing') return step.status === 'waiting' ? 0 : 1;
+    const part = step.total > 0 ? Math.min(1, step.done / step.total) : 0;
+    if (step.id === 'boards') return Math.min(.95, (Math.max(0, step.number - 1) + part) / 12);
+    if (/^(Downloading|Connection)/.test(step.text)) return part * .8;
+    return /^(Unpacking|Copying|Reading)/.test(step.text) ? .8 + part * .2 : step.text === 'Checking' || /^Install/.test(step.text) ? .8 : 0;
+}
+const amount = bytes => bytes >= 1e9 ? `${(bytes / 1e9).toFixed(2)} GB` : bytes >= 1e7 ? `${Math.round(bytes / 1e6)} MB` : bytes >= 1e5 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.round(bytes / 1e3)} KB`;
+const lasting = seconds => seconds < 60 ? `${Math.max(5, Math.ceil(seconds / 5) * 5)} s` : `${Math.round(seconds / 60)} min`;
+
+/** The page while it works. It is built once and only its texts and widths change, so that nothing jumps. */
+let board = null;
+function build(list) {
+    const rows = list.map(step => {
+        const row = { mark: el('span.mark'), percent: el('span.state.percent'), what: el('small'), bar: el('div.bar', { role: 'progressbar', 'aria-label': step.name, 'aria-valuemin': 0, 'aria-valuemax': 100 }, el('i')), facts: el('small.facts'), log: el('div.log', { role: 'log', 'aria-label': `Details: ${step.name}`, 'aria-live': 'off', tabIndex: -1 }), seen: [] };
+        row.node = el('div.item', null, row.mark, el('div', null, el('div.top', null, el('b', null, step.name), row.percent), row.what, row.bar, row.facts, el('div.fold', null, row.log)));
+        return row;
+    });
+    const total = { part: el('span'), percent: el('b'), bar: el('div.bar', { role: 'progressbar', 'aria-label': 'Total', 'aria-valuemin': 0, 'aria-valuemax': 100 }, el('i')), most: 0 };
+    return { rows, total, node: [el('div.total', null, el('div.top', null, total.part, total.percent), total.bar), el('div.list.sum', null, rows.map(row => row.node))] };
+}
+const put = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+function fill(bar, part) {
+    bar.classList.toggle('open', part === null);
+    if (part === null) { bar.firstChild.style.width = ''; bar.removeAttribute('aria-valuenow'); return; }
+    bar.firstChild.style.width = `${part * 100}%`; bar.setAttribute('aria-valuenow', Math.floor(part * 100));
+}
+/** New lines in the box of the step they belong to. It follows the end, except when somebody has scrolled up. */
+let logged = 0;
+function write(lines) {
+    const boxes = new Map();
+    for (const line of lines) {
+        const cut = line.indexOf('|'), row = board.rows[+line.slice(0, cut)], text = line.slice(cut + 1);
+        if (!row) continue;
+        if (!boxes.has(row.log)) boxes.set(row.log, row.log.scrollHeight - row.log.scrollTop - row.log.clientHeight < 30);
+        row.log.append(el(`div${text[0] === '>' ? '.do' : text[0] === '!' ? '.bad' : ''}`, null, text));
+    }
+    for (const [box, end] of boxes) { while (box.childElementCount > 300) box.firstChild.remove(); if (end) box.scrollTop = box.scrollHeight; }
+}
+const MARKS = { done: 'check', failed: 'warning', skipped: 'close' };
+function draw(list) {
+    list.forEach((step, i) => {
+        const row = board.rows[i], doing = step.status === 'doing', known = doing && step.total > 0, now = Date.now();
+        if (row.status !== step.status) { row.status = step.status; row.mark.className = `mark ${step.status}`; row.mark.replaceChildren(...(MARKS[step.status] ? [icon(MARKS[step.status])] : [])); row.bar.hidden = row.facts.hidden = !doing; row.node.classList.toggle('now', doing); if (doing) setTimeout(() => row.node.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 350); }
+        put(row.what, doing ? [step.text, step.file].filter(Boolean).join(' ') || 'Starting' : step.text || (step.status === 'waiting' ? 'Waiting' : ''));
+        const part = known ? Math.min(1, step.done / step.total) : null;
+        put(row.percent, known ? `${Math.floor(part * 100)}%` : '');
+        if (!doing) return;
+        const key = step.text + step.file;
+        if (row.key !== key) { row.key = key; row.start = row.moved = now; row.done = step.done; row.seen = []; row.bar.firstChild.style.transition = 'none'; fill(row.bar, part); void row.bar.offsetWidth; row.bar.firstChild.style.transition = ''; } else fill(row.bar, part);
+        if (step.done !== row.done) { if (now - row.moved > 4000) row.seen = []; row.done = step.done; row.moved = now; }
+        const files = step.text.startsWith('Unpacking'), still = Math.round((now - row.moved) / 1000), run = Math.round((now - row.start) / 1000), loading = /^Downloading/.test(step.text) && known;
+        row.seen.push({ now, done: step.done }); while (row.seen.length > 2 && now - row.seen[0].now > 10000) row.seen.shift();
+        // The speed of the last ten seconds
+        const first = row.seen[0], rate = now - first.now > 2000 ? (step.done - first.done) / (now - first.now) * 1000 : 0;
+        const stuck = loading && still >= 6;
+        row.facts.classList.toggle('slow', stuck);
+        if (stuck) put(row.facts, `${amount(step.done)} of ${amount(step.total)}. Nothing arrived for ${still} s, waiting for the connection. It goes on by itself.`);
+        else if (known) {
+            // The speed and the time change once a second, otherwise nobody can read them
+            if (!row.said || now - row.said > 900 || row.saidKey !== key) { row.said = now; row.saidKey = key; row.pace = [loading && rate > 0 && `${amount(rate)}/s`, rate > 0 && step.done < step.total && `about ${lasting((step.total - step.done) / rate)} left`].filter(Boolean); }
+            put(row.facts, [files ? `${step.done.toLocaleString('en')} of ${step.total.toLocaleString('en')} files` : `${amount(step.done)} of ${amount(step.total)}`, ...row.pace].join('  ·  '));
+        } else if (!known) put(row.facts, run >= 3 ? `Working for ${run} s` : '\u00a0');
+    });
+    const { total } = board, sum = list.reduce((all, step) => all + weight(step), 0), at = list.findIndex(step => step.status === 'doing');
+    total.most = Math.max(total.most, list.reduce((all, step) => all + weight(step) * share(step), 0) / sum);
+    if (at >= 0) put(total.part, `Step ${at + 1} of ${list.length}`);
+    put(total.percent, `${Math.floor(total.most * 100)}%`); fill(total.bar, total.most);
 }
 
 const stepList = list => {
-    const marks = { waiting: '', doing: '', done: 'check', failed: 'warning', skipped: 'close' };
-    return el('div.list.sum', { 'aria-live': 'polite' }, list.map(step => el('div.item', null, el(`span.mark.${step.status}`, null, marks[step.status] && icon(marks[step.status])),
-        el('div', null, el('b', null, step.name), step.status === 'doing' ? progress(step) : el('small', null, step.text || (step.status === 'waiting' ? 'Waiting' : ''))))));
+    return el('div.list.sum', null, list.map(step => el('div.item', null, el(`span.mark.${step.status}`, null, MARKS[step.status] && icon(MARKS[step.status])), el('div', null, el('b', null, step.name), el('small', null, step.text)))));
 };
 
 let misses = 0, stopping = false;
 async function follow() {
     let state;
     try {
-        state = await call('state');
+        state = await call('state', { after: logged });
         if (!state.steps) throw new Error(state.error);
         misses = 0;
     } catch (error) {
         if (++misses < 12) setTimeout(follow, 500); else lost(error);
         return;
     }
-    if (state.finished) { finished(state); return; }
+    if (state.finished) { board = null; finished(state); return; }
     const removing = want.mode === 'remove';
-    frame({ title: removing ? 'Removing' : portable() ? 'Making the portable copy' : 'Installing', under: removing ? '' : 'You can go on working while this runs.' }, stepList(state.steps));
-    buttons({ main: '', cancel: stopping ? 'Stopping' : 'Stop', leave: () => { stopping = true; $('cancel').textContent = 'Stopping'; call('stop', {}); } });
+    if (!board || board.rows.length !== state.steps.length) {
+        board = build(state.steps);
+        frame({ title: removing ? 'Removing' : portable() ? 'Making the portable copy' : 'Installing', under: removing ? '' : 'You can go on working while this runs.' }, board.node);
+        $('way').hidden = true;
+        buttons({ main: '', cancel: stopping ? 'Stopping' : 'Stop', leave: () => { stopping = true; $('cancel').textContent = 'Stopping'; call('stop', {}); } });
+    }
+    draw(state.steps);
+    write(state.log || []); logged = state.logged;
     setTimeout(follow, 400);
 }
 
