@@ -34,6 +34,16 @@ function Set-Places([hashtable]$given) {
     if ($given.Test) { foreach ($name in $given.Test.Keys) { Set-Variable -Scope Script -Name $name -Value $given.Test[$name] } }
 }
 
+# A portable copy: the same steps, but everything goes into one folder. See look/portable.js.
+function Set-Portable($folder) {
+    $script:Portable = $folder
+    $script:IdeFolder = Join-All $folder 'Arduino IDE'
+    $script:UserFolder = Join-All $folder 'data'
+    $script:LocalData = $script:UserFolder
+    $script:Settings = Join-All $script:UserFolder '.arduinoIDE'
+    $script:Plugins = Join-All $script:Settings 'plugins'
+}
+
 # ----- Looking around -----
 
 function Find-Ide {
@@ -142,6 +152,24 @@ function Get-Hardware {
     return $facts
 }
 
+# Where a portable copy could go: sticks first, then the desktop
+function Get-PortablePlaces {
+    $places = @()
+    if ($script:TestPlaces) { return @($TestPlaces) }
+    try {
+        foreach ($drive in [IO.DriveInfo]::GetDrives()) {
+            if ($drive.DriveType -eq 'Removable' -and $drive.IsReady) { $places += @{ name = "USB stick $($drive.Name.TrimEnd('\'))"; folder = $drive.RootDirectory.FullName; freeGB = $drive.AvailableFreeSpace / 1e9 } }
+        }
+    } catch { }
+    $desktop = [Environment]::GetFolderPath('Desktop')
+    if ($desktop) { $places += Get-PlaceFacts $desktop 'Desktop' }
+    return $places
+}
+function Get-PlaceFacts($folder, $name) {
+    $free = try { (New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($folder))).AvailableFreeSpace / 1e9 } catch { $null }
+    return @{ name = $name; folder = $folder; freeGB = $free }
+}
+
 function Get-Facts {
     $ide = Find-Ide
     $version = if ($ide) { ([IO.File]::ReadAllText((Join-All $ide 'resources' 'app' 'package.json')) | ConvertFrom-Json).version }
@@ -157,6 +185,7 @@ function Get-Facts {
         # The group is listed even when its rights are not in use at the moment
         admin = $groups -match 'S-1-5-32-544'
         lookVersion = $IdeVersion
+        places = @(Get-PortablePlaces)
         hardware = Get-Hardware
     }
 }
@@ -289,6 +318,50 @@ function Install-Ide {
         } catch { }
         return "Arduino IDE $IdeVersion, without its installer"
     } finally { Remove-Folder $temp }
+}
+
+# The program for a portable copy: the .zip of Arduino, next to a folder for all data
+function Install-PortableIde {
+    [void][IO.Directory]::CreateDirectory($Portable)
+    if (-not (Test-Writable $Portable)) { throw 'This folder cannot be changed. Pick another one.' }
+    foreach ($name in 'data', 'Sketches') { [void][IO.Directory]::CreateDirectory((Join-All $Portable $name)) }
+    $about = Join-All $IdeFolder 'resources' 'app' 'package.json'
+    $there = if (Test-Path -LiteralPath $about) { ([IO.File]::ReadAllText($about) | ConvertFrom-Json).version }
+    if ($there -ne $IdeVersion -or -not (Test-Path -LiteralPath (Join-All $IdeFolder 'Arduino IDE.exe'))) {
+        $temp = New-TempFolder; $new = "$IdeFolder.new"
+        try {
+            $zip = Join-All $temp 'arduino-ide.zip'
+            Save-Web $IdeFiles.zip.Url $zip 'Downloading from Arduino' $IdeFiles.zip.Sha256
+            Remove-Folder $new
+            Expand-Zip $zip $new '' 'Unpacking. A USB stick takes a while'
+            $program = Get-ChildItem -LiteralPath $new -Recurse -Filter 'Arduino IDE.exe' | Select-Object -First 1
+            if (-not $program) { throw 'The downloaded file is broken.' }
+            Remove-Folder $IdeFolder
+            [IO.Directory]::Move($program.DirectoryName, $IdeFolder)
+        } finally { Remove-Folder $temp; Remove-Folder $new }
+    }
+    # Settings that only make sense here. What somebody has changed stays.
+    [void][IO.Directory]::CreateDirectory($Settings)
+    $file = Join-All $Settings 'settings.json'
+    if (-not (Test-Path -LiteralPath $file)) { [IO.File]::WriteAllText($file, "{`n  `"arduino.checkForUpdates`": false`n}`n") }
+    Write-BoardConfig
+    [IO.File]::WriteAllText((Join-All $Portable 'Start AI.duino Plus.cmd'), "@start `"`" `"%~dp0Arduino IDE\Arduino IDE.exe`" %*`r`n")
+    [IO.File]::WriteAllText((Join-All $Portable 'READ ME.txt'), (@(
+        'AI.duino Plus, portable copy', '',
+        'Start:   double-click "Start AI.duino Plus".',
+        'Move:    close Arduino IDE, then copy this whole folder to a stick or another PC. Zip it first, that is much faster.',
+        'Sketches and libraries are in "Sketches", everything else is in "data".', '',
+        'If you signed in to Claude Code here, your sign-in is in "data" too. Do not give this folder to others, and sign out if you lose sight of it.',
+        'Some boards need a driver on the PC they are plugged into (many copies with a CH340 chip).',
+        'Ask first if you may run your own programs on a PC of a school or a company.', '',
+        'Remove:  delete this folder.') -join "`r`n") + "`r`n")
+    return "Arduino IDE $IdeVersion"
+}
+
+# portable.js does the same at every start, because the drive letter changes
+function Write-BoardConfig {
+    $lines = 'directories:', "    data: '$((Join-All $UserFolder 'Arduino15').Replace("'", "''"))'", "    user: '$((Join-All $Portable 'Sketches').Replace("'", "''"))'"
+    [IO.File]::WriteAllText((Join-All $Settings 'arduino-cli.yaml'), ($lines -join "`n") + "`n")
 }
 
 function Install-Addon {
@@ -563,7 +636,8 @@ function Get-LookChanges {
             @('globalThis.acquireTheiaApi = acquireVsCodeApi;\n', 'globalThis.acquireTheiaApi = acquireVsCodeApi;\n${window.AIDUINO_COMPAT||""}\n')) }
         # A function of the browser engine that is finished but switched off
         @{ File = Join-All $app 'arduino-ide-electron-main.js'; Edits = @(
-            , @("require('./lib/backend/electron-main');", "// $Mark`nrequire('electron').app.commandLine.appendSwitch('enable-blink-features', 'CSSSteppedValueFunctions');`nrequire('./lib/backend/electron-main');")) }
+            @("const os = require('os');", "$(if ($script:Portable) { "require('./aiduino-portable');`n" })const os = require('os');"),
+            @("require('./lib/backend/electron-main');", "// $Mark`nrequire('electron').app.commandLine.appendSwitch('enable-blink-features', 'CSSSteppedValueFunctions');`nrequire('./lib/backend/electron-main');")) }
         # The serial plotter wears the theme too. It is a page of its own, everything else works without it.
         @{ File = Join-All (Get-PlotterFolder) 'index.html'; Optional = $true; Edits = @(
             , @('</head>', "<!-- $Mark --><script src=`"/aiduino-themes/plotter.js`"></script></head>")) }
@@ -630,6 +704,7 @@ function Install-Look {
         [IO.File]::WriteAllText($result.File, $result.Text)
     }
     foreach ($name in 'aiduino-look.css', 'aiduino-side.css', 'aiduino-menu.js') { Copy-Item -LiteralPath (Join-All $Source 'look' $name) -Destination (Join-All $IdeFolder 'resources' 'app' 'lib' 'frontend') -Force }
+    if ($script:Portable) { Copy-Item -LiteralPath (Join-All $Source 'look' 'portable.js') -Destination (Join-All $IdeFolder 'resources' 'app' 'aiduino-portable.js') -Force }
     Copy-Themes
     return 'In the File menu: Appearance'
 }
@@ -674,6 +749,10 @@ function Invoke-Setup($choices) {
     $script:Handover = @{}
     $script:OwnOllama = $false
     $plan = @()
+    if ($choices.portable) {
+        Set-Portable "$($choices.portable)"
+        $plan += , @('ide', 'Arduino IDE', { Install-PortableIde })
+    }
     if ($choices.remove) {
         $plan += , @('look', 'Themes', { if ($IdeFolder) { Remove-Look }; 'Arduino IDE is as before' })
         if ($choices.claude) { $plan += , @('claude', 'Claude Code', { Remove-Claude }) }
@@ -696,7 +775,7 @@ function Invoke-Setup($choices) {
         $step = $State.steps[$i]
         if ($State.stop) { $step.status = 'skipped'; $step.text = 'Stopped'; continue }
         # These two change the program folder, which is not there if step one failed
-        if ($missing -and $step.id -in 'boards', 'look') { $step.status = 'skipped'; $step.text = 'Needs Arduino IDE'; continue }
+        if ($missing -and ($script:Portable -or $step.id -in 'boards', 'look')) { $step.status = 'skipped'; $step.text = 'Needs Arduino IDE'; continue }
         $step.status = 'doing'
         try {
             $text = & $plan[$i][2]

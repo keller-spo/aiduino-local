@@ -78,7 +78,7 @@ function Start-Work($choices) {
             . $steps
             Set-Places $places
             $script:State = $State
-            if (-not $choices.ide) { $script:IdeFolder = Find-Ide }
+            if (-not $choices.ide -and -not $choices.portable) { $script:IdeFolder = Find-Ide }
             Invoke-Setup $choices
         } catch { $State.error = "$($_.Exception.Message)"; $State.running = $false; $State.finished = $true }
     }).AddArgument((Join-Path $here 'steps.ps1')).AddArgument($places).AddArgument($State).AddArgument($choices)
@@ -90,6 +90,13 @@ function Select-ModelFile {
     $front = New-Object Windows.Forms.Form -Property @{ TopMost = $true; ShowInTaskbar = $false }
     $dialog = New-Object Windows.Forms.OpenFileDialog -Property @{ Title = 'Pick a model file'; Filter = 'Model files (*.gguf)|*.gguf' }
     try { if ($dialog.ShowDialog($front) -eq 'OK') { return $dialog.FileName } } finally { $front.Dispose() }
+}
+
+function Select-Folder {
+    Add-Type -AssemblyName System.Windows.Forms
+    $front = New-Object Windows.Forms.Form -Property @{ TopMost = $true; ShowInTaskbar = $false }
+    $dialog = New-Object Windows.Forms.FolderBrowserDialog -Property @{ Description = 'Where should the portable copy go?'; ShowNewFolderButton = $true }
+    try { if ($dialog.ShowDialog($front) -eq 'OK') { return $dialog.SelectedPath } } finally { $front.Dispose() }
 }
 
 function Read-ModelFile($path) {
@@ -110,15 +117,26 @@ function Get-Answer($method, $route, $body) {
         }
         'POST /install' {
             if ($State.running) { return @{ json = @{ ok = $true } } }
-            if (Get-Process -Name 'Arduino IDE' -ErrorAction SilentlyContinue) { return @{ json = @{ open = $true } } }
+            $choices = $body | ConvertFrom-Json
+            if (-not $choices.portable -and (Get-Process -Name 'Arduino IDE' -ErrorAction SilentlyContinue)) { return @{ json = @{ open = $true } } }
             $State.steps.Clear(); $State.finished = $false; $State.stop = $false; $State.error = ''; $State.running = $true
-            Start-Work ($body | ConvertFrom-Json)
+            Start-Work $choices
             return @{ json = @{ ok = $true } }
         }
         'POST /stop' { $State.stop = $true; return @{ json = @{ ok = $true } } }
         'POST /pick' {
             try { $picked = Read-ModelFile $(if ($places.Test) { $places.Test.ModelFile } else { Select-ModelFile }) } catch { $picked = @{ error = "$($_.Exception.Message)" } }
             return @{ json = $picked }
+        }
+        'POST /folder' {
+            $folder = if ($places.Test) { $places.Test.PickFolder } else { Select-Folder }
+            return @{ json = $(if ($folder) { Get-PlaceFacts $folder $folder } else { @{ none = $true } }) }
+        }
+        'POST /show' {
+            $folder = "$(($body | ConvertFrom-Json).folder)"
+            if ($folder -and (Test-Path -LiteralPath (Join-Path $folder 'Arduino IDE') -PathType Container)) { Start-Process -FilePath 'explorer.exe' -ArgumentList "`"$folder`"" }
+            $script:done = $true
+            return @{ json = @{ ok = $true } }
         }
         'POST /hub' {
             # The page asks Hugging Face itself. If the browser may not, for example because of a proxy, it is asked here.

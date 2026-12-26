@@ -35,3 +35,19 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: pictures, path: pictures }
+
+  portable:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: release, path: release }
+      - run: npm install --no-save playwright-core@1.49
+      - name: Make a portable copy and move it
+        shell: powershell
+        run: ./tools/release/windows-portable.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures-portable, path: pictures }

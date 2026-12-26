@@ -166,19 +166,20 @@ const walk = (main, more) => buttons({ back: at ? () => turn(-1) : null, go: () 
 // ===== 1. Welcome =====
 
 /** What of this project is on this PC already */
-const mine = () => facts.addon.version, newest = () => mine() === facts.package;
+const mine = () => want.mode === 'portable' ? '' : facts.addon.version, newest = () => mine() === facts.package, portable = () => want.mode === 'portable';
 
 function welcome() {
     const choice = (mode, title, text) => el('label.item', null, el('input', { type: 'radio', name: 'mode', checked: want.mode === mode, onchange: () => { want.mode = mode; plan(); } }), el('div', null, el('b', null, title), el('small', null, text)));
-    const { addon } = facts;
-    frame({ title: mine() ? `You already have ${NAME}` : `Welcome to ${NAME}`, first: true },
-        el('p', null, mine() ? (newest() ? `You have the newest version, ${mine()}.` : `You have ${addon.name === NAME ? '' : `${addon.name}, `}version ${mine()}. This is version ${facts.package}.`)
+    const { addon } = facts, there = addon.version, same = there === facts.package;
+    frame({ title: there ? `You already have ${NAME}` : `Welcome to ${NAME}`, first: true },
+        el('p', null, there ? (same ? `You have the newest version, ${there}.` : `You have ${addon.name === NAME ? '' : `${addon.name}, `}version ${there}. This is version ${facts.package}.`)
             : 'Smarter suggestions, a pin checker, themes and AI for Arduino IDE.'),
-        mine() ? el('div.list', { role: 'radiogroup', 'aria-label': 'What do you want to do?' },
-            choice('install', newest() ? 'Repair or change it' : `Update to ${facts.package}`, 'Your settings, chats and themes stay.'),
-            choice('remove', 'Remove it', 'Arduino IDE gets its own look back. Your sketches are not touched.')) : '',
-        addon.otherThere && !mine() ? el('div.hint', { style: 'margin-top:20px;text-align:left' }, `The original AI.duino${addon.original ? ` ${addon.original}` : ''} is on this PC. ${NAME} takes its place, because both use the same commands. It can do everything the original can, and the old file is kept.`) : '',
-        el('p', { style: 'margin-top:18px' }, `${mine() ? '' : 'You need no administrator rights. '}Close Arduino IDE before you go on.`));
+        el('div.list', { role: 'radiogroup', 'aria-label': 'What do you want to do?' },
+            choice('install', !there ? 'Install it on this PC' : same ? 'Repair or change it' : `Update to ${facts.package}`, there ? 'Your settings, chats and themes stay.' : 'Into your own user folder.'),
+            choice('portable', 'Make a portable copy', 'Everything in one folder, for a USB stick or another PC. Nothing on this PC changes.'),
+            there ? choice('remove', 'Remove it', 'Arduino IDE gets its own look back. Your sketches are not touched.') : ''),
+        addon.otherThere && !there ? el('div.hint', { style: 'margin-top:20px;text-align:left' }, `The original AI.duino${addon.original ? ` ${addon.original}` : ''} is on this PC. ${NAME} takes its place, because both use the same commands. It can do everything the original can, and the old file is kept.`) : '',
+        el('p', { style: 'margin-top:18px' }, `${there ? '' : 'You need no administrator rights. '}Close Arduino IDE before you go on.`));
     walk();
 }
 
@@ -189,8 +190,35 @@ function row(name, title, text, state, options = {}) {
     return el(options.have ? 'div.item.have' : options.fixed ? 'div.item' : 'label.item', null, box, el('div', null, el('b', null, title), el('small', null, text)), state && el('span.state', null, state));
 }
 
+/** The folder of a portable copy: always one of its own */
+const FOLDER = 'AI.duino Plus Portable';
+const target = place => /[\\/]AI\.duino Plus Portable[\\/]?$/.test(place.folder) ? place.folder : `${place.folder.replace(/[\\/]+$/, '')}${place.folder.includes('/') ? '/' : '\\'}${FOLDER}`;
+const NEEDS = 3;        // GB, with Claude Code and the board files
+
+function where() {
+    want.place ??= facts.places[0] || null;
+    const list = [...facts.places, ...(want.place && !facts.places.includes(want.place) ? [want.place] : [])];
+    const pick = place => { want.place = place; where(); };
+    frame({ title: 'Where should it go?', under: `A folder "${FOLDER}" is made there. You can move it later.` },
+        el('div.list', { role: 'radiogroup', 'aria-label': 'Place' }, list.map(place => el('label.item', null, el('input', { type: 'radio', name: 'place', checked: want.place === place, onchange: () => pick(place) }),
+            el('div', null, el('b', null, place.name), el('small', null, target(place))), el('span.state', null, place.freeGB == null ? '' : `${size(place.freeGB)} free`)))),
+        el('p', { style: 'margin-top:14px' }, el('button.button', { type: 'button', onclick: async () => { const place = await call('folder', {}); if (!place.none && !place.error) pick(place); } }, icon('folder'), 'Another folder')),
+        el('div.hint', { style: 'margin-top:18px' }, el('p', null, 'Writing thousands of files to a USB stick takes a while. It is faster to put it on the desktop first, zip the folder, and copy the zip.')));
+    walk('Next', { go: () => { if (!want.place) alertLine('Pick a folder.'); else if (want.place.freeGB != null && want.place.freeGB < NEEDS) alertLine(`There is not enough space. It needs about ${NEEDS} GB.`); else turn(1); } });
+}
+
 /** 2.3.4 is older than 2.3.11 */
 const older = (a, b) => { const [x, y] = [a, b].map(version => version.split('.').map(Number)); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); return false; };
+
+function parts() {
+    frame({ title: 'What should be in it?', under: 'Arduino IDE keeps everything in this folder and nothing on the PC it runs on.' }, el('div.list', null,
+        row('ide', `Arduino IDE ${facts.lookVersion}`, ['The official version from Arduino, with their ', link('licence', 'https://github.com/arduino/arduino-ide/blob/main/LICENSE.txt'), '.'], '200 MB', { fixed: true }),
+        row('addon', `${NAME} with all themes`, 'Works without AI and without an account', '', { fixed: true }),
+        row('boards', 'Files for Uno, Nano and Mega', 'Then you can upload without an internet connection.', '50 MB'),
+        row('claude', 'Claude Code', 'You sign in with your own account. Your sign-in is kept in the folder, so do not give it to others.', facts.claude.code ? '' : 'large download')),
+        el('p.soft', { style: 'margin-top:14px' }, 'Local AI is not part of it, because the models are too big and need a strong PC. If Ollama runs on a PC, you can switch it on there: File, Local AI.'));
+    walk('Next');
+}
 
 function components() {
     const { ide, claude } = facts, licence = link('licence', 'https://github.com/arduino/arduino-ide/blob/main/LICENSE.txt');
@@ -336,6 +364,13 @@ const lookFits = () => want.ide || (facts.ide.version === facts.lookVersion && f
 const needsOllama = () => Boolean(want.model || want.file || second()) && !facts.ollama;
 
 function ready() {
+    if (portable()) {
+        frame({ title: 'Ready to make the copy', under: 'Go back if you want to change something.' }, el('div.list.sum', null, [
+            [target(want.place), 'The folder'], [`Arduino IDE ${facts.lookVersion}`, ''], [NAME, 'With all themes'], want.boards && ['Files for Uno, Nano and Mega', ''], want.claude && ['Claude Code', facts.claude.code ? 'Copied from your VS Code' : 'Large download']
+        ].filter(Boolean).map(([name, text]) => el('div.item', null, el('div', null, el('b', null, name), text && el('small', null, text))))));
+        walk('Make it', { go: install, sum: 'Takes about 5 to 20 minutes' });
+        return;
+    }
     if (want.mode === 'remove') {
         frame({ title: `Remove ${NAME}?`, under: 'This is what will happen.' }, el('div.list', null,
             el('div.item', null, el('div', null, el('b', null, NAME), el('small', null, 'Is removed. Arduino IDE gets its own look back.'))),
@@ -367,7 +402,7 @@ function ready() {
 
 async function install() {
     const { model, file } = want;
-    const answer = await call('install', want.mode === 'remove' ? { remove: true, claude: Boolean(want.dropClaude) } : {
+    const answer = await call('install', portable() ? { portable: target(want.place), useLocal: false, start: false, boards: want.boards, claude: want.claude, look: true } : want.mode === 'remove' ? { remove: true, claude: Boolean(want.dropClaude) } : {
         useLocal: want.keep ? null : !want.none, start: want.start, ide: want.ide, boards: want.boards, claude: want.claude, look: lookFits(),
         model: model && { id: model.id, name: model.name, chat: true, suggest: !second() && advisor.canSuggest(model), repo: model.repo || '', parts: model.parts || [] },
         helper: second() ? { id: helper.id, name: helper.name, repo: helper.repo || '', parts: helper.parts || [] } : null,
@@ -407,7 +442,7 @@ async function follow() {
     }
     if (state.finished) { finished(state); return; }
     const removing = want.mode === 'remove';
-    frame({ title: removing ? 'Removing' : 'Installing', under: removing ? '' : 'You can go on working while this runs.' }, stepList(state.steps));
+    frame({ title: removing ? 'Removing' : portable() ? 'Making the portable copy' : 'Installing', under: removing ? '' : 'You can go on working while this runs.' }, stepList(state.steps));
     buttons({ main: '', cancel: stopping ? 'Stopping' : 'Stop', leave: () => { stopping = true; $('cancel').textContent = 'Stopping'; call('stop', {}); } });
     setTimeout(follow, 400);
 }
@@ -417,8 +452,15 @@ function finished(state) {
     const failed = state.steps.some(step => step.status === 'failed') || state.error, stopped = state.steps.some(step => step.status === 'skipped');
     const noIde = state.steps.some(step => step.id === 'ide' && step.status !== 'done'), removed = want.mode === 'remove';
     const tabs = [(want.claude || facts.claude.installed) && 'Claude Code', !want.none && 'Local AI'].filter(Boolean);
+    if (portable() && !noIde && !stopped) {
+        const wrong = state.steps.filter(step => step.status !== 'done');
+        frame({ title: wrong.length ? 'Almost everything worked' : 'Your portable copy is ready', first: true, sign: wrong.length ? 'warning' : 'check' }, el('p', null, `Copy the folder "${FOLDER}" to a stick or another PC and double-click "Start AI.duino Plus" in it.`), wrong.length ? stepList(wrong) : '');
+        buttons({ back: wrong.length ? begin : null, main: 'Open the folder', cancel: 'Close', go: async () => { await call('show', { folder: target(want.place) }); window.close(); $('gone').hidden = false; } });
+        $('page').querySelector('h1').focus();
+        return;
+    }
     const title = noIde ? 'Arduino IDE is still missing' : failed ? 'Almost everything worked' : stopped ? 'Stopped' : removed ? `${NAME} was removed` : 'All done';
-    const text = noIde ? 'Install it from arduino.cc, or go back and try again. The rest is ready for it.' : failed ? 'What worked can be used now. Go back to try the rest again.' : stopped ? 'What was finished can be used. Setup goes on from there next time.'
+    const text = noIde ? (portable() ? 'Go back and try again.' : 'Install it from arduino.cc, or go back and try again. The rest is ready for it.') : failed ? 'What worked can be used now. Go back to try the rest again.' : stopped ? 'What was finished can be used. Setup goes on from there next time.'
         : removed ? 'You can install it again at any time, just start this setup again.' : `Open Arduino IDE. ${tabs.length > 1 ? `${tabs.join(' and ')} are on the right.` : tabs.length ? `${tabs[0]} is on the right.` : ''} ${lookFits() ? 'Other looks are in the File menu: Appearance, Themes.' : ''}`;
     const box = !noIde && !removed && el('label.open', null, el('input', { type: 'checkbox', checked: want.open, onchange: event => { want.open = event.target.checked; } }), 'Open Arduino IDE now');
     const problems = state.steps.filter(step => step.status !== 'done');
@@ -442,7 +484,8 @@ const lost = error => { console.error(error); $('gone').hidden = false; };
 
 /** Which pages there are */
 function plan() {
-    steps = want.mode === 'remove' ? [welcome, ready] : [welcome, components, localAi, ready];
+    if (portable() && !want.portableSet) { want.portableSet = true; want.boards = true; want.claude = false; }
+    steps = want.mode === 'remove' ? [welcome, ready] : portable() ? [welcome, where, parts, ready] : [welcome, components, localAi, ready];
 }
 
 async function begin() {
@@ -453,7 +496,7 @@ async function begin() {
     pc = { ramGB: raw.ramGB, cores: raw.cores, cpu: advisor.shortCpu(raw.cpu), gpus: nvidia.length ? nvidia : [].concat(raw.cards || []).map(advisor.rateCard), unified: false, diskGB: raw.diskGB, ollama: facts.ollama };
     ({ picks, helper, why } = advisor.recommend(pc, MODELS));
     offer = helper;
-    Object.assign(want, { none: false, keep: Boolean(mine()), start: true, mode: 'install', ide: !facts.ide.found, claude: Boolean(facts.claude.code && !facts.claude.installed), boards: !facts.boards && !facts.admin, model: mine() ? null : picks[0] || null, file: null, helper: true });
+    Object.assign(want, { none: false, keep: Boolean(facts.addon.version), place: null, portableSet: false, start: true, mode: 'install', ide: !facts.ide.found, claude: Boolean(facts.claude.code && !facts.claude.installed), boards: !facts.boards && !facts.admin, model: facts.addon.version ? null : picks[0] || null, file: null, helper: true });
     if (why && why !== 'weak' && !want.keep) want.none = true;      // nothing runs here
     search = null; more = touched = false; at = 0;
     plan();
