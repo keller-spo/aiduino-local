@@ -1,5 +1,19 @@
 # Changelog
 
+## 5.0.0 (AI.duino Plus)
+* Changed the name: AI.duino Local is now AI.duino Plus. Settings, chats and models stay
+* Changed: Arduino IDE keeps its own look after the setup. Everything else is a choice in File > Appearance
+* Added VS Code Light and VS Code Dark in the Themes tab and in the menu
+* Changed the themes: 27 finished designs, among them 12 new ones. The unfinished ones are gone
+* Changed: Claude Code and Local AI look the same in every theme, only light or dark follows
+* Added a small arrow at the edge that brings Claude Code and Local AI back. Nothing else is left of them when they are closed
+* Changed the setup: no page for the look any more, one .exe instead of a zip
+* Added to the setup: it says if Arduino IDE, Claude Code or the board files are there already, offers to update an older Arduino IDE, and finds Arduino IDE in any folder through its shortcut
+* Added to the setup: update, repair or remove, depending on what it finds. The original AI.duino is replaced, its file is kept
+* Added the exam results for 375 chat models and 481 suggestion models (ranking.json)
+* Removed the greeting that listed all online models at the first start
+* Added a check of the setup on a real Windows (GitHub workflow)
+
 ## 4.2.0 (AI.duino Local)
 * Changed the setup window: white, step by step with Back and Next, three models to pick from, the search is behind "Choose another model"
 * Added the time you wait for an answer to every model. More than about 15 seconds is never recommended

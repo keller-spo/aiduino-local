@@ -1,8 +1,8 @@
 #!/bin/bash
-# AI.duino Extension Installer
+# AI.duino Plus - Copies the extension to the right folder on Linux
 
 # Configuration
-EXTENSIONS_DIR="$HOME/.arduinoIDE/extensions"
+EXTENSIONS_DIR="$HOME/.arduinoIDE/plugins"
 DEPLOYED_DIR="$HOME/.arduinoIDE/deployedPlugins"
 SCRIPT_DIR="$(dirname "$0")"
 
@@ -13,7 +13,7 @@ BLUE='\033[0;34m'
 YELLOW='\033[0;33m'
 NC='\033[0m'
 
-echo -e "${BLUE}AI.duino Extension Installer${NC}"
+echo -e "${BLUE}AI.duino Plus${NC}"
 echo "================================"
 echo
 
@@ -45,14 +45,14 @@ fi
 
 # Clean up old installations (all versions)
 echo "Cleaning up old installations..."
-rm -f "$EXTENSIONS_DIR"/aiduino*.vsix 2>/dev/null
+rm -f "$EXTENSIONS_DIR"/aiduino*.vsix "$HOME/.arduinoIDE/extensions"/aiduino*.vsix 2>/dev/null
 if ls "$DEPLOYED_DIR"/aiduino* 1> /dev/null 2>&1; then
     echo -e "${YELLOW}Removing old deployed extension(s)...${NC}"
     rm -rf "$DEPLOYED_DIR"/aiduino*
 fi
 
 # Copy new VSIX
-echo "Installing AI.duino extension..."
+echo "Installing AI.duino Plus..."
 cp "$VSIX_FILE" "$EXTENSIONS_DIR/"
 
 if [ $? -eq 0 ]; then

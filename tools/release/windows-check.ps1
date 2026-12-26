@@ -27,7 +27,13 @@ Close-Setup
 
 '--- Arduino IDE from Arduino, only for this user'
 $file = "$env:TEMP\ide.exe"; Invoke-WebRequest 'https://github.com/arduino/arduino-ide/releases/download/2.3.11/arduino-ide_2.3.11_Windows_64bit.exe' -OutFile $file
-Start-Process $file -ArgumentList '/S', '/currentuser' -Wait
+$p = Start-Process $file -ArgumentList '/S', '/currentuser' -PassThru; $p.WaitForExit(300000) | Out-Null; Start-Sleep 5; "  installer ended with $($p.ExitCode)"
+if (-not (Test-Path "$ide\Arduino IDE.exe")) {
+    $there = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { "$($_.DisplayName)" -like 'Arduino*' }
+    "  entries: $($there | Select-Object DisplayName, InstallLocation, UninstallString | ConvertTo-Json -Compress)"; "  folders: $((Get-ChildItem "$env:LOCALAPPDATA\Programs", $env:ProgramFiles, ${env:ProgramFiles(x86)} -ErrorAction SilentlyContinue | Where-Object Name -match 'rduino').FullName -join ', ')"
+    $found = @(Get-ChildItem "$env:LOCALAPPDATA\Programs", $env:ProgramFiles -Directory -ErrorAction SilentlyContinue | Where-Object { Test-Path "$($_.FullName)\Arduino IDE.exe" })[0]
+    if ($found) { $ide = $found.FullName }
+}
 Check 'Arduino IDE is installed' (Test-Path "$ide\Arduino IDE.exe"); Get-Process 'Arduino IDE' -ErrorAction SilentlyContinue | Stop-Process -Force
 $files = 'lib\frontend\index.html', 'lib\webview\pre\main.js', 'arduino-ide-electron-main.js'
 $before = $files | ForEach-Object { (Get-FileHash "$ide\resources\app\$_").Hash }
