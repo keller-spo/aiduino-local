@@ -204,6 +204,17 @@ function Say($text, $done = 0, $total = 0, $file = '') {
 # The lines in the dark box: what really happens, one after the other. Each knows its step.
 function Log($line) { [void]$State.log.Add("$($State.current)|$line") }
 
+# One line about a big download, at most three in a second
+function Log-Amount($done, $total) {
+    $now = [DateTime]::UtcNow; $last = $script:Pace
+    if ($last -and $last.total -eq $total -and $done -ge $last.done) {
+        $seconds = ($now - $last.time).TotalSeconds
+        if ($seconds -lt .33 -or $done -eq $last.done) { return }
+        Log ([string]::Format([Globalization.CultureInfo]::InvariantCulture, '  {0,8:0.0} MB of {1:0.0} MB  {2,3:0}%  {3,6:0.0} MB/s', $done / 1e6, $total / 1e6, [math]::Floor(100 * $done / [math]::Max([double]1, [double]$total)), ($done - $last.done) / 1e6 / $seconds))
+    }
+    $script:Pace = @{ time = $now; done = $done; total = $total }
+}
+
 function Open-Web($url) {
     $request = [Net.HttpWebRequest]::Create($url)
     $request.UserAgent = 'AI.duino-Plus-Setup'
@@ -219,14 +230,12 @@ function Get-WebText($url) {
 
 function Copy-WithProgress($from, $to, $total, $text, $before = 0, $file = '') {
     $buffer = New-Object byte[] 1048576
-    $done = 0; $shown = [DateTime]::MinValue; $culture = [Globalization.CultureInfo]::InvariantCulture
+    $done = 0; $shown = [DateTime]::MinValue
     while (($count = $from.Read($buffer, 0, $buffer.Length)) -gt 0) {
         Assert-Going
         $to.Write($buffer, 0, $count); $done += $count
-        if (([DateTime]::UtcNow - $shown).TotalMilliseconds -gt 200) { 
-            $now = [DateTime]::UtcNow; $all = $before + $done; Say $text $all $total $file
-            if ($shown -ne [DateTime]::MinValue) { Log ([string]::Format($culture, '  {0,8:0.0} MB of {1:0.0} MB  {2,3:0}%  {3,6:0.0} MB/s', $all / 1e6, $total / 1e6, $(if ($total) { [math]::Floor(100 * $all / $total) } else { 0 }), ($all - $last) / 1e6 / ($now - $shown).TotalSeconds)) }
-            $shown = $now; $last = $all
+        if (([DateTime]::UtcNow - $shown).TotalMilliseconds -gt 200) {
+            $shown = [DateTime]::UtcNow; Say $text ($before + $done) $total $file; Log-Amount ($before + $done) $total
         }
     }
     return $done
@@ -594,7 +603,7 @@ function Save-Direct($model) {
                 while (($count = $reading.Read($buffer, 0, $buffer.Length)) -gt 0) {
                     Assert-Going
                     $target.Write($buffer, 0, $count); $at += $count
-                    if (([DateTime]::UtcNow - $shown).TotalMilliseconds -gt 200) { $shown = [DateTime]::UtcNow; Say 'Downloading' ($done + $at) $total $part.path }
+                    if (([DateTime]::UtcNow - $shown).TotalMilliseconds -gt 200) { $shown = [DateTime]::UtcNow; Say 'Downloading' ($done + $at) $total $part.path; Log-Amount ($done + $at) $total }
                 }
             } catch {
                 Assert-Going
@@ -631,8 +640,8 @@ function Get-ModelByOllama($model) {
             $layers[$part.digest] = @($(if ($part.PSObject.Properties['completed']) { $part.completed } else { 0 }), $part.total)
             $done = 0; $total = 0
             foreach ($layer in $layers.Values) { $done += $layer[0]; $total += $layer[1] }
-            Say 'Downloading' $done $total $model.id
-        } elseif ($part.status -match 'verif|writing') { Say 'Checking' 0 0 $model.id }
+            Say 'Downloading' $done $total ($model.id -split ':')[-1]; Log-Amount $done $total
+        } elseif ($part.status -match 'verif|writing') { Say 'Checking' 0 0 ($model.id -split ':')[-1] }
     }
 }
 
